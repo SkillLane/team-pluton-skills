@@ -23,94 +23,94 @@
   <tbody>
     <tr>
       <td valign="top"><strong>Phase 0</strong><br><small>Proposal &amp; Alignment</small></td>
-      <td>0.1</td>
+      <td>1</td>
       <td>Present proposal to leads, align on scope, approach, and open questions</td>
       <td>Leads approve scope และ approach — พร้อมเดินหน้า Phase 1</td>
       <td align="center">✅</td>
     </tr>
     <tr>
       <td rowspan="5" valign="top"><strong>Phase 1</strong><br><small>Skill File Enhancement</small></td>
-      <td>1.1</td>
+      <td>2</td>
       <td>สร้าง <code>docs/skill-writing-guide.md</code> — กำหนด definition of done ของ skill file</td>
       <td>ทีมมีเกณฑ์กลางในการเขียนและ review skill</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
-      <td>1.2</td>
+      <td>3</td>
       <td>เสริม <code>pm-prd/SKILL.md</code> — เพิ่ม output template สมบูรณ์ + pre-PRD questions</td>
       <td>AI สร้าง PRD ที่ถูก format ได้โดยไม่ต้องบอกซ้ำ</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
-      <td>1.3</td>
+      <td>4</td>
       <td>เสริม <code>eng-coding/SKILL.md</code> — เพิ่ม self-review checklist</td>
       <td>AI ตรวจ correctness + no-regression ก่อนส่ง review</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
-      <td>1.4</td>
+      <td>5</td>
       <td>เสริม <code>eng-pr-review/SKILL.md</code> — เพิ่ม expedited review mode สำหรับ hotfix</td>
       <td>Review hotfix เร็วขึ้นโดยไม่ข้ามประเด็นสำคัญ</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
-      <td>1.5</td>
+      <td>6</td>
       <td>Dry-run ทุก skill กับ AI จริง และแก้ไขตามผล</td>
       <td>ทุก skill ผ่าน AI-agnostic checklist และทำงานได้จริง</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
       <td rowspan="6" valign="top"><strong>Phase 2</strong><br><small>Single-Project Pilot</small></td>
-      <td>2.1</td>
+      <td>7</td>
       <td>เลือก pilot project + copy template + กรอก <code>CLAUDE.md</code></td>
       <td>Project พร้อมใช้ flow จริง</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
-      <td>2.2</td>
+      <td>8</td>
       <td>แทนที่ sample test cases ด้วย test cases จริงของ pilot project</td>
       <td><code>test-cases/</code> สะท้อน business logic จริงของ project</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
-      <td>2.3</td>
+      <td>9</td>
       <td>กรอก <code>eng-deploy/SKILL.md</code> ของ pilot project (deploy commands + monitoring duration)</td>
       <td>Deploy pipeline ทำงานได้จริงตาม project</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
-      <td>2.4</td>
+      <td>10</td>
       <td>รัน <code>/flow</code> กับ ticket จริง (Bug Fix หรือ Improvement) + บันทึก observation</td>
       <td>ได้ <code>docs/pilot-notes.md</code> พร้อม feedback</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
-      <td>2.5</td>
+      <td>11</td>
       <td>Retrospective + อัปเดต template ตาม pilot feedback</td>
       <td>Template แก้จุดบกพร่องที่พบจากการใช้จริง</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
-      <td>2.6</td>
+      <td>12</td>
       <td>ตัดสินใจ: template พร้อม rollout? (ผ่านเกณฑ์ใน Task 7)</td>
       <td>Go / No-go decision ที่มีเหตุผลชัดเจน</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
       <td rowspan="3" valign="top"><strong>Phase 3</strong><br><small>Organization-Wide Rollout</small></td>
-      <td>3.1</td>
+      <td>13</td>
       <td>สร้าง <code>docs/rollout-checklist.md</code></td>
       <td>มี checklist มาตรฐานสำหรับทุก project ที่ adopt</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
-      <td>3.2</td>
+      <td>14</td>
       <td>Rollout ไปยัง project แรก (นอกจาก pilot) ตาม checklist</td>
       <td>Project ที่ 2 ใช้ <code>/flow</code> ได้สำเร็จ</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
-      <td>3.3</td>
+      <td>15</td>
       <td>Rollout ไปยัง projects ที่เหลือทั้งหมด</td>
       <td>ทุก project ใน Pluton ใช้ template เดียวกัน</td>
       <td align="center">⬜</td>
