@@ -24,14 +24,14 @@
   </thead>
   <tbody>
     <tr>
-      <td valign="top"><strong>Phase 0</strong><br><small>Alignment &amp; Kick-off</small></td>
+      <td valign="top"><strong>Phase 0</strong><br><small>Proposal &amp; Alignment</small></td>
       <td>0.1</td>
       <td>Present proposal to leads, align on scope, approach, and open questions</td>
       <td>Leads approve scope และ approach — พร้อมเดินหน้า Phase 1</td>
       <td align="center">✅</td>
     </tr>
     <tr>
-      <td rowspan="5" valign="top"><strong>Phase 1</strong><br><small>เสริม Skill Files</small></td>
+      <td rowspan="5" valign="top"><strong>Phase 1</strong><br><small>Skill File Enhancement</small></td>
       <td>1.1</td>
       <td>สร้าง <code>docs/skill-writing-guide.md</code> — กำหนด definition of done ของ skill file</td>
       <td>ทีมมีเกณฑ์กลางในการเขียนและ review skill</td>
@@ -62,7 +62,7 @@
       <td align="center">⬜</td>
     </tr>
     <tr>
-      <td rowspan="6" valign="top"><strong>Phase 2</strong><br><small>Pilot (1 Project)</small></td>
+      <td rowspan="6" valign="top"><strong>Phase 2</strong><br><small>Single-Project Pilot</small></td>
       <td>2.1</td>
       <td>เลือก pilot project + copy template + กรอก <code>CLAUDE.md</code></td>
       <td>Project พร้อมใช้ flow จริง</td>
@@ -99,7 +99,7 @@
       <td align="center">⬜</td>
     </tr>
     <tr>
-      <td rowspan="3" valign="top"><strong>Phase 3</strong><br><small>Rollout ทุก Project</small></td>
+      <td rowspan="3" valign="top"><strong>Phase 3</strong><br><small>Organization-Wide Rollout</small></td>
       <td>3.1</td>
       <td>สร้าง <code>docs/rollout-checklist.md</code></td>
       <td>มี checklist มาตรฐานสำหรับทุก project ที่ adopt</td>
