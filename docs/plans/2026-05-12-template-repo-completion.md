@@ -15,7 +15,7 @@
 <table>
   <thead>
     <tr>
-      <th style="min-width:160px">Phase</th>
+      <th style="min-width:240px">Phase</th>
       <th>No.</th>
       <th>Action</th>
       <th>Expected Outcome</th>
