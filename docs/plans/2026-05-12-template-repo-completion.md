@@ -10,6 +10,29 @@
 
 ---
 
+## Action Plan
+
+| Phase | No. | Action | Expected Outcome | Status |
+|-------|-----|--------|-----------------|--------|
+| **Phase 1** | 1.1 | สร้าง `docs/skill-writing-guide.md` — กำหนด definition of done ของ skill file | ทีมมีเกณฑ์กลางในการเขียนและ review skill | ⬜ pending |
+| **Phase 1** | 1.2 | เสริม `pm-prd/SKILL.md` — เพิ่ม output template สมบูรณ์ + pre-PRD questions | AI สร้าง PRD ที่ถูก format ได้โดยไม่ต้องบอกซ้ำ | ⬜ pending |
+| **Phase 1** | 1.3 | เสริม `eng-coding/SKILL.md` — เพิ่ม self-review checklist | AI ตรวจ correctness + no-regression ก่อนส่ง review | ⬜ pending |
+| **Phase 1** | 1.4 | เสริม `eng-pr-review/SKILL.md` — เพิ่ม expedited review mode สำหรับ hotfix | Review hotfix เร็วขึ้นโดยไม่ข้ามประเด็นสำคัญ | ⬜ pending |
+| **Phase 1** | 1.5 | Dry-run ทุก skill กับ AI จริง และแก้ไขตามผล | ทุก skill ผ่าน AI-agnostic checklist และทำงานได้จริง | ⬜ pending |
+| **Phase 2** | 2.1 | เลือก pilot project + copy template + กรอก `CLAUDE.md` | Project พร้อมใช้ flow จริง | ⬜ pending |
+| **Phase 2** | 2.2 | แทนที่ sample test cases ด้วย test cases จริงของ pilot project | `test-cases/` สะท้อน business logic จริงของ project | ⬜ pending |
+| **Phase 2** | 2.3 | กรอก `eng-deploy/SKILL.md` ของ pilot project (deploy commands + monitoring duration) | Deploy pipeline ทำงานได้จริงตาม project | ⬜ pending |
+| **Phase 2** | 2.4 | รัน `/flow` กับ ticket จริง (Bug Fix หรือ Improvement) + บันทึก observation | ได้ `docs/pilot-notes.md` พร้อม feedback | ⬜ pending |
+| **Phase 2** | 2.5 | Retrospective + อัปเดต template ตาม pilot feedback | Template แก้จุดบกพร่องที่พบจากการใช้จริง | ⬜ pending |
+| **Phase 2** | 2.6 | ตัดสินใจ: template พร้อม rollout? (ผ่านเกณฑ์ใน Task 7) | Go / No-go decision ที่มีเหตุผลชัดเจน | ⬜ pending |
+| **Phase 3** | 3.1 | สร้าง `docs/rollout-checklist.md` | มี checklist มาตรฐานสำหรับทุก project ที่ adopt | ⬜ pending |
+| **Phase 3** | 3.2 | Rollout ไปยัง project แรก (นอกจาก pilot) ตาม checklist | Project ที่ 2 ใช้ `/flow` ได้สำเร็จ | ⬜ pending |
+| **Phase 3** | 3.3 | Rollout ไปยัง projects ที่เหลือทั้งหมด | ทุก project ใน Pluton ใช้ template เดียวกัน | ⬜ pending |
+
+> อัปเดต Status เมื่อเริ่ม/เสร็จแต่ละ action: ⬜ pending → 🔄 in progress → ✅ done
+
+---
+
 ## หลักการออกแบบ (อ่านก่อนแก้ไฟล์ใดๆ)
 
 ### 1. AI-Agnostic Content
