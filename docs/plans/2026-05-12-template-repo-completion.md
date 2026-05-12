@@ -4,8 +4,6 @@
 
 **Goal:** ทำให้ `team-pluton-skills` มี skill files ที่ครบครันและทดสอบแล้ว จนสามารถ copy เข้า project จริงได้ทันที
 
-**Architecture:** แบ่งเป็น 3 phase — (1) เสริม skill files ให้ AI ทำงานได้จริง, (2) pilot บน 1 project, (3) rollout ที่เหลือ
-
 **Tech Stack:** Markdown, AI slash commands (Claude Code / Cursor / Copilot / Gemini), GitHub
 
 ---
@@ -15,7 +13,7 @@
 <table>
   <thead>
     <tr>
-      <th width="250">Phase</th>
+      <th width="230">Phase</th>
       <th>No.</th>
       <th>Action</th>
       <th>Expected Outcome</th>
