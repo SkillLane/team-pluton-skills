@@ -24,6 +24,13 @@
   </thead>
   <tbody>
     <tr>
+      <td valign="top"><strong>Phase 0</strong></td>
+      <td>0.1</td>
+      <td>Present proposal to leads, align on scope, approach, and open questions</td>
+      <td>Leads approve scope และ approach — พร้อมเดินหน้า Phase 1</td>
+      <td align="center">✅</td>
+    </tr>
+    <tr>
       <td rowspan="5" valign="top"><strong>Phase 1</strong></td>
       <td>1.1</td>
       <td>สร้าง <code>docs/skill-writing-guide.md</code> — กำหนด definition of done ของ skill file</td>
