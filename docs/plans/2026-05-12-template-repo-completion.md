@@ -4,9 +4,45 @@
 
 **Goal:** ทำให้ `team-pluton-skills` มี skill files ที่ครบครันและทดสอบแล้ว จนสามารถ copy เข้า project จริงได้ทันที
 
-**Architecture:** แบ่งเป็น 3 phase — (1) เสริม skill files ให้ Claude ทำงานได้จริง, (2) pilot บน 1 project, (3) rollout ที่เหลือ
+**Architecture:** แบ่งเป็น 3 phase — (1) เสริม skill files ให้ AI ทำงานได้จริง, (2) pilot บน 1 project, (3) rollout ที่เหลือ
 
-**Tech Stack:** Markdown, Claude Code slash commands, GitHub
+**Tech Stack:** Markdown, AI slash commands (Claude Code / Cursor / Copilot / Gemini), GitHub
+
+---
+
+## หลักการออกแบบ (อ่านก่อนแก้ไฟล์ใดๆ)
+
+### 1. AI-Agnostic Content
+
+Skill files ต้องเขียนให้ **AI ทุกตัวอ่านและทำตามได้** — ไม่ใช่เฉพาะ Claude Code
+
+**หลีกเลี่ยง:**
+- คำสั่ง tool เฉพาะเจาะจง เช่น "use the Edit tool", "use Bash tool"
+- พฤติกรรมเฉพาะ platform เช่น "กด Ctrl+K ใน Cursor"
+
+**ใช้แทน:**
+- ภาษาที่ AI ทั่วไปเข้าใจ: "แก้ไขไฟล์", "รันคำสั่ง", "สร้างไฟล์"
+- อธิบาย **WHAT** และ **WHY** — AI แต่ละตัวจะเลือก **HOW** เอง
+
+### 2. Test Cases เป็น Sample Pattern
+
+`test-cases/` ใน template repo คือ **ตัวอย่าง pattern** — ไม่อ้างอิง project ใด
+
+- ไม่มี project-specific URL, endpoint, หรือ business logic
+- แต่ละ project **copy ไปแล้วแทนที่ตัวอย่างด้วยของจริงเอง**
+- template repo ไม่เก็บ test cases ของ project ใดทั้งสิ้น
+
+### 3. Folder Structure ปรับตาม AI Platform
+
+```
+.claude/          ← Claude Code (ใช้อยู่ตอนนี้)
+.cursor/rules/    ← Cursor
+AGENTS.md         ← OpenAI Codex / generic
+copilot-instructions.md ← GitHub Copilot
+GEMINI.md         ← Gemini CLI
+```
+
+เนื้อหา skill เหมือนกัน — แค่ "entry point" ต่างกันตาม AI
 
 ---
 
@@ -15,8 +51,8 @@
 | ไฟล์/โฟลเดอร์ | สถานะ | หมายเหตุ |
 |---------------|-------|---------|
 | `.claude/commands/` | ✅ ครบ | flow.md, pm.md, eng.md |
-| `.claude/skills/` | ⚠️ scaffold | เนื้อหาดี แต่ยังไม่ละเอียดพอสำหรับ Claude |
-| `.claude/test-cases/` | ⚠️ template | ต้องกรอก test cases จริงต่อ project |
+| `.claude/skills/` | ⚠️ scaffold | เนื้อหาดี แต่ยังมี Claude-specific language อยู่บ้าง |
+| `.claude/test-cases/` | ✅ sample | ตัวอย่าง pattern — แต่ละ project แทนที่เอง |
 | `CLAUDE.md` | ⚠️ placeholder | ต้องกรอกต่อ project |
 | `docs/plans/` | ✅ ไฟล์นี้ | — |
 
@@ -24,7 +60,7 @@
 
 ## Phase 1 — เสริม Skill Files (ใน template repo)
 
-> **Owner:** ทีม (ช่วยกันเขียน) · **เป้า:** Skill ทุกตัวมี instructions ละเอียดพอให้ Claude เดิน flow ได้โดยไม่เดา
+> **Owner:** ทีม (ช่วยกันเขียน) · **เป้า:** Skill ทุกตัวมี instructions ละเอียดพอให้ AI เดิน flow ได้โดยไม่เดา และเขียนแบบ AI-agnostic
 
 ### Task 1: กำหนด "Definition of Done" สำหรับ Skill File
 
@@ -33,32 +69,44 @@
 
 - [ ] **Step 1: สร้าง guide**
 
-สร้างไฟล์ `.claude/skills/skill-writing-guide.md` ที่ระบุว่า skill file ที่ดีต้องมีอะไร:
+สร้างไฟล์ `docs/skill-writing-guide.md` ที่ระบุว่า skill file ที่ดีต้องมีอะไร:
 
 ```markdown
 # Skill Writing Guide
 
 ## Skill ที่ดีต้องมี
 
-1. **เกณฑ์ผ่าน (Acceptance Criteria)** — Claude รู้ว่างานเสร็จเมื่อไหร่
-2. **ขั้นตอนชัดเจน** — Claude ทำตามได้โดยไม่ต้องเดา
-3. **ตัวอย่าง output** — Claude รู้ว่า output ที่ดีหน้าตาเป็นแบบไหน
-4. **"ถัดไป"** — Claude รู้ว่าหลังเสร็จต้องทำอะไร
+1. **เกณฑ์ผ่าน (Acceptance Criteria)** — AI รู้ว่างานเสร็จเมื่อไหร่
+2. **ขั้นตอนชัดเจน** — AI ทำตามได้โดยไม่ต้องเดา
+3. **ตัวอย่าง output** — AI รู้ว่า output ที่ดีหน้าตาเป็นแบบไหน
+4. **"ถัดไป"** — AI รู้ว่าหลังเสร็จต้องทำอะไร
 
-## ตรวจก่อน merge
+## AI-Agnostic Checklist
+
+- [ ] ไม่มีคำสั่ง tool เฉพาะ platform? (ไม่มี "use Bash tool", "กด Ctrl+K")
+- [ ] ใช้ภาษากลาง: "แก้ไขไฟล์", "รันคำสั่ง", "สร้างไฟล์"?
+- [ ] อธิบาย WHAT + WHY — ไม่ระบุ HOW ที่ขึ้นกับ AI?
+
+## Quality Checklist
 
 - [ ] มี acceptance criteria ชัดเจน?
-- [ ] มี step-by-step ที่ Claude ทำตามได้?
+- [ ] มี step-by-step ที่ AI ทำตามได้?
 - [ ] มี output template หรือตัวอย่าง?
 - [ ] มีลิงก์ "ถัดไป" ที่ถูกต้อง?
-- [ ] ทดสอบกับ Claude แล้ว (dry-run)?
+- [ ] ทดสอบกับ AI จริงแล้ว (dry-run)?
+
+## สิ่งที่ห้ามใส่ใน Skill
+
+- test cases ที่อ้างอิง project จริง (URL, endpoint, business logic)
+- hardcoded project name หรือ repo path
+- ค่า threshold ที่ต้อง project-specific (ใส่ว่า "TODO: กำหนดตาม project" แทน)
 ```
 
 - [ ] **Step 2: Commit**
 
 ```bash
 git add docs/skill-writing-guide.md
-git commit -m "docs: add skill writing guide"
+git commit -m "docs: add AI-agnostic skill writing guide"
 git push
 ```
 
@@ -119,13 +167,13 @@ git push
 5. ใครต้อง approve PRD นี้?
 ```
 
-- [ ] **Step 3: ทดสอบ dry-run กับ Claude**
+- [ ] **Step 3: ทดสอบ dry-run กับ AI**
 
-เปิด Claude Code แล้วพิมพ์:
+เปิด AI assistant แล้วพิมพ์:
 ```
 /pm:prd สร้าง feature: user สามารถ download ใบเสร็จย้อนหลัง 3 เดือน
 ```
-ตรวจว่า Claude ถามคำถามที่ถูก และสร้าง PRD ตาม template ได้
+ตรวจว่า AI ถามคำถามที่ถูก และสร้าง PRD ตาม template ได้ — ไม่ว่าจะใช้ Claude Code หรือ Cursor
 
 - [ ] **Step 4: Commit ถ้าผ่าน**
 
@@ -169,11 +217,12 @@ git push
 - [ ] unit tests ผ่าน
 ```
 
-- [ ] **Step 2: ทดสอบ dry-run กับ ticket จริง**
+- [ ] **Step 2: ทดสอบ dry-run กับ scenario สมมติ**
 
 ```
 /eng:coding แก้ bug: login button ไม่ response เมื่อ password ผิด
 ```
+(ใช้ scenario สมมติ — ไม่ต้องเป็น ticket จริงของ project ใด)
 
 - [ ] **Step 3: Commit ถ้าผ่าน**
 
@@ -245,12 +294,14 @@ cp team-pluton-skills/CLAUDE.md   <project>/CLAUDE.md
 - Conventions (branch, commit, PR pattern)
 - Environment (staging URL, prod URL)
 
-- [ ] **Step 4: กรอก test-cases/ ของ project**
+- [ ] **Step 4: แทนที่ sample test cases ด้วย test cases จริงของ project**
 
-เปิดแต่ละไฟล์และเพิ่ม test cases จริงอย่างน้อย 3 cases ต่อประเภท:
-- `unit.md` — test cases ของ module ที่จะแตะ
-- `integration.md` — API endpoints หลัก
-- `sanity-prod.md` — critical checks หลัง deploy
+`test-cases/` ที่ copy มาเป็น **sample pattern** — ต้องแทนที่ด้วย test cases จริงของ project นี้:
+- `unit.md` — ลบตัวอย่าง เพิ่ม test cases ของ module จริงอย่างน้อย 3 cases
+- `integration.md` — ลบตัวอย่าง เพิ่ม API endpoints จริงของ project
+- `sanity-prod.md` — ลบตัวอย่าง เพิ่ม critical checks ที่ตรงกับ prod จริง
+
+**หมายเหตุ:** แก้เฉพาะใน project repo — ห้ามแก้ที่ `team-pluton-skills` template
 
 - [ ] **Step 5: ปรับ eng-deploy/SKILL.md**
 
@@ -313,8 +364,9 @@ git push
 
 Template พร้อม rollout เมื่อ:
 - [ ] pilot project ทำ ticket จบได้ตาม flow โดยไม่ต้องออกนอก flow
-- [ ] ไม่มี skill file ที่ทำให้ Claude งงหรือออกนอกเส้นทาง
+- [ ] ไม่มี skill file ที่ทำให้ AI งงหรือออกนอกเส้นทาง
 - [ ] deploy pipeline ทำงานถูกต้อง
+- [ ] skill files ไม่มีภาษาที่ผูกกับ AI ตัวใดตัวหนึ่ง (ผ่าน AI-agnostic checklist)
 
 ---
 
@@ -343,10 +395,14 @@ Template พร้อม rollout เมื่อ:
 - [ ] กรอก eng-deploy/SKILL.md: deploy commands จริง ✓
 - [ ] กรอก eng-deploy/monitoring-checklist.md: thresholds จริง ✓
 
+## แทนที่ Sample Test Cases
+- [ ] ลบ sample cases ใน test-cases/ ทั้งหมด ✓
+- [ ] ใส่ test cases จริงของ project อย่างน้อย 3 cases ต่อประเภท ✓
+
 ## Smoke Test
-- [ ] restart Claude Code ✓
+- [ ] restart AI assistant ✓
 - [ ] รัน `/flow แก้บัค <ticket>` กับ ticket ง่ายๆ 1 อัน ✓
-- [ ] Claude เดิน flow ถูกต้อง ไม่ต้องช่วยเยอะ ✓
+- [ ] AI เดิน flow ถูกต้อง ไม่ต้องช่วยเยอะ ✓
 
 ## Update Wiki
 - [ ] เพิ่ม project ใน Setup-Guide.md table ✓
@@ -378,9 +434,9 @@ git push
 ## สรุป Timeline
 
 ```
-Phase 1 (ทีม)      → เสริม skill files ให้ครบครัน      ~1-2 สัปดาห์
-Phase 2 (1 คน)     → pilot บน 1 project จริง            ~1 สัปดาห์
-Phase 3 (แต่ละทีม) → rollout ต่อ project ที่เหลือ       ต่อ project ~0.5 วัน
+Phase 1 (ทีม)      → เสริม skill files ให้ครบครัน + AI-agnostic   ~1-2 สัปดาห์
+Phase 2 (1 คน)     → pilot บน 1 project จริง                       ~1 สัปดาห์
+Phase 3 (แต่ละทีม) → rollout ต่อ project ที่เหลือ                  ต่อ project ~0.5 วัน
 ```
 
 ## Maintenance หลัง Rollout
@@ -388,3 +444,17 @@ Phase 3 (แต่ละทีม) → rollout ต่อ project ที่เห
 - แก้ skill → แก้ที่ `team-pluton-skills` ก่อนเสมอ แล้วค่อย sync ไป projects
 - ห้ามแก้ skills โดยตรงใน project repo (จะ drift จาก template)
 - ถ้า project ต้องการ skill เฉพาะ → เพิ่มเป็น local skill ใน `.claude/skills/local/` แทน
+- test cases ใน project repo เป็นของ project — ไม่ sync กลับมาที่ template
+
+## AI Compatibility
+
+เมื่อทีมเริ่มใช้ AI อื่นนอกจาก Claude Code:
+
+| AI | Entry point | วิธีใช้ skills |
+|----|------------|--------------|
+| Claude Code | `.claude/CLAUDE.md` + `.claude/commands/` | ใช้ได้ทันที |
+| Cursor | `.cursor/rules/` | copy skill content ไปใส่ใน rules |
+| GitHub Copilot | `.github/copilot-instructions.md` | ใส่ flow summary ใน instructions |
+| Gemini CLI | `GEMINI.md` | copy skill content เข้า GEMINI.md |
+
+เนื้อหา skill เหมือนกัน — แค่เปลี่ยน entry point ตาม AI
