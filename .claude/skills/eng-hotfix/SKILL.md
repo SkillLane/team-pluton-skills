@@ -1,0 +1,64 @@
+# eng-hotfix — Hotfix Pipeline
+
+ใช้เมื่อ production พังและต้องแก้ด่วน — ทำเร็ว แต่ไม่ข้ามขั้นตอนที่สำคัญ
+
+## ขั้นตอนแรก: ตัดสินใจ Rollback หรือ Fix
+
+```
+prod พัง
+  │
+  ├─── ผลกระทบรุนแรง / แก้ใช้เวลา > 30 นาที ──→ ROLLBACK ก่อน
+  │                                                ดู rollback-template.md
+  │
+  └─── แก้ได้เร็ว / ผลกระทบจำกัด ──→ FIX เลย (ทำตาม steps ด้านล่าง)
+```
+
+**กฎ:** ถ้าไม่แน่ใจ → rollback ก่อน ดีกว่าปล่อย prod พังนาน
+
+## Hotfix Steps (กรณีแก้เลย)
+
+### 1. Reproduce & Scope
+- ระบุ error message / symptom จาก logs
+- ระบุว่ากระทบ user กลุ่มไหน, มากแค่ไหน
+- ระบุ root cause (ห้ามเดา)
+
+### 2. แก้ Code (Expedited)
+- แก้เฉพาะจุดที่ทำให้พัง ห้ามแก้งานอื่นพ่วง
+- ใช้ `/eng:coding` — แต่ข้ามขั้น "วางแผน 2-3 ทาง" ได้ถ้าชัดเจน
+
+### 3. Unit Test (ย่อ)
+- เพิ่ม / แก้ test ที่ cover กรณีที่พัง
+- รัน unit test suite ผ่านก่อนเสมอ
+
+### 4. PR Review (Expedited)
+- ใช้ `/eng:pr-review` — focus ที่ correctness และ no regression
+- reviewer คนเดียวก็พอในกรณีฉุกเฉิน แต่ห้าม self-merge
+
+### 5. Merge → Deploy Prod (Direct)
+- hotfix สามารถ deploy prod โดยไม่ผ่าน full test suite บน staging ได้
+- **แต่ต้องมี rollback plan พร้อมก่อน**
+- ดู `eng-deploy/rollback-template.md`
+
+### 6. Verify
+- รัน sanity test ทันทีหลัง deploy
+- monitor 15 นาที (หรือตามที่ project กำหนด)
+- ถ้าไม่ผ่าน → rollback ทันที
+
+### 7. Post-Mortem (ทำหลังเสร็จ)
+- บันทึก root cause, timeline, และ preventive measures
+- สร้าง ticket เพื่อเพิ่ม test case ป้องกันไม่ให้เกิดซ้ำ
+
+## เกณฑ์ผ่าน
+
+- [ ] root cause ระบุชัด ไม่ใช่ workaround
+- [ ] unit test cover กรณีที่พัง
+- [ ] ผ่าน PR review
+- [ ] sanity test ผ่านบน prod
+- [ ] monitor ผ่านโดยไม่มี alert ใหม่
+
+## สิ่งที่ห้ามทำแม้จะรีบ
+
+- ❌ merge โดยไม่มี review
+- ❌ deploy โดยไม่มี rollback plan
+- ❌ แก้หลายอย่างพร้อมกันใน hotfix เดียว
+- ❌ ปิด alert แทนที่จะแก้ที่ต้นเหตุ
