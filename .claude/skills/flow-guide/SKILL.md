@@ -1,6 +1,6 @@
 # flow-guide — Meta Skill: ระบบ AI Agent Flow
 
-skill นี้อธิบายภาพรวมของระบบทั้งหมด ให้ Claude อ่านก่อนทุกครั้งที่รับคำสั่ง `/flow`
+skill นี้อธิบายภาพรวมของระบบทั้งหมด ให้ AI อ่านก่อนทุกครั้งที่รับคำสั่ง `/flow`
 
 ## Universal Pattern (ทุก step ใช้ pattern นี้)
 
