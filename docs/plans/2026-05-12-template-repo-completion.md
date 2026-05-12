@@ -92,7 +92,7 @@
     </tr>
     <tr>
       <td>12</td>
-      <td>ตัดสินใจ: template พร้อม rollout? (ผ่านเกณฑ์ใน Task 7)</td>
+      <td>ตัดสินใจ: template พร้อม rollout?</td>
       <td>Go / No-go decision ที่มีเหตุผลชัดเจน</td>
       <td align="center">⬜</td>
     </tr>
