@@ -1,0 +1,47 @@
+# pm-issue — สร้าง Ticket / Issue
+
+ใช้เมื่อต้องแตกงานออกเป็น ticket ที่ engineer รับไปทำได้
+
+## เกณฑ์ผ่าน
+
+- [ ] แต่ละ ticket มี acceptance criteria ชัดเจน
+- [ ] ขนาด ticket เหมาะสม (ทำได้ใน 1-2 วัน)
+- [ ] ระบุ priority และ dependencies
+- [ ] ผู้ใช้ approve แล้ว
+
+## ขั้นตอน
+
+### 1. รับ scope
+
+รับจาก phase plan หรือ improvement request
+
+### 2. ร่าง Ticket
+
+```markdown
+## [TICKET-XXX] <ชื่องาน>
+
+**Type:** Feature | Bug | Improvement | Chore
+**Priority:** P0 | P1 | P2
+**Estimate:** <story points หรือ วัน>
+
+### Context
+<ทำไมถึงต้องทำ ticket นี้>
+
+### Acceptance Criteria
+- [ ] <criterion 1>
+- [ ] <criterion 2>
+
+### Technical Notes
+<hints สำหรับ engineer>
+
+### Dependencies
+- <ticket อื่นที่ต้องเสร็จก่อน>
+```
+
+### 3. คอนเฟิร์มกับผู้ใช้
+
+present tickets ให้ review scope และ priority ก่อน approve
+
+## ถัดไป
+
+หลัง approve → ส่งต่อให้ `/eng:coding` หรือ `/eng:system-design` (กรณี feature ใหญ่)
