@@ -21,10 +21,14 @@
 
 | ประเภท | เมื่อใช้ | เริ่มที่ |
 |--------|---------|---------|
-| Feature | งานใหม่จาก roadmap | /pm:prd |
-| Improvement | ปรับปรุงของเดิม | /pm:issue |
-| Bug Fix | แก้บัคในแผน | /eng:coding |
-| Hotfix | prod พัง ต้องแก้ด่วน | ตัดสินใจ rollback หรือแก้เลย |
+| Feature | งานใหม่จาก roadmap | `/pm-prd` |
+| Improvement | ปรับปรุงของเดิม | `/pm-issue` |
+| Bug Fix | แก้บัคในแผน | `/eng-code` |
+| Hotfix | prod พัง ต้องแก้ด่วน | `/eng-hotfix` |
+
+## Fallback
+
+ถ้า classify ประเภทงานไม่ได้จาก input ที่ผู้ใช้ให้มา → ถามผู้ใช้ให้ชี้ชัดก่อน route ห้ามเดาเอง
 
 ## Universal Pattern (ทุก step)
 
@@ -33,6 +37,21 @@
 3. วางแผน — เสนอ 2-3 ทาง พร้อม trade-off
 4. คอนเฟิร์มแผน — รอ approval ก่อนลงมือ
 5. ลงมือทำ — วน loop จนผ่านเกณฑ์
+
+## Available Commands
+
+| Command | หน้าที่ |
+|---------|---------|
+| `/pm-prd` | สร้าง PRD สำหรับ feature ใหม่ |
+| `/pm-plan` | วางแผน phase/milestone |
+| `/pm-issue` | สร้าง ticket/issue |
+| `/eng-design` | ออกแบบ system architecture |
+| `/eng-code` | เขียน/แก้โค้ด |
+| `/eng-test` | จัดการ test cases + รัน test |
+| `/eng-review` | Review PR ก่อน merge |
+| `/eng-deploy` | Deploy pipeline (staging → prod) |
+| `/eng-hotfix` | Hotfix pipeline |
+| `/eng-security` | Security review checklist |
 
 ## Full Flow Reference
 
