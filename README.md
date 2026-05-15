@@ -13,14 +13,25 @@ Template repo สำหรับ Pluton team — ประกอบด้วย 
 
 ```
 team-pluton-skills/
-├── CLAUDE.md                          ← context placeholder (Claude Code entry point)
+├── CLAUDE.md                          ← context placeholder (กรอกตาม project)
+├── CONTRIBUTING.md                    ← วิธี contribute + ownership table
 ├── docs/
+│   ├── AI Agent Flow.md               ← flow document หลัก
+│   ├── skill-writing-guide.md         ← คู่มือเขียน SKILL.md
 │   └── plans/                         ← implementation plans
-└── .claude/                           ← Claude Code entry point (ดู AI Compatibility ด้านล่าง)
-    ├── commands/
-    │   ├── flow.md                    ← /flow  master entry
-    │   ├── pm.md                      ← /pm    PM orchestrator
-    │   └── eng.md                     ← /eng   Engineering orchestrator
+└── .claude/
+    ├── commands/                      ← 1 command = 1 slash command
+    │   ├── flow.md                    → /flow          (master entry)
+    │   ├── pm-prd.md                  → /pm-prd        (สร้าง PRD)
+    │   ├── pm-plan.md                 → /pm-plan        (วางแผน phase)
+    │   ├── pm-issue.md                → /pm-issue       (สร้าง ticket)
+    │   ├── eng-design.md              → /eng-design     (system design)
+    │   ├── eng-code.md                → /eng-code       (coding)
+    │   ├── eng-test.md                → /eng-test       (test management)
+    │   ├── eng-review.md              → /eng-review     (PR review)
+    │   ├── eng-deploy.md              → /eng-deploy     (deploy pipeline)
+    │   ├── eng-hotfix.md              → /eng-hotfix     (hotfix pipeline)
+    │   └── eng-security.md            → /eng-security   (security review)
     ├── skills/
     │   ├── flow-guide/SKILL.md        ← meta skill อธิบาย flow ทั้งหมด
     │   ├── pm-prd/SKILL.md
@@ -28,6 +39,7 @@ team-pluton-skills/
     │   ├── pm-issue/SKILL.md
     │   ├── eng-system-design/SKILL.md
     │   ├── eng-coding/SKILL.md
+    │   ├── eng-test/SKILL.md          ← NEW: test case management
     │   ├── eng-pr-review/SKILL.md
     │   ├── eng-security/SKILL.md
     │   ├── eng-hotfix/SKILL.md
@@ -43,6 +55,22 @@ team-pluton-skills/
         ├── e2e.md
         └── sanity-prod.md
 ```
+
+## Slash Commands
+
+| Command | หน้าที่ | Owner |
+|---------|---------|-------|
+| `/flow` | Master entry — route ตามประเภทงาน | Team |
+| `/pm-prd` | สร้าง PRD สำหรับ feature ใหม่ | Product |
+| `/pm-plan` | วางแผน phase/milestone | Product |
+| `/pm-issue` | สร้าง ticket/issue | Product |
+| `/eng-design` | ออกแบบ system architecture | Engineer |
+| `/eng-code` | เขียน/แก้โค้ด | Engineer |
+| `/eng-test` | จัดการ test cases + รัน test | Engineer / QA |
+| `/eng-review` | Review PR ก่อน merge | Engineer |
+| `/eng-deploy` | Deploy pipeline (staging → prod) | Engineer |
+| `/eng-hotfix` | Hotfix pipeline | Engineer |
+| `/eng-security` | Security review checklist | Engineer |
 
 ## วิธีใช้กับ Project ใหม่ (ครั้งแรก)
 
@@ -78,12 +106,33 @@ cp -r team-pluton-skills/.claude/commands/ <your-project>/.claude/commands/
 
 ## การใช้งาน
 
+ผ่าน `/flow` (แนะนำ):
 ```
 /flow แก้บัค ABC-123
 /flow สร้าง feature ใหม่: user profile
 /flow hotfix: prod พัง order ไม่บันทึก
 /flow ปรับปรุง: optimize dashboard query
 ```
+
+เรียก skill ตรง:
+```
+/eng-code แก้ bug ตาม ticket ABC-123
+/eng-review PR #42
+/eng-deploy
+/pm-prd feature: user download ใบเสร็จย้อนหลัง
+```
+
+## ร่วมพัฒนา
+
+อ่าน [CONTRIBUTING.md](CONTRIBUTING.md) สำหรับ:
+- Ownership table (ใครเขียน skill ไหน)
+- วิธี branch + PR
+- Checklist ก่อน merge
+
+อ่าน [docs/skill-writing-guide.md](docs/skill-writing-guide.md) สำหรับ:
+- Skill ที่ดีต้องมีอะไร
+- AI-agnostic checklist
+- ตัวอย่าง good/bad
 
 ## AI Compatibility
 
