@@ -33,7 +33,7 @@
       <td>2</td>
       <td>สร้าง <code>docs/skill-writing-guide.md</code> — กำหนด definition of done ของ skill file</td>
       <td>ทีมมีเกณฑ์กลางในการเขียนและ review skill</td>
-      <td align="center">⬜</td>
+      <td align="center">✅</td>
     </tr>
     <tr>
       <td>3</td>
@@ -162,10 +162,13 @@ GEMINI.md         ← Gemini CLI
 
 | ไฟล์/โฟลเดอร์ | สถานะ | หมายเหตุ |
 |---------------|-------|---------|
-| `.claude/commands/` | ✅ ครบ | flow.md, pm.md, eng.md |
-| `.claude/skills/` | ⚠️ scaffold | เนื้อหาดี แต่ยังมี Claude-specific language อยู่บ้าง |
+| `.claude/commands/` | ✅ ครบ | 11 commands แยกต่อ skill (1:1) |
+| `.claude/skills/` | ⚠️ scaffold | เนื้อหาดี แต่ยังต้องเสริมตาม Phase 1 |
+| `.claude/skills/eng-test/` | ✅ ใหม่ | test case management + execution |
 | `.claude/test-cases/` | ✅ sample | ตัวอย่าง pattern — แต่ละ project แทนที่เอง |
 | `CLAUDE.md` | ⚠️ placeholder | ต้องกรอกต่อ project |
+| `CONTRIBUTING.md` | ✅ ใหม่ | ownership table + contributing guide |
+| `docs/skill-writing-guide.md` | ✅ ใหม่ | definition of done สำหรับ skill file |
 | `docs/plans/` | ✅ ไฟล์นี้ | — |
 
 ---
@@ -283,7 +286,7 @@ git push
 
 เปิด AI assistant แล้วพิมพ์:
 ```
-/pm:prd สร้าง feature: user สามารถ download ใบเสร็จย้อนหลัง 3 เดือน
+/pm-prd สร้าง feature: user สามารถ download ใบเสร็จย้อนหลัง 3 เดือน
 ```
 ตรวจว่า AI ถามคำถามที่ถูก และสร้าง PRD ตาม template ได้ — ไม่ว่าจะใช้ Claude Code หรือ Cursor
 
@@ -332,7 +335,7 @@ git push
 - [ ] **Step 2: ทดสอบ dry-run กับ scenario สมมติ**
 
 ```
-/eng:coding แก้ bug: login button ไม่ response เมื่อ password ผิด
+/eng-code แก้ bug: login button ไม่ response เมื่อ password ผิด
 ```
 (ใช้ scenario สมมติ — ไม่ต้องเป็น ticket จริงของ project ใด)
 
