@@ -6,7 +6,7 @@
 > **Doc Version:** v7 · **Synced:** 2026-05-15 09:34 UTC · [Confluence page](https://skilllane.atlassian.net/wiki/spaces/PLUT/pages/3551952904)
 
 > [!WARNING]
-> **Draft** — เนื้อหายังอยู่ระหว่างการออกแบบและรับ feedback ยังไม่ใช่มาตรฐานของทีม
+> **Draft** — เนื้อหายังอยู่ระหว่างการออกแบบและรับ feedback ยังไม่ใช่มาตรฐานของทีม.
 
 Flow นี้คือแนวทางกลางเบื้องต้นของทีม สำหรับใช้เป็น base ในการพัฒนาซอฟต์แวร์ตั้งแต่ต้นน้ำถึงปลายน้ำ ครอบคลุมทุก role ตั้งแต่ Product, Engineer, ไปจนถึง QA
 
