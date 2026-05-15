@@ -1,22 +1,34 @@
-# [DRAFT] Team AI Agent Flow & Project Repository Structure — Base Standard
+# Team AI Agent Flow & Project Repository Structure
 
-> ⚠️ **หน้านี้ยังอยู่ในสถานะ Draft** — เนื้อหายังอยู่ระหว่างการออกแบบและรับ feedback ยังไม่ใช่มาตรฐานของทีม
+> [!WARNING]
+> **Draft** — เนื้อหายังอยู่ระหว่างการออกแบบและรับ feedback ยังไม่ใช่มาตรฐานของทีม
 
 Flow นี้คือแนวทางกลางเบื้องต้นของทีม สำหรับใช้เป็น base ในการพัฒนาซอฟต์แวร์ตั้งแต่ต้นน้ำถึงปลายน้ำ ครอบคลุมทุก role ตั้งแต่ PM, Engineer, ไปจนถึง QA
 
-ในทางปฏิบัติ flow นี้จะถูกนำไปฝังไว้ใน `.claude/skills/` ของแต่ละ project repo และปรับแต่งให้เหมาะสมกับ tech stack, test strategy, และ deploy process ของ project นั้นๆ โดยเฉพาะ ทีมสามารถเพิ่ม step, ปรับเกณฑ์ผ่าน/ไม่ผ่าน, หรือปรับ test type ได้ตามความเหมาะสม โดยยังคง pattern และ loop structure ของ base flow นี้ไว้
+ในทางปฏิบัติ flow นี้จะถูกนำไปฝังไว้ใน `.claude/skills/` ของแต่ละ project repo และปรับแต่งให้เหมาะสมกับ tech stack, test strategy, และ deploy process ของ project นั้นๆ ทีมสามารถเพิ่ม step, ปรับเกณฑ์ผ่าน/ไม่ผ่าน, หรือปรับ test type ได้ตามความเหมาะสม โดยยังคง pattern และ loop structure ของ base flow นี้ไว้
+
+---
+
+## สารบัญ
+
+- [Team AI Agent Flow](#team-ai-agent-flow)
+  - [Universal Pattern](#universal-pattern-ทุก-step)
+  - [ประเภทงาน](#ประเภทงาน)
+  - [Coding → Unit Test → Review → Merge](#coding--unit-test--review--merge)
+  - [Deploy Pipeline](#deploy-pipeline)
+  - [ตัวอย่างการใช้งาน](#ตัวอย่างการใช้งาน)
+- [Project Repository Structure](#project-repository-structure)
+- [วิธีใช้งานใน Project ของคุณ](#วิธีใช้งานใน-project-ของคุณ)
 
 ---
 
 ## Team AI Agent Flow
 
+> ทางเข้าเดียว คือ `/flow` → ถามประเภทงาน → route ไปจุดที่ถูกต้อง
+
+### Universal Pattern (ทุก step)
+
 ```
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  ทางเข้าเดียว คือ /flow  →  ถามประเภทงาน → route ไปจุดที่ถูกต้อง
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-universal pattern (ทุก step)
-
 ทำความเข้าใจคำสั่งจากผู้ใช้
   │ อ่าน input ที่ได้รับ
   │ ระบุว่าต้องการอะไร / ขอบเขตคืออะไร
@@ -46,11 +58,20 @@ universal pattern (ทุก step)
 ผ่านเกณฑ์? ──ไม่ผ่าน──→ วนกลับ step ที่เกี่ยวข้อง
   │ ผ่าน
   ▼ ไปขั้นถัดไป
+```
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  ทางเข้าตามประเภทงาน
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+---
 
+### ประเภทงาน
+
+| ประเภท | คำอธิบาย | เริ่มที่ |
+|--------|----------|---------|
+| **Feature** | แผนใหม่ | `/pm:prd` |
+| **Improvement** | ปรับปรุงของเดิม | `/pm:issue` |
+| **Bug Fix** | บัคในแผน | `/eng:coding` |
+| **Hotfix** | prod พัง | ตัดสินใจ rollback หรือแก้เลย |
+
+```
   Feature       Improvement    Bug Fix       Hotfix
   (แผนใหม่)     (ปรับปรุง)     (บัคในแผน)    (prod พัง)
      │               │              │              │
@@ -95,12 +116,17 @@ universal pattern (ทุก step)
      │                                         │ ไม่มี alert
      │                                         ▼
      │                                       ✅ done
+     │
+     ▼ (ต่อด้วย Coding flow ด้านล่าง)
+```
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  Coding → Unit Test → Review → Merge
-  (Feature / Improvement / Bug Fix)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+---
 
+### Coding → Unit Test → Review → Merge
+
+> ใช้กับ Feature / Improvement / Bug Fix
+
+```
       ▼
 [ /eng:coding ]
       │ ไม่ผ่าน↩
@@ -120,12 +146,15 @@ universal pattern (ทุก step)
       │ ผ่าน
       ▼
   merge to main
+```
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  Deploy Pipeline  [ /eng:deploy ]
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+---
 
-      │
+### Deploy Pipeline
+
+> `/eng:deploy` — staging → tests → prod
+
+```
       ▼
 [deploy staging]
       │ fail ──→ แก้ infra/config ↩
@@ -149,58 +178,29 @@ universal pattern (ทุก step)
       │         merge ───────────────────────────→ ┘
       │ ผ่าน
       ▼
-จัดการ security test cases
-(สร้าง / แก้ไข / ลบ)
-      │ ไม่ผ่าน review ↩
-      │ ผ่าน
+จัดการ security test cases (สร้าง / แก้ไข / ลบ)
+      │ ไม่ผ่าน review ↩  │ ผ่าน
       ▼
 [security test]
-      │ ไม่ผ่าน
-      │   └──→ แก้ code หรือ test script           │
-      │              │                             │
-      │         unit test ไม่ผ่าน↩                │
-      │              │ ผ่าน                        │
-      │         pr-review ไม่ผ่าน↩                │
-      │              │ ผ่าน                        │
-      │         merge ───────────────────────────→ ┘
+      │ ไม่ผ่าน → แก้ → unit test → pr-review → merge ─→ ┘
       │ ผ่าน
       ▼
-จัดการ perf test cases
-(สร้าง / แก้ไข / ลบ)
-      │ ไม่ผ่าน review ↩
-      │ ผ่าน
+จัดการ perf test cases (สร้าง / แก้ไข / ลบ)
+      │ ไม่ผ่าน review ↩  │ ผ่าน
       ▼
 [perf test]
-      │ ไม่ผ่าน
-      │   └──→ แก้ code หรือ test script           │
-      │              │                             │
-      │         unit test ไม่ผ่าน↩                │
-      │              │ ผ่าน                        │
-      │         pr-review ไม่ผ่าน↩                │
-      │              │ ผ่าน                        │
-      │         merge ───────────────────────────→ ┘
+      │ ไม่ผ่าน → แก้ → unit test → pr-review → merge ─→ ┘
       │ ผ่าน
       ▼
-จัดการ e2e test cases
-(สร้าง / แก้ไข / ลบ)
-      │ ไม่ผ่าน review ↩
-      │ ผ่าน
+จัดการ e2e test cases (สร้าง / แก้ไข / ลบ)
+      │ ไม่ผ่าน review ↩  │ ผ่าน
       ▼
 [e2e test]
-      │ ไม่ผ่าน
-      │   └──→ แก้ code หรือ test script           │
-      │              │                             │
-      │         unit test ไม่ผ่าน↩                │
-      │              │ ผ่าน                        │
-      │         pr-review ไม่ผ่าน↩                │
-      │              │ ผ่าน                        │
-      │         merge ───────────────────────────→ ┘
+      │ ไม่ผ่าน → แก้ → unit test → pr-review → merge ─→ ┘
       │ ผ่าน
       ▼
 เด้งถามผู้ใช้: "deploy prod?"
-      │
       ├─── ไม่ ──→ จบ
-      │
       │ ใช่
       ▼
 [ยืนยัน rollback plan พร้อม]
@@ -211,10 +211,8 @@ universal pattern (ทุก step)
       │ fail ──→ rollback ทันที → แก้ → วนใหม่
       │ สำเร็จ
       ▼
-จัดการ sanity test cases
-(สร้าง / แก้ไข / ลบ)
-      │ ไม่ผ่าน review ↩
-      │ ผ่าน
+จัดการ sanity test cases (สร้าง / แก้ไข / ลบ)
+      │ ไม่ผ่าน review ↩  │ ผ่าน
       ▼
 [sanity test]
       │ ไม่ผ่าน ──→ [Hotfix path]
@@ -227,26 +225,17 @@ universal pattern (ทุก step)
     ✅ done
 ```
 
+---
+
 ### ตัวอย่างการใช้งาน
 
-```
-ผู้ใช้พิมพ์: /flow แก้บัค ABC-123
+**Input:** `/flow แก้บัค ABC-123`
 
-        ▼
-  ทำความเข้าใจคำสั่ง
-  - ประเภทงาน: Bug Fix
-  - target: ticket ABC-123
-  - อ่าน context จาก ticket + codebase
-
-        ▼
-  ถ้ายังไม่ครบ → ถาม
-  เช่น "ABC-123 คือ bug อะไร reproduce ยังไง?"
-  ถ้าครบแล้ว → ข้ามได้เลย
-
-        ▼
-  route เข้า Bug Fix path โดยอัตโนมัติ
-  แล้วเดิน flow ตั้งแต่ /eng:coding ไปจนถึง ✅ done
-```
+| ขั้นตอน | สิ่งที่ Claude ทำ |
+|--------|-----------------|
+| 1. ทำความเข้าใจ | ระบุประเภทงาน = Bug Fix, target = ABC-123, อ่าน ticket + codebase |
+| 2. ถามถ้าไม่ครบ | "ABC-123 คือ bug อะไร reproduce ยังไง?" |
+| 3. Route อัตโนมัติ | เข้า Bug Fix path → เดิน flow ตั้งแต่ `/eng:coding` ถึง ✅ done |
 
 ---
 
@@ -269,23 +258,13 @@ my-project/                          ← project repo
     │   └── eng.md                   → /eng   (Eng orchestrator)
     │
     ├── skills/
-    │   │
-    │   ├── flow-guide/              → meta skill (อธิบายระบบทั้งหมด)
-    │   │   └── SKILL.md
-    │   │
-    │   ├── pm-prd/
-    │   │   └── SKILL.md
-    │   ├── pm-plan-phase/
-    │   │   └── SKILL.md
-    │   ├── pm-issue/
-    │   │   └── SKILL.md
-    │   │
-    │   ├── eng-system-design/
-    │   │   └── SKILL.md
-    │   ├── eng-coding/
-    │   │   └── SKILL.md
-    │   ├── eng-pr-review/
-    │   │   └── SKILL.md
+    │   ├── flow-guide/SKILL.md      → meta skill (อธิบายระบบทั้งหมด)
+    │   ├── pm-prd/SKILL.md
+    │   ├── pm-plan-phase/SKILL.md
+    │   ├── pm-issue/SKILL.md
+    │   ├── eng-system-design/SKILL.md
+    │   ├── eng-coding/SKILL.md
+    │   ├── eng-pr-review/SKILL.md
     │   └── eng-deploy/
     │       ├── SKILL.md
     │       └── rollback-template.md
@@ -301,15 +280,15 @@ my-project/                          ← project repo
 
 ---
 
-## How to Use Team AI Skills in Your Project
+## วิธีใช้งานใน Project ของคุณ
 
 ### Step 1 — สร้าง Template Repo
 
-สร้าง GitHub repo ใหม่ชื่อ `team-pluton-skills` (ไม่มี code ของระบบงานใดๆ)
+สร้าง GitHub repo ใหม่ชื่อ `team-pluton-skills` (ไม่มี code ของระบบงานใดๆ) แล้วเขียน SKILL.md แต่ละตัวตาม flow ที่ออกแบบไว้
 
 ```
 team-pluton-skills/
-├── CLAUDE.md                ← placeholder รอให้แต่ละ project กรอก
+├── CLAUDE.md
 └── .claude/
     ├── commands/
     │   ├── flow.md
@@ -332,8 +311,6 @@ team-pluton-skills/
         ├── e2e.md
         └── sanity-prod.md
 ```
-
-เขียน SKILL.md แต่ละตัวตาม flow ที่ออกแบบไว้
 
 ### Step 2 — นำเข้า Project จริง (ครั้งแรก)
 
