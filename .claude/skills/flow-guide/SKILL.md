@@ -2,6 +2,22 @@
 
 skill นี้อธิบายภาพรวมของระบบทั้งหมด ให้ AI อ่านก่อนทุกครั้งที่รับคำสั่ง `/flow`
 
+## Available Commands
+
+| Command | หน้าที่ |
+|---------|---------|
+| `/flow` | Master entry — route ตามประเภทงาน |
+| `/pm-prd` | สร้าง PRD สำหรับ feature ใหม่ |
+| `/pm-plan` | วางแผน phase/milestone |
+| `/pm-issue` | สร้าง ticket/issue |
+| `/eng-design` | ออกแบบ system architecture |
+| `/eng-code` | เขียน/แก้โค้ด |
+| `/eng-test` | จัดการ test cases + รัน test |
+| `/eng-review` | Review PR ก่อน merge |
+| `/eng-deploy` | Deploy pipeline (staging → prod) |
+| `/eng-hotfix` | Hotfix pipeline |
+| `/eng-security` | Security review checklist |
+
 ## Universal Pattern (ทุก step ใช้ pattern นี้)
 
 ```
@@ -36,30 +52,36 @@ skill นี้อธิบายภาพรวมของระบบทั�
 ## Route ตามประเภทงาน
 
 ```
-Feature       → /pm:prd → /pm:plan-phase → /pm:issue → /eng:system-design → coding loop
-Improvement   → /pm:issue → coding loop
-Bug Fix       → /eng:coding → unit test → /eng:pr-review → merge
-Hotfix        → ตัดสินใจ rollback หรือแก้เลย → expedited coding → /eng:pr-review → deploy prod
+Feature       → /pm-prd → /pm-plan → /pm-issue → /eng-design (optional) → coding loop
+Improvement   → /pm-issue → coding loop
+Bug Fix       → coding loop
+Hotfix        → /eng-hotfix (rollback or fix → expedited coding loop → deploy prod)
 ```
+
+**Fallback:** ถ้า classify ไม่ได้ → ถามผู้ใช้ให้ชี้ชัดก่อน route
+
+**เกณฑ์ข้าม `/eng-design`:** scope < 3 files, ไม่มี new API, ไม่มี schema change
 
 ## Coding Loop (Feature / Improvement / Bug Fix)
 
 ```
-/eng:coding
-  └→ จัดการ unit test cases
-      └→ unit test
-          ├ ไม่ผ่าน → /eng:coding ↩
-          └ ผ่าน → /eng:pr-review
-              ├ ไม่ผ่าน → /eng:coding ↩
-              └ ผ่าน → merge to main → /eng:deploy
+/eng-code
+  └→ /eng-test (unit)
+      ├ ไม่ผ่าน → /eng-code ↩
+      └ ผ่าน → /eng-review
+          ├ ไม่ผ่าน → /eng-code ↩
+          └ ผ่าน → merge to main → /eng-deploy
 ```
 
 ## Deploy Pipeline
 
 ```
 deploy staging
-  └→ integration test → security test → perf test → e2e test
-      └→ เด้งถาม "deploy prod?"
-          └→ ยืนยัน rollback plan → deploy prod
-              └→ sanity test → post-deploy monitoring → ✅ done
+  └→ /eng-test (integration)
+      └→ /eng-security
+          └→ /eng-test (perf)
+              └→ /eng-test (e2e)
+                  └→ ถาม "deploy prod?"
+                      └→ ยืนยัน rollback plan → deploy prod
+                          └→ /eng-test (sanity) → monitoring → ✅ done
 ```

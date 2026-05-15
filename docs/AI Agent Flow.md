@@ -1,25 +1,26 @@
 # Team AI Agent Flow & Project Repository Structure
 
-<!-- doc-version: 4 -->
+<!-- doc-version: 5 -->
 
 > [!NOTE]
-> **Doc Version:** v4 · **Synced:** 2026-05-15 08:41 UTC · **Confluence:** [page](https://skilllane.atlassian.net/wiki/spaces/PLUT/pages/3551952904)
+> **Doc Version:** v5 · **Synced:** 2026-05-15 · **Confluence:** [page](https://skilllane.atlassian.net/wiki/spaces/PLUT/pages/3551952904)
 
 > [!WARNING]
 > **Draft** — เนื้อหายังอยู่ระหว่างการออกแบบและรับ feedback ยังไม่ใช่มาตรฐานของทีม
 
 Flow นี้คือแนวทางกลางเบื้องต้นของทีม สำหรับใช้เป็น base ในการพัฒนาซอฟต์แวร์ตั้งแต่ต้นน้ำถึงปลายน้ำ ครอบคลุมทุก role ตั้งแต่ Product, Engineer, ไปจนถึง QA
 
-ในทางปฏิบัติ flow นี้จะถูกนำไปฝังไว้ใน `.claude/skills/` ของแต่ละ project repo และปรับแต่งให้เหมาะสมกับ tech stack, test strategy, และ deploy process ของ project นั้นๆ ทีมสามารถเพิ่ม step, ปรับเกณฑ์ผ่าน/ไม่ผ่าน, หรือปรับ test type ได้ตามความเหมาะสม โดยยังคง pattern และ loop structure ของ base flow นี้ไว้
+ในทางปฏิบัติ flow นี้จะถูกนำไปฝังไว้ใน `.claude/` ของแต่ละ project repo และปรับแต่งให้เหมาะสมกับ tech stack, test strategy, และ deploy process ของ project นั้นๆ ทีมสามารถเพิ่ม step, ปรับเกณฑ์ผ่าน/ไม่ผ่าน, หรือปรับ test type ได้ตามความเหมาะสม โดยยังคง pattern และ loop structure ของ base flow นี้ไว้
 
 ---
 
 ## สารบัญ
 
 - [Team AI Agent Flow](#team-ai-agent-flow)
+  - [Slash Commands](#slash-commands)
   - [Universal Pattern](#universal-pattern-ทุก-step)
   - [ประเภทงาน](#ประเภทงาน)
-  - [Coding → Unit Test → Review → Merge](#coding--unit-test--review--merge)
+  - [Coding Loop](#coding-loop)
   - [Deploy Pipeline](#deploy-pipeline)
   - [ตัวอย่างการใช้งาน](#ตัวอย่างการใช้งาน)
 - [Project Repository Structure](#project-repository-structure)
@@ -30,6 +31,25 @@ Flow นี้คือแนวทางกลางเบื้องต้น
 ## Team AI Agent Flow
 
 > ทางเข้าเดียว คือ `/flow` → ถามประเภทงาน → route ไปจุดที่ถูกต้อง
+> แต่ละขั้นตอนมี slash command เป็นของตัวเอง สามารถเรียกตรงได้โดยไม่ต้องผ่าน `/flow`
+
+### Slash Commands
+
+ทุก skill มี slash command แยก 1 command = 1 skill — เรียกตรงได้ทันที
+
+| Command | Skill | หน้าที่ | เมื่อไหร่ใช้ |
+|---------|-------|---------|-------------|
+| `/flow` | `flow-guide` | Master entry — route ตามประเภทงาน | เริ่มงานใหม่ทุกครั้ง |
+| `/pm-prd` | `pm-prd` | สร้าง PRD สำหรับ feature ใหม่ | Feature path |
+| `/pm-plan` | `pm-plan-phase` | วางแผน phase/milestone | หลัง PRD approved |
+| `/pm-issue` | `pm-issue` | สร้าง ticket/issue | หลัง plan approved หรือ Improvement |
+| `/eng-design` | `eng-system-design` | ออกแบบ system architecture | Feature ใหญ่ (new API, schema change, >3 files) |
+| `/eng-code` | `eng-coding` | เขียน/แก้โค้ด | ทุกประเภทงาน |
+| `/eng-test` | `eng-test` | จัดการ test cases + รัน test | หลัง coding, ก่อน review |
+| `/eng-review` | `eng-pr-review` | Review PR ก่อน merge | หลัง test ผ่าน |
+| `/eng-deploy` | `eng-deploy` | Deploy pipeline (staging → prod) | หลัง merge to main |
+| `/eng-hotfix` | `eng-hotfix` | Hotfix pipeline — แก้ prod ด่วน | prod พัง |
+| `/eng-security` | `eng-security` | Security review checklist | ระหว่าง review / ก่อน deploy |
 
 ### Universal Pattern (ทุก step)
 
@@ -71,83 +91,78 @@ Flow นี้คือแนวทางกลางเบื้องต้น
 
 | ประเภท | คำอธิบาย | เริ่มที่ |
 |--------|----------|---------|
-| **Feature** | แผนใหม่ | `/pm:prd` |
-| **Improvement** | ปรับปรุงของเดิม | `/pm:issue` |
-| **Bug Fix** | บัคในแผน | `/eng:coding` |
-| **Hotfix** | prod พัง | ตัดสินใจ rollback หรือแก้เลย |
+| **Feature** | งานใหม่จาก roadmap | `/pm-prd` |
+| **Improvement** | ปรับปรุงของเดิม | `/pm-issue` |
+| **Bug Fix** | บัคในแผน | `/eng-code` |
+| **Hotfix** | prod พัง | `/eng-hotfix` |
 
 ```
   Feature       Improvement    Bug Fix       Hotfix
-  (แผนใหม่)     (ปรับปรุง)     (บัคในแผน)    (prod พัง)
+  (งานใหม่)     (ปรับปรุง)     (บัคในแผน)    (prod พัง)
      │               │              │              │
      ▼               ▼              ▼              ▼
- [ /pm:prd ]   [ /pm:issue ]  [ /eng:coding ]  ตัดสินใจ:
-  ไม่ผ่าน↩      ไม่ผ่าน↩       ไม่ผ่าน↩      rollback ก่อน
-  ผ่าน           ผ่าน            ผ่าน          หรือแก้เลย?
+ [ /pm-prd ]   [ /pm-issue ]  [ /eng-code ]  [ /eng-hotfix ]
+  ไม่ผ่าน↩      ไม่ผ่าน↩       ไม่ผ่าน↩      ตัดสินใจ:
+  ผ่าน           ผ่าน            ผ่าน          rollback หรือแก้?
      │               │              │              │
      ▼               │              │         ┌────┴────┐
- [/pm:plan-phase]    │              │      rollback   แก้เลย
+ [ /pm-plan ]        │              │      rollback   แก้เลย
   ไม่ผ่าน↩          │              │      ทันที         │
   ผ่าน              │              │         │          ▼
-     │               │              │      prod     [/eng:coding]
+     │               │              │      prod     [ /eng-code ]
      ▼               │              │      stable   (expedited)
- [ /pm:issue ]       │              │         │      ไม่ผ่าน↩
+ [ /pm-issue ]       │              │         │      ไม่ผ่าน↩
   ไม่ผ่าน↩          │              │         │       ผ่าน
   ผ่าน              │              │         ▼          ▼
-     │               │              │      แก้ใน   จัดการ unit
-     ├─ feature ใหญ่ ─┤              │      staging  test cases
+     │               │              │      แก้ใน   [ /eng-test ]
+     ├─ feature ใหญ่ ─┤              │      staging  (unit only)
      │               │              │         │      ไม่ผ่าน↩
      ▼               │              │         │       ผ่าน
-[/eng:system-design] │              │         │   [unit test]
-  ไม่ผ่าน↩          │              │         │    ไม่ผ่าน↩
-  ผ่าน              │              │         │       ผ่าน
-     │               │              │         │   [/eng:pr-review]
-     ▼ ◄─────────────┘              │         │   (expedited)
-     │                              │         │    ไม่ผ่าน↩
-     ▼ ◄────────────────────────────┘         │       ผ่าน
-     │                                        │   merge to main
-     │                                        │       │
-     │                                        └──→ [deploy prod]
+[ /eng-design ]      │              │         │   [ /eng-review ]
+  ไม่ผ่าน↩          │              │         │   (expedited)
+  ผ่าน              │              │         │    ไม่ผ่าน↩
+     │               │              │         │       ผ่าน
+     ▼ ◄─────────────┘              │         │   merge to main
+     │                              │         │       │
+     ▼ ◄────────────────────────────┘         └──→ [deploy prod]
      │                                                 │
-     │                                          [จัดการ sanity
-     │                                           test cases]
+     │                                          [ /eng-test ]
+     │                                          (sanity only)
      │                                           ไม่ผ่าน↩
      │                                           ผ่าน
-     │                                          [sanity test]
-     │                                          ไม่ผ่าน↩
-     │                                           ผ่าน
      │                                    [post-deploy monitoring]
-     │                                      alert ──→ Hotfix ↩
+     │                                      alert ──→ /eng-hotfix ↩
      │                                         │ ไม่มี alert
      │                                         ▼
      │                                       ✅ done
      │
-     ▼ (ต่อด้วย Coding flow ด้านล่าง)
+     ▼ (ต่อด้วย Coding Loop ด้านล่าง)
 ```
+
+**เกณฑ์ข้าม `/eng-design`:** ข้ามได้ถ้า scope < 3 files, ไม่มี new API endpoint, ไม่มี schema/data model change
+
+**Fallback:** ถ้า `/flow` classify ประเภทงานไม่ได้ → ถาม user ให้ชี้ชัดก่อน route
 
 ---
 
-### Coding → Unit Test → Review → Merge
+### Coding Loop
 
 > ใช้กับ Feature / Improvement / Bug Fix
 
 ```
       ▼
-[ /eng:coding ]
+[ /eng-code ]
       │ ไม่ผ่าน↩
       │ ผ่าน
       ▼
-จัดการ unit test cases
-(สร้าง / แก้ไข / ลบ)
-      │ ไม่ผ่าน review ↩
+[ /eng-test ] (unit)
+      │ จัดการ test cases (สร้าง / แก้ไข / ลบ)
+      │ รัน unit test suite
+      │ ไม่ผ่าน ──→ [ /eng-code ] ↩
       │ ผ่าน
       ▼
-[ unit test ]
-      │ ไม่ผ่าน ──→ [ /eng:coding ] ↩
-      │ ผ่าน
-      ▼
-[ /eng:pr-review ]
-      │ ไม่ผ่าน ──→ [ /eng:coding ] ↩
+[ /eng-review ]
+      │ ไม่ผ่าน ──→ [ /eng-code ] ↩
       │ ผ่าน
       ▼
   merge to main
@@ -157,7 +172,7 @@ Flow นี้คือแนวทางกลางเบื้องต้น
 
 ### Deploy Pipeline
 
-> `/eng:deploy` — staging → tests → prod
+> `/eng-deploy` — staging → tests → prod
 
 ```
       ▼
@@ -167,41 +182,25 @@ Flow นี้คือแนวทางกลางเบื้องต้น
       │
       │ ◄──────────────────────────────────────────┐
       ▼                                            │ re-deploy staging
-จัดการ integration test cases                     │
-(สร้าง / แก้ไข / ลบ)                             │
-      │ ไม่ผ่าน review ↩                          │
-      │ ผ่าน                                       │
-      ▼                                            │
-[integration test]                                │
-      │ ไม่ผ่าน                                   │
-      │   └──→ แก้ code หรือ test script           │
-      │              │                             │
-      │         unit test ไม่ผ่าน↩                │
-      │              │ ผ่าน                        │
-      │         pr-review ไม่ผ่าน↩                │
-      │              │ ผ่าน                        │
-      │         merge ───────────────────────────→ ┘
+[ /eng-test ] (integration)                       │
+      │ จัดการ test cases → รัน                    │
+      │ ไม่ผ่าน → แก้ code → /eng-test(unit)      │
+      │          → /eng-review → merge ──────────→ ┘
       │ ผ่าน
       ▼
-จัดการ security test cases (สร้าง / แก้ไข / ลบ)
-      │ ไม่ผ่าน review ↩  │ ผ่าน
-      ▼
-[security test]
-      │ ไม่ผ่าน → แก้ → unit test → pr-review → merge ─→ ┘
+[ /eng-security ]
+      │ ไม่ผ่าน → แก้ → /eng-test(unit)
+      │          → /eng-review → merge ──────────→ ┘
       │ ผ่าน
       ▼
-จัดการ perf test cases (สร้าง / แก้ไข / ลบ)
-      │ ไม่ผ่าน review ↩  │ ผ่าน
-      ▼
-[perf test]
-      │ ไม่ผ่าน → แก้ → unit test → pr-review → merge ─→ ┘
+[ /eng-test ] (perf)
+      │ ไม่ผ่าน → แก้ → /eng-test(unit)
+      │          → /eng-review → merge ──────────→ ┘
       │ ผ่าน
       ▼
-จัดการ e2e test cases (สร้าง / แก้ไข / ลบ)
-      │ ไม่ผ่าน review ↩  │ ผ่าน
-      ▼
-[e2e test]
-      │ ไม่ผ่าน → แก้ → unit test → pr-review → merge ─→ ┘
+[ /eng-test ] (e2e)
+      │ ไม่ผ่าน → แก้ → /eng-test(unit)
+      │          → /eng-review → merge ──────────→ ┘
       │ ผ่าน
       ▼
 เด้งถามผู้ใช้: "deploy prod?"
@@ -216,15 +215,12 @@ Flow นี้คือแนวทางกลางเบื้องต้น
       │ fail ──→ rollback ทันที → แก้ → วนใหม่
       │ สำเร็จ
       ▼
-จัดการ sanity test cases (สร้าง / แก้ไข / ลบ)
-      │ ไม่ผ่าน review ↩  │ ผ่าน
-      ▼
-[sanity test]
-      │ ไม่ผ่าน ──→ [Hotfix path]
+[ /eng-test ] (sanity)
+      │ ไม่ผ่าน ──→ [ /eng-hotfix ]
       │ ผ่าน
       ▼
 [post-deploy monitoring — watch N นาที]
-      │ มี alert ──→ [Hotfix path]
+      │ มี alert ──→ [ /eng-hotfix ]
       │ ไม่มี alert
       ▼
     ✅ done
@@ -234,13 +230,30 @@ Flow นี้คือแนวทางกลางเบื้องต้น
 
 ### ตัวอย่างการใช้งาน
 
-**Input:** `/flow แก้บัค ABC-123`
+**ผ่าน `/flow` (แนะนำ):**
 
-| ขั้นตอน | สิ่งที่ Claude ทำ |
+```
+/flow แก้บัค ABC-123
+/flow สร้าง feature ใหม่: user profile page
+/flow hotfix: prod พัง order ไม่บันทึก
+/flow ปรับปรุง: optimize query ใน dashboard
+```
+
+| ขั้นตอน | สิ่งที่ AI ทำ |
 |--------|-----------------|
 | 1. ทำความเข้าใจ | ระบุประเภทงาน = Bug Fix, target = ABC-123, อ่าน ticket + codebase |
 | 2. ถามถ้าไม่ครบ | "ABC-123 คือ bug อะไร reproduce ยังไง?" |
-| 3. Route อัตโนมัติ | เข้า Bug Fix path → เดิน flow ตั้งแต่ `/eng:coding` ถึง ✅ done |
+| 3. Route อัตโนมัติ | เข้า Bug Fix path → `/eng-code` → `/eng-test` → `/eng-review` → merge |
+
+**เรียก skill ตรง (กรณีรู้ว่าต้องทำอะไร):**
+
+```
+/eng-code แก้ bug: login button ไม่ response เมื่อ password ผิด
+/eng-review PR #42
+/eng-deploy
+/pm-prd feature: user สามารถ download ใบเสร็จย้อนหลัง 3 เดือน
+/eng-security
+```
 
 ---
 
@@ -258,21 +271,33 @@ my-project/                          ← project repo
 │
 └── .claude/
     ├── commands/
-    │   ├── flow.md                  → /flow  (master entry)
-    │   ├── pm.md                    → /pm    (PM orchestrator)
-    │   └── eng.md                   → /eng   (Eng orchestrator)
+    │   ├── flow.md                  → /flow          (master entry)
+    │   ├── pm-prd.md               → /pm-prd        (สร้าง PRD)
+    │   ├── pm-plan.md              → /pm-plan        (วางแผน phase)
+    │   ├── pm-issue.md             → /pm-issue       (สร้าง ticket)
+    │   ├── eng-design.md           → /eng-design     (system design)
+    │   ├── eng-code.md             → /eng-code       (coding)
+    │   ├── eng-test.md             → /eng-test       (test management)
+    │   ├── eng-review.md           → /eng-review     (PR review)
+    │   ├── eng-deploy.md           → /eng-deploy     (deploy pipeline)
+    │   ├── eng-hotfix.md           → /eng-hotfix     (hotfix pipeline)
+    │   └── eng-security.md         → /eng-security   (security review)
     │
     ├── skills/
-    │   ├── flow-guide/SKILL.md      → meta skill (อธิบายระบบทั้งหมด)
+    │   ├── flow-guide/SKILL.md     → meta skill (อธิบายระบบทั้งหมด)
     │   ├── pm-prd/SKILL.md
     │   ├── pm-plan-phase/SKILL.md
     │   ├── pm-issue/SKILL.md
     │   ├── eng-system-design/SKILL.md
     │   ├── eng-coding/SKILL.md
+    │   ├── eng-test/SKILL.md       → NEW: test case management
     │   ├── eng-pr-review/SKILL.md
-    │   └── eng-deploy/
-    │       ├── SKILL.md
-    │       └── rollback-template.md
+    │   ├── eng-deploy/
+    │   │   ├── SKILL.md
+    │   │   ├── rollback-template.md
+    │   │   └── monitoring-checklist.md
+    │   ├── eng-hotfix/SKILL.md
+    │   └── eng-security/SKILL.md
     │
     └── test-cases/
         ├── unit.md
@@ -290,32 +315,6 @@ my-project/                          ← project repo
 ### Step 1 — สร้าง Template Repo
 
 สร้าง GitHub repo ใหม่ชื่อ `team-pluton-skills` (ไม่มี code ของระบบงานใดๆ) แล้วเขียน SKILL.md แต่ละตัวตาม flow ที่ออกแบบไว้
-
-```
-team-pluton-skills/
-├── CLAUDE.md
-└── .claude/
-    ├── commands/
-    │   ├── flow.md
-    │   ├── pm.md
-    │   └── eng.md
-    ├── skills/
-    │   ├── flow-guide/SKILL.md
-    │   ├── pm-prd/SKILL.md
-    │   ├── pm-plan-phase/SKILL.md
-    │   ├── pm-issue/SKILL.md
-    │   ├── eng-system-design/SKILL.md
-    │   ├── eng-coding/SKILL.md
-    │   ├── eng-pr-review/SKILL.md
-    │   └── eng-deploy/SKILL.md
-    └── test-cases/
-        ├── unit.md
-        ├── integration.md
-        ├── security.md
-        ├── perf.md
-        ├── e2e.md
-        └── sanity-prod.md
-```
 
 ### Step 2 — นำเข้า Project จริง (ครั้งแรก)
 
@@ -344,7 +343,15 @@ cp -r team-pluton-skills/.claude/ my-project/.claude/
 /flow hotfix prod พัง
 ```
 
-Claude จะเดิน flow ตั้งแต่ต้นน้ำถึงปลายน้ำตาม SKILL.md ที่กำหนดไว้
+หรือเรียก skill ตรง:
+
+```
+/eng-code แก้ bug ตาม ticket ABC-123
+/eng-review PR #42
+/eng-deploy
+```
+
+AI จะเดิน flow ตาม SKILL.md ที่กำหนดไว้
 
 ### Step 4 — อัปเดต Standard ในภายหลัง
 
@@ -362,4 +369,3 @@ cp -r team-pluton-skills/.claude/commands/ my-project/.claude/commands/
 ---
 
 *Source: [Confluence — DRAFT Team AI Agent Flow & Project Repository Structure Base Standard](https://skilllane.atlassian.net/wiki/spaces/PLUT/pages/3551952904)*
-
