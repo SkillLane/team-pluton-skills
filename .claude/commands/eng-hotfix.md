@@ -1,6 +1,6 @@
 # /eng-hotfix — Hotfix Pipeline
 
-เมื่อ production พังและต้องแก้ด่วน — ทำเร็ว แต่ไม่ข้ามขั้นตอนที่สำคัญ
+เมื่อ production มีปัญหาและต้องแก้ด่วน — ทำเร็ว แต่ไม่ข้ามขั้นตอนที่สำคัญ
 
 ## Usage
 
@@ -11,7 +11,7 @@
 ## ตัวอย่าง
 
 ```
-/eng-hotfix prod พัง: order ไม่บันทึกหลัง payment สำเร็จ
+/eng-hotfix prod มีปัญหา: order ไม่บันทึกหลัง payment สำเร็จ
 /eng-hotfix 500 error บน /api/users endpoint
 ```
 

@@ -1,6 +1,6 @@
 # /eng-review — PR Review
 
-Review PR ก่อน merge เพื่อให้แน่ใจว่า code มีคุณภาพและไม่ทำของเดิมพัง
+Review PR ก่อน merge เพื่อให้แน่ใจว่า code มีคุณภาพและไม่ทำของเดิมมีปัญหา
 
 ## Usage
 

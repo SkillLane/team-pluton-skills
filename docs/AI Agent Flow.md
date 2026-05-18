@@ -81,7 +81,7 @@ Each skill has a separate slash command. 1 command = 1 skill — can be called d
   │   ① Feature     — งานใหม่จาก roadmap ที่ยังไม่เคยมี
   │   ② Improvement — ปรับปรุงหรือเพิ่มความสามารถให้ของที่มีอยู่แล้ว
   │   ③ Bug Fix     — แก้บัคที่วางแผนไว้ ไม่ด่วน
-  │   ④ Hotfix      — production พัง ต้องแก้ด่วนทันที
+  │   ④ Hotfix      — production มีปัญหา ต้องแก้ด่วนทันที
   ▼
 [Q2] รายละเอียดงาน — ถามถ้ายังไม่ระบุ
   │ "งานนี้เกี่ยวข้องกับเรื่องอะไรครับ?
@@ -96,7 +96,7 @@ Each skill has a separate slash command. 1 command = 1 skill — can be called d
   ▼
 [Q4] สถานะ production — ถามเฉพาะ Hotfix
   │ "ขณะนี้ production อยู่ในสถานะอย่างไรครับ?"
-  │   ① พังหนัก — ผู้ใช้งานไม่สามารถใช้งานได้เลย ต้อง rollback ก่อน
+  │   ① มีปัญหารุนแรง — ผู้ใช้งานไม่สามารถใช้งานได้เลย ต้อง rollback ก่อน
   │   ② บางส่วน — ยังใช้งานได้บางส่วน สามารถแก้ไขได้ทันทีโดยไม่ต้อง rollback
   ▼
 

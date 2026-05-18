@@ -21,7 +21,7 @@
 1. อ่าน ticket, acceptance criteria, code ที่เกี่ยวข้อง
 2. วางแผน implementation (ถ้า non-trivial → เสนอ approach + รอ approve)
 3. ลงมือ code
-4. Self-review — อ่าน diff, ตรวจ edge cases, ตรวจว่าไม่ทำของเดิมพัง
+4. Self-review — อ่าน diff, ตรวจ edge cases, ตรวจว่าไม่ทำของเดิมมีปัญหา
 5. lint + type check ผ่าน
 
 ## Skill File
