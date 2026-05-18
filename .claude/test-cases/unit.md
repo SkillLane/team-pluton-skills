@@ -16,7 +16,7 @@ test cases ระดับ unit — ทดสอบ function / component เด�
 
 | # | Test Case | Input | Expected | Priority |
 |---|-----------|-------|----------|----------|
-| 1 | <scenario> | <input> | <expected output> | P0/P1/P2 |
+| 1 | <scenario> | <input> | <expected output> | 0–4 |
 ```
 
 ## วิธีรัน
