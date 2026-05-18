@@ -144,13 +144,13 @@ Execute
 
 ```mermaid
 flowchart TD
-    A(["จาก /flow — work type: Feature"])
-    B["/pm-prd"]
-    C["/pm-plan"]
-    D["/pm-issue"]
-    E{scope?}
-    F["/eng-design"]
-    G(["→ Coding Loop"])
+    A(["จาก /flow — work type: Feature"]):::ends
+    B["/pm-prd"]:::proc
+    C["/pm-plan"]:::proc
+    D["/pm-issue"]:::proc
+    E{scope?}:::dec
+    F["/eng-design"]:::proc
+    G(["→ Coding Loop"]):::ends
 
     A --> B
     B -->|"fail: PRD ถูก reject"| B
@@ -163,48 +163,57 @@ flowchart TD
     E -->|"small: <3 files, no new API/schema"| G
     F -->|"fail: design ถูก reject"| F
     F -->|"pass: design approved"| G
+
+    classDef proc fill:#1565C0,stroke:#0D47A1,color:#ffffff
+    classDef dec fill:#1565C0,stroke:#0D47A1,color:#ffffff
+    classDef ends fill:#1976D2,stroke:#0D47A1,color:#ffffff
 ```
 
 #### Improvement Path
 
 ```mermaid
 flowchart TD
-    A(["จาก /flow — work type: Improvement"])
-    B["/pm-issue"]
-    C(["→ Coding Loop"])
+    A(["จาก /flow — work type: Improvement"]):::ends
+    B["/pm-issue"]:::proc
+    C(["→ Coding Loop"]):::ends
 
     A --> B
     B -->|"fail: issue ถูก reject"| B
     B -->|"pass: issue approved"| C
+
+    classDef proc fill:#1565C0,stroke:#0D47A1,color:#ffffff
+    classDef ends fill:#1976D2,stroke:#0D47A1,color:#ffffff
 ```
 
 #### Bug Fix Path
 
 ```mermaid
 flowchart LR
-    A(["จาก /flow — work type: Bug Fix"]) -->|"no PM step required"| B(["→ Coding Loop"])
+    A(["จาก /flow — work type: Bug Fix"]):::ends -->|"no PM step required"| B(["→ Coding Loop"]):::ends
+
+    classDef ends fill:#1976D2,stroke:#0D47A1,color:#ffffff
 ```
 
 #### Hotfix Path
 
 ```mermaid
 flowchart TD
-    A(["จาก /flow — work type: Hotfix\nหรือจาก sanity fail / monitoring alert"])
-    B["/eng-hotfix: assess impact"]
-    C{production impact?}
-    D["rollback production ทันที"]
-    E["production stable\n(ปัญหาหายชั่วคราว)"]
-    F["fix via Coding Loop\n(/eng-code → /eng-test unit\n→ /eng-review → merge to main)"]
-    G["/eng-code (expedited)"]
-    H["/eng-test (unit only)"]
-    I["/eng-review (expedited)"]
-    J["merge to main"]
-    K["deploy production"]
-    L["rollback production + fix code"]
-    M["/eng-test (sanity)"]
-    N["post-deploy monitoring"]
-    O(["→ /eng-hotfix — new hotfix cycle"])
-    P(["✅ done"])
+    A(["จาก /flow — work type: Hotfix\nหรือจาก sanity fail / monitoring alert"]):::ends
+    B["/eng-hotfix: assess impact"]:::proc
+    C{production impact?}:::dec
+    D["rollback production ทันที"]:::proc
+    E["production stable\n(ปัญหาหายชั่วคราว)"]:::proc
+    F["fix via Coding Loop\n(/eng-code → /eng-test unit\n→ /eng-review → merge to main)"]:::proc
+    G["/eng-code (expedited)"]:::proc
+    H["/eng-test (unit only)"]:::proc
+    I["/eng-review (expedited)"]:::proc
+    J["merge to main"]:::proc
+    K["deploy production"]:::proc
+    L["rollback production + fix code"]:::proc
+    M["/eng-test (sanity)"]:::proc
+    N["post-deploy monitoring"]:::proc
+    O(["→ /eng-hotfix — new hotfix cycle"]):::ends
+    P(["✅ done"]):::ends
 
     A --> B --> C
     C -->|"มีปัญหารุนแรง:\nผู้ใช้งานใช้ไม่ได้เลย"| D --> E --> F --> J
@@ -222,6 +231,10 @@ flowchart TD
     M -->|"pass"| N
     N -->|"alert: พบปัญหา"| O
     N -->|"no alert: ทุกอย่างปกติ"| P
+
+    classDef proc fill:#1565C0,stroke:#0D47A1,color:#ffffff
+    classDef dec fill:#1565C0,stroke:#0D47A1,color:#ffffff
+    classDef ends fill:#1976D2,stroke:#0D47A1,color:#ffffff
 ```
 
 **Skip criteria for `/eng-design`:** Can skip if scope < 3 files, no new API endpoint, no schema/data model change
@@ -234,12 +247,12 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A(["จาก Work Types\nFeature / Improvement / Bug Fix"])
-    B["/eng-code"]
-    C["/eng-test (unit)\nManage + run tests"]
-    D["/eng-review"]
-    E["merge to main"]
-    F(["→ Deploy Pipeline (/eng-deploy)"])
+    A(["จาก Work Types\nFeature / Improvement / Bug Fix"]):::ends
+    B["/eng-code"]:::proc
+    C["/eng-test (unit)\nManage + run tests"]:::proc
+    D["/eng-review"]:::proc
+    E["merge to main"]:::proc
+    F(["→ Deploy Pipeline (/eng-deploy)"]):::ends
 
     A --> B
     B -->|"fail: code ไม่สมบูรณ์ / ต้องแก้ใหม่"| B
@@ -249,6 +262,9 @@ flowchart TD
     D -->|"fail: reviewer ขอแก้"| B
     D -->|"pass: PR approved"| E
     E --> F
+
+    classDef proc fill:#1565C0,stroke:#0D47A1,color:#ffffff
+    classDef ends fill:#1976D2,stroke:#0D47A1,color:#ffffff
 ```
 
 ---
@@ -259,24 +275,24 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    START(["จาก merge to main — /eng-deploy called"])
-    DS["deploy staging"]
-    FIX_INFRA["fix infra/config"]
-    CL["Coding Loop\n(/eng-code → /eng-test unit\n→ /eng-review → merge)"]
-    IT["/eng-test (integration)\nManage + run"]
-    SEC["/eng-security"]
-    PERF["/eng-test (perf)"]
-    E2E["/eng-test (e2e)"]
-    PROMPT{"deploy to\nproduction?"}
-    HOLD(["✅ stop — production deploy on hold"])
-    RB_CHK{"rollback plan\nready?"}
-    PREP_RB["prepare rollback plan"]
-    DP["deploy production"]
-    RB_PROD["rollback production + fix code"]
-    SANITY["/eng-test (sanity)"]
-    MONITOR["post-deploy monitoring\n(watch N minutes)"]
-    HOTFIX(["→ /eng-hotfix — start hotfix flow"])
-    DONE(["✅ done"])
+    START(["จาก merge to main — /eng-deploy called"]):::ends
+    DS["deploy staging"]:::proc
+    FIX_INFRA["fix infra/config"]:::proc
+    CL["Coding Loop\n(/eng-code → /eng-test unit\n→ /eng-review → merge)"]:::proc
+    IT["/eng-test (integration)\nManage + run"]:::proc
+    SEC["/eng-security"]:::proc
+    PERF["/eng-test (perf)"]:::proc
+    E2E["/eng-test (e2e)"]:::proc
+    PROMPT{"deploy to\nproduction?"}:::dec
+    HOLD(["✅ stop — production deploy on hold"]):::ends
+    RB_CHK{"rollback plan\nready?"}:::dec
+    PREP_RB["prepare rollback plan"]:::proc
+    DP["deploy production"]:::proc
+    RB_PROD["rollback production + fix code"]:::proc
+    SANITY["/eng-test (sanity)"]:::proc
+    MONITOR["post-deploy monitoring\n(watch N minutes)"]:::proc
+    HOTFIX(["→ /eng-hotfix — start hotfix flow"]):::ends
+    DONE(["✅ done"]):::ends
 
     START --> DS
     DS -->|"fail: deploy ล้มเหลว"| FIX_INFRA --> DS
@@ -299,6 +315,10 @@ flowchart TD
     SANITY -->|"pass"| MONITOR
     MONITOR -->|"alert: พบปัญหา"| HOTFIX
     MONITOR -->|"no alert"| DONE
+
+    classDef proc fill:#1565C0,stroke:#0D47A1,color:#ffffff
+    classDef dec fill:#1565C0,stroke:#0D47A1,color:#ffffff
+    classDef ends fill:#1976D2,stroke:#0D47A1,color:#ffffff
 ```
 
 ---
