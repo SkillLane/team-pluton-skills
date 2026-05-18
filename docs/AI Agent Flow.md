@@ -145,7 +145,7 @@ Execute
 | **Feature** | New work from roadmap | `/pm-prd` |
 | **Improvement** | Enhance existing functionality | `/pm-issue` |
 | **Bug Fix** | Planned bug fix | `/eng-code` |
-| **Hotfix** | Production มีปัญหา ต้องแก้ด่วน | `/eng-hotfix` |
+| **Hotfix** | Production issue, requires urgent fix | `/eng-hotfix` |
 
 #### Feature Path
 
