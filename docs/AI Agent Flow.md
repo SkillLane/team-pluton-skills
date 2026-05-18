@@ -120,13 +120,13 @@ Plan
   ▼
 Confirm with user
   │ นำเสนอแผนให้ผู้ใช้งานเห็นก่อนเสมอ
-  │ รอการยืนยัน — ห้ามลงมือก่อนได้รับอนุมัติ
+  ├─ user ขอแก้แผน ──→ Plan ↩ (revise and re-present)
+  │ user อนุมัติ
   ▼
 Execute
-  │
-  ├─ ไม่ผ่านเกณฑ์ ──→ วนกลับ step ที่เกี่ยวข้อง
-  │
-  └─ ผ่านเกณฑ์ ──→ ดำเนินการใน step ถัดไป
+  ├─ ไม่ผ่านเกณฑ์ ──→ loop กลับ step ปัจจุบัน ↩
+  │                    (ดูเงื่อนไขเฉพาะใน Work Types / Coding Loop / Deploy Pipeline)
+  └─ ผ่านเกณฑ์    ──→ ไปยัง step ถัดไป ▶
 ```
 
 ---
@@ -143,85 +143,100 @@ Execute
 #### Feature Path
 
 ```
+(from /flow — work type: Feature)
      ▼
 [ /pm-prd ]
-  fail ──→ [ /pm-prd ] ↩ (retry PRD)
-  pass
-     ▼
+  │ fail: PRD ถูก reject ──→ [ /pm-prd ] ↩ (revise PRD)
+  │ pass: PRD approved
+  ▼
 [ /pm-plan ]
-  fail ──→ [ /pm-plan ] ↩ (retry plan)
-  pass
-     ▼
+  │ fail: plan ถูก reject ──→ [ /pm-plan ] ↩ (revise plan)
+  │ pass: plan approved
+  ▼
 [ /pm-issue ]
-  fail ──→ [ /pm-issue ] ↩ (retry issue)
-  pass
-     │
-  scope?
-  ├─ large (≥3 files / new API / schema change)
+  │ fail: issue ถูก reject ──→ [ /pm-issue ] ↩ (revise issue)
+  │ pass: issue created and approved
+  ▼
+scope?
+  ├─ large: ≥3 files / new API / schema change
   │        ▼
   │   [ /eng-design ]
-  │     fail ──→ [ /eng-design ] ↩ (retry design)
-  │     pass
+  │     fail: design ถูก reject ──→ [ /eng-design ] ↩ (revise design)
+  │     pass: design approved
   │        │
-  └─ small ┘
-           ▼
-   → Coding Loop (below)
+  └─ small: <3 files, no new API, no schema change (skip /eng-design)
+            │
+            ▼
+    → Coding Loop
 ```
 
 #### Improvement Path
 
 ```
+(from /flow — work type: Improvement)
      ▼
 [ /pm-issue ]
-  fail ──→ [ /pm-issue ] ↩ (retry issue)
-  pass
-     ▼
-→ Coding Loop (below)
+  │ fail: issue ถูก reject ──→ [ /pm-issue ] ↩ (revise issue)
+  │ pass: issue created and approved
+  ▼
+→ Coding Loop
 ```
 
 #### Bug Fix Path
 
 ```
-→ Coding Loop (below, no PM step required)
+(from /flow — work type: Bug Fix) ──→ Coding Loop (no PM step required)
 ```
 
 #### Hotfix Path
 
 ```
+(from /flow — work type: Hotfix, หรือจาก sanity fail / monitoring alert)
      ▼
 [ /eng-hotfix ]
-  assess: rollback or fix in place?
+  assess: production impact รุนแรงแค่ไหน?
      │
-  ┌──┴──────────────────────────────┐
-rollback immediately             fix in place
-     │                               ▼
-production stable             [ /eng-code ] (expedited)
-     │                           fail ──→ [ /eng-code ] ↩ (retry)
-  fix in staging                 pass
-  via Coding Loop                   ▼
-     │                         [ /eng-test ] (unit only)
-     │                           fail ──→ [ /eng-code ] ↩
-     │                           pass
-     │                              ▼
-     │                         [ /eng-review ] (expedited)
-     │                           fail ──→ [ /eng-code ] ↩
-     │                           pass
-     │                              ▼
-     │                          merge to main
-     │                              │
-     └──────────────────────────→ [deploy production]
-                                  fail ──→ rollback ↩
-                                  success
-                                     ▼
-                                [ /eng-test ] (sanity)
-                                  fail ──→ [ /eng-hotfix ] ↩
-                                  pass
-                                     ▼
-                             [post-deploy monitoring]
-                               alert ──→ [ /eng-hotfix ] ↩
-                               no alert
-                                     ▼
-                                  ✅ done
+  ├─ มีปัญหารุนแรง: ผู้ใช้งานใช้ไม่ได้เลย
+  │      ▼
+  │  rollback production ทันที
+  │      ▼
+  │  production stable (ปัญหาหายชั่วคราว ยังไม่ได้แก้ต้นเหตุ)
+  │      ▼
+  │  fix ผ่าน Coding Loop ปกติ:
+  │  [ /eng-code ] → [ /eng-test (unit) ] → [ /eng-review ] → merge to main
+  │  (ดูรายละเอียด loop แต่ละ step ใน Coding Loop section)
+  │      │
+  └─ บางส่วน: ยังใช้ได้บางส่วน สามารถแก้ตรงได้เลย
+             ▼
+        [ /eng-code ] (expedited)
+          │ fail: code ยังไม่พร้อม ──→ [ /eng-code ] ↩ (retry)
+          │ pass: code พร้อมส่ง test
+          ▼
+        [ /eng-test ] (unit only)
+          │ fail: test ไม่ผ่าน ──→ [ /eng-code ] ↩ (fix code)
+          │ pass
+          ▼
+        [ /eng-review ] (expedited)
+          │ fail: reviewer ขอแก้ ──→ [ /eng-code ] ↩ (fix code)
+          │ pass: PR approved
+          ▼
+        merge to main
+          │
+  (ทั้ง 2 เส้นทางมาบรรจบกันหลัง merge to main)
+     ▼
+[deploy production]
+  │ fail: deploy ล้มเหลว ──→ rollback production → fix code → [deploy production] ↩ (retry)
+  │ success: production deploy สำเร็จ
+  ▼
+[ /eng-test ] (sanity)
+  │ fail: critical issue พบหลัง deploy ──→ [ /eng-hotfix ] ↩ (start new hotfix cycle)
+  │ pass
+  ▼
+[post-deploy monitoring]
+  │ alert: monitoring พบปัญหา ──→ [ /eng-hotfix ] ↩ (start new hotfix cycle)
+  │ no alert: ทุกอย่างปกติ
+  ▼
+✅ done
 ```
 
 **Skip criteria for `/eng-design`:** Can skip if scope < 3 files, no new API endpoint, no schema/data model change
@@ -233,25 +248,26 @@ production stable             [ /eng-code ] (expedited)
 > Used for Feature / Improvement / Bug Fix
 
 ```
+(from Work Types — Feature / Improvement / Bug Fix)
       ▼
 [ /eng-code ]
-      │ fail ──→ [ /eng-code ] ↩ (retry coding)
-      │ pass
+      │ fail: code ไม่สมบูรณ์ / ต้องแก้ใหม่ ──→ [ /eng-code ] ↩ (retry)
+      │ pass: code พร้อมส่ง test
       ▼
 [ /eng-test ] (unit)
       │ Manage test cases (create / edit / delete)
       │ Run unit test suite
-      │ fail ──→ [ /eng-code ] ↩
-      │ pass
+      │ fail: test ไม่ผ่าน ──→ [ /eng-code ] ↩ (fix code)
+      │ pass: unit tests ผ่าน
       ▼
 [ /eng-review ]
-      │ fail ──→ [ /eng-code ] ↩
-      │ pass
+      │ fail: reviewer ขอแก้ ──→ [ /eng-code ] ↩ (fix code)
+      │ pass: PR approved
       ▼
   merge to main
       │
       ▼
-  → proceed to Deploy Pipeline (/eng-deploy)
+→ Deploy Pipeline (/eng-deploy)
 ```
 
 ---
@@ -261,53 +277,56 @@ production stable             [ /eng-code ] (expedited)
 > `/eng-deploy` — staging → tests → production
 
 ```
+(from merge to main → /eng-deploy called)
       ▼
 [deploy staging]
-      │ fail ──→ fix infra/config ↩
-      │ success
-      │
-      │ ◄──────────────────────────────────────────┐
-      ▼                                            │ re-deploy staging
-[ /eng-test ] (integration)                       │
-      │ Manage test cases → run                    │
-      │ fail → fix code → /eng-test(unit)          │
-      │       → /eng-review → merge ──────────→    ┘
-      │ pass
+      │ fail: deploy ล้มเหลว ──→ fix infra/config → [deploy staging] ↩ (retry deploy)
+      │ success: staging deploy สำเร็จ
+      ▼
+[ /eng-test ] (integration)
+      │ Manage test cases → run
+      │ fail: test ไม่ผ่าน
+      │       ──→ fix code → Coding Loop (/eng-code → /eng-test unit → /eng-review → merge)
+      │       ──→ [deploy staging] ↩ (restart staging pipeline)
+      │ pass: integration tests ผ่าน
       ▼
 [ /eng-security ]
-      │ fail → fix → /eng-test(unit)
-      │       → /eng-review → merge ──────────→    ┘
-      │ pass
+      │ fail: security issue พบ
+      │       ──→ fix code → Coding Loop (/eng-code → /eng-test unit → /eng-review → merge)
+      │       ──→ [deploy staging] ↩ (restart staging pipeline)
+      │ pass: security review ผ่าน
       ▼
 [ /eng-test ] (perf)
-      │ fail → fix → /eng-test(unit)
-      │       → /eng-review → merge ──────────→    ┘
-      │ pass
+      │ fail: perf ต่ำกว่าเกณฑ์
+      │       ──→ fix code → Coding Loop (/eng-code → /eng-test unit → /eng-review → merge)
+      │       ──→ [deploy staging] ↩ (restart staging pipeline)
+      │ pass: perf tests ผ่าน
       ▼
 [ /eng-test ] (e2e)
-      │ fail → fix → /eng-test(unit)
-      │       → /eng-review → merge ──────────→    ┘
-      │ pass
+      │ fail: e2e ไม่ผ่าน
+      │       ──→ fix code → Coding Loop (/eng-code → /eng-test unit → /eng-review → merge)
+      │       ──→ [deploy staging] ↩ (restart staging pipeline)
+      │ pass: e2e tests ผ่าน
       ▼
-Prompt user: "deploy production?"
-      ├─── no ──→ done
-      │ yes
+Prompt user: "deploy to production?"
+      ├─ no: ยังไม่พร้อม / รอก่อน ──→ ✅ stop (production deploy on hold)
+      │ yes: พร้อม deploy production
       ▼
 [Confirm rollback plan ready]
-      │ not ready ──→ prepare rollback plan ↩
-      │ ready
+      │ not ready ──→ prepare rollback plan → [Confirm rollback plan ready] ↩ (re-confirm)
+      │ ready: rollback plan พร้อม
       ▼
 [deploy production]
-      │ fail ──→ rollback immediately → fix → retry
-      │ success
+      │ fail: deploy ล้มเหลว ──→ rollback production → fix code → [deploy staging] ↩ (restart from staging)
+      │ success: production deploy สำเร็จ
       ▼
 [ /eng-test ] (sanity)
-      │ fail ──→ [ /eng-hotfix ]
-      │ pass
+      │ fail: critical issue พบหลัง deploy ──→ [ /eng-hotfix ] ↩ (start hotfix flow)
+      │ pass: sanity checks ผ่าน
       ▼
 [post-deploy monitoring — watch N minutes]
-      │ alert ──→ [ /eng-hotfix ]
-      │ no alert
+      │ alert: monitoring พบปัญหา ──→ [ /eng-hotfix ] ↩ (start hotfix flow)
+      │ no alert: ทุกอย่างปกติ
       ▼
     ✅ done
 ```
