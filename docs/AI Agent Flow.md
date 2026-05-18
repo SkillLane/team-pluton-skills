@@ -324,8 +324,9 @@ flowchart TD
     DP["deploy production"]:::proc
     RB_PROD["rollback production\n+ fix code"]:::proc
     SANITY["/eng-test (sanity)"]:::proc
+    HOTFIX_S(["วนกลับ Hotfix flow\nเพื่อแก้ปัญหานี้"]):::ends
     MONITOR["post-deploy monitoring\n(watch N minutes)"]:::proc
-    HOTFIX(["→ /eng-hotfix\nstart hotfix flow"]):::ends
+    HOTFIX_M(["วนกลับ Hotfix flow\nเพื่อแก้ปัญหานี้"]):::ends
     DONE(["✅ done"]):::ends
 
     START --> DS
@@ -345,9 +346,9 @@ flowchart TD
     RB_CHK -->|"ready"| DP
     DP -->|"fail: deploy ล้มเหลว"| RB_PROD --> DS
     DP -->|"success"| SANITY
-    SANITY -->|"fail: critical issue"| HOTFIX
+    SANITY -->|"fail: critical issue"| HOTFIX_S
     SANITY -->|"pass"| MONITOR
-    MONITOR -->|"alert: พบปัญหา"| HOTFIX
+    MONITOR -->|"alert: พบปัญหา"| HOTFIX_M
     MONITOR -->|"no alert"| DONE
 
     classDef proc fill:#1565C0,stroke:#0D47A1,color:#ffffff
