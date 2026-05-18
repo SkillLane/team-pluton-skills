@@ -13,13 +13,13 @@
 | `pm-prd/SKILL.md` | `/pm-prd` | Product | PRD template + pre-questions |
 | `pm-plan-phase/SKILL.md` | `/pm-plan` | Product | Phase planning |
 | `pm-issue/SKILL.md` | `/pm-issue` | Product | Ticket/issue template |
-| `eng-system-design/SKILL.md` | `/eng-design` | Engineer (Senior) | Architecture design |
+| `eng-system-design/SKILL.md` | `/eng-design` | Engineer | Architecture design |
 | `eng-coding/SKILL.md` | `/eng-code` | Engineer | Coding + self-review |
 | `eng-test/SKILL.md` | `/eng-test` | Engineer / QA | Test case management |
-| `eng-pr-review/SKILL.md` | `/eng-review` | Engineer (Senior) | PR review |
-| `eng-deploy/SKILL.md` | `/eng-deploy` | Engineer / DevOps | Deploy pipeline |
-| `eng-hotfix/SKILL.md` | `/eng-hotfix` | Engineer (Senior) | Hotfix pipeline |
-| `eng-security/SKILL.md` | `/eng-security` | Engineer / Security | Security checklist |
+| `eng-pr-review/SKILL.md` | `/eng-review` | Engineer | PR review |
+| `eng-deploy/SKILL.md` | `/eng-deploy` | Engineer | Deploy pipeline |
+| `eng-hotfix/SKILL.md` | `/eng-hotfix` | Engineer | Hotfix pipeline |
+| `eng-security/SKILL.md` | `/eng-security` | Engineer | Security checklist |
 | `flow-guide/SKILL.md` | `/flow` | **Team consensus** | Meta flow — ห้ามแก้คนเดียว |
 
 **test-cases/*.md** — เป็น sample pattern ใน template repo ทุกคนแก้ได้ แต่ห้ามใส่ project-specific content

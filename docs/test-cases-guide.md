@@ -39,9 +39,9 @@
 
 | # | Test Case | Input | Expected | Priority |
 |---|-----------|-------|----------|----------|
-| 1 | คำนวณถูกเมื่อ input ปกติ | amount=100, rate=0.07 | 107 | 4 |
-| 2 | คืนค่า 0 เมื่อ amount เป็น 0 | amount=0 | 0 | 3 |
-| 3 | throw error เมื่อ amount ติดลบ | amount=-1 | Error: "invalid amount" | 3 |
+| 1 | คำนวณถูกเมื่อ input ปกติ | amount=100, rate=0.07 | 107 | 0 |
+| 2 | คืนค่า 0 เมื่อ amount เป็น 0 | amount=0 | 0 | 1 |
+| 3 | throw error เมื่อ amount ติดลบ | amount=-1 | Error: "invalid amount" | 1 |
 ```
 
 ### Integration Test Case
@@ -119,13 +119,13 @@
 
 | Priority | ระดับ | ความหมาย | ถ้า fail |
 |----------|-------|----------|---------|
-| **4** | Highest | Critical — ระบบพังถ้าไม่มี | block release ทันที |
-| **3** | High | กระทบ user flow หลัก | ต้องแก้ใน sprint นี้ |
+| **0** | Highest | Critical — ระบบพังถ้าไม่มี | block release ทันที |
+| **1** | High | กระทบ user flow หลัก | ต้องแก้ใน sprint นี้ |
 | **2** | Medium | กระทบ user flow บางส่วน | ควรแก้ใน sprint นี้ถ้าทำได้ |
-| **1** | Low | edge case ที่เกิดไม่บ่อย | แก้ใน sprint ถัดไป |
-| **0** | Lowest | cosmetic / ไม่กระทบ function | เก็บไว้ใน backlog |
+| **3** | Low | edge case ที่เกิดไม่บ่อย | แก้ใน sprint ถัดไป |
+| **4** | Lowest | cosmetic / ไม่กระทบ function | เก็บไว้ใน backlog |
 
-> **Priority 4 (Highest) ต้องผ่านทั้งหมด** ก่อนขยับไป step ถัดไปใน deploy pipeline ได้
+> **Priority 0 (Highest) ต้องผ่านทั้งหมด** ก่อนขยับไป step ถัดไปใน deploy pipeline ได้
 
 ---
 
@@ -134,29 +134,29 @@
 ### Bad — กว้างเกินไป ตรวจสอบไม่ได้
 
 ```markdown
-| 1 | login ทำงานได้ | - | ผ่าน | 4 |
+| 1 | login ทำงานได้ | - | ผ่าน | 0 |
 ```
 
 ### Good — ระบุ input/expected ชัดเจน
 
 ```markdown
-| 1 | login ด้วย email + password ถูกต้อง | email=<test-email>, password=<test-password> | 200 + JWT token ใน response | 4 |
-| 2 | login ด้วย password ผิด | email=<test-email>, password=WRONG | 401 + { error: "invalid credentials" } | 4 |
-| 3 | login ด้วย account ที่ถูก lock | email=<locked-email> | 403 + { error: "account locked" } | 3 |
+| 1 | login ด้วย email + password ถูกต้อง | email=<test-email>, password=<test-password> | 200 + JWT token ใน response | 0 |
+| 2 | login ด้วย password ผิด | email=<test-email>, password=WRONG | 401 + { error: "invalid credentials" } | 0 |
+| 3 | login ด้วย account ที่ถูก lock | email=<locked-email> | 403 + { error: "account locked" } | 1 |
 ```
 
 ### Bad — unit test ซ้ำอยู่ใน integration.md
 
 ```markdown
 # integration.md
-| 1 | ฟังก์ชัน calculateTax คืนค่าถูก | amount=100 | 107 | 3 |
+| 1 | ฟังก์ชัน calculateTax คืนค่าถูก | amount=100 | 107 | 1 |
 ```
 
 ### Good — test ที่ service boundary จริง
 
 ```markdown
 # integration.md
-| 1 | สั่งซื้อสินค้า — ระบบคำนวณภาษีและบันทึก DB ถูก | POST /orders + valid payload | order ใน DB มี tax field ถูกต้อง | P0 |
+| 1 | สั่งซื้อสินค้า — ระบบคำนวณภาษีและบันทึก DB ถูก | POST /orders + valid payload | order ใน DB มี tax field ถูกต้อง | 0 |
 ```
 
 ---
