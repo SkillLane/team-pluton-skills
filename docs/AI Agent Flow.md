@@ -47,8 +47,8 @@ Each skill has a separate slash command. 1 command = 1 skill — can be called d
 | `/eng-code` | `eng-coding` | Write/edit code | All work types |
 | `/eng-test` | `eng-test` | Manage test cases + run tests | After coding, before review |
 | `/eng-review` | `eng-pr-review` | Review PR before merge | After tests pass |
-| `/eng-deploy` | `eng-deploy` | Deploy pipeline (staging → prod) | After merge to main |
-| `/eng-hotfix` | `eng-hotfix` | Hotfix pipeline — urgent prod fix | Prod is down |
+| `/eng-deploy` | `eng-deploy` | Deploy pipeline (staging → production) | After merge to main |
+| `/eng-hotfix` | `eng-hotfix` | Hotfix pipeline — urgent production fix | Production is down |
 | `/eng-security` | `eng-security` | Security review checklist | During review / before deploy |
 
 ### Universal Pattern (Every Step)
@@ -138,11 +138,11 @@ Execute
 | **Feature** | New work from roadmap | `/pm-prd` |
 | **Improvement** | Enhance existing functionality | `/pm-issue` |
 | **Bug Fix** | Planned bug fix | `/eng-code` |
-| **Hotfix** | Prod มีปัญหา ต้องแก้ด่วน | `/eng-hotfix` |
+| **Hotfix** | Production มีปัญหา ต้องแก้ด่วน | `/eng-hotfix` |
 
 ```
   Feature       Improvement    Bug Fix       Hotfix
-  (new work)    (enhance)      (planned)     (prod down)
+  (new work)    (enhance)      (planned)     (production down)
      │               │              │              │
      ▼               ▼              ▼              ▼
  [ /pm-prd ]   [ /pm-issue ]  [ /eng-code ]  [ /eng-hotfix ]
@@ -153,7 +153,7 @@ Execute
  [ /pm-plan ]        │              │      rollback   fix now
   fail↩             │              │      immediately    │
   pass              │              │         │          ▼
-     │               │              │      prod     [ /eng-code ]
+     │               │              │      production     [ /eng-code ]
      ▼               │              │      stable   (expedited)
  [ /pm-issue ]       │              │         │      fail↩
   fail↩             │              │         │       pass
@@ -168,7 +168,7 @@ Execute
      │               │              │         │       pass
      ▼ ◄─────────────┘              │         │   merge to main
      │                              │         │       │
-     ▼ ◄────────────────────────────┘         └──→ [deploy prod]
+     ▼ ◄────────────────────────────┘         └──→ [deploy production]
      │                                                 │
      │                                          [ /eng-test ]
      │                                          (sanity only)
@@ -217,7 +217,7 @@ Execute
 
 ### Deploy Pipeline
 
-> `/eng-deploy` — staging → tests → prod
+> `/eng-deploy` — staging → tests → production
 
 ```
       ▼
@@ -248,7 +248,7 @@ Execute
       │       → /eng-review → merge ──────────→    ┘
       │ pass
       ▼
-Prompt user: "deploy prod?"
+Prompt user: "deploy production?"
       ├─── no ──→ done
       │ yes
       ▼
@@ -256,7 +256,7 @@ Prompt user: "deploy prod?"
       │ not ready ──→ prepare rollback plan ↩
       │ ready
       ▼
-[deploy prod]
+[deploy production]
       │ fail ──→ rollback immediately → fix → retry
       │ success
       ▼
@@ -280,7 +280,7 @@ Prompt user: "deploy prod?"
 ```
 /flow แก้บัค ABC-123
 /flow สร้าง feature ใหม่: user profile page
-/flow hotfix: prod มีปัญหา order ไม่บันทึก
+/flow hotfix: production มีปัญหา order ไม่บันทึก
 /flow ปรับปรุง: optimize query ใน dashboard
 ```
 
@@ -388,7 +388,7 @@ cp -r team-pluton-skills/.claude/ my-project/.claude/
 ```
 /flow fix bug ABC-123
 /flow create new feature
-/flow hotfix prod down
+/flow hotfix production down
 ```
 
 Or call skill directly:
