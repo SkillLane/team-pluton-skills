@@ -314,13 +314,15 @@ flowchart TD
     FIX_INFRA["fix infra/config"]:::proc
     RETRY_INFRA(["วนกลับ deploy staging"]):::ends
     IT["/eng-test (integration)\nManage + run"]:::proc
-    CL["Coding Loop\n/eng-code → /eng-test\n/eng-review → merge"]:::proc
-    RETRY_CL(["วนกลับ deploy staging\nหลังแก้ code แล้ว"]):::ends
+    RETRY_IT(["วนกลับ Coding Loop\nแล้ว deploy staging"]):::ends
     SEC["/eng-security"]:::proc
+    RETRY_SEC(["วนกลับ Coding Loop\nแล้ว deploy staging"]):::ends
     PERF["/eng-test (perf)"]:::proc
+    RETRY_PERF(["วนกลับ Coding Loop\nแล้ว deploy staging"]):::ends
     E2E["/eng-test (e2e)"]:::proc
+    RETRY_E2E(["วนกลับ Coding Loop\nแล้ว deploy staging"]):::ends
     PROMPT{"deploy to\nproduction?"}:::dec
-    HOLD(["✅ stop\nproduction deploy on hold"]):::ends
+    HOLD(["✅ stop\nproduction deploy\non hold"]):::ends
     RB_CHK{"rollback plan\nready?"}:::dec
     PREP_RB["prepare rollback plan"]:::proc
     RETRY_RB(["วนกลับตรวจ\nrollback plan"]):::ends
@@ -336,15 +338,14 @@ flowchart TD
     START --> DS
     DS -->|"fail: deploy ล้มเหลว"| FIX_INFRA --> RETRY_INFRA
     DS -->|"success"| IT
-    IT -->|"fail: test ไม่ผ่าน"| CL
+    IT -->|"fail: test ไม่ผ่าน"| RETRY_IT
     IT -->|"pass"| SEC
-    SEC -->|"fail: security issue"| CL
+    SEC -->|"fail: security issue"| RETRY_SEC
     SEC -->|"pass"| PERF
-    PERF -->|"fail: perf ต่ำกว่าเกณฑ์"| CL
+    PERF -->|"fail: perf ต่ำกว่าเกณฑ์"| RETRY_PERF
     PERF -->|"pass"| E2E
-    E2E -->|"fail: e2e ไม่ผ่าน"| CL
+    E2E -->|"fail: e2e ไม่ผ่าน"| RETRY_E2E
     E2E -->|"pass"| PROMPT
-    CL --> RETRY_CL
     PROMPT -->|"no: ยังไม่พร้อม"| HOLD
     PROMPT -->|"yes: พร้อม"| RB_CHK
     RB_CHK -->|"not ready"| PREP_RB --> RETRY_RB
