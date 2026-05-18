@@ -214,9 +214,9 @@ flowchart TD
     A(["จาก /flow — work type: Hotfix\nหรือจาก sanity fail\nหรือ monitoring alert"]):::ends
     B["/eng-hotfix: assess impact"]:::proc
     C{"production impact?"}:::dec
-    D["rollback production ทันที"]:::proc
-    E["production stable\n(ปัญหาหายชั่วคราว)"]:::proc
-    F["fix via Coding Loop\n(/eng-code → /eng-test unit\n→ /eng-review → merge to main)"]:::proc
+    D["rollback ไปยัง\nversion ก่อนหน้าที่ stable"]:::proc
+    E["production กลับมา stable\n(วิ่ง version ก่อนหน้า)\nroot cause ยังต้องแก้"]:::proc
+    F["แก้ bug ผ่าน Coding Loop\n/eng-code → /eng-test\n/eng-review → merge to main"]:::proc
     G["/eng-code (expedited)"]:::proc
     G_OK{"code ready?"}:::dec
     H["/eng-test (unit only)"]:::proc
@@ -302,10 +302,10 @@ flowchart TD
 ```mermaid
 %%{init: {'flowchart': {'curve': 'step'}} }%%
 flowchart TD
-    START(["จาก merge to main — /eng-deploy called"]):::ends
+    START(["จาก merge to main\n/eng-deploy called"]):::ends
     DS["deploy staging"]:::proc
     FIX_INFRA["fix infra/config"]:::proc
-    CL["Coding Loop\n(/eng-code → /eng-test unit\n→ /eng-review → merge)"]:::proc
+    CL["Coding Loop\n/eng-code → /eng-test\n/eng-review → merge"]:::proc
     IT["/eng-test (integration)\nManage + run"]:::proc
     SEC["/eng-security"]:::proc
     PERF["/eng-test (perf)"]:::proc
