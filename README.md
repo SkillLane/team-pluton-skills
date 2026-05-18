@@ -4,16 +4,16 @@ Template repo สำหรับ Pluton team — ประกอบด้วย 
 
 > **หมายเหตุ:** repo นี้ไม่มี source code ของระบบใดๆ มีแต่ skill structure สำหรับ copy เข้า project จริง
 
-## แผนงาน
+## Roadmap
 
 ดูแผนการพัฒนา template repo นี้ได้ที่ [2026-05-12 Template Repo Completion Plan](https://github.com/SkillLane/team-pluton-skills/blob/main/docs/plans/2026-05-12-template-repo-completion.md)
 
-## หลักการ
+## Principles
 
 - **AI-Agnostic** — skill files เขียนให้ AI ทุกตัวอ่านและทำตามได้ (Claude Code, Cursor, Copilot, Gemini ฯลฯ)
 - **Sample ไม่ใช่ Project** — `test-cases/` เป็น pattern ตัวอย่าง แต่ละ project แทนที่ด้วยของจริงเอง
 
-## โครงสร้าง
+## Structure
 
 ```
 team-pluton-skills/
@@ -76,7 +76,7 @@ team-pluton-skills/
 | `/eng-hotfix` | Hotfix pipeline | Software Engineer |
 | `/eng-security` | Security review checklist | Software Engineer |
 
-## วิธีใช้กับ Project ใหม่ (ครั้งแรก)
+## Getting Started
 
 ```bash
 # 1. copy skills เข้า project
@@ -97,7 +97,7 @@ cp team-pluton-skills/CLAUDE.md   <your-project>/CLAUDE.md
 # 5. restart AI assistant แล้วใช้ /flow ได้เลย
 ```
 
-## วิธีอัปเดต Standard ในภายหลัง
+## Updating the Standard
 
 ```bash
 # แก้ที่ repo นี้ก่อน → push → แต่ละ project ดึง update มา
@@ -108,7 +108,7 @@ cp -r team-pluton-skills/.claude/commands/ <your-project>/.claude/commands/
 # ⚠️ ไม่ copy CLAUDE.md ทับ — กรอก context เฉพาะ project แล้ว
 ```
 
-## การใช้งาน
+## Usage
 
 ผ่าน `/flow` (แนะนำ):
 ```
@@ -126,7 +126,7 @@ cp -r team-pluton-skills/.claude/commands/ <your-project>/.claude/commands/
 /pm-prd feature: user download ใบเสร็จย้อนหลัง
 ```
 
-## ร่วมพัฒนา
+## Contributing
 
 อ่าน [CONTRIBUTING.md](CONTRIBUTING.md) สำหรับ:
 - Ownership table (ใครเขียน skill ไหน)
@@ -149,7 +149,7 @@ cp -r team-pluton-skills/.claude/commands/ <your-project>/.claude/commands/
 | GitHub Copilot | `.github/copilot-instructions.md` | ใส่ flow summary |
 | Gemini CLI | `GEMINI.md` | copy skill content เข้า GEMINI.md |
 
-## อ้างอิง
+## References
 
 - [Confluence: Team AI Agent Flow & Project Repository Structure](https://skilllane.atlassian.net/wiki/x/CIC20w)
 - [Wiki](https://github.com/SkillLane/team-pluton-skills/wiki)
