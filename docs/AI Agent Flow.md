@@ -211,7 +211,7 @@ flowchart LR
 ```mermaid
 %%{init: {'flowchart': {'curve': 'step'}} }%%
 flowchart TD
-    A(["จาก /flow — work type: Hotfix\nหรือจาก sanity fail / monitoring alert"]):::ends
+    A(["จาก /flow — work type: Hotfix\nหรือจาก sanity fail\nหรือ monitoring alert"]):::ends
     B["/eng-hotfix: assess impact"]:::proc
     C{"production impact?"}:::dec
     D["rollback production ทันที"]:::proc
