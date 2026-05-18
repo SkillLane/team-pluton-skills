@@ -235,7 +235,7 @@ flowchart TD
     L["rollback production + fix code"]:::proc
     M["/eng-test (sanity)"]:::proc
     N["post-deploy monitoring"]:::proc
-    O(["→ /eng-hotfix — new hotfix cycle"]):::ends
+    O(["วนกลับตาม\nHotfix flow ใหม่"]):::ends
     P(["✅ done"]):::ends
 
     A --> B --> C
