@@ -48,7 +48,7 @@ Each skill has a separate slash command. 1 command = 1 skill — can be called d
 | `/eng-test` | `eng-test` | Manage test cases + run tests | After coding, before review |
 | `/eng-review` | `eng-pr-review` | Review PR before merge | After tests pass |
 | `/eng-deploy` | `eng-deploy` | Deploy pipeline (staging → production) | After merge to main |
-| `/eng-hotfix` | `eng-hotfix` | Hotfix pipeline — urgent production fix | Production is down |
+| `/eng-hotfix` | `eng-hotfix` | Hotfix pipeline — urgent production fix | Production มีปัญหา |
 | `/eng-security` | `eng-security` | Security review checklist | During review / before deploy |
 
 ### Universal Pattern (Every Step)
@@ -142,7 +142,7 @@ Execute
 
 ```
   Feature       Improvement    Bug Fix       Hotfix
-  (new work)    (enhance)      (planned)     (production down)
+  (new work)    (enhance)      (planned)     (production มีปัญหา)
      │               │              │              │
      ▼               ▼              ▼              ▼
  [ /pm-prd ]   [ /pm-issue ]  [ /eng-code ]  [ /eng-hotfix ]
@@ -153,13 +153,13 @@ Execute
  [ /pm-plan ]        │              │      rollback   fix now
   fail↩             │              │      immediately    │
   pass              │              │         │          ▼
-     │               │              │      production     [ /eng-code ]
-     ▼               │              │      stable   (expedited)
+     │               │              │      production  [ /eng-code ]
+     ▼               │              │      stable      (expedited)
  [ /pm-issue ]       │              │         │      fail↩
   fail↩             │              │         │       pass
   pass              │              │         ▼          ▼
      │               │              │      fix in   [ /eng-test ]
-     ├─ large feat. ──┤              │      staging  (unit only)
+     ├─ large feature ─┤              │      staging  (unit only)
      │               │              │         │      fail↩
      ▼               │              │         │       pass
 [ /eng-design ]      │              │         │   [ /eng-review ]
@@ -386,9 +386,10 @@ cp -r team-pluton-skills/.claude/ my-project/.claude/
 ### Step 3 — Use in Production
 
 ```
-/flow fix bug ABC-123
-/flow create new feature
-/flow hotfix production down
+/flow แก้บัค ABC-123
+/flow สร้าง feature ใหม่: user profile page
+/flow hotfix: production มีปัญหา order ไม่บันทึก
+/flow ปรับปรุง: optimize query ใน dashboard
 ```
 
 Or call skill directly:
