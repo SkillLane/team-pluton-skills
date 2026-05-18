@@ -23,7 +23,7 @@
 | Role | Skills ที่รับผิดชอบ | ไฟล์ตัวอย่างที่ควรอ่าน |
 |------|---------------------|------------------------|
 | **PO / BA** | `flow-guide`, `pm-prd`, `pm-plan-phase`, `pm-issue` | `.claude/skills/pm-prd/SKILL.md` |
-| **Tech Lead** | `eng-system-design`, `eng-coding`, `eng-pr-review`, `eng-deploy`, `eng-hotfix`, `eng-security` | `.claude/skills/eng-coding/SKILL.md` |
+| **Software Engineer** | `eng-system-design`, `eng-coding`, `eng-pr-review`, `eng-deploy`, `eng-hotfix`, `eng-security` | `.claude/skills/eng-coding/SKILL.md` |
 | **QA Lead** | `eng-test` + `test-cases/*.md` ทั้งหมด | `.claude/skills/eng-test/SKILL.md` |
 
 ---

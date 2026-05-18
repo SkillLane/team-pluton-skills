@@ -178,10 +178,10 @@
 ### เมื่อมี code change ใหม่
 
 ```
-1. รับ code change (feature / bug fix) จาก Tech Lead
+1. รับ code change (feature / bug fix) จาก Software Engineer
 2. ดูว่า test cases เดิมยังครอบคลุมหรือไม่
 3. เพิ่ม / แก้ / ลบ test cases ตามที่เหมาะสม
-4. สร้าง PR → review โดย QA Lead + Tech Lead
+4. สร้าง PR → review โดย QA Lead + Software Engineer
 5. merge เข้า main
 ```
 

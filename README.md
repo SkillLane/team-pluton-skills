@@ -68,13 +68,13 @@ team-pluton-skills/
 | `/pm-prd` | สร้าง PRD สำหรับ feature ใหม่ | Product |
 | `/pm-plan` | วางแผน phase/milestone | Product |
 | `/pm-issue` | สร้าง ticket/issue | Product |
-| `/eng-design` | ออกแบบ system architecture | Engineer |
-| `/eng-code` | เขียน/แก้โค้ด | Engineer |
+| `/eng-design` | ออกแบบ system architecture | Software Engineer |
+| `/eng-code` | เขียน/แก้โค้ด | Software Engineer |
 | `/eng-test` | จัดการ test cases + รัน test | QA |
-| `/eng-review` | Review PR ก่อน merge | Engineer |
-| `/eng-deploy` | Deploy pipeline (staging → prod) | Engineer |
-| `/eng-hotfix` | Hotfix pipeline | Engineer |
-| `/eng-security` | Security review checklist | Engineer |
+| `/eng-review` | Review PR ก่อน merge | Software Engineer |
+| `/eng-deploy` | Deploy pipeline (staging → prod) | Software Engineer |
+| `/eng-hotfix` | Hotfix pipeline | Software Engineer |
+| `/eng-security` | Security review checklist | Software Engineer |
 
 ## วิธีใช้กับ Project ใหม่ (ครั้งแรก)
 
