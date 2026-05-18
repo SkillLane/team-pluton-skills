@@ -143,26 +143,34 @@ Execute
 #### Feature Path
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}} }%%
 flowchart TD
     A(["จาก /flow — work type: Feature"]):::ends
     B["/pm-prd"]:::proc
+    B_OK{"PRD approved?"}:::dec
     C["/pm-plan"]:::proc
+    C_OK{"plan approved?"}:::dec
     D["/pm-issue"]:::proc
-    E{scope?}:::dec
+    D_OK{"issue approved?"}:::dec
+    E{"scope?"}:::dec
     F["/eng-design"]:::proc
+    F_OK{"design approved?"}:::dec
     G(["→ Coding Loop"]):::ends
 
-    A --> B
-    B -->|"fail: PRD ถูก reject"| B
-    B -->|"pass: PRD approved"| C
-    C -->|"fail: plan ถูก reject"| C
-    C -->|"pass: plan approved"| D
-    D -->|"fail: issue ถูก reject"| D
-    D -->|"pass: issue approved"| E
+    A --> B --> B_OK
+    B_OK -->|"fail: PRD ถูก reject"| B
+    B_OK -->|"pass: PRD approved"| C
+    C --> C_OK
+    C_OK -->|"fail: plan ถูก reject"| C
+    C_OK -->|"pass: plan approved"| D
+    D --> D_OK
+    D_OK -->|"fail: issue ถูก reject"| D
+    D_OK -->|"pass: issue approved"| E
     E -->|"large: ≥3 files / new API / schema change"| F
     E -->|"small: <3 files, no new API/schema"| G
-    F -->|"fail: design ถูก reject"| F
-    F -->|"pass: design approved"| G
+    F --> F_OK
+    F_OK -->|"fail: design ถูก reject"| F
+    F_OK -->|"pass: design approved"| G
 
     classDef proc fill:#1565C0,stroke:#0D47A1,color:#ffffff
     classDef dec fill:#1565C0,stroke:#0D47A1,color:#ffffff
@@ -172,22 +180,26 @@ flowchart TD
 #### Improvement Path
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}} }%%
 flowchart TD
     A(["จาก /flow — work type: Improvement"]):::ends
     B["/pm-issue"]:::proc
+    B_OK{"issue approved?"}:::dec
     C(["→ Coding Loop"]):::ends
 
-    A --> B
-    B -->|"fail: issue ถูก reject"| B
-    B -->|"pass: issue approved"| C
+    A --> B --> B_OK
+    B_OK -->|"fail: issue ถูก reject"| B
+    B_OK -->|"pass: issue approved"| C
 
     classDef proc fill:#1565C0,stroke:#0D47A1,color:#ffffff
+    classDef dec fill:#1565C0,stroke:#0D47A1,color:#ffffff
     classDef ends fill:#1976D2,stroke:#0D47A1,color:#ffffff
 ```
 
 #### Bug Fix Path
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}} }%%
 flowchart LR
     A(["จาก /flow — work type: Bug Fix"]):::ends -->|"no PM step required"| B(["→ Coding Loop"]):::ends
 
@@ -197,16 +209,20 @@ flowchart LR
 #### Hotfix Path
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}} }%%
 flowchart TD
     A(["จาก /flow — work type: Hotfix\nหรือจาก sanity fail / monitoring alert"]):::ends
     B["/eng-hotfix: assess impact"]:::proc
-    C{production impact?}:::dec
+    C{"production impact?"}:::dec
     D["rollback production ทันที"]:::proc
     E["production stable\n(ปัญหาหายชั่วคราว)"]:::proc
     F["fix via Coding Loop\n(/eng-code → /eng-test unit\n→ /eng-review → merge to main)"]:::proc
     G["/eng-code (expedited)"]:::proc
+    G_OK{"code ready?"}:::dec
     H["/eng-test (unit only)"]:::proc
+    H_OK{"tests pass?"}:::dec
     I["/eng-review (expedited)"]:::proc
+    I_OK{"PR approved?"}:::dec
     J["merge to main"]:::proc
     K["deploy production"]:::proc
     L["rollback production + fix code"]:::proc
@@ -218,12 +234,15 @@ flowchart TD
     A --> B --> C
     C -->|"มีปัญหารุนแรง:\nผู้ใช้งานใช้ไม่ได้เลย"| D --> E --> F --> J
     C -->|"บางส่วน:\nยังใช้ได้บางส่วน"| G
-    G -->|"fail: code ยังไม่พร้อม"| G
-    G -->|"pass: code พร้อมส่ง test"| H
-    H -->|"fail: test ไม่ผ่าน"| G
-    H -->|"pass"| I
-    I -->|"fail: reviewer ขอแก้"| G
-    I -->|"pass: PR approved"| J
+    G --> G_OK
+    G_OK -->|"fail: code ยังไม่พร้อม"| G
+    G_OK -->|"pass: code พร้อมส่ง test"| H
+    H --> H_OK
+    H_OK -->|"fail: test ไม่ผ่าน"| G
+    H_OK -->|"pass"| I
+    I --> I_OK
+    I_OK -->|"fail: reviewer ขอแก้"| G
+    I_OK -->|"pass: PR approved"| J
     J --> K
     K -->|"fail: deploy ล้มเหลว"| L --> K
     K -->|"success"| M
@@ -246,24 +265,31 @@ flowchart TD
 > Used for Feature / Improvement / Bug Fix
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}} }%%
 flowchart TD
     A(["จาก Work Types\nFeature / Improvement / Bug Fix"]):::ends
     B["/eng-code"]:::proc
+    B_OK{"code ready?"}:::dec
     C["/eng-test (unit)\nManage + run tests"]:::proc
+    C_OK{"tests pass?"}:::dec
     D["/eng-review"]:::proc
+    D_OK{"PR approved?"}:::dec
     E["merge to main"]:::proc
     F(["→ Deploy Pipeline (/eng-deploy)"]):::ends
 
-    A --> B
-    B -->|"fail: code ไม่สมบูรณ์ / ต้องแก้ใหม่"| B
-    B -->|"pass: code พร้อมส่ง test"| C
-    C -->|"fail: test ไม่ผ่าน"| B
-    C -->|"pass: unit tests ผ่าน"| D
-    D -->|"fail: reviewer ขอแก้"| B
-    D -->|"pass: PR approved"| E
+    A --> B --> B_OK
+    B_OK -->|"fail: code ไม่สมบูรณ์ / ต้องแก้ใหม่"| B
+    B_OK -->|"pass: code พร้อมส่ง test"| C
+    C --> C_OK
+    C_OK -->|"fail: test ไม่ผ่าน"| B
+    C_OK -->|"pass: unit tests ผ่าน"| D
+    D --> D_OK
+    D_OK -->|"fail: reviewer ขอแก้"| B
+    D_OK -->|"pass: PR approved"| E
     E --> F
 
     classDef proc fill:#1565C0,stroke:#0D47A1,color:#ffffff
+    classDef dec fill:#1565C0,stroke:#0D47A1,color:#ffffff
     classDef ends fill:#1976D2,stroke:#0D47A1,color:#ffffff
 ```
 
@@ -274,6 +300,7 @@ flowchart TD
 > `/eng-deploy` — staging → tests → production
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}} }%%
 flowchart TD
     START(["จาก merge to main — /eng-deploy called"]):::ends
     DS["deploy staging"]:::proc
