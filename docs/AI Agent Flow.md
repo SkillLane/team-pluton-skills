@@ -30,7 +30,7 @@ In practice, this flow will be embedded in `.claude/` of each project repo and c
 
 ## Team AI Agent Flow
 
-> Single entry point is `/flow` → ask work type → route to the correct step.
+> Single entry point is `/flow` → greet → ask intake questions (work type, details, scope/status) → route to the correct step.
 > Each step has its own slash command and can be called directly without going through `/flow`.
 
 ### Slash Commands
@@ -105,11 +105,10 @@ Each skill has a separate slash command. 1 command = 1 skill — can be called d
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   ├─ ข้อมูลยังไม่ชัดเจน (ไม่ว่าจะระบุมาแล้วหรือไม่)
-  │    → ถามซ้ำจนได้คำตอบที่ชัดเจน ห้ามเดาเอง ห้ามดำเนินการต่อ
+  │    → วนถามซ้ำจนได้คำตอบที่ชัดเจน ห้ามเดาเอง ห้ามดำเนินการต่อ ↩ (กลับ PHASE 2)
   │
   └─ ข้อมูลชัดเจนครบทุกข้อ
-       → จำแนกประเภทงาน → ดู section Work Types ด้านล่าง
-  ▼
+       ▼ ดำเนินการต่อใน PHASE 4 และดู section Work Types ด้านล่าง
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   PHASE 4 — Universal Pattern (ใช้ทุก step หลังจากนี้)
@@ -139,7 +138,7 @@ Execute
 | **Feature** | New work from roadmap | `/pm-prd` |
 | **Improvement** | Enhance existing functionality | `/pm-issue` |
 | **Bug Fix** | Planned bug fix | `/eng-code` |
-| **Hotfix** | Prod is down | `/eng-hotfix` |
+| **Hotfix** | Prod มีปัญหา ต้องแก้ด่วน | `/eng-hotfix` |
 
 ```
   Feature       Improvement    Bug Fix       Hotfix
@@ -186,8 +185,6 @@ Execute
 
 **Skip criteria for `/eng-design`:** Can skip if scope < 3 files, no new API endpoint, no schema/data model change
 
-**Fallback:** If `/flow` cannot classify work type → ask user to clarify before routing
-
 ---
 
 ### Coding Loop
@@ -211,6 +208,9 @@ Execute
       │ pass
       ▼
   merge to main
+      │
+      ▼
+  → proceed to Deploy Pipeline (/eng-deploy)
 ```
 
 ---
@@ -278,17 +278,20 @@ Prompt user: "deploy prod?"
 **Via `/flow` (recommended):**
 
 ```
-/flow fix bug ABC-123
-/flow create new feature: user profile page
-/flow hotfix: prod down, orders not saving
-/flow improve: optimize query in dashboard
+/flow แก้บัค ABC-123
+/flow สร้าง feature ใหม่: user profile page
+/flow hotfix: prod มีปัญหา order ไม่บันทึก
+/flow ปรับปรุง: optimize query ใน dashboard
 ```
 
-| Step | What AI Does |
-|------|--------------|
-| 1. Understand | Identify work type = Bug Fix, target = ABC-123, read ticket + codebase |
-| 2. Ask if incomplete | "What is bug ABC-123? How to reproduce?" |
-| 3. Auto-route | Enter Bug Fix path → `/eng-code` → `/eng-test` → `/eng-review` → merge |
+ตัวอย่าง: ผู้ใช้งานพิมพ์ `/flow แก้บัค ABC-123`
+
+| Phase | สิ่งที่ AI ทำ |
+|-------|--------------|
+| 1. แนะนำตัว | แสดงข้อความต้อนรับ ขอสอบถามข้อมูลก่อนเริ่มงาน |
+| 2. Q1 — ประเภทงาน | ระบุ "แก้บัค" มาแล้ว → จำแนกเป็น Bug Fix → ข้ามคำถามนี้ |
+| 3. Q2 — รายละเอียด | ระบุ ABC-123 มาแล้ว → ถ้าชัดเจนพอ ข้ามได้ / ถ้าคลุมเครือ ถามเพิ่ม เช่น "ABC-123 คืออะไร? วิธีทำให้เกิดปัญหาอย่างไรครับ?" |
+| 4. Route | ข้อมูลชัดเจนครบ → เข้า Bug Fix path → `/eng-code` → `/eng-test` → `/eng-review` → merge → `/eng-deploy` |
 
 **Call skill directly (when you know what to do):**
 
@@ -322,7 +325,7 @@ my-project/                          ← project repo
     │   ├── pm-issue.md             → /pm-issue       (create ticket)
     │   ├── eng-design.md           → /eng-design     (system design)
     │   ├── eng-code.md             → /eng-code       (coding)
-    │   ├── eng-test.md             → /eng-test       (test management)
+    │   ├── eng-test.md             → /eng-test        (test management)
     │   ├── eng-review.md           → /eng-review     (PR review)
     │   ├── eng-deploy.md           → /eng-deploy     (deploy pipeline)
     │   ├── eng-hotfix.md           → /eng-hotfix     (hotfix pipeline)
@@ -335,7 +338,7 @@ my-project/                          ← project repo
     │   ├── pm-issue/SKILL.md
     │   ├── eng-system-design/SKILL.md
     │   ├── eng-coding/SKILL.md
-    │   ├── eng-test/SKILL.md       → NEW: test case management
+    │   ├── eng-test/SKILL.md
     │   ├── eng-pr-review/SKILL.md
     │   ├── eng-deploy/
     │   │   ├── SKILL.md
@@ -357,9 +360,9 @@ my-project/                          ← project repo
 
 ## How to Use in Your Project
 
-### Step 1 — Create Template Repo
+### Step 1 — Prepare Template Repo
 
-Create a new GitHub repo named `team-pluton-skills` (no application code) and write each SKILL.md following the designed flow.
+Repo `team-pluton-skills` คือ template repo (ไม่มี application code) ที่เก็บ skill ทั้งหมดของทีม ตรวจสอบว่า SKILL.md แต่ละไฟล์ถูกต้องและครบตาม flow ที่ออกแบบไว้
 
 ### Step 2 — Import to Real Project (First Time)
 
