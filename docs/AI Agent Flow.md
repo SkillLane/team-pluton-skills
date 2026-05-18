@@ -336,26 +336,26 @@ flowchart TD
     DONE(["✅ done"]):::ends
 
     START --> DS
-    DS -->|"fail: deploy ล้มเหลว"| FIX_INFRA --> RETRY_INFRA
     DS -->|"success"| IT
-    IT -->|"fail: test ไม่ผ่าน"| RETRY_IT
+    DS -->|"fail: deploy ล้มเหลว"| FIX_INFRA --> RETRY_INFRA
     IT -->|"pass"| SEC
-    SEC -->|"fail: security issue"| RETRY_SEC
+    IT -->|"fail: test ไม่ผ่าน"| RETRY_IT
     SEC -->|"pass"| PERF
-    PERF -->|"fail: perf ต่ำกว่าเกณฑ์"| RETRY_PERF
+    SEC -->|"fail: security issue"| RETRY_SEC
     PERF -->|"pass"| E2E
-    E2E -->|"fail: e2e ไม่ผ่าน"| RETRY_E2E
+    PERF -->|"fail: perf ต่ำกว่าเกณฑ์"| RETRY_PERF
     E2E -->|"pass"| PROMPT
-    PROMPT -->|"no: ยังไม่พร้อม"| HOLD
+    E2E -->|"fail: e2e ไม่ผ่าน"| RETRY_E2E
     PROMPT -->|"yes: พร้อม"| RB_CHK
-    RB_CHK -->|"not ready"| PREP_RB --> RETRY_RB
+    PROMPT -->|"no: ยังไม่พร้อม"| HOLD
     RB_CHK -->|"ready"| DP
-    DP -->|"fail: deploy ล้มเหลว"| RB_PROD --> RETRY_RB_PROD
+    RB_CHK -->|"not ready"| PREP_RB --> RETRY_RB
     DP -->|"success"| SANITY
-    SANITY -->|"fail: critical issue"| HOTFIX_S
+    DP -->|"fail: deploy ล้มเหลว"| RB_PROD --> RETRY_RB_PROD
     SANITY -->|"pass"| MONITOR
-    MONITOR -->|"alert: พบปัญหา"| HOTFIX_M
+    SANITY -->|"fail: critical issue"| HOTFIX_S
     MONITOR -->|"no alert"| DONE
+    MONITOR -->|"alert: พบปัญหา"| HOTFIX_M
 
     classDef proc fill:#1565C0,stroke:#0D47A1,color:#ffffff
     classDef dec fill:#1565C0,stroke:#0D47A1,color:#ffffff
