@@ -140,47 +140,88 @@ Execute
 | **Bug Fix** | Planned bug fix | `/eng-code` |
 | **Hotfix** | Production มีปัญหา ต้องแก้ด่วน | `/eng-hotfix` |
 
+#### Feature Path
+
 ```
-  Feature       Improvement    Bug Fix       Hotfix
-  (new work)    (enhance)      (planned)     (production มีปัญหา)
-     │               │              │              │
-     ▼               ▼              ▼              ▼
- [ /pm-prd ]   [ /pm-issue ]  [ /eng-code ]  [ /eng-hotfix ]
-  fail↩          fail↩          fail↩          decide:
-  pass            pass            pass          rollback or fix?
-     │               │              │              │
-     ▼               │              │         ┌────┴────┐
- [ /pm-plan ]        │              │      rollback   fix now
-  fail↩             │              │      immediately    │
-  pass              │              │         │          ▼
-     │               │              │      production  [ /eng-code ]
-     ▼               │              │      stable      (expedited)
- [ /pm-issue ]       │              │         │      fail↩
-  fail↩             │              │         │       pass
-  pass              │              │         ▼          ▼
-     │               │              │      fix in   [ /eng-test ]
-     ├─ large feature ─┤              │      staging  (unit only)
-     │               │              │         │      fail↩
-     ▼               │              │         │       pass
-[ /eng-design ]      │              │         │   [ /eng-review ]
-  fail↩             │              │         │   (expedited)
-  pass              │              │         │    fail↩
-     │               │              │         │       pass
-     ▼ ◄─────────────┘              │         │   merge to main
-     │                              │         │       │
-     ▼ ◄────────────────────────────┘         └──→ [deploy production]
-     │                                                 │
-     │                                          [ /eng-test ]
-     │                                          (sanity only)
-     │                                           fail↩
-     │                                           pass
-     │                                    [post-deploy monitoring]
-     │                                      alert ──→ /eng-hotfix ↩
-     │                                         │ no alert
-     │                                         ▼
-     │                                       ✅ done
+     ▼
+[ /pm-prd ]
+  fail ──→ [ /pm-prd ] ↩ (retry PRD)
+  pass
+     ▼
+[ /pm-plan ]
+  fail ──→ [ /pm-plan ] ↩ (retry plan)
+  pass
+     ▼
+[ /pm-issue ]
+  fail ──→ [ /pm-issue ] ↩ (retry issue)
+  pass
      │
-     ▼ (continue with Coding Loop below)
+  scope?
+  ├─ large (≥3 files / new API / schema change)
+  │        ▼
+  │   [ /eng-design ]
+  │     fail ──→ [ /eng-design ] ↩ (retry design)
+  │     pass
+  │        │
+  └─ small ┘
+           ▼
+   → Coding Loop (below)
+```
+
+#### Improvement Path
+
+```
+     ▼
+[ /pm-issue ]
+  fail ──→ [ /pm-issue ] ↩ (retry issue)
+  pass
+     ▼
+→ Coding Loop (below)
+```
+
+#### Bug Fix Path
+
+```
+→ Coding Loop (below, no PM step required)
+```
+
+#### Hotfix Path
+
+```
+     ▼
+[ /eng-hotfix ]
+  assess: rollback or fix in place?
+     │
+  ┌──┴──────────────────────────────┐
+rollback immediately             fix in place
+     │                               ▼
+production stable             [ /eng-code ] (expedited)
+     │                           fail ──→ [ /eng-code ] ↩ (retry)
+  fix in staging                 pass
+  via Coding Loop                   ▼
+     │                         [ /eng-test ] (unit only)
+     │                           fail ──→ [ /eng-code ] ↩
+     │                           pass
+     │                              ▼
+     │                         [ /eng-review ] (expedited)
+     │                           fail ──→ [ /eng-code ] ↩
+     │                           pass
+     │                              ▼
+     │                          merge to main
+     │                              │
+     └──────────────────────────→ [deploy production]
+                                  fail ──→ rollback ↩
+                                  success
+                                     ▼
+                                [ /eng-test ] (sanity)
+                                  fail ──→ [ /eng-hotfix ] ↩
+                                  pass
+                                     ▼
+                             [post-deploy monitoring]
+                               alert ──→ [ /eng-hotfix ] ↩
+                               no alert
+                                     ▼
+                                  ✅ done
 ```
 
 **Skip criteria for `/eng-design`:** Can skip if scope < 3 files, no new API endpoint, no schema/data model change
@@ -194,7 +235,7 @@ Execute
 ```
       ▼
 [ /eng-code ]
-      │ fail↩
+      │ fail ──→ [ /eng-code ] ↩ (retry coding)
       │ pass
       ▼
 [ /eng-test ] (unit)
