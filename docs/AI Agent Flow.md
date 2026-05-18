@@ -282,7 +282,7 @@ flowchart TD
     D["/eng-review"]:::proc
     D_OK{"PR approved?"}:::dec
     E["merge to main"]:::proc
-    F(["→ Deploy Pipeline (/eng-deploy)"]):::ends
+    F(["→ Deploy Pipeline\n(/eng-deploy)"]):::ends
 
     A --> B --> B_OK
     B_OK -->|"fail: code ไม่สมบูรณ์ / ต้องแก้ใหม่"| B
