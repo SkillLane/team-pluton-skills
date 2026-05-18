@@ -10,9 +10,9 @@
 |------|---------------------|
 | **PO / BA** | `flow-guide`, `pm-prd`, `pm-plan-phase`, `pm-issue` |
 | **Software Engineer** | `eng-system-design`, `eng-coding`, `eng-pr-review`, `eng-deploy`, `eng-hotfix`, `eng-security` |
-| **QA Lead** | `eng-test` + ไฟล์ `test-cases/*.md` ทั้งหมด |
+| **QA** | `eng-test` + ไฟล์ `test-cases/*.md` ทั้งหมด |
 
-> QA Lead ดูคู่มือเขียน test cases เพิ่มเติมได้ที่ [test-cases-guide.md](test-cases-guide.md)
+> QA ดูคู่มือเขียน test cases เพิ่มเติมได้ที่ [test-cases-guide.md](test-cases-guide.md)
 
 ---
 
@@ -24,7 +24,7 @@
 |------|--------------|
 | PO / BA | `.claude/skills/pm-prd/SKILL.md`, `.claude/skills/pm-issue/SKILL.md` |
 | Software Engineer | `.claude/skills/eng-coding/SKILL.md`, `.claude/skills/eng-deploy/SKILL.md` |
-| QA Lead | `.claude/skills/eng-test/SKILL.md` |
+| QA | `.claude/skills/eng-test/SKILL.md` |
 
 ---
 

@@ -44,8 +44,8 @@
 
 ### 3. คอนเฟิร์มกับผู้ใช้
 
-present PRD ให้ผู้ใช้ review และ approve ก่อนส่งต่อไป `/pm:plan-phase`
+present PRD ให้ผู้ใช้ review และ approve ก่อนส่งต่อไป `/pm-plan`
 
 ## Next
 
-หลัง approve → `/pm:plan-phase`
+หลัง approve → `/pm-plan`

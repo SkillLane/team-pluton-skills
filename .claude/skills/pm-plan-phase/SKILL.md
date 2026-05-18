@@ -36,4 +36,4 @@ present phase plan ให้ผู้ใช้ review ลำดับและ s
 
 ## Next
 
-หลัง approve → `/pm:issue` เพื่อแตก ticket แต่ละ phase
+หลัง approve → `/pm-issue` เพื่อแตก ticket แต่ละ phase

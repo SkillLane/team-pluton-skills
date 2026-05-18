@@ -50,4 +50,4 @@ present design ให้ review ก่อน approve
 
 ## Next
 
-หลัง approve → `/eng:coding`
+หลัง approve → `/eng-code`

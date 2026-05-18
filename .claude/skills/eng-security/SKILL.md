@@ -4,9 +4,9 @@
 
 ## When to Use
 
-- ตอน `/eng:pr-review` — รัน checklist นี้ทุก PR
-- ตอน `/eng:coding` — ใช้เป็น guide ขณะเขียน code
-- ก่อน `/eng:deploy` — ตรวจครั้งสุดท้ายก่อนขึ้น prod
+- ตอน `/eng-review` — รัน checklist นี้ทุก PR
+- ตอน `/eng-code` — ใช้เป็น guide ขณะเขียน code
+- ก่อน `/eng-deploy` — ตรวจครั้งสุดท้ายก่อนขึ้น prod
 
 ---
 

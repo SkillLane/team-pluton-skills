@@ -223,7 +223,7 @@ flowchart TD
     C{"production impact?"}:::dec
     D["rollback ไปยัง\nversion ก่อนหน้าที่ stable"]:::proc
     E["production กลับมา stable\n(ตามที่เป็นอยู่ใน version ก่อนหน้า)"]:::proc
-    F["แก้ bug ผ่าน Coding Loop\n/eng-code → /eng-test\n/eng-review → merge to main"]:::proc
+    F["แก้ bug ผ่าน Coding Loop\n/eng-code → /eng-test (unit only)\n/eng-review → merge to main"]:::proc
     G["/eng-code (expedited)"]:::proc
     G_OK{"code ready?"}:::dec
     H["/eng-test (unit only)"]:::proc

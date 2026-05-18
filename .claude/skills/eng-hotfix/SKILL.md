@@ -24,14 +24,14 @@ prod มีปัญหา
 
 ### 2. แก้ Code (Expedited)
 - แก้เฉพาะจุดที่ทำให้มีปัญหา ห้ามแก้งานอื่นพ่วง
-- ใช้ `/eng:coding` — แต่ข้ามขั้น "วางแผน 2-3 ทาง" ได้ถ้าชัดเจน
+- ใช้ `/eng-code` — แต่ข้ามขั้น "วางแผน 2-3 ทาง" ได้ถ้าชัดเจน
 
 ### 3. Unit Test (ย่อ)
 - เพิ่ม / แก้ test ที่ cover กรณีที่มีปัญหา
 - รัน unit test suite ผ่านก่อนเสมอ
 
 ### 4. PR Review (Expedited)
-- ใช้ `/eng:pr-review` — focus ที่ correctness และ no regression
+- ใช้ `/eng-review` — focus ที่ correctness และ no regression
 - reviewer คนเดียวก็พอในกรณีฉุกเฉิน แต่ห้าม self-merge
 
 ### 5. Merge → Deploy Prod (Direct)

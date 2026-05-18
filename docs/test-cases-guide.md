@@ -1,6 +1,6 @@
 # Test Cases Guide
 
-คู่มือสำหรับ QA Lead ในการเขียนและดูแลไฟล์ test cases ใน `.claude/test-cases/`
+คู่มือสำหรับ QA ในการเขียนและดูแลไฟล์ test cases ใน `.claude/test-cases/`
 
 ---
 
@@ -10,7 +10,7 @@
 
 1. ตรวจว่า test cases ยังครอบคลุม code changes ล่าสุดหรือไม่
 2. เสนอเพิ่ม / แก้ไข / ลบ test cases ตามที่เหมาะสม
-3. รอ QA Lead approve ก่อนรัน
+3. รอ QA approve ก่อนรัน
 4. รัน test suite และรายงานผล
 
 ไฟล์เหล่านี้คือ **living document** — ต้องอัปเดตตลอดตามที่ product เปลี่ยน ไม่ใช่เขียนครั้งเดียวแล้วทิ้ง
@@ -173,7 +173,7 @@
 
 ---
 
-## Workflow สำหรับ QA Lead
+## Workflow สำหรับ QA
 
 ### On New Code Changes
 
@@ -181,12 +181,12 @@
 1. รับ code change (feature / bug fix) จาก Software Engineer
 2. ดูว่า test cases เดิมยังครอบคลุมหรือไม่
 3. เพิ่ม / แก้ / ลบ test cases ตามที่เหมาะสม
-4. สร้าง PR → review โดย QA Lead + Software Engineer
+4. สร้าง PR → review โดย QA + Software Engineer
 5. merge เข้า main
 ```
 
 > AI จะอ่านไฟล์นี้และเสนอการเปลี่ยนแปลงให้อัตโนมัติทุกครั้งที่รัน `/eng-test`
-> QA Lead ทำหน้าที่ **approve หรือปรับ** สิ่งที่ AI เสนอ — ไม่ต้องเขียน test ทุกบรรทัดเอง
+> QA ทำหน้าที่ **approve หรือปรับ** สิ่งที่ AI เสนอ — ไม่ต้องเขียน test ทุกบรรทัดเอง
 
 ### On Importing to a Real Project
 

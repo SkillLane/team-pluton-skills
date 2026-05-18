@@ -12,7 +12,7 @@
 
 2. **[Skill Writing Guide](skill-writing-guide.md)** — วิธีเขียน SKILL.md ที่ดี: format, checklist, ตัวอย่าง good/bad
 
-### QA Lead — อ่านเพิ่ม
+### QA — อ่านเพิ่ม
 
 3. **[Test Cases Guide](test-cases-guide.md)** — วิธีเขียนและดูแลไฟล์ test cases ทั้ง 6 ประเภท
 
@@ -24,7 +24,7 @@
 |------|---------------------|------------------------|
 | **PO / BA** | `flow-guide`, `pm-prd`, `pm-plan-phase`, `pm-issue` | `.claude/skills/pm-prd/SKILL.md` |
 | **Software Engineer** | `eng-system-design`, `eng-coding`, `eng-pr-review`, `eng-deploy`, `eng-hotfix`, `eng-security` | `.claude/skills/eng-coding/SKILL.md` |
-| **QA Lead** | `eng-test` + `test-cases/*.md` ทั้งหมด | `.claude/skills/eng-test/SKILL.md` |
+| **QA** | `eng-test` + `test-cases/*.md` ทั้งหมด | `.claude/skills/eng-test/SKILL.md` |
 
 ---
 
@@ -40,6 +40,11 @@ team-pluton-skills/
 │   └── test-cases-guide.md
 │
 └── .claude/
+    ├── commands/                ← slash commands (1:1 กับ skill)
+    │   ├── flow.md              → /flow
+    │   ├── pm-prd.md            → /pm-prd
+    │   └── ...
+    │
     ├── skills/                  ← ไฟล์ SKILL.md ของแต่ละ command
     │   ├── pm-prd/SKILL.md
     │   ├── eng-coding/SKILL.md

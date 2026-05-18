@@ -56,5 +56,5 @@
 
 ## Next
 
-- ผ่าน → merge to main → `/eng:deploy`
-- ไม่ผ่าน → ส่งกลับ `/eng:coding`
+- ผ่าน → merge to main → `/eng-deploy`
+- ไม่ผ่าน → ส่งกลับ `/eng-code`

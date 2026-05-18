@@ -44,4 +44,4 @@ present tickets ให้ review scope และ priority ก่อน approve
 
 ## Next
 
-หลัง approve → ส่งต่อให้ `/eng:coding` หรือ `/eng:system-design` (กรณี feature ใหญ่)
+หลัง approve → ส่งต่อให้ `/eng-code` หรือ `/eng-design` (กรณี feature ใหญ่)
