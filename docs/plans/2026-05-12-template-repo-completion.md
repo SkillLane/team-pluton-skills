@@ -37,20 +37,20 @@
     </tr>
     <tr>
       <td>3</td>
-      <td>เสริม <code>pm-prd/SKILL.md</code> — เพิ่ม output template สมบูรณ์ + pre-PRD questions</td>
-      <td>AI สร้าง PRD ที่ถูก format ได้โดยไม่ต้องบอกซ้ำ</td>
+      <td><strong>Product (PO/BA)</strong> — เสริม skill files ในความรับผิดชอบ<ul><li><code>pm-prd/SKILL.md</code> — output template สมบูรณ์ + pre-PRD questions</li><li><code>pm-plan-phase/SKILL.md</code> — phase breakdown format + milestone criteria</li><li><code>pm-issue/SKILL.md</code> — ticket template + acceptance criteria guide</li><li><code>flow-guide/SKILL.md</code> — อัปเดตตาม skill ใหม่ที่เพิ่ม (ต้องผ่าน team consensus)</li></ul></td>
+      <td>AI สร้าง PRD / ticket / แผน phase ได้ถูก format โดยไม่ต้องบอกซ้ำ</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
       <td>4</td>
-      <td>เสริม <code>eng-coding/SKILL.md</code> — เพิ่ม self-review checklist</td>
-      <td>AI ตรวจ correctness + no-regression ก่อนส่ง review</td>
+      <td><strong>Engineer (Tech Lead)</strong> — เสริม skill files ในความรับผิดชอบ<ul><li><code>eng-system-design/SKILL.md</code> — architecture diagram + decision log format</li><li><code>eng-coding/SKILL.md</code> — self-review checklist</li><li><code>eng-pr-review/SKILL.md</code> — expedited review mode สำหรับ hotfix</li><li><code>eng-deploy/SKILL.md</code> + <code>rollback-template.md</code> + <code>monitoring-checklist.md</code> — deploy commands template + rollback trigger criteria</li><li><code>eng-hotfix/SKILL.md</code> — hotfix pipeline + post-mortem template</li><li><code>eng-security/SKILL.md</code> — OWASP checklist + remediation guide</li></ul></td>
+      <td>AI เดิน coding / deploy / hotfix / security flow ได้โดยอัตโนมัติ ลด back-and-forth</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
       <td>5</td>
-      <td>เสริม <code>eng-pr-review/SKILL.md</code> — เพิ่ม expedited review mode สำหรับ hotfix</td>
-      <td>Review hotfix เร็วขึ้นโดยไม่ข้ามประเด็นสำคัญ</td>
+      <td><strong>QA</strong> — เสริม skill files และ test case patterns ในความรับผิดชอบ<ul><li><code>eng-test/SKILL.md</code> — test execution flow + coverage criteria</li><li><code>test-cases/unit.md</code> — เพิ่ม sample unit patterns</li><li><code>test-cases/integration.md</code> — เพิ่ม API integration patterns</li><li><code>test-cases/security.md</code> — เพิ่ม OWASP attack patterns</li><li><code>test-cases/perf.md</code> — เพิ่ม load test patterns + threshold placeholders</li><li><code>test-cases/e2e.md</code> — เพิ่ม user journey patterns</li><li><code>test-cases/sanity-prod.md</code> — เพิ่ม critical path patterns + rollback conditions</li></ul></td>
+      <td>AI รัน test ได้ครบทุก type และ QA Lead approve / ปรับแก้ได้โดยไม่ต้องเขียน test เองทั้งหมด</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
