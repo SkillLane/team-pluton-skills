@@ -1,6 +1,6 @@
 # Team AI Agent Flow & Project Repository Structure
 
-<!-- doc-version: 17 -->
+<!-- doc-version: 18 -->
 
 > [!NOTE]
 > **Doc Version:** v17 · **Synced:** 2026-05-18 14:24 UTC · [Confluence page](https://skilllane.atlassian.net/wiki/spaces/PLUT/pages/3551952904)
