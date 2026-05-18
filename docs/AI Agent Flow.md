@@ -311,14 +311,14 @@ flowchart TD
     PERF["/eng-test (perf)"]:::proc
     E2E["/eng-test (e2e)"]:::proc
     PROMPT{"deploy to\nproduction?"}:::dec
-    HOLD(["✅ stop — production deploy on hold"]):::ends
+    HOLD(["✅ stop\nproduction deploy on hold"]):::ends
     RB_CHK{"rollback plan\nready?"}:::dec
     PREP_RB["prepare rollback plan"]:::proc
     DP["deploy production"]:::proc
-    RB_PROD["rollback production + fix code"]:::proc
+    RB_PROD["rollback production\n+ fix code"]:::proc
     SANITY["/eng-test (sanity)"]:::proc
     MONITOR["post-deploy monitoring\n(watch N minutes)"]:::proc
-    HOTFIX(["→ /eng-hotfix — start hotfix flow"]):::ends
+    HOTFIX(["→ /eng-hotfix\nstart hotfix flow"]):::ends
     DONE(["✅ done"]):::ends
 
     START --> DS
