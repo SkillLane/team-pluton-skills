@@ -18,6 +18,27 @@ skill นี้อธิบายภาพรวมของระบบทั�
 | `/eng-hotfix` | Hotfix pipeline |
 | `/eng-security` | Security review checklist |
 
+## Intake Questions (เมื่อรับคำสั่ง /flow — ถามก่อนทำสิ่งใดทั้งสิ้น)
+
+ถามทีละข้อตามลำดับ ข้อมูลใดที่ผู้ใช้ระบุมาแล้วใน input → ข้ามคำถามนั้น
+
+**Q1 — ประเภทงาน** (ถามเสมอถ้ายังไม่ระบุ)
+> "งานที่ต้องการดำเนินการเป็นประเภทใดครับ?"
+> ① Feature / ② Improvement / ③ Bug Fix / ④ Hotfix
+
+**Q2 — รายละเอียดงาน** (ถามถ้ายังไม่ระบุ)
+> "งานนี้เกี่ยวข้องกับเรื่องอะไรครับ? กรุณาระบุ ticket ID หรืออธิบายโดยย่อ"
+
+**Q3 — ขนาด scope** (เฉพาะ Feature / Improvement)
+> "งานนี้มี scope ขนาดอย่างไรครับ?"
+> ① เล็ก (< 3 ไฟล์, ไม่มี API ใหม่, ไม่เปลี่ยน schema) / ② ใหญ่
+
+**Q4 — สถานะ production** (เฉพาะ Hotfix)
+> "ขณะนี้ production อยู่ในสถานะอย่างไรครับ?"
+> ① พังหนัก (ต้อง rollback) / ② บางส่วน (แก้ได้เลย)
+
+เมื่อได้คำตอบครบ → route ตาม Route Table ด้านล่าง
+
 ## Universal Pattern (ทุก step ใช้ pattern นี้)
 
 ```
@@ -25,8 +46,6 @@ skill นี้อธิบายภาพรวมของระบบทั�
    │ อ่าน input ที่ได้รับ
    │ ระบุว่าต้องการอะไร / ขอบเขตคืออะไร
    │ เชื่อมกับ context (CLAUDE.md, โค้ด, ticket)
-   │ ถ้าไม่มีข้อมูลพอ → ไป step 2
-   │ ถ้าชัดเจนพอ → ข้ามไป step 3
    ▼
 
 2. ถามเมื่อไม่แน่ใจ
@@ -57,8 +76,6 @@ Improvement   → /pm-issue → coding loop
 Bug Fix       → coding loop
 Hotfix        → /eng-hotfix (rollback or fix → expedited coding loop → deploy prod)
 ```
-
-**Fallback:** ถ้า classify ไม่ได้ → ถามผู้ใช้ให้ชี้ชัดก่อน route
 
 **เกณฑ์ข้าม `/eng-design`:** scope < 3 files, ไม่มี new API, ไม่มี schema change
 
