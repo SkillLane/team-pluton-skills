@@ -2,14 +2,14 @@
 
 ใช้เมื่อต้องการแตก PRD ออกเป็น phase และ milestone ที่ทำได้จริง
 
-## เกณฑ์ผ่าน
+## Acceptance Criteria
 
 - [ ] แต่ละ phase มีขอบเขตชัดเจน
 - [ ] มี milestone และ timeline (ประมาณ)
 - [ ] แต่ละ phase ส่ง value ได้ด้วยตัวเอง (shippable)
 - [ ] ผู้ใช้ approve แล้ว
 
-## ขั้นตอน
+## Steps
 
 ### 1. รับ PRD ที่ approve แล้ว
 
@@ -34,6 +34,6 @@
 
 present phase plan ให้ผู้ใช้ review ลำดับและ scope ก่อน approve
 
-## ถัดไป
+## Next
 
 หลัง approve → `/pm:issue` เพื่อแตก ticket แต่ละ phase

@@ -8,14 +8,14 @@
 /eng-design <feature หรือ component ที่ต้องออกแบบ>
 ```
 
-## ตัวอย่าง
+## Examples
 
 ```
 /eng-design ออกแบบ notification system architecture
 /eng-design วาง API contract สำหรับ payment integration
 ```
 
-## เมื่อไหร่ต้องใช้
+## When to Use
 
 ใช้เมื่อ feature มีลักษณะอย่างน้อย 1 ข้อ:
 - แก้ > 3 files
@@ -25,7 +25,7 @@
 
 **ข้ามได้** ถ้า scope เล็ก (< 3 files, ไม่มี new API, ไม่มี schema change)
 
-## สิ่งที่ AI ทำ
+## What AI Does
 
 1. อ่าน PRD + tickets ที่เกี่ยวข้อง
 2. ร่าง design (components, API contract, data model, edge cases, trade-offs)
@@ -35,6 +35,6 @@
 
 `.claude/skills/eng-system-design/SKILL.md`
 
-## ถัดไป
+## Next
 
 หลัง approve → `/eng-code`

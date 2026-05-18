@@ -2,7 +2,7 @@
 
 test cases สำหรับรันทันทีหลัง deploy production — ตรวจว่าระบบยังทำงานได้ปกติ
 
-## เกณฑ์
+## Criteria
 
 - รันเร็ว (< 5 นาที)
 - ครอบคลุม critical paths เท่านั้น (ไม่ต้องครบ 100%)
@@ -25,7 +25,7 @@ test cases สำหรับรันทันทีหลัง deploy product
 - [ ] <manual check 2>
 ```
 
-## วิธีรัน
+## How to Run
 
 ```bash
 # TODO: กรอก command สำหรับ project นี้

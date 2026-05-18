@@ -2,7 +2,7 @@
 
 ใช้เมื่อ production มีปัญหาและต้องแก้ด่วน — ทำเร็ว แต่ไม่ข้ามขั้นตอนที่สำคัญ
 
-## ขั้นตอนแรก: ตัดสินใจ Rollback หรือ Fix
+## First Step: Rollback or Fix
 
 ```
 prod มีปัญหา
@@ -48,7 +48,7 @@ prod มีปัญหา
 - บันทึก root cause, timeline, และ preventive measures
 - สร้าง ticket เพื่อเพิ่ม test case ป้องกันไม่ให้เกิดซ้ำ
 
-## เกณฑ์ผ่าน
+## Acceptance Criteria
 
 - [ ] root cause ระบุชัด ไม่ใช่ workaround
 - [ ] unit test cover กรณีที่มีปัญหา
@@ -56,7 +56,7 @@ prod มีปัญหา
 - [ ] sanity test ผ่านบน prod
 - [ ] monitor ผ่านโดยไม่มี alert ใหม่
 
-## สิ่งที่ห้ามทำแม้จะรีบ
+## Never Do (Even in Urgency)
 
 - ❌ merge โดยไม่มี review
 - ❌ deploy โดยไม่มี rollback plan

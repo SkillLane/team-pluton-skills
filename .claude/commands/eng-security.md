@@ -8,7 +8,7 @@
 /eng-security [scope]
 ```
 
-## ตัวอย่าง
+## Examples
 
 ```
 /eng-security
@@ -16,13 +16,13 @@
 /eng-security ตรวจ auth module
 ```
 
-## เมื่อไหร่ใช้
+## When to Use
 
 - ระหว่าง `/eng-review` — รัน checklist ทุก PR
 - ระหว่าง `/eng-code` — ใช้เป็น guide ขณะเขียน code
 - ใน `/eng-deploy` — ตรวจครั้งสุดท้ายก่อนขึ้น prod (หลัง integration test)
 
-## สิ่งที่ AI ทำ
+## What AI Does
 
 1. รัน security checklist: auth, input validation, XSS, secrets, dependencies, error handling, CORS
 2. Report issues พร้อม severity (Critical/High → block merge)

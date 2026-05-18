@@ -2,7 +2,7 @@
 
 ใช้สำหรับ review PR ก่อน merge เพื่อให้แน่ใจว่า code มีคุณภาพและไม่ทำของเดิมมีปัญหา
 
-## เกณฑ์ผ่าน
+## Acceptance Criteria
 
 - [ ] code ตรงกับ acceptance criteria
 - [ ] ไม่มี logic error หรือ edge case ที่ขาด
@@ -11,7 +11,7 @@
 - [ ] ไม่มี breaking change ที่ไม่ได้แจ้ง
 - [ ] commit messages ชัดเจน
 
-## ขั้นตอน
+## Steps
 
 ### 1. อ่าน PR description และ ticket
 
@@ -54,7 +54,7 @@
 - <suggestion 1>
 ```
 
-## ถัดไป
+## Next
 
 - ผ่าน → merge to main → `/eng:deploy`
 - ไม่ผ่าน → ส่งกลับ `/eng:coding`

@@ -8,14 +8,14 @@
 /pm-plan <milestone or epic>
 ```
 
-## ตัวอย่าง
+## Examples
 
 ```
 /pm-plan แตก PRD notification system เป็น phase
 /pm-plan วางแผน milestone สำหรับ credit port v2
 ```
 
-## สิ่งที่ AI ทำ
+## What AI Does
 
 1. อ่าน PRD ที่ approve แล้ว
 2. แตกออกเป็น phase ที่แต่ละ phase ship ได้ด้วยตัวเอง
@@ -26,6 +26,6 @@
 
 `.claude/skills/pm-plan-phase/SKILL.md`
 
-## ถัดไป
+## Next
 
 หลัง approve → `/pm-issue`

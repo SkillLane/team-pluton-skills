@@ -4,7 +4,7 @@
 
 ---
 
-## ไฟล์ test-cases คืออะไร
+## What Are Test Case Files
 
 ไฟล์ใน `.claude/test-cases/` คือ **รายการ test cases** ที่ AI จะอ่านก่อนรัน test ทุกครั้ง AI จะ:
 
@@ -17,7 +17,7 @@
 
 ---
 
-## ไฟล์ที่ต้องดูแล
+## Files to Maintain
 
 | ไฟล์ | Test Type | เมื่อไหร่ที่รัน | ทดสอบอะไร |
 |------|-----------|----------------|-----------|
@@ -161,7 +161,7 @@
 
 ---
 
-## สิ่งที่ห้ามใส่ใน test-cases ของ template repo
+## What Not to Include (Template Repo)
 
 | ห้าม | เหตุผล | ทำแทน |
 |------|--------|-------|
@@ -175,7 +175,7 @@
 
 ## Workflow สำหรับ QA Lead
 
-### เมื่อมี code change ใหม่
+### On New Code Changes
 
 ```
 1. รับ code change (feature / bug fix) จาก Software Engineer
@@ -188,7 +188,7 @@
 > AI จะอ่านไฟล์นี้และเสนอการเปลี่ยนแปลงให้อัตโนมัติทุกครั้งที่รัน `/eng-test`
 > QA Lead ทำหน้าที่ **approve หรือปรับ** สิ่งที่ AI เสนอ — ไม่ต้องเขียน test ทุกบรรทัดเอง
 
-### เมื่อ import template ไป project จริง
+### On Importing to a Real Project
 
 กรอก `TODO` ทั้งหมดในแต่ละไฟล์ก่อนใช้งาน:
 
@@ -201,7 +201,7 @@
 
 ---
 
-## การตัดสินใจเมื่อ Test ไม่ผ่าน
+## When a Test Fails
 
 | สาเหตุ | สิ่งที่ทำ |
 |--------|---------|

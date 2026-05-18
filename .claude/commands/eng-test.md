@@ -19,7 +19,7 @@
 | `e2e` | หลัง perf test ผ่าน | `test-cases/e2e.md` |
 | `sanity` | หลัง deploy prod | `test-cases/sanity-prod.md` |
 
-## ตัวอย่าง
+## Examples
 
 ```
 /eng-test unit
@@ -27,7 +27,7 @@
 /eng-test sanity
 ```
 
-## สิ่งที่ AI ทำ
+## What AI Does
 
 1. อ่าน test cases file ของ type ที่ระบุ
 2. review test cases ที่มีอยู่ — สร้างใหม่ / แก้ไข / ลบ ตามที่เหมาะสมกับ code changes
@@ -39,7 +39,7 @@
 
 `.claude/skills/eng-test/SKILL.md`
 
-## ถัดไป
+## Next
 
 - unit ผ่าน → `/eng-review`
 - integration/security/perf/e2e ผ่าน → test type ถัดไปใน deploy pipeline

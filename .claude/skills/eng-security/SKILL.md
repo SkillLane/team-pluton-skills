@@ -2,7 +2,7 @@
 
 ใช้ระหว่าง code review และก่อน deploy ทุกครั้ง — ตรวจ security issues ที่พบบ่อยใน web application
 
-## เมื่อใช้ skill นี้
+## When to Use
 
 - ตอน `/eng:pr-review` — รัน checklist นี้ทุก PR
 - ตอน `/eng:coding` — ใช้เป็น guide ขณะเขียน code
@@ -58,7 +58,7 @@
 
 ---
 
-## การ Report
+## Reporting
 
 ถ้าพบ issue ให้ระบุ:
 

@@ -8,7 +8,7 @@
 /eng-code <ticket หรืองานที่ต้องทำ>
 ```
 
-## ตัวอย่าง
+## Examples
 
 ```
 /eng-code แก้ bug: login button ไม่ response เมื่อ password ผิด
@@ -16,7 +16,7 @@
 /eng-code เพิ่ม validation สำหรับ email field
 ```
 
-## สิ่งที่ AI ทำ
+## What AI Does
 
 1. อ่าน ticket, acceptance criteria, code ที่เกี่ยวข้อง
 2. วางแผน implementation (ถ้า non-trivial → เสนอ approach + รอ approve)
@@ -28,6 +28,6 @@
 
 `.claude/skills/eng-coding/SKILL.md`
 
-## ถัดไป
+## Next
 
 หลังผ่าน → `/eng-test` (unit)

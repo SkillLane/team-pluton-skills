@@ -8,7 +8,7 @@ Review PR ก่อน merge เพื่อให้แน่ใจว่า co
 /eng-review [PR number หรือ branch]
 ```
 
-## ตัวอย่าง
+## Examples
 
 ```
 /eng-review PR #42
@@ -16,7 +16,7 @@ Review PR ก่อน merge เพื่อให้แน่ใจว่า co
 /eng-review
 ```
 
-## สิ่งที่ AI ทำ
+## What AI Does
 
 1. อ่าน PR description + ticket
 2. Review code: correctness, readability, architecture, security, performance
@@ -29,7 +29,7 @@ Review PR ก่อน merge เพื่อให้แน่ใจว่า co
 
 `.claude/skills/eng-pr-review/SKILL.md`
 
-## ถัดไป
+## Next
 
 - ผ่าน → merge to main → `/eng-deploy`
 - ไม่ผ่าน → ส่งกลับ `/eng-code`

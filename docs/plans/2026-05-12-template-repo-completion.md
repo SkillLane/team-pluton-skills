@@ -122,7 +122,7 @@
 
 ---
 
-## หลักการออกแบบ (อ่านก่อนแก้ไฟล์ใดๆ)
+## Design Principles
 
 ### 1. AI-Agnostic Content
 
@@ -158,7 +158,7 @@ GEMINI.md         ← Gemini CLI
 
 ---
 
-## สถานะปัจจุบัน
+## Current Status
 
 | ไฟล์/โฟลเดอร์ | สถานะ | หมายเหตุ |
 |---------------|-------|---------|
@@ -546,7 +546,7 @@ git push
 
 ---
 
-## สรุป Timeline
+## Timeline
 
 ```
 Phase 1 (ทีม)      → เสริม skill files ให้ครบครัน + AI-agnostic   ~1-2 สัปดาห์

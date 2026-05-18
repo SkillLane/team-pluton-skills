@@ -4,9 +4,9 @@
 
 ---
 
-## อ่านตามลำดับนี้
+## Reading Order
 
-### ทุก Role — อ่านก่อนเสมอ
+### All Roles — Read First
 
 1. **[AI Agent Flow](AI%20Agent%20Flow.md)** — ภาพรวมทั้งระบบ: flow ทำงานยังไง, command มีอะไรบ้าง, แต่ละ step เชื่อมกันอย่างไร
 
@@ -18,7 +18,7 @@
 
 ---
 
-## ใครดูแลอะไร
+## Who Owns What
 
 | Role | Skills ที่รับผิดชอบ | ไฟล์ตัวอย่างที่ควรอ่าน |
 |------|---------------------|------------------------|
@@ -28,7 +28,7 @@
 
 ---
 
-## โครงสร้าง repo ที่ต้องรู้
+## Repo Structure
 
 ```
 team-pluton-skills/
@@ -53,7 +53,7 @@ team-pluton-skills/
 
 ---
 
-## ขั้นตอนเขียน Skill ใหม่
+## How to Write a New Skill
 
 ```
 1. อ่าน AI Agent Flow.md → เข้าใจว่า skill นั้นอยู่ใน flow ตรงไหน

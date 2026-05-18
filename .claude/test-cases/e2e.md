@@ -2,7 +2,7 @@
 
 test cases ระดับ end-to-end — ทดสอบ user flows จริงผ่าน browser บน staging
 
-## เกณฑ์คุณภาพ
+## Quality Criteria
 
 - [ ] ครอบคลุม critical user journeys ทั้งหมด
 - [ ] ทดสอบ happy path และ common error paths
@@ -22,7 +22,7 @@ test cases ระดับ end-to-end — ทดสอบ user flows จริ�
 **Pass Criteria:** <สิ่งที่ต้องเห็นเพื่อถือว่าผ่าน>
 ```
 
-## วิธีรัน
+## How to Run
 
 ```bash
 # TODO: กรอก command สำหรับ project นี้

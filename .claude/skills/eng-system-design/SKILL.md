@@ -2,7 +2,7 @@
 
 ใช้สำหรับ feature ใหญ่ที่ต้องออกแบบ architecture ก่อนลงมือ code
 
-## เกณฑ์ผ่าน
+## Acceptance Criteria
 
 - [ ] มี component diagram หรือ sequence diagram
 - [ ] ระบุ API contract ที่สำคัญ
@@ -10,7 +10,7 @@
 - [ ] ระบุ edge cases และ failure scenarios
 - [ ] ผู้ใช้ approve แล้ว
 
-## ขั้นตอน
+## Steps
 
 ### 1. ทำความเข้าใจ requirements
 
@@ -48,6 +48,6 @@
 
 present design ให้ review ก่อน approve
 
-## ถัดไป
+## Next
 
 หลัง approve → `/eng:coding`

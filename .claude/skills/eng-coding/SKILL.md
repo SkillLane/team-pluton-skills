@@ -2,14 +2,14 @@
 
 ใช้สำหรับเขียนหรือแก้ code ตาม ticket / acceptance criteria
 
-## เกณฑ์ผ่าน
+## Acceptance Criteria
 
 - [ ] code ทำงานตาม acceptance criteria ครบ
 - [ ] ไม่มี regression บน feature เดิม
 - [ ] ผ่าน lint และ type check
 - [ ] unit test cases อัปเดตแล้ว (เพิ่ม / แก้ / ลบตามที่เหมาะสม)
 
-## ขั้นตอน
+## Steps
 
 ### 1. อ่าน ticket และ context
 
@@ -34,6 +34,6 @@
 - ตรวจ edge cases
 - ตรวจว่าไม่ทำของเดิมมีปัญหา
 
-## ถัดไป
+## Next
 
 หลังผ่าน → จัดการ unit test cases → `/test-cases/unit.md`

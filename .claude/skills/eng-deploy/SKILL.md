@@ -2,7 +2,7 @@
 
 ใช้สำหรับ deploy จาก main ไปยัง staging และ production
 
-## เกณฑ์ผ่าน (ก่อน deploy prod)
+## Acceptance Criteria (Before Prod Deploy)
 
 - [ ] deploy staging สำเร็จ
 - [ ] integration test ผ่าน
@@ -12,7 +12,7 @@
 - [ ] rollback plan พร้อม
 - [ ] ผู้ใช้ approve "deploy prod?" แล้ว
 
-## ขั้นตอน
+## Steps
 
 ### 1. Deploy Staging
 

@@ -2,7 +2,7 @@
 
 test cases ระดับ unit — ทดสอบ function / component เดี่ยวๆ แบบ isolated
 
-## เกณฑ์คุณภาพ
+## Quality Criteria
 
 - [ ] test แต่ละ case ทดสอบ behavior เดียว
 - [ ] ครอบคลุม happy path, edge cases, error cases
@@ -19,7 +19,7 @@ test cases ระดับ unit — ทดสอบ function / component เด�
 | 1 | <scenario> | <input> | <expected output> | 0–4 |
 ```
 
-## วิธีรัน
+## How to Run
 
 ```bash
 # TODO: กรอก command สำหรับ project นี้

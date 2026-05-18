@@ -8,7 +8,7 @@ Deploy จาก main ไปยัง staging → run test suite → production
 /eng-deploy
 ```
 
-## สิ่งที่ AI ทำ
+## What AI Does
 
 1. Deploy staging
 2. รัน test suite ตามลำดับ:

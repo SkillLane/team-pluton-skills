@@ -2,7 +2,7 @@
 
 test cases ด้าน performance — ทดสอบ response time, throughput, และ load บน staging
 
-## เกณฑ์คุณภาพ
+## Quality Criteria
 
 - [ ] ทดสอบ critical paths ที่ user ใช้บ่อยที่สุด
 - [ ] วัด p50, p95, p99 latency
@@ -25,7 +25,7 @@ test cases ด้าน performance — ทดสอบ response time, throughpu
 - Memory growth > ?MB ในช่วงทดสอบ
 ```
 
-## วิธีรัน
+## How to Run
 
 ```bash
 # TODO: กรอก command สำหรับ project นี้

@@ -2,7 +2,7 @@
 
 ใช้เมื่อต้องการสร้าง Product Requirements Document สำหรับ feature ใหม่
 
-## เกณฑ์ผ่าน
+## Acceptance Criteria
 
 - [ ] มี problem statement ที่ชัดเจน
 - [ ] มี user stories หรือ acceptance criteria ครบ
@@ -10,7 +10,7 @@
 - [ ] มี success metrics
 - [ ] ผู้ใช้ approve แล้ว
 
-## ขั้นตอน
+## Steps
 
 ### 1. รับ input
 - feature คืออะไร?
@@ -46,6 +46,6 @@
 
 present PRD ให้ผู้ใช้ review และ approve ก่อนส่งต่อไป `/pm:plan-phase`
 
-## ถัดไป
+## Next
 
 หลัง approve → `/pm:plan-phase`

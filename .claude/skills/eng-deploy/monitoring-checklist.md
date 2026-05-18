@@ -2,7 +2,7 @@
 
 รันหลัง deploy production ทุกครั้ง — monitor อย่างน้อย N นาที (TODO: กำหนดตาม project)
 
-## สัญญาณที่ต้อง Rollback ทันที
+## Signals for Immediate Rollback
 
 ถ้าเห็นสัญญาณใดต่อไปนี้ → **rollback ทันที อย่ารอ**
 

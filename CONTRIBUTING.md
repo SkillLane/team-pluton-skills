@@ -26,7 +26,7 @@
 
 ---
 
-## วิธีแก้ไข Skill
+## How to Edit a Skill
 
 ### 1. อ่าน Skill Writing Guide ก่อน
 
@@ -76,9 +76,9 @@ gh pr create --title "feat(skills): enhance <skill-name>" --body "..."
 
 ---
 
-## กฎสำคัญ
+## Rules
 
-### ห้ามทำ
+### Don't
 
 - ❌ แก้ skill โดยตรงใน project repo → แก้ที่ template repo นี้เสมอ
 - ❌ ใส่ project-specific content (URL, endpoint, deploy command จริง)
@@ -86,7 +86,7 @@ gh pr create --title "feat(skills): enhance <skill-name>" --body "..."
 - ❌ ลบ/เปลี่ยน command name โดยไม่แจ้งทีม (กระทบ project ที่ใช้อยู่)
 - ❌ commit ตรงเข้า main
 
-### ทำได้เลย
+### Allowed
 
 - ✅ เพิ่มเนื้อหาใน skill ที่ตัวเองรับผิดชอบ
 - ✅ แก้ typo / ปรับคำอธิบายให้ชัดขึ้น (แต่ก็ต้อง PR)
@@ -95,7 +95,7 @@ gh pr create --title "feat(skills): enhance <skill-name>" --body "..."
 
 ---
 
-## วิธี Sync Template ไป Project
+## Syncing Template to Project
 
 หลัง merge เข้า main ใน template repo แล้ว แต่ละ project ดึง update:
 

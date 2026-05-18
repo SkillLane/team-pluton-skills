@@ -8,14 +8,14 @@
 /eng-hotfix <อธิบายปัญหา>
 ```
 
-## ตัวอย่าง
+## Examples
 
 ```
 /eng-hotfix prod มีปัญหา: order ไม่บันทึกหลัง payment สำเร็จ
 /eng-hotfix 500 error บน /api/users endpoint
 ```
 
-## สิ่งที่ AI ทำ
+## What AI Does
 
 1. ตัดสินใจ: rollback ก่อน หรือ fix เลย?
    - ผลกระทบรุนแรง / แก้ > 30 นาที → rollback ก่อน

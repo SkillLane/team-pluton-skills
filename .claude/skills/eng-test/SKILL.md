@@ -2,7 +2,7 @@
 
 ใช้สำหรับจัดการ test cases (สร้าง / แก้ไข / ลบ) และรัน test suite ครอบคลุมทุก test type ใน flow
 
-## เกณฑ์ผ่าน
+## Acceptance Criteria
 
 - [ ] test cases สอดคล้องกับ code changes ล่าสุด (เพิ่ม/แก้/ลบตามที่เหมาะสม)
 - [ ] test cases ผ่าน review จากผู้ใช้ (ถ้ามีการเปลี่ยนแปลง)
@@ -20,7 +20,7 @@
 | `e2e` | `test-cases/e2e.md` | หลัง perf ผ่าน | ตรวจ user flow end-to-end |
 | `sanity` | `test-cases/sanity-prod.md` | หลัง deploy prod | ตรวจ critical paths บน prod |
 
-## ขั้นตอน
+## Steps
 
 ### 1. รับ test type และ context
 
@@ -45,13 +45,13 @@
 ```markdown
 ## Test Cases Update
 
-### เพิ่มใหม่
+### Add
 - <test case ใหม่ 1>: <อธิบายว่าทดสอบอะไร>
 
-### แก้ไข
+### Edit
 - <test case เดิม>: <อธิบายว่าเปลี่ยนอะไร เพราะอะไร>
 
-### ลบ
+### Remove
 - <test case ที่ลบ>: <อธิบายว่าลบเพราะอะไร>
 ```
 
@@ -70,14 +70,14 @@
   - ถ้า code ผิด → route กลับ `/eng-code` พร้อมระบุจุดที่ต้องแก้
   - ถ้า test case ผิด (test เขียนไม่ตรง behavior) → แก้ test case แล้วรันใหม่
 
-## สิ่งที่ห้ามทำ
+## Do Not
 
 - ❌ skip test ที่ fail โดยไม่มีเหตุผล
 - ❌ comment out test แทนที่จะแก้
 - ❌ ปรับ threshold / assertion ให้หลวมขึ้นเพื่อให้ผ่าน
 - ❌ mark test เป็น `xfail` / `skip` เพื่อหนีปัญหา
 
-## ถัดไป
+## Next
 
 - **unit** ผ่าน → `/eng-review`
 - **integration** ผ่าน → `/eng-security` (ใน deploy pipeline)

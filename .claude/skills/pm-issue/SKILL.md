@@ -2,14 +2,14 @@
 
 ใช้เมื่อต้องแตกงานออกเป็น ticket ที่ engineer รับไปทำได้
 
-## เกณฑ์ผ่าน
+## Acceptance Criteria
 
 - [ ] แต่ละ ticket มี acceptance criteria ชัดเจน
 - [ ] ขนาด ticket เหมาะสม (ทำได้ใน 1-2 วัน)
 - [ ] ระบุ priority และ dependencies
 - [ ] ผู้ใช้ approve แล้ว
 
-## ขั้นตอน
+## Steps
 
 ### 1. รับ scope
 
@@ -42,6 +42,6 @@
 
 present tickets ให้ review scope และ priority ก่อน approve
 
-## ถัดไป
+## Next
 
 หลัง approve → ส่งต่อให้ `/eng:coding` หรือ `/eng:system-design` (กรณี feature ใหญ่)

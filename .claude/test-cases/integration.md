@@ -2,7 +2,7 @@
 
 test cases ระดับ integration — ทดสอบ API endpoints และ service interactions บน staging
 
-## เกณฑ์คุณภาพ
+## Quality Criteria
 
 - [ ] ทดสอบบน staging environment จริง
 - [ ] ครอบคลุม critical user flows
@@ -19,7 +19,7 @@ test cases ระดับ integration — ทดสอบ API endpoints แล�
 | 1 | <scenario> | GET /api/... | <body/params> | 200 | <shape> |
 ```
 
-## วิธีรัน
+## How to Run
 
 ```bash
 # TODO: กรอก command สำหรับ project นี้

@@ -2,7 +2,7 @@
 
 test cases ด้าน security — ทดสอบ auth, authorization, input validation, และ common vulnerabilities
 
-## เกณฑ์คุณภาพ
+## Quality Criteria
 
 - [ ] ทดสอบ authentication boundaries ครบ
 - [ ] ทดสอบ authorization (role-based access) ครบ
@@ -34,7 +34,7 @@ test cases ด้าน security — ทดสอบ auth, authorization, input 
 | 2 | XSS attempt | `<script>alert(1)</script>` | escaped / rejected |
 ```
 
-## วิธีรัน
+## How to Run
 
 ```bash
 # TODO: กรอก command สำหรับ project นี้

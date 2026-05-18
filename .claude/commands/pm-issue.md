@@ -8,14 +8,14 @@
 /pm-issue <งานที่ต้องแตก ticket>
 ```
 
-## ตัวอย่าง
+## Examples
 
 ```
 /pm-issue แตก ticket สำหรับ phase 1 ของ notification system
 /pm-issue สร้าง improvement ticket: optimize dashboard query
 ```
 
-## สิ่งที่ AI ทำ
+## What AI Does
 
 1. รับ scope จาก phase plan หรือ improvement request
 2. แตกเป็น ticket ขนาดเหมาะสม (1-2 วัน) พร้อม acceptance criteria
@@ -26,7 +26,7 @@
 
 `.claude/skills/pm-issue/SKILL.md`
 
-## ถัดไป
+## Next
 
 - Feature ใหญ่ → `/eng-design`
 - อื่นๆ → `/eng-code`
