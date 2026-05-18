@@ -312,8 +312,10 @@ flowchart TD
     START(["จาก merge to main\n/eng-deploy called"]):::ends
     DS["deploy staging"]:::proc
     FIX_INFRA["fix infra/config"]:::proc
-    CL["Coding Loop\n/eng-code → /eng-test\n/eng-review → merge"]:::proc
+    RETRY_INFRA(["วนกลับ deploy staging"]):::ends
     IT["/eng-test (integration)\nManage + run"]:::proc
+    CL["Coding Loop\n/eng-code → /eng-test\n/eng-review → merge"]:::proc
+    RETRY_CL(["วนกลับ deploy staging\nหลังแก้ code แล้ว"]):::ends
     SEC["/eng-security"]:::proc
     PERF["/eng-test (perf)"]:::proc
     E2E["/eng-test (e2e)"]:::proc
@@ -321,8 +323,10 @@ flowchart TD
     HOLD(["✅ stop\nproduction deploy on hold"]):::ends
     RB_CHK{"rollback plan\nready?"}:::dec
     PREP_RB["prepare rollback plan"]:::proc
+    RETRY_RB(["วนกลับตรวจ\nrollback plan"]):::ends
     DP["deploy production"]:::proc
     RB_PROD["rollback production\n+ fix code"]:::proc
+    RETRY_RB_PROD(["วนกลับ deploy staging\nหลัง rollback + fix"]):::ends
     SANITY["/eng-test (sanity)"]:::proc
     HOTFIX_S(["วนกลับ Hotfix flow\nเพื่อแก้ปัญหานี้"]):::ends
     MONITOR["post-deploy monitoring\n(watch N minutes)"]:::proc
@@ -330,9 +334,9 @@ flowchart TD
     DONE(["✅ done"]):::ends
 
     START --> DS
-    DS -->|"fail: deploy ล้มเหลว"| FIX_INFRA --> DS
+    DS -->|"fail: deploy ล้มเหลว"| FIX_INFRA --> RETRY_INFRA
     DS -->|"success"| IT
-    IT -->|"fail: test ไม่ผ่าน"| CL --> DS
+    IT -->|"fail: test ไม่ผ่าน"| CL
     IT -->|"pass"| SEC
     SEC -->|"fail: security issue"| CL
     SEC -->|"pass"| PERF
@@ -340,11 +344,12 @@ flowchart TD
     PERF -->|"pass"| E2E
     E2E -->|"fail: e2e ไม่ผ่าน"| CL
     E2E -->|"pass"| PROMPT
+    CL --> RETRY_CL
     PROMPT -->|"no: ยังไม่พร้อม"| HOLD
     PROMPT -->|"yes: พร้อม"| RB_CHK
-    RB_CHK -->|"not ready"| PREP_RB --> RB_CHK
+    RB_CHK -->|"not ready"| PREP_RB --> RETRY_RB
     RB_CHK -->|"ready"| DP
-    DP -->|"fail: deploy ล้มเหลว"| RB_PROD --> DS
+    DP -->|"fail: deploy ล้มเหลว"| RB_PROD --> RETRY_RB_PROD
     DP -->|"success"| SANITY
     SANITY -->|"fail: critical issue"| HOTFIX_S
     SANITY -->|"pass"| MONITOR
