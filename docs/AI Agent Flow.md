@@ -145,7 +145,7 @@ Execute
 ```mermaid
 %%{init: {'flowchart': {'curve': 'step'}} }%%
 flowchart TD
-    A(["จาก /flow — work type: Feature"]):::ends
+    A(["จาก /flow — work type:\nFeature"]):::ends
     B["/pm-prd"]:::proc
     B_OK{"PRD approved?"}:::dec
     C["/pm-plan"]:::proc
@@ -182,7 +182,7 @@ flowchart TD
 ```mermaid
 %%{init: {'flowchart': {'curve': 'step'}} }%%
 flowchart TD
-    A(["จาก /flow — work type: Improvement"]):::ends
+    A(["จาก /flow — work type:\nImprovement"]):::ends
     B["/pm-issue"]:::proc
     B_OK{"issue approved?"}:::dec
     C(["→ Coding Loop"]):::ends
@@ -201,7 +201,7 @@ flowchart TD
 ```mermaid
 %%{init: {'flowchart': {'curve': 'step'}} }%%
 flowchart LR
-    A(["จาก /flow — work type: Bug Fix"]):::ends -->|"no PM step required"| B(["→ Coding Loop"]):::ends
+    A(["จาก /flow — work type:\nBug Fix"]):::ends -->|"no PM step required"| B(["→ Coding Loop"]):::ends
 
     classDef ends fill:#1976D2,stroke:#0D47A1,color:#ffffff
 ```
