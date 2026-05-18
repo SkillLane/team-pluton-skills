@@ -15,7 +15,7 @@
 | `pm-issue/SKILL.md` | `/pm-issue` | Product | Ticket/issue template |
 | `eng-system-design/SKILL.md` | `/eng-design` | Engineer | Architecture design |
 | `eng-coding/SKILL.md` | `/eng-code` | Engineer | Coding + self-review |
-| `eng-test/SKILL.md` | `/eng-test` | Engineer | Test case management |
+| `eng-test/SKILL.md` | `/eng-test` | QA | Test case management |
 | `eng-pr-review/SKILL.md` | `/eng-review` | Engineer | PR review |
 | `eng-deploy/SKILL.md` | `/eng-deploy` | Engineer | Deploy pipeline |
 | `eng-hotfix/SKILL.md` | `/eng-hotfix` | Engineer | Hotfix pipeline |

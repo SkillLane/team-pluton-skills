@@ -70,7 +70,7 @@ team-pluton-skills/
 | `/pm-issue` | สร้าง ticket/issue | Product |
 | `/eng-design` | ออกแบบ system architecture | Engineer |
 | `/eng-code` | เขียน/แก้โค้ด | Engineer |
-| `/eng-test` | จัดการ test cases + รัน test | Engineer |
+| `/eng-test` | จัดการ test cases + รัน test | QA |
 | `/eng-review` | Review PR ก่อน merge | Engineer |
 | `/eng-deploy` | Deploy pipeline (staging → prod) | Engineer |
 | `/eng-hotfix` | Hotfix pipeline | Engineer |
