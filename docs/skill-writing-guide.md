@@ -4,6 +4,30 @@
 
 ---
 
+## ใครเขียนอะไร
+
+| Role | Skills ที่รับผิดชอบ |
+|------|---------------------|
+| **PO / BA** | `flow-guide`, `pm-prd`, `pm-plan-phase`, `pm-issue` |
+| **Tech Lead** | `eng-system-design`, `eng-coding`, `eng-pr-review`, `eng-deploy`, `eng-hotfix`, `eng-security` |
+| **QA Lead** | `eng-test` + ไฟล์ `test-cases/*.md` ทั้งหมด |
+
+> QA Lead ดูคู่มือเขียน test cases เพิ่มเติมได้ที่ [test-cases-guide.md](test-cases-guide.md)
+
+---
+
+## ตัวอย่าง SKILL.md ที่เขียนแล้ว
+
+ก่อนเขียน skill ใหม่ ให้อ่านตัวอย่างจริงก่อนเสมอ:
+
+| Role | ดูตัวอย่างที่ |
+|------|--------------|
+| PO / BA | `.claude/skills/pm-prd/SKILL.md`, `.claude/skills/pm-issue/SKILL.md` |
+| Tech Lead | `.claude/skills/eng-coding/SKILL.md`, `.claude/skills/eng-deploy/SKILL.md` |
+| QA Lead | `.claude/skills/eng-test/SKILL.md` |
+
+---
+
 ## Skill ที่ดีต้องมี
 
 ทุก SKILL.md ต้องมี 5 ส่วนนี้ครบ:

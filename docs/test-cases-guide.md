@@ -1,0 +1,211 @@
+# Test Cases Guide
+
+คู่มือสำหรับ QA Lead ในการเขียนและดูแลไฟล์ test cases ใน `.claude/test-cases/`
+
+---
+
+## ไฟล์ test-cases คืออะไร
+
+ไฟล์ใน `.claude/test-cases/` คือ **รายการ test cases** ที่ AI จะอ่านก่อนรัน test ทุกครั้ง AI จะ:
+
+1. ตรวจว่า test cases ยังครอบคลุม code changes ล่าสุดหรือไม่
+2. เสนอเพิ่ม / แก้ไข / ลบ test cases ตามที่เหมาะสม
+3. รอ QA Lead approve ก่อนรัน
+4. รัน test suite และรายงานผล
+
+ไฟล์เหล่านี้คือ **living document** — ต้องอัปเดตตลอดตามที่ product เปลี่ยน ไม่ใช่เขียนครั้งเดียวแล้วทิ้ง
+
+---
+
+## ไฟล์ที่ต้องดูแล
+
+| ไฟล์ | Test Type | เมื่อไหร่ที่รัน | ทดสอบอะไร |
+|------|-----------|----------------|-----------|
+| `unit.md` | Unit | หลัง coding ทุกครั้ง ก่อน review | function / component เดี่ยวๆ แบบ isolated |
+| `integration.md` | Integration | หลัง deploy staging | API / service ทำงานร่วมกันได้ |
+| `security.md` | Security | หลัง integration ผ่าน | ช่องโหว่ OWASP top 10 |
+| `perf.md` | Performance | หลัง security ผ่าน | response time, load ภายใต้เกณฑ์ |
+| `e2e.md` | End-to-End | หลัง perf ผ่าน | user flows จริงผ่าน browser บน staging |
+| `sanity-prod.md` | Sanity | ทันทีหลัง deploy production | critical paths ยังทำงานได้บน prod |
+
+---
+
+## Format ของ Test Case ที่ดี
+
+### Unit Test Case
+
+```markdown
+### [ชื่อ module / function]
+
+| # | Test Case | Input | Expected | Priority |
+|---|-----------|-------|----------|----------|
+| 1 | คำนวณถูกเมื่อ input ปกติ | amount=100, rate=0.07 | 107 | P0 |
+| 2 | คืนค่า 0 เมื่อ amount เป็น 0 | amount=0 | 0 | P1 |
+| 3 | throw error เมื่อ amount ติดลบ | amount=-1 | Error: "invalid amount" | P1 |
+```
+
+### Integration Test Case
+
+```markdown
+### [ชื่อ API / service flow]
+
+| # | Scenario | Method + Path | Input | Expected Status | Expected Body |
+|---|----------|---------------|-------|-----------------|---------------|
+| 1 | สร้าง order สำเร็จ | POST /orders | valid order payload | 201 | { id: ..., status: "pending" } |
+| 2 | สร้าง order — ไม่มี auth | POST /orders | no token | 401 | { error: "unauthorized" } |
+| 3 | สร้าง order — payload ไม่ครบ | POST /orders | missing required field | 400 | { error: "validation failed" } |
+```
+
+### Security Test Case
+
+```markdown
+### [ชื่อ feature / endpoint]
+
+| # | Attack Type | Scenario | Expected |
+|---|-------------|----------|----------|
+| 1 | SQL Injection | ใส่ `' OR 1=1--` ใน login form | ไม่ได้รับ token, ไม่ crash |
+| 2 | XSS | ใส่ `<script>alert(1)</script>` ใน input field | ไม่ execute script |
+| 3 | Broken Auth | เรียก API โดยไม่มี token | 401 |
+| 4 | Sensitive Data | ดู response header | ไม่มี server version, ไม่มี stack trace |
+```
+
+### Performance Test Case
+
+```markdown
+### [ชื่อ endpoint / feature]
+
+| # | Scenario | Load | Expected Response Time | Pass Criteria |
+|---|----------|------|----------------------|---------------|
+| 1 | GET /products (normal load) | 50 concurrent users | < 500ms | p95 < 500ms |
+| 2 | GET /products (peak load) | 200 concurrent users | < 2s | p95 < 2s, error rate < 1% |
+| 3 | POST /orders | 20 concurrent users | < 1s | p95 < 1s |
+```
+
+### E2E Test Case
+
+```markdown
+### [ชื่อ user journey]
+
+| # | Step | Action | Expected |
+|---|------|--------|----------|
+| 1 | เปิดหน้า login | navigate ไป /login | เห็น form email + password |
+| 2 | กรอก credential ผิด | email=wrong@x.com, password=wrong | เห็น error message |
+| 3 | กรอก credential ถูก | email=<test-email>, password=<test-password> | redirect ไป /dashboard |
+| 4 | เห็น dashboard | - | header, เมนู, content โหลดครบ |
+
+**Pass Criteria:** user เห็น dashboard พร้อม content หลัง login สำเร็จ
+```
+
+### Sanity Test Case
+
+```markdown
+### Critical Path Checks
+
+| # | Check | Method | Expected | Rollback if |
+|---|-------|--------|----------|-------------|
+| 1 | Homepage โหลดได้ | GET / | 200, content แสดงผล | ไม่ได้ 200 |
+| 2 | Login ได้ | POST /api/auth/login | 200, token returned | ไม่ได้ token |
+| 3 | <core feature สำคัญ> | <action> | <expected> | <condition> |
+
+### Smoke Checks (Manual)
+
+- [ ] <manual check 1>
+- [ ] <manual check 2>
+```
+
+---
+
+## Priority ของ Test Case
+
+| Priority | ความหมาย | ถ้า fail |
+|----------|----------|---------|
+| **P0** | Critical — ระบบพังถ้าไม่มี | block release ทันที |
+| **P1** | Important — กระทบ user flow หลัก | ต้องแก้ใน sprint นี้ |
+| **P2** | Nice to have — edge case ไม่บ่อย | แก้ได้ใน sprint ถัดไป |
+
+> **P0 ต้องผ่านทั้งหมด** ก่อนขยับไป step ถัดไปใน deploy pipeline ได้
+
+---
+
+## Good vs Bad Test Case
+
+### Bad — กว้างเกินไป ตรวจสอบไม่ได้
+
+```markdown
+| 1 | login ทำงานได้ | - | ผ่าน | P0 |
+```
+
+### Good — ระบุ input/expected ชัดเจน
+
+```markdown
+| 1 | login ด้วย email + password ถูกต้อง | email=<test-email>, password=<test-password> | 200 + JWT token ใน response | P0 |
+| 2 | login ด้วย password ผิด | email=<test-email>, password=WRONG | 401 + { error: "invalid credentials" } | P0 |
+| 3 | login ด้วย account ที่ถูก lock | email=<locked-email> | 403 + { error: "account locked" } | P1 |
+```
+
+### Bad — unit test ซ้ำอยู่ใน integration.md
+
+```markdown
+# integration.md
+| 1 | ฟังก์ชัน calculateTax คืนค่าถูก | amount=100 | 107 | P1 |
+```
+
+### Good — test ที่ service boundary จริง
+
+```markdown
+# integration.md
+| 1 | สั่งซื้อสินค้า — ระบบคำนวณภาษีและบันทึก DB ถูก | POST /orders + valid payload | order ใน DB มี tax field ถูกต้อง | P0 |
+```
+
+---
+
+## สิ่งที่ห้ามใส่ใน test-cases ของ template repo
+
+| ห้าม | เหตุผล | ทำแทน |
+|------|--------|-------|
+| URL จริงของ project | template ใช้ร่วมทุก project | ใช้ placeholder `<staging-url>` |
+| email / password จริง | security risk | ใช้ `<test-email>`, `<test-password>` |
+| business logic เฉพาะ project | project อื่นใช้ไม่ได้ | ใส่ใน test-cases ของ project repo โดยตรง |
+| threshold ที่ต้อง project-specific | แต่ละ project ต่างกัน | ใส่ `TODO: กำหนดตาม project` |
+| service จริงของ third-party (Stripe, Omise) | ต้อง project-specific | ใส่ `TODO: กำหนด payment provider` |
+
+---
+
+## Workflow สำหรับ QA Lead
+
+### เมื่อมี code change ใหม่
+
+```
+1. รับ code change (feature / bug fix) จาก Tech Lead
+2. ดูว่า test cases เดิมยังครอบคลุมหรือไม่
+3. เพิ่ม / แก้ / ลบ test cases ตามที่เหมาะสม
+4. สร้าง PR → review โดย QA Lead + Tech Lead
+5. merge เข้า main
+```
+
+> AI จะอ่านไฟล์นี้และเสนอการเปลี่ยนแปลงให้อัตโนมัติทุกครั้งที่รัน `/eng-test`
+> QA Lead ทำหน้าที่ **approve หรือปรับ** สิ่งที่ AI เสนอ — ไม่ต้องเขียน test ทุกบรรทัดเอง
+
+### เมื่อ import template ไป project จริง
+
+กรอก `TODO` ทั้งหมดในแต่ละไฟล์ก่อนใช้งาน:
+
+1. **`unit.md`** — กรอก command รัน test + coverage target
+2. **`integration.md`** — กรอก command + base URL ของ staging
+3. **`security.md`** — กรอก scope ที่ต้องตรวจ + tools ที่ใช้
+4. **`perf.md`** — กรอก threshold ที่ยอมรับได้ + load testing tool
+5. **`e2e.md`** — กรอก browser target + staging URL + command
+6. **`sanity-prod.md`** — กรอก production URL + critical paths ของ project
+
+---
+
+## การตัดสินใจเมื่อ Test ไม่ผ่าน
+
+| สาเหตุ | สิ่งที่ทำ |
+|--------|---------|
+| Code ผิด | route กลับ `/eng-code` พร้อมระบุ failure |
+| Test case เขียนไม่ตรง behavior จริง | แก้ test case แล้วรันใหม่ |
+| Environment ไม่พร้อม (staging ดาวน์) | แก้ environment ก่อน ไม่ skip test |
+| Flaky test (ผ่านบ้างไม่ผ่านบ้าง) | หา root cause ก่อน — ห้าม skip |
+
+> ห้าม skip / comment out / ปรับ threshold ให้หลวมขึ้นเพื่อให้ผ่าน
