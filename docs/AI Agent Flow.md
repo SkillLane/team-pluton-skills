@@ -66,6 +66,30 @@ Ask when uncertain
   │ Ask only what's necessary, one thing at a time
   │ Never guess, never assume
   │ Ask until fully understood before proceeding
+  │
+  │ คำถามที่ /flow จะถาม (ทีละข้อ จนกว่าข้อมูลครบ):
+  │
+  │ Q1 — ประเภทงาน (ถามเสมอถ้ายังไม่ระบุ)
+  │       "งานนี้เป็นประเภทอะไรคับ?"
+  │       ① Feature     — งานใหม่จาก roadmap ที่ยังไม่เคยมี
+  │       ② Improvement — ปรับปรุงหรือเพิ่มความสามารถให้ของที่มีอยู่แล้ว
+  │       ③ Bug Fix     — แก้บัคที่วางแผนไว้ ไม่ได้ด่วน
+  │       ④ Hotfix      — production พัง ต้องแก้ด่วนทันที
+  │
+  │ Q2 — รายละเอียดงาน (ถามถ้ายังไม่ระบุ)
+  │       "งานนี้เกี่ยวกับอะไรคับ? ระบุ ticket ID หรืออธิบายสั้นๆ"
+  │       ตัวอย่าง: ABC-123 / "login button ไม่ตอบสนองเมื่อรหัสผิด" / "เพิ่มหน้า user profile"
+  │
+  │ Q3 — ขนาด scope  [เฉพาะ Feature / Improvement]
+  │       "งานนี้ขนาดใหญ่แค่ไหนคับ?"
+  │       ① เล็ก — แก้ < 3 ไฟล์, ไม่มี API endpoint ใหม่, ไม่เปลี่ยน schema/data model
+  │       ② ใหญ่ — แก้ ≥ 3 ไฟล์ หรือ เพิ่ม API ใหม่ หรือ เปลี่ยน data model / schema
+  │       (ใช้ตัดสินใจว่าต้องทำ /eng-design ก่อนไหม)
+  │
+  │ Q4 — สถานะ production  [เฉพาะ Hotfix]
+  │       "ตอนนี้ production สถานะเป็นยังไงคับ?"
+  │       ① พังหนัก — user ใช้งานไม่ได้ทั้งหมด ต้อง rollback ก่อน
+  │       ② บางส่วน — ยังใช้งานได้บางอย่าง แก้ได้เลยโดยไม่ต้อง rollback
   ▼
 
 Plan
