@@ -142,101 +142,86 @@ Execute
 
 #### Feature Path
 
-```
-(from /flow — work type: Feature)
-     ▼
-[ /pm-prd ]
-  │ fail: PRD ถูก reject ──→ [ /pm-prd ] ↩ (revise PRD)
-  │ pass: PRD approved
-  ▼
-[ /pm-plan ]
-  │ fail: plan ถูก reject ──→ [ /pm-plan ] ↩ (revise plan)
-  │ pass: plan approved
-  ▼
-[ /pm-issue ]
-  │ fail: issue ถูก reject ──→ [ /pm-issue ] ↩ (revise issue)
-  │ pass: issue created and approved
-  ▼
-scope?
-  ├─ large: ≥3 files / new API / schema change
-  │        ▼
-  │   [ /eng-design ]
-  │     fail: design ถูก reject ──→ [ /eng-design ] ↩ (revise design)
-  │     pass: design approved
-  │        │
-  └─ small: <3 files, no new API, no schema change (skip /eng-design)
-            │
-            ▼
-    → Coding Loop
+```mermaid
+flowchart TD
+    A(["จาก /flow — work type: Feature"])
+    B["/pm-prd"]
+    C["/pm-plan"]
+    D["/pm-issue"]
+    E{scope?}
+    F["/eng-design"]
+    G(["→ Coding Loop"])
+
+    A --> B
+    B -->|"fail: PRD ถูก reject"| B
+    B -->|"pass: PRD approved"| C
+    C -->|"fail: plan ถูก reject"| C
+    C -->|"pass: plan approved"| D
+    D -->|"fail: issue ถูก reject"| D
+    D -->|"pass: issue approved"| E
+    E -->|"large: ≥3 files / new API / schema change"| F
+    E -->|"small: <3 files, no new API/schema"| G
+    F -->|"fail: design ถูก reject"| F
+    F -->|"pass: design approved"| G
 ```
 
 #### Improvement Path
 
-```
-(from /flow — work type: Improvement)
-     ▼
-[ /pm-issue ]
-  │ fail: issue ถูก reject ──→ [ /pm-issue ] ↩ (revise issue)
-  │ pass: issue created and approved
-  ▼
-→ Coding Loop
+```mermaid
+flowchart TD
+    A(["จาก /flow — work type: Improvement"])
+    B["/pm-issue"]
+    C(["→ Coding Loop"])
+
+    A --> B
+    B -->|"fail: issue ถูก reject"| B
+    B -->|"pass: issue approved"| C
 ```
 
 #### Bug Fix Path
 
-```
-(from /flow — work type: Bug Fix) ──→ Coding Loop (no PM step required)
+```mermaid
+flowchart LR
+    A(["จาก /flow — work type: Bug Fix"]) -->|"no PM step required"| B(["→ Coding Loop"])
 ```
 
 #### Hotfix Path
 
-```
-(from /flow — work type: Hotfix, หรือจาก sanity fail / monitoring alert)
-     ▼
-[ /eng-hotfix ]
-  assess: production impact รุนแรงแค่ไหน?
-     │
-  ├─ มีปัญหารุนแรง: ผู้ใช้งานใช้ไม่ได้เลย
-  │      ▼
-  │  rollback production ทันที
-  │      ▼
-  │  production stable (ปัญหาหายชั่วคราว ยังไม่ได้แก้ต้นเหตุ)
-  │      ▼
-  │  fix ผ่าน Coding Loop ปกติ:
-  │  [ /eng-code ] → [ /eng-test (unit) ] → [ /eng-review ] → merge to main
-  │  (ดูรายละเอียด loop แต่ละ step ใน Coding Loop section)
-  │      │
-  └─ บางส่วน: ยังใช้ได้บางส่วน สามารถแก้ตรงได้เลย
-             ▼
-        [ /eng-code ] (expedited)
-          │ fail: code ยังไม่พร้อม ──→ [ /eng-code ] ↩ (retry)
-          │ pass: code พร้อมส่ง test
-          ▼
-        [ /eng-test ] (unit only)
-          │ fail: test ไม่ผ่าน ──→ [ /eng-code ] ↩ (fix code)
-          │ pass
-          ▼
-        [ /eng-review ] (expedited)
-          │ fail: reviewer ขอแก้ ──→ [ /eng-code ] ↩ (fix code)
-          │ pass: PR approved
-          ▼
-        merge to main
-          │
-  (ทั้ง 2 เส้นทางมาบรรจบกันหลัง merge to main)
-     ▼
-[deploy production]
-  │ fail: deploy ล้มเหลว ──→ rollback production → fix code → [deploy production] ↩ (retry)
-  │ success: production deploy สำเร็จ
-  ▼
-[ /eng-test ] (sanity)
-  │ fail: critical issue พบหลัง deploy ──→ [ /eng-hotfix ] ↩ (start new hotfix cycle)
-  │ pass
-  ▼
-[post-deploy monitoring]
-  │ alert: monitoring พบปัญหา ──→ [ /eng-hotfix ] ↩ (start new hotfix cycle)
-  │ no alert: ทุกอย่างปกติ
-  ▼
-✅ done
+```mermaid
+flowchart TD
+    A(["จาก /flow — work type: Hotfix\nหรือจาก sanity fail / monitoring alert"])
+    B["/eng-hotfix: assess impact"]
+    C{production impact?}
+    D["rollback production ทันที"]
+    E["production stable\n(ปัญหาหายชั่วคราว)"]
+    F["fix via Coding Loop\n(/eng-code → /eng-test unit\n→ /eng-review → merge to main)"]
+    G["/eng-code (expedited)"]
+    H["/eng-test (unit only)"]
+    I["/eng-review (expedited)"]
+    J["merge to main"]
+    K["deploy production"]
+    L["rollback production + fix code"]
+    M["/eng-test (sanity)"]
+    N["post-deploy monitoring"]
+    O(["→ /eng-hotfix — new hotfix cycle"])
+    P(["✅ done"])
+
+    A --> B --> C
+    C -->|"มีปัญหารุนแรง:\nผู้ใช้งานใช้ไม่ได้เลย"| D --> E --> F --> J
+    C -->|"บางส่วน:\nยังใช้ได้บางส่วน"| G
+    G -->|"fail: code ยังไม่พร้อม"| G
+    G -->|"pass: code พร้อมส่ง test"| H
+    H -->|"fail: test ไม่ผ่าน"| G
+    H -->|"pass"| I
+    I -->|"fail: reviewer ขอแก้"| G
+    I -->|"pass: PR approved"| J
+    J --> K
+    K -->|"fail: deploy ล้มเหลว"| L --> K
+    K -->|"success"| M
+    M -->|"fail: critical issue"| O
+    M -->|"pass"| N
+    N -->|"alert: พบปัญหา"| O
+    N -->|"no alert: ทุกอย่างปกติ"| P
 ```
 
 **Skip criteria for `/eng-design`:** Can skip if scope < 3 files, no new API endpoint, no schema/data model change
@@ -247,27 +232,23 @@ scope?
 
 > Used for Feature / Improvement / Bug Fix
 
-```
-(from Work Types — Feature / Improvement / Bug Fix)
-      ▼
-[ /eng-code ]
-      │ fail: code ไม่สมบูรณ์ / ต้องแก้ใหม่ ──→ [ /eng-code ] ↩ (retry)
-      │ pass: code พร้อมส่ง test
-      ▼
-[ /eng-test ] (unit)
-      │ Manage test cases (create / edit / delete)
-      │ Run unit test suite
-      │ fail: test ไม่ผ่าน ──→ [ /eng-code ] ↩ (fix code)
-      │ pass: unit tests ผ่าน
-      ▼
-[ /eng-review ]
-      │ fail: reviewer ขอแก้ ──→ [ /eng-code ] ↩ (fix code)
-      │ pass: PR approved
-      ▼
-  merge to main
-      │
-      ▼
-→ Deploy Pipeline (/eng-deploy)
+```mermaid
+flowchart TD
+    A(["จาก Work Types\nFeature / Improvement / Bug Fix"])
+    B["/eng-code"]
+    C["/eng-test (unit)\nManage + run tests"]
+    D["/eng-review"]
+    E["merge to main"]
+    F(["→ Deploy Pipeline (/eng-deploy)"])
+
+    A --> B
+    B -->|"fail: code ไม่สมบูรณ์ / ต้องแก้ใหม่"| B
+    B -->|"pass: code พร้อมส่ง test"| C
+    C -->|"fail: test ไม่ผ่าน"| B
+    C -->|"pass: unit tests ผ่าน"| D
+    D -->|"fail: reviewer ขอแก้"| B
+    D -->|"pass: PR approved"| E
+    E --> F
 ```
 
 ---
@@ -276,59 +257,48 @@ scope?
 
 > `/eng-deploy` — staging → tests → production
 
-```
-(from merge to main → /eng-deploy called)
-      ▼
-[deploy staging]
-      │ fail: deploy ล้มเหลว ──→ fix infra/config → [deploy staging] ↩ (retry deploy)
-      │ success: staging deploy สำเร็จ
-      ▼
-[ /eng-test ] (integration)
-      │ Manage test cases → run
-      │ fail: test ไม่ผ่าน
-      │       ──→ fix code → Coding Loop (/eng-code → /eng-test unit → /eng-review → merge)
-      │       ──→ [deploy staging] ↩ (restart staging pipeline)
-      │ pass: integration tests ผ่าน
-      ▼
-[ /eng-security ]
-      │ fail: security issue พบ
-      │       ──→ fix code → Coding Loop (/eng-code → /eng-test unit → /eng-review → merge)
-      │       ──→ [deploy staging] ↩ (restart staging pipeline)
-      │ pass: security review ผ่าน
-      ▼
-[ /eng-test ] (perf)
-      │ fail: perf ต่ำกว่าเกณฑ์
-      │       ──→ fix code → Coding Loop (/eng-code → /eng-test unit → /eng-review → merge)
-      │       ──→ [deploy staging] ↩ (restart staging pipeline)
-      │ pass: perf tests ผ่าน
-      ▼
-[ /eng-test ] (e2e)
-      │ fail: e2e ไม่ผ่าน
-      │       ──→ fix code → Coding Loop (/eng-code → /eng-test unit → /eng-review → merge)
-      │       ──→ [deploy staging] ↩ (restart staging pipeline)
-      │ pass: e2e tests ผ่าน
-      ▼
-Prompt user: "deploy to production?"
-      ├─ no: ยังไม่พร้อม / รอก่อน ──→ ✅ stop (production deploy on hold)
-      │ yes: พร้อม deploy production
-      ▼
-[Confirm rollback plan ready]
-      │ not ready ──→ prepare rollback plan → [Confirm rollback plan ready] ↩ (re-confirm)
-      │ ready: rollback plan พร้อม
-      ▼
-[deploy production]
-      │ fail: deploy ล้มเหลว ──→ rollback production → fix code → [deploy staging] ↩ (restart from staging)
-      │ success: production deploy สำเร็จ
-      ▼
-[ /eng-test ] (sanity)
-      │ fail: critical issue พบหลัง deploy ──→ [ /eng-hotfix ] ↩ (start hotfix flow)
-      │ pass: sanity checks ผ่าน
-      ▼
-[post-deploy monitoring — watch N minutes]
-      │ alert: monitoring พบปัญหา ──→ [ /eng-hotfix ] ↩ (start hotfix flow)
-      │ no alert: ทุกอย่างปกติ
-      ▼
-    ✅ done
+```mermaid
+flowchart TD
+    START(["จาก merge to main — /eng-deploy called"])
+    DS["deploy staging"]
+    FIX_INFRA["fix infra/config"]
+    CL["Coding Loop\n(/eng-code → /eng-test unit\n→ /eng-review → merge)"]
+    IT["/eng-test (integration)\nManage + run"]
+    SEC["/eng-security"]
+    PERF["/eng-test (perf)"]
+    E2E["/eng-test (e2e)"]
+    PROMPT{"deploy to\nproduction?"}
+    HOLD(["✅ stop — production deploy on hold"])
+    RB_CHK{"rollback plan\nready?"}
+    PREP_RB["prepare rollback plan"]
+    DP["deploy production"]
+    RB_PROD["rollback production + fix code"]
+    SANITY["/eng-test (sanity)"]
+    MONITOR["post-deploy monitoring\n(watch N minutes)"]
+    HOTFIX(["→ /eng-hotfix — start hotfix flow"])
+    DONE(["✅ done"])
+
+    START --> DS
+    DS -->|"fail: deploy ล้มเหลว"| FIX_INFRA --> DS
+    DS -->|"success"| IT
+    IT -->|"fail: test ไม่ผ่าน"| CL --> DS
+    IT -->|"pass"| SEC
+    SEC -->|"fail: security issue"| CL
+    SEC -->|"pass"| PERF
+    PERF -->|"fail: perf ต่ำกว่าเกณฑ์"| CL
+    PERF -->|"pass"| E2E
+    E2E -->|"fail: e2e ไม่ผ่าน"| CL
+    E2E -->|"pass"| PROMPT
+    PROMPT -->|"no: ยังไม่พร้อม"| HOLD
+    PROMPT -->|"yes: พร้อม"| RB_CHK
+    RB_CHK -->|"not ready"| PREP_RB --> RB_CHK
+    RB_CHK -->|"ready"| DP
+    DP -->|"fail: deploy ล้มเหลว"| RB_PROD --> DS
+    DP -->|"success"| SANITY
+    SANITY -->|"fail: critical issue"| HOTFIX
+    SANITY -->|"pass"| MONITOR
+    MONITOR -->|"alert: พบปัญหา"| HOTFIX
+    MONITOR -->|"no alert"| DONE
 ```
 
 ---
