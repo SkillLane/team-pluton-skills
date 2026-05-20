@@ -8,7 +8,7 @@
 > [!WARNING]
 > **Draft** — Content is still being designed and collecting feedback. Not yet a team standard.
 
-This flow is the team's initial base guideline for end-to-end software development, covering all roles from Product, Software Engineer, to QA.
+This flow is the team's initial base guideline for end-to-end software development, covering all roles from Product, Software Engineer and QA.
 
 In practice, this flow will be embedded in `.claude/` of each project repo and customized to fit the project's tech stack, test strategy, and deploy process. Teams can add steps, adjust pass/fail criteria, or modify test types as appropriate, while preserving the pattern and loop structure of this base flow.
 
