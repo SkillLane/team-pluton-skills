@@ -3,7 +3,7 @@
 <!-- doc-version: 1.0.2 -->
 
 > [!NOTE]
-> **Doc Version:** v1.0.2 · **Synced:** 2026-05-20 08:26 UTC · [Confluence page](https://skilllane.atlassian.net/wiki/spaces/PLUT/pages/3551952904)
+> **Doc Version:** v1 · **Synced:** 20 May 2026, 3.26 PM · [Confluence page](https://skilllane.atlassian.net/wiki/spaces/PLUT/pages/3551952904)
 
 > [!WARNING]
 > **Draft** — Content is still being designed and collecting feedback. Not yet a team standard.
