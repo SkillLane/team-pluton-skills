@@ -7,10 +7,10 @@
 ไฟล์นำหน้าด้วยวันที่อัปเดตล่าสุด ตามด้วยชื่อ skill:
 
 ```
-YYYYMMDD_<skill-name>.md
+YYYYMMDD-<skill-name>.md
 ```
 
-เช่น `20260523_eng-test.md`, `20260520_approve-leave.md`
+เช่น `20260523-eng-test.md`, `20260520-approve-leave.md`
 
 ## Entry Format
 
