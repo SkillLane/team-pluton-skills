@@ -51,7 +51,7 @@
       <td>5</td>
       <td><strong>QA</strong> — เสริม skill files และ test case patterns ในความรับผิดชอบ<ul><li><code>eng-test/SKILL.md</code> — test execution flow + coverage criteria</li><li><code>test-cases/unit.md</code> — เพิ่ม sample unit patterns</li><li><code>test-cases/integration.md</code> — เพิ่ม API integration patterns</li><li><code>test-cases/security.md</code> — เพิ่ม OWASP attack patterns</li><li><code>test-cases/perf.md</code> — เพิ่ม load test patterns + threshold placeholders</li><li><code>test-cases/e2e.md</code> — เพิ่ม user journey patterns</li><li><code>test-cases/sanity-prod.md</code> — เพิ่ม critical path patterns + rollback conditions</li></ul></td>
       <td>AI รัน test ได้ครบทุก type และ QA approve / ปรับแก้ได้โดยไม่ต้องเขียน test เองทั้งหมด</td>
-      <td align="center">⬜</td>
+      <td align="center">✅</td>
     </tr>
     <tr>
       <td>6</td>
@@ -164,8 +164,8 @@ GEMINI.md         ← Gemini CLI
 |---------------|-------|---------|
 | `.claude/commands/` | ✅ ครบ | 11 commands แยกต่อ skill (1:1) |
 | `.claude/skills/` | ⚠️ scaffold | เนื้อหาดี แต่ยังต้องเสริมตาม Phase 1 |
-| `.claude/skills/eng-test/` | ✅ ใหม่ | test case management + execution |
-| `.claude/test-cases/` | ✅ sample | ตัวอย่าง pattern — แต่ละ project แทนที่เอง |
+| `.claude/skills/eng-test/` | ✅ เสริมแล้ว | coverage criteria, review checklist, priority, flaky handling, output template |
+| `.claude/test-cases/` | ✅ เสริมแล้ว | sample patterns สมบูรณ์ทุก type (unit/integration/security/perf/e2e/sanity) |
 | `CLAUDE.md` | ⚠️ placeholder | ต้องกรอกต่อ project |
 | `CONTRIBUTING.md` | ✅ ใหม่ | ownership table + contributing guide |
 | `docs/skill-writing-guide.md` | ✅ ใหม่ | definition of done สำหรับ skill file |
