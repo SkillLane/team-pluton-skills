@@ -28,6 +28,24 @@ test cases ด้าน performance — ทดสอบ response time, throughpu
 | 1 | Sustained high load | 500 | 300s | error rate < 1%, no crash | 1 |
 | 2 | Spike test | 10 → 300 ใน 10s | 60s | ระบบ recover ภายใน 30s หลัง spike | 2 |
 
+### Database Query Performance
+
+| # | Scenario | Query Type | Data Size | Target | Priority |
+|---|----------|-----------|-----------|--------|----------|
+| 1 | Single record lookup by primary key | SELECT by id | > 1M rows | < 50ms | 1 |
+| 2 | List query with pagination | SELECT with LIMIT/OFFSET | > 1M rows | < 200ms | 1 |
+| 3 | Full-text search | SELECT with search condition | > 1M rows | < 500ms | 2 |
+| 4 | Aggregation query | COUNT / SUM / GROUP BY | > 1M rows | < 1s | 2 |
+
+### Resource Monitoring (ตรวจระหว่าง load test)
+
+| # | Metric | วิธีตรวจ | Pass Criteria | Priority |
+|---|--------|---------|---------------|----------|
+| 1 | Memory usage | วัด RSS ก่อน/หลัง load test | ไม่เพิ่มขึ้นเรื่อยๆ (ไม่มี leak) | 1 |
+| 2 | Open connections | ตรวจ DB connection pool | ไม่เกิน pool max, คืน connection หลังใช้ | 1 |
+| 3 | File descriptors | ตรวจ open FDs ของ process | ไม่เพิ่มขึ้นเรื่อยๆ หลัง load test จบ | 2 |
+| 4 | Event loop lag (Node.js) | วัด event loop delay | < 100ms ระหว่าง load | 2 |
+
 ### Thresholds (ล้มเหลวถ้า)
 
 <!-- TODO: ปรับ threshold ตาม project -->

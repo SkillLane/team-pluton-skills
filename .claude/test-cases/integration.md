@@ -42,6 +42,32 @@ test cases ระดับ integration — ทดสอบ API endpoints แล�
 | 3 | login ด้วย account ที่ไม่มี | POST /api/auth/login | non-existent email | 401 | { error: "invalid credentials" } | 0 |
 | 4 | เรียก protected endpoint ด้วย token หมดอายุ | GET /api/<protected> | expired token | 401 | { error: "token expired" } | 0 |
 
+### [File Upload — ตัวอย่าง]
+
+| # | Test Case | Method + Path | Input | Expected Status | Expected Response | Priority |
+|---|-----------|--------------|-------|-----------------|-------------------|----------|
+| 1 | upload ไฟล์สำเร็จ | POST /api/<resources>/upload | valid file (multipart/form-data) + auth token | 200 หรือ 201 | { url: "...", size: N } | 1 |
+| 2 | upload ไฟล์ที่ใหญ่เกิน limit | POST /api/<resources>/upload | file > max size | 413 หรือ 400 | { error: "file too large" } | 1 |
+| 3 | upload ไฟล์ type ที่ไม่อนุญาต | POST /api/<resources>/upload | file type ที่ไม่อยู่ใน whitelist | 400 | { error: "unsupported file type" } | 1 |
+| 4 | upload โดยไม่มี auth | POST /api/<resources>/upload | valid file, no token | 401 | { error: "unauthorized" } | 0 |
+
+### [Webhook / Callback — ตัวอย่าง]
+
+| # | Test Case | Method + Path | Input | Expected Status | Expected Response | Priority |
+|---|-----------|--------------|-------|-----------------|-------------------|----------|
+| 1 | รับ webhook สำเร็จ | POST /api/webhooks/<provider> | valid payload + valid signature | 200 | ระบบประมวลผล event ถูกต้อง | 1 |
+| 2 | webhook signature ไม่ถูก | POST /api/webhooks/<provider> | valid payload + invalid signature | 401 หรือ 403 | reject, ไม่ประมวลผล | 0 |
+| 3 | webhook payload ไม่ครบ | POST /api/webhooks/<provider> | missing required fields | 400 | { error: "invalid payload" } | 1 |
+| 4 | webhook event ซ้ำ (idempotency) | POST /api/webhooks/<provider> | same event id ส่งซ้ำ 2 ครั้ง | 200 | ประมวลผลแค่ครั้งเดียว | 2 |
+
+### [Batch Operations — ตัวอย่าง]
+
+| # | Test Case | Method + Path | Input | Expected Status | Expected Response | Priority |
+|---|-----------|--------------|-------|-----------------|-------------------|----------|
+| 1 | batch create สำเร็จ | POST /api/<resources>/batch | array of valid items | 200 หรือ 201 | { created: N, failed: 0 } | 1 |
+| 2 | batch create — บาง item ไม่ valid | POST /api/<resources>/batch | mix of valid + invalid items | 200 หรือ 207 | { created: X, failed: Y, errors: [...] } | 1 |
+| 3 | batch create — เกิน limit | POST /api/<resources>/batch | items > max batch size | 400 | { error: "batch size exceeded" } | 2 |
+
 > **หมายเหตุ:** ตัวอย่างข้างต้นเป็น sample pattern — แทนที่ด้วย API จริงของ project
 
 ## How to Run

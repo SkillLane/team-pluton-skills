@@ -60,6 +60,31 @@ test cases ด้าน security — ทดสอบ auth, authorization, input 
 | 2 | error ไม่มี stack trace | ทำให้เกิด 500 error | response ไม่เปิดเผย stack trace / internal path | 0 |
 | 3 | password hash ไม่อยู่ใน response | GET /api/users/:id | ไม่มี field password / hash ใน response | 0 |
 
+### Security Headers
+
+| # | Test Case | Scenario | Expected | Priority |
+|---|-----------|----------|----------|----------|
+| 1 | HSTS header มีอยู่ | ดู response headers ของ HTTPS request | มี Strict-Transport-Security header | 1 |
+| 2 | CSP header มีอยู่ | ดู response headers | มี Content-Security-Policy header | 2 |
+| 3 | X-Frame-Options ป้องกัน clickjacking | ดู response headers | มี X-Frame-Options: DENY หรือ SAMEORIGIN | 1 |
+| 4 | X-Content-Type-Options | ดู response headers | มี X-Content-Type-Options: nosniff | 2 |
+
+### CORS
+
+| # | Test Case | Scenario | Expected | Priority |
+|---|-----------|----------|----------|----------|
+| 1 | origin ที่อนุญาต → ผ่าน | request จาก allowed origin | Access-Control-Allow-Origin ตรงกับ origin ที่ส่ง | 1 |
+| 2 | origin ที่ไม่อนุญาต → reject | request จาก unknown origin | ไม่มี Access-Control-Allow-Origin หรือ request ถูก block | 1 |
+| 3 | preflight OPTIONS → ตอบถูก | OPTIONS request จาก allowed origin | 200/204 พร้อม CORS headers ที่ถูกต้อง | 2 |
+
+### Cookie Security
+
+| # | Test Case | Scenario | Expected | Priority |
+|---|-----------|----------|----------|----------|
+| 1 | session cookie มี HttpOnly | ดู Set-Cookie header | มี flag HttpOnly | 0 |
+| 2 | session cookie มี Secure | ดู Set-Cookie header บน HTTPS | มี flag Secure | 0 |
+| 3 | session cookie มี SameSite | ดู Set-Cookie header | มี SameSite=Lax หรือ Strict | 1 |
+
 > **หมายเหตุ:** ตัวอย่างข้างต้นเป็น sample pattern ตาม OWASP Top 10 — แทนที่ด้วย scope จริงของ project
 
 ## How to Run

@@ -45,6 +45,27 @@ test cases ระดับ end-to-end — ทดสอบ user flows จริ�
 
 **Pass Criteria:** ค้นหาและเปิดดู detail ได้สำเร็จ
 
+### [Error Recovery — ตัวอย่าง]
+
+| # | Step | Action | Expected | Priority |
+|---|------|--------|----------|----------|
+| 1 | เปิด form สร้าง item | navigate ไป /<resources>/new | เห็น form | 1 |
+| 2 | กรอกข้อมูลไม่ครบแล้ว submit | กรอกเฉพาะบาง field แล้วกด submit | เห็น validation error ที่ field ที่ขาด | 1 |
+| 3 | แก้ข้อมูลให้ครบแล้ว submit อีกครั้ง | กรอก field ที่ขาดแล้วกด submit | สร้างสำเร็จ, ข้อมูลที่กรอกก่อนหน้าไม่หาย | 1 |
+
+**Pass Criteria:** user แก้ไข validation error แล้ว submit ใหม่ได้โดยไม่ต้องกรอกใหม่ทั้งหมด
+
+### [Form Validation UX — ตัวอย่าง]
+
+| # | Step | Action | Expected | Priority |
+|---|------|--------|----------|----------|
+| 1 | กรอก email ผิด format | พิมพ์ "abc" ใน field email แล้ว blur | เห็น inline error ที่ field นั้น | 2 |
+| 2 | กรอก email ถูก format | แก้เป็น "user@example.com" | error หายไป | 2 |
+| 3 | required field ว่าง | ไม่กรอก required field แล้ว submit | focus ไปที่ field แรกที่ว่าง พร้อม error message | 1 |
+| 4 | submit สำเร็จหลังแก้ error | กรอกครบทุก field ถูกต้องแล้ว submit | สำเร็จ, ไม่มี error ค้าง | 1 |
+
+**Pass Criteria:** validation errors แสดงชัดเจน หายเมื่อแก้ไข และไม่ block submit เมื่อ input ถูกต้อง
+
 > **หมายเหตุ:** ตัวอย่างข้างต้นเป็น sample pattern — แทนที่ด้วย user journey จริงของ project
 
 ## How to Run

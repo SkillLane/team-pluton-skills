@@ -26,6 +26,9 @@
 
 ระบุว่ากำลังรัน test type ไหน และ code changes ที่เกี่ยวข้องคืออะไร
 
+**ถ้า user ไม่ระบุ test type:** ถามก่อนทำสิ่งใด — ห้ามเดาเอง
+> "ต้องการรัน test ประเภทไหนครับ? (unit / integration / security / perf / e2e / sanity)"
+
 ### 2. อ่าน test cases ที่มีอยู่
 
 อ่านไฟล์ test cases ของ type ที่ระบุ (เช่น `test-cases/unit.md`) และ code ที่เปลี่ยนแปลง
@@ -144,6 +147,26 @@ AI ต้องสรุปผลรัน test ในรูปแบบนี�
 
 **<PASS / FAIL>** — <สรุป 1 บรรทัด>
 ```
+
+## Test Data Management
+
+- ใช้ test account / test data ที่ระบุใน CLAUDE.md ของ project เท่านั้น
+- ห้ามใช้ production data สำหรับ test
+- clean up test data หลังรัน — ไม่ทิ้ง orphan records ใน staging
+- ถ้า test ต้องการ seed data → ระบุไว้ใน "How to Run" ของแต่ละ test-cases file
+
+## Re-run Policy (เมื่อ fix code แล้วต้องรันอะไรใหม่)
+
+| สถานการณ์ | ต้องรันใหม่ |
+|----------|-----------|
+| unit fail → fix code | unit เท่านั้น |
+| integration fail → fix code | unit + integration |
+| security fail → fix code | unit + integration + security |
+| perf fail → fix code/config | perf เท่านั้น (ถ้าไม่แก้ logic) |
+| e2e fail → fix code | unit + integration + e2e |
+| sanity fail → rollback | ดู rollback plan |
+
+**หลักการ:** ถ้า fix กระทบ logic → รันตั้งแต่ unit ขึ้นมา ถ้า fix แค่ config/threshold → รันเฉพาะ type ที่ fail
 
 ## Do Not
 
