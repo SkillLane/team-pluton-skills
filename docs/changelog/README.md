@@ -4,13 +4,13 @@
 
 ## Naming Convention
 
-ไฟล์ตั้งชื่อตาม skill ที่อัปเดต:
+ไฟล์นำหน้าด้วยวันที่อัปเดตล่าสุด ตามด้วยชื่อ skill:
 
 ```
-<skill-name>.md
+YYYYMMDD_<skill-name>.md
 ```
 
-เช่น `approve-leave.md`, `check-enrollment.md`
+เช่น `20260523_eng-test.md`, `20260520_approve-leave.md`
 
 ## Entry Format
 
