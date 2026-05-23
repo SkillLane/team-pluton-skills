@@ -2,7 +2,7 @@
 
 test cases สำหรับรันทันทีหลัง deploy production — ตรวจว่าระบบยังทำงานได้ปกติ
 
-## Criteria
+## Quality Criteria
 
 - รันเร็ว (< 5 นาที)
 - ครอบคลุม critical paths เท่านั้น (ไม่ต้องครบ 100%)

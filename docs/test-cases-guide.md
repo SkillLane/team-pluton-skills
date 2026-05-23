@@ -49,11 +49,11 @@
 ```markdown
 ### [ชื่อ API / service flow]
 
-| # | Scenario | Method + Path | Input | Expected Status | Expected Body |
-|---|----------|---------------|-------|-----------------|---------------|
-| 1 | สร้าง order สำเร็จ | POST /orders | valid order payload | 201 | { id: ..., status: "pending" } |
-| 2 | สร้าง order — ไม่มี auth | POST /orders | no token | 401 | { error: "unauthorized" } |
-| 3 | สร้าง order — payload ไม่ครบ | POST /orders | missing required field | 400 | { error: "validation failed" } |
+| # | Test Case | Method + Path | Input | Expected Status | Expected Response | Priority |
+|---|-----------|--------------|-------|-----------------|-------------------|----------|
+| 1 | สร้าง order สำเร็จ | POST /api/<resources> | valid payload + auth token | 201 | { id: ..., status: "created" } | 0 |
+| 2 | สร้าง order — ไม่มี auth | POST /api/<resources> | valid payload, no token | 401 | { error: "unauthorized" } | 0 |
+| 3 | สร้าง order — payload ไม่ครบ | POST /api/<resources> | missing required field | 400 | { error: "validation failed", fields: [...] } | 1 |
 ```
 
 ### Security Test Case
@@ -72,13 +72,13 @@
 ### Performance Test Case
 
 ```markdown
-### [ชื่อ endpoint / feature]
+### Load Test Scenarios
 
-| # | Scenario | Load | Expected Response Time | Pass Criteria |
-|---|----------|------|----------------------|---------------|
-| 1 | GET /products (normal load) | 50 concurrent users | < 500ms | p95 < 500ms |
-| 2 | GET /products (peak load) | 200 concurrent users | < 2s | p95 < 2s, error rate < 1% |
-| 3 | POST /orders | 20 concurrent users | < 1s | p95 < 1s |
+| # | Scenario | Method + Path | Concurrent Users | Duration | p95 Target | p99 Target | Priority |
+|---|----------|--------------|-----------------|----------|------------|------------|----------|
+| 1 | Read-heavy endpoint (normal) | GET /api/<resources> | 50 | 60s | < 300ms | < 500ms | 0 |
+| 2 | Read-heavy endpoint (peak) | GET /api/<resources> | 200 | 60s | < 1s | < 2s | 1 |
+| 3 | Write endpoint (normal) | POST /api/<resources> | 20 | 60s | < 500ms | < 1s | 0 |
 ```
 
 ### E2E Test Case
@@ -194,10 +194,11 @@
 
 1. **`unit.md`** — กรอก command รัน test + coverage target
 2. **`integration.md`** — กรอก command + base URL ของ staging
-3. **`security.md`** — กรอก scope ที่ต้องตรวจ + tools ที่ใช้
+3. **`security.md`** — กรอก scope ที่ต้องตรวจ + tools ที่ใช้ + staging URL
 4. **`perf.md`** — กรอก threshold ที่ยอมรับได้ + load testing tool
 5. **`e2e.md`** — กรอก browser target + staging URL + command
 6. **`sanity-prod.md`** — กรอก production URL + critical paths ของ project
+7. **`test-cases-guide.md`** — ลบส่วน "What Not to Include (Template Repo)" ที่ไม่จำเป็นใน project repo + ปรับ guide ให้ตรงกับ project
 
 ---
 

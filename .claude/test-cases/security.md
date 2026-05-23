@@ -92,3 +92,8 @@ test cases ด้าน security — ทดสอบ auth, authorization, input 
 ```bash
 # TODO: กรอก command สำหรับ project นี้
 ```
+
+## Environment
+
+- Target: staging
+- Base URL: <!-- TODO: กรอก staging URL -->

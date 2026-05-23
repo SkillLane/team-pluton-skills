@@ -44,10 +44,10 @@ test cases ระดับ unit — ทดสอบ function / component เด�
 
 | # | Test Case | Input | Expected | Priority |
 |---|-----------|-------|----------|----------|
-| 1 | resolve สำเร็จเมื่อ input ถูก | valid async input | resolved value ตรง | 0 |
-| 2 | reject เมื่อ service ไม่ตอบ | timeout scenario | Error: "timeout" หรือ rejected | 0 |
-| 3 | reject เมื่อ input ผิด | invalid input | Error ที่ระบุสาเหตุชัดเจน | 1 |
-| 4 | ไม่ call ซ้ำถ้ามี cache | เรียกซ้ำ 2 ครั้งด้วย input เดิม | call จริงแค่ครั้งเดียว | 2 |
+| 1 | fetch data สำเร็จ | id=1 (mock API คืน { name: "A" }) | resolved: { name: "A" } | 0 |
+| 2 | reject เมื่อ service ไม่ตอบภายใน 3s | id=1, mock delay 5s | Error: "request timeout" | 0 |
+| 3 | reject เมื่อ id ไม่มีอยู่จริง | id=999 (mock API คืน 404) | Error: "not found" | 1 |
+| 4 | ไม่ call ซ้ำถ้ามี cache | เรียก fetchData(1) สองครั้งติดกัน | mock ถูก call แค่ 1 ครั้ง, ผลลัพธ์เท่ากัน | 2 |
 
 ### [Date / Time Utility — ตัวอย่าง]
 
