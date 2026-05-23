@@ -48,11 +48,11 @@ test cases ด้าน performance — ทดสอบ response time, throughpu
 
 ### Thresholds (ล้มเหลวถ้า)
 
-<!-- TODO: ปรับ threshold ตาม project -->
-- p99 latency > `TODO: กำหนดตาม project` ms
-- Error rate > `TODO: กำหนดตาม project` %
-- Memory growth > `TODO: กำหนดตาม project` MB ในช่วงทดสอบ
-- CPU average > `TODO: กำหนดตาม project` % ในช่วงทดสอบ
+<!-- TODO: ปรับ threshold ตาม project — ค่าในวงเล็บเป็น typical range สำหรับอ้างอิง -->
+- p99 latency > `TODO: กำหนดตาม project` ms (typical: 500ms-2s สำหรับ API ทั่วไป)
+- Error rate > `TODO: กำหนดตาม project` % (typical: < 1% normal load, < 5% peak load)
+- Memory growth > `TODO: กำหนดตาม project` MB ในช่วงทดสอบ (typical: < 50MB ต่อ 1000 requests)
+- CPU average > `TODO: กำหนดตาม project` % ในช่วงทดสอบ (typical: < 70% sustained)
 
 > **หมายเหตุ:** ตัวอย่างข้างต้นเป็น sample pattern — แทนที่ endpoint, concurrent users, และ threshold ด้วยค่าจริงของ project
 

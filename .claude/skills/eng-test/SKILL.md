@@ -164,7 +164,7 @@ AI ต้องสรุปผลรัน test ในรูปแบบนี�
 | security fail → fix code | unit + integration + security |
 | perf fail → fix code/config | perf เท่านั้น (ถ้าไม่แก้ logic) |
 | e2e fail → fix code | unit + integration + e2e |
-| sanity fail → rollback | ดู rollback plan |
+| sanity fail → rollback | ดู rollback plan (`.claude/skills/eng-deploy/rollback-template.md`) |
 
 **หลักการ:** ถ้า fix กระทบ logic → รันตั้งแต่ unit ขึ้นมา ถ้า fix แค่ config/threshold → รันเฉพาะ type ที่ fail
 

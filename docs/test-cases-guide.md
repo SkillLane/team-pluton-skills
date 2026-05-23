@@ -59,14 +59,14 @@
 ### Security Test Case
 
 ```markdown
-### [ชื่อ feature / endpoint]
+### [ชื่อหมวด เช่น Authentication / Input Validation / Security Headers]
 
-| # | Attack Type | Scenario | Expected |
-|---|-------------|----------|----------|
-| 1 | SQL Injection | ใส่ `' OR 1=1--` ใน login form | ไม่ได้รับ token, ไม่ crash |
-| 2 | XSS | ใส่ `<script>alert(1)</script>` ใน input field | ไม่ execute script |
-| 3 | Broken Auth | เรียก API โดยไม่มี token | 401 |
-| 4 | Sensitive Data | ดู response header | ไม่มี server version, ไม่มี stack trace |
+| # | Test Case | Scenario | Expected | Priority |
+|---|-----------|----------|----------|----------|
+| 1 | SQL injection ใน login | ใส่ `' OR 1=1--` ใน field email | 400 / sanitized, ไม่ได้ token | 0 |
+| 2 | XSS — stored | ใส่ `<script>alert(1)</script>` ใน input ที่ save + render | escaped, ไม่ execute script | 0 |
+| 3 | ไม่มี token → reject | request ไม่มี Authorization header | 401 | 0 |
+| 4 | response ไม่มี server version | ดู response headers | ไม่มี X-Powered-By, Server version | 1 |
 ```
 
 ### Performance Test Case

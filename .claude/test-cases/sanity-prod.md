@@ -21,6 +21,28 @@ test cases สำหรับรันทันทีหลัง deploy product
 | 5 | Core write endpoint | POST /api/<core-resource> | 201, resource created | ไม่ได้ 201 | 0 |
 | 6 | Static assets โหลด | GET /assets/<main-bundle> | 200, content-type ถูก | ไม่ได้ 200 | 1 |
 
+### External Service Health
+
+| # | Check | Method | Expected | Rollback if | Priority |
+|---|-------|--------|----------|-------------|----------|
+| 1 | Payment gateway ตอบ | GET /api/health/payment หรือ ping provider API | 200, status ok | provider ไม่ตอบ หรือ latency > threshold | 0 |
+| 2 | Email service ตอบ | GET /api/health/email หรือ ping provider API | 200, status ok | ส่ง email ไม่ได้ | 1 |
+| 3 | Storage / CDN ตอบ | GET <cdn-url>/<known-asset> | 200, content-type ถูก | asset โหลดไม่ได้ | 1 |
+
+### Background Job / Cron
+
+| # | Check | Method | Expected | Rollback if | Priority |
+|---|-------|--------|----------|-------------|----------|
+| 1 | Scheduled job ล่าสุดสำเร็จ | ตรวจ job dashboard / log | last run = success, ไม่มี stuck job | job fail หรือ stuck > threshold | 1 |
+| 2 | Queue ไม่ค้าง | ตรวจ queue depth | pending messages < threshold | queue depth เพิ่มขึ้นเรื่อยๆ ไม่ลด | 1 |
+
+### Database Connectivity
+
+| # | Check | Method | Expected | Rollback if | Priority |
+|---|-------|--------|----------|-------------|----------|
+| 1 | DB connection ปกติ | GET /api/health/db หรือ simple query | 200, response < 100ms | connection fail หรือ latency สูงผิดปกติ | 0 |
+| 2 | Migration ตรงกับ code | ตรวจ schema version | schema version ตรงกับที่ deploy | schema mismatch | 0 |
+
 ### Smoke Checks (Manual)
 
 - [ ] เปิดหน้าแรกผ่าน browser จริง — content แสดงถูกต้อง ไม่มี layout แตก

@@ -57,7 +57,7 @@
       <td>6</td>
       <td>Dry-run ทุก skill กับ AI จริง และแก้ไขตามผล</td>
       <td>ทุก skill ผ่าน AI-agnostic checklist และทำงานได้จริง</td>
-      <td align="center">⬜</td>
+      <td align="center">🔄 (QA ✅)</td>
     </tr>
     <tr>
       <td rowspan="6" valign="top"><strong>Phase 2</strong><br><small>Single-Project Pilot</small></td>

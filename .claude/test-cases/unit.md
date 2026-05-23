@@ -40,6 +40,36 @@ test cases ระดับ unit — ทดสอบ function / component เด�
 | 2 | format วันที่ invalid | "not-a-date" | Error: "invalid date" | 1 |
 | 3 | format เมื่อ input เป็น null | null | Error: "date required" | 1 |
 
+### [Async / Promise Utility — ตัวอย่าง]
+
+| # | Test Case | Input | Expected | Priority |
+|---|-----------|-------|----------|----------|
+| 1 | resolve สำเร็จเมื่อ input ถูก | valid async input | resolved value ตรง | 0 |
+| 2 | reject เมื่อ service ไม่ตอบ | timeout scenario | Error: "timeout" หรือ rejected | 0 |
+| 3 | reject เมื่อ input ผิด | invalid input | Error ที่ระบุสาเหตุชัดเจน | 1 |
+| 4 | ไม่ call ซ้ำถ้ามี cache | เรียกซ้ำ 2 ครั้งด้วย input เดิม | call จริงแค่ครั้งเดียว | 2 |
+
+### [Date / Time Utility — ตัวอย่าง]
+
+| # | Test Case | Input | Expected | Priority |
+|---|-----------|-------|----------|----------|
+| 1 | แปลง ISO date เป็น Thai format | "2026-01-15T00:00:00Z" | "15 ม.ค. 2569" | 0 |
+| 2 | handle leap year ถูก | "2024-02-29" | valid date, ไม่ error | 1 |
+| 3 | handle invalid date | "2026-02-30" | Error: "invalid date" | 1 |
+| 4 | handle timezone ต่างกัน | "2026-01-15T23:30:00+07:00" | แสดงวันที่ตาม timezone ที่กำหนด | 2 |
+| 5 | handle null / undefined | null | Error: "date required" | 1 |
+
+### [Array / Collection Utility — ตัวอย่าง]
+
+| # | Test Case | Input | Expected | Priority |
+|---|-----------|-------|----------|----------|
+| 1 | filter ได้ถูกเมื่อมี match | [1,2,3,4], filter > 2 | [3, 4] | 0 |
+| 2 | filter คืน empty เมื่อไม่มี match | [1,2], filter > 10 | [] | 1 |
+| 3 | sort เรียงลำดับถูก | [3,1,2] | [1, 2, 3] | 0 |
+| 4 | deduplicate ลบค่าซ้ำ | [1,2,2,3,3] | [1, 2, 3] | 1 |
+| 5 | handle empty array | [] | [] (ไม่ error) | 1 |
+| 6 | handle null input | null | Error: "input required" หรือ [] | 1 |
+
 > **หมายเหตุ:** ตัวอย่างข้างต้นเป็น sample pattern — แทนที่ด้วย module จริงของ project
 
 ## How to Run
