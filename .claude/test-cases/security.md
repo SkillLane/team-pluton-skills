@@ -9,30 +9,58 @@ test cases ด้าน security — ทดสอบ auth, authorization, input 
 - [ ] ทดสอบ input validation และ injection prevention
 - [ ] ไม่มี sensitive data ใน response ที่ไม่ควรมี
 
-## TODO: เพิ่ม Test Cases ของ Project นี้
+## Sample Patterns (ลบแล้วแทนที่ด้วย test cases จริงของ project)
 
-```markdown
 ### Authentication
 
-| # | Test Case | Scenario | Expected |
-|---|-----------|----------|----------|
-| 1 | ไม่มี token → reject | request ไม่มี Authorization header | 401 |
-| 2 | token หมดอายุ → reject | expired JWT | 401 |
-| 3 | token ปลอม → reject | invalid signature | 401 |
+| # | Test Case | Scenario | Expected | Priority |
+|---|-----------|----------|----------|----------|
+| 1 | ไม่มี token → reject | request ไม่มี Authorization header | 401 | 0 |
+| 2 | token หมดอายุ → reject | expired JWT | 401 | 0 |
+| 3 | token ปลอม → reject | invalid signature JWT | 401 | 0 |
+| 4 | token ถูก revoke → reject | revoked token ที่ยังไม่หมดอายุ | 401 | 1 |
 
 ### Authorization
 
-| # | Test Case | Scenario | Expected |
-|---|-----------|----------|----------|
-| 1 | role ไม่มีสิทธิ์ → forbidden | user role เข้า admin endpoint | 403 |
+| # | Test Case | Scenario | Expected | Priority |
+|---|-----------|----------|----------|----------|
+| 1 | role ไม่มีสิทธิ์ → forbidden | user role เข้า admin endpoint | 403 | 0 |
+| 2 | IDOR — เข้าถึง resource ของ user อื่น | user A เรียกข้อมูล user B ผ่าน id | 403 หรือ 404 | 0 |
+| 3 | privilege escalation | user ส่ง request พร้อม role=admin ใน body | role ใน body ถูก ignore, ใช้ role จาก token | 0 |
 
 ### Input Validation
 
-| # | Test Case | Input | Expected |
-|---|-----------|-------|----------|
-| 1 | SQL injection attempt | `' OR 1=1--` | 400 / sanitized |
-| 2 | XSS attempt | `<script>alert(1)</script>` | escaped / rejected |
-```
+| # | Test Case | Input | Expected | Priority |
+|---|-----------|-------|----------|----------|
+| 1 | SQL injection — login form | `' OR 1=1--` ใน field email | 400 / sanitized, ไม่ได้ token | 0 |
+| 2 | SQL injection — query param | `id=1; DROP TABLE users` | 400 / sanitized | 0 |
+| 3 | XSS — stored | `<script>alert(1)</script>` ใน input ที่ถูก save + render | escaped ตอนแสดงผล, ไม่ execute script | 0 |
+| 4 | XSS — reflected | `<img onerror=alert(1)>` ใน search query | escaped / rejected | 1 |
+| 5 | Path traversal | `../../etc/passwd` ใน file path param | 400 / rejected | 1 |
+
+### CSRF
+
+| # | Test Case | Scenario | Expected | Priority |
+|---|-----------|----------|----------|----------|
+| 1 | POST ไม่มี CSRF token | ส่ง form POST โดยไม่มี CSRF token | 403 | 1 |
+| 2 | POST ด้วย CSRF token ปลอม | ส่ง form POST ด้วย token ที่ generate เอง | 403 | 1 |
+
+### Rate Limiting
+
+| # | Test Case | Scenario | Expected | Priority |
+|---|-----------|----------|----------|----------|
+| 1 | เกิน rate limit | ส่ง request ซ้ำเร็วเกิน threshold | 429 Too Many Requests | 1 |
+| 2 | brute force login | ส่ง login ผิดติดต่อกัน > <threshold> ครั้ง | account locked หรือ 429 | 0 |
+
+### Sensitive Data Exposure
+
+| # | Test Case | Scenario | Expected | Priority |
+|---|-----------|----------|----------|----------|
+| 1 | response ไม่มี server version | ดู response headers | ไม่มี X-Powered-By, Server version | 1 |
+| 2 | error ไม่มี stack trace | ทำให้เกิด 500 error | response ไม่เปิดเผย stack trace / internal path | 0 |
+| 3 | password hash ไม่อยู่ใน response | GET /api/users/:id | ไม่มี field password / hash ใน response | 0 |
+
+> **หมายเหตุ:** ตัวอย่างข้างต้นเป็น sample pattern ตาม OWASP Top 10 — แทนที่ด้วย scope จริงของ project
 
 ## How to Run
 

@@ -5,25 +5,38 @@ test cases ด้าน performance — ทดสอบ response time, throughpu
 ## Quality Criteria
 
 - [ ] ทดสอบ critical paths ที่ user ใช้บ่อยที่สุด
-- [ ] วัด p50, p95, p99 latency
+- [ ] วัด p95, p99 latency
 - [ ] ทดสอบทั้ง normal load และ peak load
 - [ ] ไม่มี memory leak หรือ resource exhaustion
 
-## TODO: เพิ่ม Test Cases ของ Project นี้
+## Sample Patterns (ลบแล้วแทนที่ด้วย test cases จริงของ project)
 
-```markdown
 ### Load Test Scenarios
 
-| # | Scenario | Concurrent Users | Duration | p99 Target | Throughput Target |
-|---|----------|-----------------|----------|------------|-------------------|
-| 1 | <critical endpoint> | ? | ?s | < ?ms | ? req/s |
+| # | Scenario | Method + Path | Concurrent Users | Duration | p95 Target | p99 Target | Priority |
+|---|----------|--------------|-----------------|----------|------------|------------|----------|
+| 1 | Read-heavy endpoint (normal) | GET /api/<resources> | 50 | 60s | < 300ms | < 500ms | 0 |
+| 2 | Read-heavy endpoint (peak) | GET /api/<resources> | 200 | 60s | < 1s | < 2s | 1 |
+| 3 | Write endpoint (normal) | POST /api/<resources> | 20 | 60s | < 500ms | < 1s | 0 |
+| 4 | Search / filter endpoint | GET /api/<resources>?q=... | 30 | 60s | < 500ms | < 1s | 1 |
+| 5 | Auth endpoint | POST /api/auth/login | 50 | 30s | < 300ms | < 500ms | 0 |
+
+### Stress Test Scenarios
+
+| # | Scenario | Concurrent Users | Duration | Pass Criteria | Priority |
+|---|----------|-----------------|----------|---------------|----------|
+| 1 | Sustained high load | 500 | 300s | error rate < 1%, no crash | 1 |
+| 2 | Spike test | 10 → 300 ใน 10s | 60s | ระบบ recover ภายใน 30s หลัง spike | 2 |
 
 ### Thresholds (ล้มเหลวถ้า)
 
-- p99 latency > ?ms
-- Error rate > ?%
-- Memory growth > ?MB ในช่วงทดสอบ
-```
+<!-- TODO: ปรับ threshold ตาม project -->
+- p99 latency > `TODO: กำหนดตาม project` ms
+- Error rate > `TODO: กำหนดตาม project` %
+- Memory growth > `TODO: กำหนดตาม project` MB ในช่วงทดสอบ
+- CPU average > `TODO: กำหนดตาม project` % ในช่วงทดสอบ
+
+> **หมายเหตุ:** ตัวอย่างข้างต้นเป็น sample pattern — แทนที่ endpoint, concurrent users, และ threshold ด้วยค่าจริงของ project
 
 ## How to Run
 

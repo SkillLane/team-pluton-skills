@@ -70,6 +70,81 @@
   - ถ้า code ผิด → route กลับ `/eng-code` พร้อมระบุจุดที่ต้องแก้
   - ถ้า test case ผิด (test เขียนไม่ตรง behavior) → แก้ test case แล้วรันใหม่
 
+## Coverage Criteria (AI ต้องตรวจก่อนบอกว่า test cases ครบ)
+
+- [ ] **Happy path** — input ปกติ ทำงานถูกต้อง
+- [ ] **Edge cases** — ค่าขอบ (0, empty, null, max, min, ค่าซ้ำ)
+- [ ] **Error cases** — input ผิด, ขาด permission, service ล่ม
+- [ ] **Boundary values** — ค่าชายแดนของ range ที่รองรับ
+- [ ] **Regression cases** — กรณีที่เคยพังมาก่อน (ถ้ามี)
+
+## Test Case Review Checklist (QA ใช้ approve/reject สิ่งที่ AI เสนอ)
+
+- [ ] test case ทดสอบ behavior เดียว ไม่ปนหลายเรื่อง?
+- [ ] input + expected ระบุชัด ไม่คลุมเครือ? (ไม่ใช่ "ทำงานได้")
+- [ ] priority ถูกต้อง? (0 = critical block release, 4 = cosmetic)
+- [ ] ไม่ซ้ำกับ test case ที่มีอยู่แล้ว?
+- [ ] อยู่ถูก test type? (unit ไม่ปนอยู่ใน integration)
+- [ ] ไม่มี hardcoded credential / URL จริง?
+
+## Priority-Based Execution
+
+| Priority | ระดับ | กฎ |
+|----------|-------|-----|
+| **0** | Highest | ต้องผ่านทั้งหมดก่อนไป step ถัดไป — block release |
+| **1** | High | ต้องผ่าน — แก้ใน sprint นี้ |
+| **2** | Medium | ควรผ่าน — แก้ใน sprint นี้ถ้าทำได้ |
+| **3** | Low | edge case ที่เกิดไม่บ่อย — แก้ sprint ถัดไป |
+| **4** | Lowest | cosmetic — เก็บ backlog |
+
+**กฎ:** Priority 0 ต้องผ่านหมดก่อนขยับ step ถัดไปได้ ถ้ามี Priority 0 fail → block ทันที
+
+## Flaky Test Handling
+
+ถ้า test ผ่านบ้างไม่ผ่านบ้าง:
+1. หา root cause ก่อน (timing? race condition? test data ไม่ clean?)
+2. แก้ที่ต้นเหตุ ไม่ใช่ retry loop
+3. ห้าม skip / ห้าม mark `xfail` เพื่อหนีปัญหา
+4. ถ้าแก้ไม่ได้ทันที → สร้าง ticket ระบุ root cause + workaround ชั่วคราว
+
+## Output Template — Test Execution Report
+
+AI ต้องสรุปผลรัน test ในรูปแบบนี้ทุกครั้ง:
+
+```markdown
+## Test Execution Report
+
+**Type:** unit | integration | security | perf | e2e | sanity
+**Date:** <วันที่รัน>
+**Scope:** <อธิบาย code changes ที่ test ครอบคลุม>
+
+### Results
+
+| Status | Count |
+|--------|-------|
+| ✅ Passed | X |
+| ❌ Failed | X |
+| ⏭ Skipped (มีเหตุผล) | X |
+
+### Failed Tests (ถ้ามี)
+
+| # | Test Case | Error | Root Cause | Action |
+|---|-----------|-------|-----------|--------|
+| 1 | <ชื่อ test> | <error message> | code ผิด / test ผิด | → /eng-code / แก้ test |
+
+### Test Cases Changed (ถ้ามี)
+
+| Action | Test Case | เหตุผล |
+|--------|-----------|--------|
+| Add | <ชื่อ> | <ทำไมเพิ่ม> |
+| Edit | <ชื่อ> | <ทำไมแก้> |
+| Remove | <ชื่อ> | <ทำไมลบ> |
+
+### Verdict
+
+**<PASS / FAIL>** — <สรุป 1 บรรทัด>
+```
+
 ## Do Not
 
 - ❌ skip test ที่ fail โดยไม่มีเหตุผล
