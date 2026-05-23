@@ -86,12 +86,12 @@
 ```markdown
 ### [ชื่อ user journey]
 
-| # | Step | Action | Expected |
-|---|------|--------|----------|
-| 1 | เปิดหน้า login | navigate ไป /login | เห็น form email + password |
-| 2 | กรอก credential ผิด | email=wrong@x.com, password=wrong | เห็น error message |
-| 3 | กรอก credential ถูก | email=<test-email>, password=<test-password> | redirect ไป /dashboard |
-| 4 | เห็น dashboard | - | header, เมนู, content โหลดครบ |
+| # | Step | Action | Expected | Priority |
+|---|------|--------|----------|----------|
+| 1 | เปิดหน้า login | navigate ไป /login | เห็น form email + password | 0 |
+| 2 | กรอก credential ผิด | email=wrong@x.com, password=wrong | เห็น error message | 0 |
+| 3 | กรอก credential ถูก | email=<test-email>, password=<test-password> | redirect ไป /dashboard | 0 |
+| 4 | เห็น dashboard | - | header, เมนู, content โหลดครบ | 0 |
 
 **Pass Criteria:** user เห็น dashboard พร้อม content หลัง login สำเร็จ
 ```
@@ -101,11 +101,11 @@
 ```markdown
 ### Critical Path Checks
 
-| # | Check | Method | Expected | Rollback if |
-|---|-------|--------|----------|-------------|
-| 1 | Homepage โหลดได้ | GET / | 200, content แสดงผล | ไม่ได้ 200 |
-| 2 | Login ได้ | POST /api/auth/login | 200, token returned | ไม่ได้ token |
-| 3 | <core feature สำคัญ> | <action> | <expected> | <condition> |
+| # | Check | Method | Expected | Rollback if | Priority |
+|---|-------|--------|----------|-------------|----------|
+| 1 | Homepage โหลดได้ | GET / | 200, content แสดงผล | ไม่ได้ 200 | 0 |
+| 2 | Login ได้ | POST /api/auth/login | 200, token returned | ไม่ได้ token | 0 |
+| 3 | <core feature สำคัญ> | <action> | <expected> | <condition> | 0 |
 
 ### Smoke Checks (Manual)
 
@@ -165,7 +165,7 @@
 
 | ห้าม | เหตุผล | ทำแทน |
 |------|--------|-------|
-| URL จริงของ project | template ใช้ร่วมทุก project | ใช้ placeholder `<staging-url>` |
+| URL จริงของ project | template ใช้ร่วมทุก project | ใช้ `<!-- TODO: กรอก staging URL -->` |
 | email / password จริง | security risk | ใช้ `<test-email>`, `<test-password>` |
 | business logic เฉพาะ project | project อื่นใช้ไม่ได้ | ใส่ใน test-cases ของ project repo โดยตรง |
 | threshold ที่ต้อง project-specific | แต่ละ project ต่างกัน | ใส่ `TODO: กำหนดตาม project` |

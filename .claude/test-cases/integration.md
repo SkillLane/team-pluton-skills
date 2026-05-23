@@ -69,6 +69,7 @@ test cases ระดับ integration — ทดสอบ API endpoints แล�
 | 3 | batch create — เกิน limit | POST /api/<resources>/batch | items > max batch size | 400 | { error: "batch size exceeded" } | 2 |
 
 > **หมายเหตุ:** ตัวอย่างข้างต้นเป็น sample pattern — แทนที่ด้วย API จริงของ project
+> ถ้า project รองรับ batch update / batch delete ให้เพิ่ม test cases ตาม pattern เดียวกับ batch create
 
 ## How to Run
 

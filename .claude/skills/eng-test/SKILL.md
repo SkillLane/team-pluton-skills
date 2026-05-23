@@ -177,9 +177,11 @@ AI ต้องสรุปผลรัน test ในรูปแบบนี�
 
 ## Next
 
+> **หมายเหตุ:** ชื่อ skill commands ด้านล่างเป็นค่า default ของ template — ปรับตาม project ถ้าใช้ชื่อต่างกัน
+
 - **unit** ผ่าน → `/eng-review`
 - **integration** ผ่าน → `/eng-security` (ใน deploy pipeline)
 - **security** ผ่าน → `/eng-test perf`
 - **perf** ผ่าน → `/eng-test e2e`
 - **e2e** ผ่าน → ถามผู้ใช้ "deploy prod?"
-- **sanity** ผ่าน → post-deploy monitoring → ✅ done
+- **sanity** ผ่าน → post-deploy monitoring → done

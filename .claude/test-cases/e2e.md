@@ -60,7 +60,7 @@ test cases ระดับ end-to-end — ทดสอบ user flows จริ�
 | # | Step | Action | Expected | Priority |
 |---|------|--------|----------|----------|
 | 1 | กรอก email ผิด format | พิมพ์ "abc" ใน field email แล้ว blur | เห็น inline error ที่ field นั้น | 2 |
-| 2 | กรอก email ถูก format | แก้เป็น "user@example.com" | error หายไป | 2 |
+| 2 | กรอก email ถูก format | แก้เป็น `<valid-email>` | error หายไป | 2 |
 | 3 | required field ว่าง | ไม่กรอก required field แล้ว submit | focus ไปที่ field แรกที่ว่าง พร้อม error message | 1 |
 | 4 | submit สำเร็จหลังแก้ error | กรอกครบทุก field ถูกต้องแล้ว submit | สำเร็จ, ไม่มี error ค้าง | 1 |
 

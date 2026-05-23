@@ -4,9 +4,9 @@ test cases สำหรับรันทันทีหลัง deploy product
 
 ## Quality Criteria
 
-- รันเร็ว (< 5 นาที)
-- ครอบคลุม critical paths เท่านั้น (ไม่ต้องครบ 100%)
-- ถ้าไม่ผ่าน → rollback ทันที ห้ามรอ
+- [ ] รันเร็ว (< 5 นาที)
+- [ ] ครอบคลุม critical paths เท่านั้น (ไม่ต้องครบ 100%)
+- [ ] ถ้าไม่ผ่าน → rollback ทันที ห้ามรอ
 
 ## Sample Patterns (ลบแล้วแทนที่ด้วย test cases จริงของ project)
 

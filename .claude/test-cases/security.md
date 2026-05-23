@@ -19,6 +19,7 @@ test cases ด้าน security — ทดสอบ auth, authorization, input 
 | 2 | token หมดอายุ → reject | expired JWT | 401 | 0 |
 | 3 | token ปลอม → reject | invalid signature JWT | 401 | 0 |
 | 4 | token ถูก revoke → reject | revoked token ที่ยังไม่หมดอายุ | 401 | 1 |
+| 5 | JWT algorithm confusion (alg: none) | JWT ที่ใช้ alg=none หรือเปลี่ยน algorithm จาก RS256 เป็น HS256 | 401, ไม่ยอมรับ token | 0 |
 
 ### Authorization
 
@@ -27,6 +28,7 @@ test cases ด้าน security — ทดสอบ auth, authorization, input 
 | 1 | role ไม่มีสิทธิ์ → forbidden | user role เข้า admin endpoint | 403 | 0 |
 | 2 | IDOR — เข้าถึง resource ของ user อื่น | user A เรียกข้อมูล user B ผ่าน id | 403 หรือ 404 | 0 |
 | 3 | privilege escalation | user ส่ง request พร้อม role=admin ใน body | role ใน body ถูก ignore, ใช้ role จาก token | 0 |
+| 4 | mass assignment / over-posting | user ส่ง field ที่ไม่ควรแก้ได้ (เช่น isAdmin, balance) ใน request body | field ที่ไม่อนุญาตถูก ignore, ไม่ถูก save | 0 |
 
 ### Input Validation
 
