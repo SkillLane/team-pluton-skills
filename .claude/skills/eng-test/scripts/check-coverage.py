@@ -73,7 +73,6 @@ def extract_test_texts(content):
     texts = []
     lines = content.split('\n')
     in_table_body = False
-    separator_count = 0
 
     for line in lines:
         stripped = line.strip()
@@ -117,11 +116,18 @@ def check_coverage(filepath):
     return results, len(texts)
 
 
+def print_usage():
+    print("Usage: python check-coverage.py <test-cases-file>")
+    print("Example: python check-coverage.py .claude/test-cases/unit.md")
+    print()
+    print("Checks 5 coverage categories: happy path, edge cases, error cases,")
+    print("boundary values, regression cases")
+
+
 def main():
-    if len(sys.argv) < 2:
-        print("Usage: python check-coverage.py <test-cases-file>")
-        print("Example: python check-coverage.py .claude/test-cases/unit.md")
-        sys.exit(1)
+    if len(sys.argv) < 2 or sys.argv[1] in ('--help', '-h'):
+        print_usage()
+        sys.exit(0 if len(sys.argv) > 1 else 1)
 
     filepath = sys.argv[1]
     if not Path(filepath).exists():
@@ -144,13 +150,25 @@ def main():
     print()
     print(f"**Coverage: {covered}/{total_cats}**")
 
-    if covered < total_cats:
+    missing = [r for r in results.values() if not r['covered']]
+    required_missing = [r for r in missing if r['label'] != 'Regression cases']
+    info_missing = [r for r in missing if r['label'] == 'Regression cases']
+
+    if info_missing:
+        print()
+        print("### Info — ถ้ามี known regression ควรเพิ่ม:")
+        print()
+        for r in info_missing:
+            print(f"- **{r['label']}** — {r['description']}")
+
+    if required_missing:
         print()
         print("### Missing — MUST เพิ่ม test case:")
         print()
-        for r in results.values():
-            if not r['covered']:
-                print(f"- **{r['label']}** — {r['description']}")
+        for r in required_missing:
+            print(f"- **{r['label']}** — {r['description']}")
+
+    if required_missing:
         sys.exit(1)
     else:
         print()

@@ -120,7 +120,7 @@ AI: ✅ test type = unit, context = Coding Loop → Normal mode
 ```
 
 ### Step 1–2: Plan
-AI อ่าน `test-cases/unit.md` + code changes แล้วเสนอ:
+AI อ่าน `.claude/test-cases/unit.md` + code changes แล้วเสนอ:
 
 ```markdown
 ## Test Cases Update
@@ -143,7 +143,7 @@ AI อ่าน `test-cases/unit.md` + code changes แล้วเสนอ:
 AI: approve test cases ด้านบนไหมครับ?
 User: approve ✅
 ```
-AI อัปเดต `test-cases/unit.md` ตาม
+AI อัปเดต `.claude/test-cases/unit.md` ตาม
 
 ### Step 4–5: Execute
 ```

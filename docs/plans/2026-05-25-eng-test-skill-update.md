@@ -166,7 +166,7 @@
 | 1 | Description = trigger instruction | มี description แต่ขาด edge case + negative case + proactive_triggers | ต้องเพิ่ม: scenario ที่ไม่ควรใช้ eng-test (security → `/eng-security`, code fix → `/eng-code`), กรณี re-run หลัง fix |
 | 2 | SKILL.md = สารบัญ, detail แยกไฟล์ | ทุกอย่างอยู่ใน SKILL.md เดียว (253 บรรทัด) ไม่มี reference file | ต้อง split sections หนัก (Coverage Criteria, Review Checklist, Output Template, Re-run Policy, Priority, Flaky Handling, Test Data) ออกเป็น `REFERENCE.md` |
 | 3 | MUST/NEVER + เหตุผล | "Do Not" section มี ❌ แต่ไม่มีเหตุผล, ภาษาบางจุดยัง soft | ต้องแปลงเป็น MUST/NEVER + reason ทุกข้อ, เพิ่ม precondition gate (refusal pattern) |
-| 4 | Scripts ฝังพร้อมรัน | ไม่มี `scripts/` เลย | **ไม่จำเป็นสำหรับ template repo** — eng-test ไม่มี action ที่ทำซ้ำแบบ deterministic (test runner ขึ้นกับ tech stack ของแต่ละ project) ดังนั้น skip กฎนี้พร้อมเหตุผล |
+| 4 | Scripts ฝังพร้อมรัน | ไม่มี `scripts/` เลย | ✅ **แก้แล้ว (Phase 14)** — สร้าง 3 scripts: `validate-test-cases.py` (ตรวจคุณภาพ test cases), `check-coverage.py` (ตรวจ 5 coverage categories), `gen-report.sh` (สร้าง report skeleton) — Python 3 stdlib only, ไม่ต้องติดตั้งอะไรเพิ่ม |
 | 5 | Bug hunt mindset / fix-verify loop | ไม่มี doubt instruction, ไม่มี fix-verify loop requirement, ไม่มี self-review before declaring pass | ต้องเพิ่ม QA section: doubt instruction + specific checks + fix-verify loop + optional subagent review |
 | — | Worked example (checklist ส่วนที่ 3) | ไม่มี worked example เลย | ต้องเพิ่มอย่างน้อย 1 example แสดง complete cycle |
 

@@ -43,6 +43,8 @@ def parse_tables(content):
     separator_seen = False
     rows = []
 
+    pending_row = None
+
     for line in lines:
         stripped = line.strip()
 
@@ -53,6 +55,7 @@ def parse_tables(content):
             header = None
             separator_seen = False
             rows = []
+            pending_row = None
             continue
 
         if '|' not in stripped:
@@ -61,6 +64,7 @@ def parse_tables(content):
                 header = None
                 separator_seen = False
                 rows = []
+            pending_row = None
             continue
 
         cells = [c.strip() for c in stripped.split('|')[1:-1]]
@@ -68,11 +72,16 @@ def parse_tables(content):
             continue
 
         if header is None and not separator_seen:
-            if cells[0] in ('#', 'No', 'No.', 'Scenario') or any(
-                k in cells[0].lower() for k in ['#']
-            ):
-                header = cells
+            is_separator = all(
+                set(c.strip()) <= set('-: ') for c in cells
+            )
+            if is_separator and pending_row is not None:
+                header = pending_row
+                separator_seen = True
+                pending_row = None
                 continue
+            pending_row = cells
+            continue
 
         if header and not separator_seen and all(
             set(c.strip()) <= set('-: ') for c in cells
@@ -162,11 +171,17 @@ def validate(filepath):
     return issues, stats
 
 
+def print_usage():
+    print("Usage: python validate-test-cases.py <test-cases-file>")
+    print("Example: python validate-test-cases.py .claude/test-cases/unit.md")
+    print()
+    print("Checks: duplicates, priority 0-4, hardcoded credentials, vague expected values")
+
+
 def main():
-    if len(sys.argv) < 2:
-        print("Usage: python validate-test-cases.py <test-cases-file>")
-        print("Example: python validate-test-cases.py .claude/test-cases/unit.md")
-        sys.exit(1)
+    if len(sys.argv) < 2 or sys.argv[1] in ('--help', '-h'):
+        print_usage()
+        sys.exit(0 if len(sys.argv) > 1 else 1)
 
     filepath = sys.argv[1]
     if not Path(filepath).exists():
@@ -185,6 +200,10 @@ def main():
         print(f"| Priority {pri} | {stats['priorities'][pri]} |")
     print(f"| Issues found | {stats['issues']} |")
     print()
+
+    if stats['total'] == 0:
+        print("⚠️ Warning: ไม่พบ test case table ในไฟล์นี้")
+        sys.exit(1)
 
     if issues:
         print("### Issues")
