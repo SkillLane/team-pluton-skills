@@ -191,3 +191,81 @@ AI: รัน `npm test`...
 
 ### Loop-back
 AI route ไป `/eng-code` แก้ overflow bug → กลับมารัน `/eng-test unit` ใหม่ → ผ่านทั้ง 4 → **PASS** → Next: `/eng-review`
+
+---
+
+## Anti-Rationalization Tables — Coverage & Test Decisions
+
+> ถ้า AI หรือ user คิดแบบนี้ → STOP — rationalization กำลังเกิดขึ้น
+
+### Coverage Cuts
+
+| Excuse | Reality | Action |
+|--------|---------|--------|
+| "สั้นแค่นี้ไม่ต้องมี test" | code สั้น = ง่ายต่อ regression เช่นกัน — test 30 วินาที คุ้มกว่า debug 2 ชั่วโมง | เขียน test |
+| "ฉัน manual test แล้ว" | manual ไม่มีหลักฐาน, รัน auto ไม่ได้เมื่อ code เปลี่ยน, ลืม edge case ได้ง่าย | เขียน automated test |
+| "test เดิม cover อยู่แล้ว" | ต้องตรวจจริงว่า test เดิม assert behavior ใหม่นี้หรือไม่ — อย่าสมมติ | ตรวจ test เดิม + เพิ่มถ้าไม่ครบ |
+| "เดี๋ยวค่อยเพิ่ม test ทีหลัง" | "ทีหลัง" ไม่เคยมา — tech debt สะสมและถูกลืม | เพิ่มตอนนี้ หรือสร้าง ticket ก่อน |
+| "ไม่มีเวลา" | ไม่มีเวลา test = มีเวลา debug production ทีหลัง | เพิ่มอย่างน้อย P0 ก่อน |
+
+### Test Skipping
+
+| Excuse | Reality | Action |
+|--------|---------|--------|
+| "test นี้ fail แต่ไม่สำคัญ" | ถ้าไม่สำคัญ ทำไมมี test? ถ้าสำคัญ ต้องแก้ | แก้ root cause หรือลบ test พร้อมเหตุผล |
+| "flaky test เกิดน้อย" | flaky test ทำให้ทีมเพิกเฉย failure ทั้งหมดในระยะยาว | หา root cause ทันที |
+| "skip ไว้ก่อน เดี๋ยวแก้" | skip = invisible bug — ไม่มีใครเห็น ไม่มีใครแก้ | แก้ก่อน skip หรือสร้าง ticket ที่ระบุ owner + deadline |
+
+### Assertion Weakening
+
+| Excuse | Reality | Action |
+|--------|---------|--------|
+| "ลด threshold เพื่อให้ผ่าน" | threshold เดิมถูก — code หรือ config ที่ต้องแก้ ไม่ใช่ threshold | แก้ code/config |
+| "แค่ check != null ก็พอ" | null check ≠ behavior test — ผ่านแม้ค่าผิดทั้งหมด | ระบุค่าที่คาดหวังให้เฉพาะเจาะจง |
+
+---
+
+## Testing Anti-Patterns — ห้ามทำ
+
+> อ่านเมื่อ: เขียนหรือแก้ test, เพิ่ม mocks, หรือถูก tempt ให้เพิ่ม test-only methods ใน production code
+
+### Anti-Pattern A: Testing Mock Behavior แทน Real Behavior
+
+NEVER assert บน mock element โดยตรง **เพราะ** test ผ่านแม้ component จริงพัง — ทดสอบแค่ว่า mock ถูก inject ไม่ใช่ว่า behavior ถูก
+
+**Gate ก่อนเขียน test:** "ฉันกำลังทดสอบ behavior ของ code จริง หรือแค่ว่า mock ถูก inject?"
+
+### Anti-Pattern B: Incomplete Mocks
+
+MUST ตรวจ real API/structure ก่อน mock **เพราะ** partial mock ซ่อน downstream failures — test ผ่านแต่ integration พัง
+
+**Gate ก่อนสร้าง mock:** "ฉันรู้ว่า real structure มี field อะไรบ้าง? ครบทุก field ที่ code อาจใช้ไหม?"
+
+### Anti-Pattern C: Test-Only Methods ใน Production Code
+
+NEVER เพิ่ม method ใน production class เพื่อ test **เพราะ** ปนเปื้อน production API, อาจถูกเรียกโดยไม่ตั้งใจ
+
+**Gate ก่อนเพิ่ม method:** "method นี้ถูกเรียกจาก production code หรือแค่ test?" → ถ้าแค่ test → ย้ายไป test utilities แทน
+
+### Anti-Pattern D: Mocking โดยไม่เข้าใจ Dependencies
+
+NEVER mock โดยไม่รู้ว่า real method มี side effects อะไร **เพราะ** mock อาจตัด side effect ที่ test ตั้งใจพึ่งพา
+
+**Gate ก่อน mock:** "real method ทำอะไรบ้าง? test นี้พึ่งพา side effect ไหนของมัน?"
+
+---
+
+## Defense-in-Depth Coverage (Integration & E2E เท่านั้น)
+
+สำหรับ test type `integration` และ `e2e` MUST ตรวจว่า coverage มีที่ **ทุก layer** ที่ data ผ่าน:
+
+| Layer | ตรวจอะไร | ตัวอย่าง |
+|-------|---------|---------|
+| **Entry Point** | input validation ที่ API boundary | ส่ง empty/null input → ได้ error response ที่ถูก |
+| **Business Logic** | rule/calculation ตรงกับ spec | discount calculation ตาม tier ถูกต้อง |
+| **Data Layer** | ข้อมูลถูก persist/read ถูก | record ที่ save ≡ record ที่ query กลับมา |
+| **External Service** | contract ระหว่าง service ตรง | response structure ตรงกับ consumer expects |
+
+MUST: ถ้า system มี 4 layers → MUST มี test cover ≥ 3 layers **เพราะ** e2e test ผ่านไม่ได้พิสูจน์ว่าทุก layer ถูก — อาจมี layer หนึ่งที่ fail ซ่อนอยู่ใต้ retry logic
+
+ถ้า coverage ไม่ครบทุก layer → MUST เสนอ test case เพิ่มก่อน flag ว่า coverage ครบ
