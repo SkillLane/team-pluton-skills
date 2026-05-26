@@ -2,6 +2,19 @@
 
 > Owner: @thitichaya · Updated: 2026-05-26 · Scope: ปรับ `eng-test` SKILL.md และ command file ให้สอดคล้องกับ AI Agent Flow workflow บน team-pluton-skills
 
+> [!IMPORTANT]
+> **กฏ:** ทุกสิ่งที่ทำในแพลนนี้ต้องสอดคล้องกับความรับผิดชอบของ `eng-test` ใน [AI Agent Flow](../AI%20Agent%20Flow.md) เท่านั้น — ห้ามขยายหรือทับซ้อนกับ skill อื่น
+>
+> ขอบเขตที่ `eng-test` รับผิดชอบตาม workflow:
+> | จุดเรียกใช้ | Test Type | Context |
+> |------------|-----------|---------|
+> | Coding Loop | unit | manage + run |
+> | Deploy Pipeline | integration → perf → e2e | ตามลำดับ หลัง deploy staging |
+> | Hotfix | unit only | expedited — ไม่ผ่าน manage cycle |
+> | Post-deploy | sanity | หลัง deploy production |
+>
+> สิ่งที่ **ไม่ใช่** ความรับผิดชอบของ `eng-test`: security review (→ `/eng-security`), ตัดสินใจ deploy prod (→ `/eng-deploy`), แก้ code เมื่อ test fail (→ `/eng-code`)
+
 ---
 
 ## Implementation Progress
