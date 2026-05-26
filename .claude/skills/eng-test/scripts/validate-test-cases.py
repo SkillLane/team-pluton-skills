@@ -108,6 +108,15 @@ def find_expected_columns(header):
     return indices
 
 
+def find_priority_column(header):
+    """Find index of priority column by name. Falls back to last column."""
+    for i, h in enumerate(header):
+        hl = h.lower()
+        if hl in ('priority', 'prio', 'pri', 'p') or 'priority' in hl:
+            return i
+    return len(header) - 1
+
+
 def validate(filepath):
     """Run all validations. Returns (issues, stats)."""
     content = Path(filepath).read_text(encoding='utf-8')
@@ -118,7 +127,7 @@ def validate(filepath):
 
     for section, header, rows in tables:
         seen_numbers = set()
-        priority_idx = len(header) - 1
+        priority_idx = find_priority_column(header)
         expected_indices = find_expected_columns(header)
 
         for row in rows:
