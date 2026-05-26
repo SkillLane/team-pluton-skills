@@ -1,15 +1,21 @@
 ---
 name: eng-test
-description: Use when running or managing test cases — unit after coding, integration/perf/e2e after deploy staging, sanity after deploy prod, or unit-only in hotfix context.
+description: >
+  Use when managing test cases (create/edit/remove) or running test suites.
+  Triggers: after /eng-code passes (unit), after deploy staging (integration → perf → e2e),
+  after deploy production (sanity), or in /eng-hotfix flow (unit-only expedited).
+  Also use when re-running tests after a code fix — see Re-run Policy in REFERENCE.md.
+  Do NOT use for: security testing (use /eng-security), writing code to fix failing tests
+  (use /eng-code), deploy decisions (use /eng-deploy), or PR review (use /eng-review).
 ---
 
 # eng-test — Test Case Management & Execution
 
 ใช้สำหรับจัดการ test cases (สร้าง / แก้ไข / ลบ) และรัน test suite ครอบคลุมทุก test type ใน flow
 
-> **Universal Pattern:** ทุกการเรียก `eng-test` ต้องผ่าน **Plan → Confirm → Execute**
+> **Universal Pattern:** ทุกการเรียก `eng-test` MUST ผ่าน **Plan → Confirm → Execute**
 > - **Plan:** วิเคราะห์ code changes และเสนอ test case updates (Add/Edit/Remove)
-> - **Confirm:** รอ user approve ก่อนเสมอ — ห้าม execute ก่อน confirm
+> - **Confirm:** MUST รอ user approve ก่อนเสมอ — NEVER execute ก่อน confirm **เพราะ** test case ที่ไม่ผ่าน review อาจทดสอบผิด behavior
 > - **Execute:** รัน test suite หลัง approve — loop กลับ Plan ถ้า user ขอแก้
 
 ## Call Context
@@ -49,7 +55,15 @@ description: Use when running or managing test cases — unit after coding, inte
 
 ### 0. Intake — ระบุ test type และ context
 
-ถ้าไม่ระบุมาใน command → ถามก่อนทำสิ่งใด — ห้ามเดาเอง:
+**Precondition gate — MUST มีครบก่อนไปต่อ:**
+
+| ต้องรู้ | ทำไม | ถ้าไม่มี |
+|---------|------|---------|
+| **Test type** (unit/integration/perf/e2e/sanity) | เลือก test-cases file + execution flow ถูก | MUST ถาม user — ห้ามเดา |
+| **Context** (Coding Loop/Deploy Pipeline/Hotfix/Post-deploy) | เลือก mode (Normal vs Expedited) + routing ถูก | MUST ถาม user — ห้ามเดา |
+| **Test runner command** (ดูใน CLAUDE.md ของ project) | รัน test ได้จริง | MUST ถาม user ถ้า CLAUDE.md ไม่ระบุ — ห้ามเดา command |
+
+ถ้าไม่ระบุมาใน command → ถามก่อนทำสิ่งใด — NEVER เดาเอง:
 
 > "รัน test type ไหนครับ?"
 > ① `unit`        — หลัง coding, ก่อน review
@@ -86,7 +100,7 @@ description: Use when running or managing test cases — unit after coding, inte
 
 ### 3. Review กับผู้ใช้ก่อนรัน
 
-ถ้ามีการเปลี่ยนแปลง test cases → present ให้ผู้ใช้ review และ approve ก่อนเสมอ:
+ถ้ามีการเปลี่ยนแปลง test cases → MUST present ให้ผู้ใช้ review และ approve ก่อนเสมอ:
 
 ```markdown
 ## Test Cases Update
@@ -115,7 +129,7 @@ description: Use when running or managing test cases — unit after coding, inte
 ### 5. จัดการผลลัพธ์
 
 **ผ่านทั้งหมด:**
-- รายงานผลด้วย Output Template ด้านล่าง
+- MUST รายงานผลด้วย Output Template ใน [REFERENCE.md](REFERENCE.md) **เพราะ** format เดียวกันทำให้ QA scan ผลได้เร็วและเทียบ run ข้ามวันได้
 - ดู **Next** section เพื่อไป step ถัดไป
 
 **ไม่ผ่าน:**
@@ -124,101 +138,7 @@ description: Use when running or managing test cases — unit after coding, inte
   - ถ้า code ผิด → route ตาม **Loop-back Routing** ด้านล่าง
   - ถ้า test case ผิด (test เขียนไม่ตรง behavior) → กลับ Plan (Step 2) แก้ test case แล้วรันใหม่
 
-## Coverage Criteria (AI ต้องตรวจก่อนบอกว่า test cases ครบ)
-
-- [ ] **Happy path** — input ปกติ ทำงานถูกต้อง
-- [ ] **Edge cases** — ค่าขอบ (0, empty, null, max, min, ค่าซ้ำ)
-- [ ] **Error cases** — input ผิด, ขาด permission, service ล่ม
-- [ ] **Boundary values** — ค่าชายแดนของ range ที่รองรับ
-- [ ] **Regression cases** — กรณีที่เคยพังมาก่อน (ถ้ามี)
-
-## Test Case Review Checklist (QA ใช้ approve/reject สิ่งที่ AI เสนอ)
-
-- [ ] test case ทดสอบ behavior เดียว ไม่ปนหลายเรื่อง?
-- [ ] input + expected ระบุชัด ไม่คลุมเครือ? (ไม่ใช่ "ทำงานได้")
-- [ ] priority ถูกต้อง? (0 = critical block release, 4 = cosmetic)
-- [ ] ไม่ซ้ำกับ test case ที่มีอยู่แล้ว?
-- [ ] อยู่ถูก test type? (unit ไม่ปนอยู่ใน integration)
-- [ ] ไม่มี hardcoded credential / URL จริง?
-
-## Priority-Based Execution
-
-| Priority | ระดับ | กฎ |
-|----------|-------|-----|
-| **0** | Highest | ต้องผ่านทั้งหมดก่อนไป step ถัดไป — block release |
-| **1** | High | ต้องผ่าน — แก้ใน sprint นี้ |
-| **2** | Medium | ควรผ่าน — แก้ใน sprint นี้ถ้าทำได้ |
-| **3** | Low | edge case ที่เกิดไม่บ่อย — แก้ sprint ถัดไป |
-| **4** | Lowest | cosmetic — เก็บ backlog |
-
-**กฎ:** Priority 0 ต้องผ่านหมดก่อนขยับ step ถัดไปได้ ถ้ามี Priority 0 fail → block ทันที
-
-## Flaky Test Handling
-
-ถ้า test ผ่านบ้างไม่ผ่านบ้าง:
-1. หา root cause ก่อน (timing? race condition? test data ไม่ clean?)
-2. แก้ที่ต้นเหตุ ไม่ใช่ retry loop
-3. ห้าม skip / ห้าม mark `xfail` เพื่อหนีปัญหา
-4. ถ้าแก้ไม่ได้ทันที → สร้าง ticket ระบุ root cause + workaround ชั่วคราว
-
-## Output Template — Test Execution Report
-
-AI ต้องสรุปผลรัน test ในรูปแบบนี้ทุกครั้ง:
-
-```markdown
-## Test Execution Report
-
-**Type:** unit | integration | perf | e2e | sanity
-**Date:** <วันที่รัน>
-**Scope:** <อธิบาย code changes ที่ test ครอบคลุม>
-
-### Results
-
-| Status | Count |
-|--------|-------|
-| ✅ Passed | X |
-| ❌ Failed | X |
-| ⏭ Skipped (มีเหตุผล) | X |
-
-### Failed Tests (ถ้ามี)
-
-| # | Test Case | Error | Root Cause | Action |
-|---|-----------|-------|-----------|--------|
-| 1 | <ชื่อ test> | <error message> | code ผิด / test ผิด | → /eng-code / แก้ test |
-
-### Test Cases Changed (ถ้ามี)
-
-| Action | Test Case | เหตุผล |
-|--------|-----------|--------|
-| Add | <ชื่อ> | <ทำไมเพิ่ม> |
-| Edit | <ชื่อ> | <ทำไมแก้> |
-| Remove | <ชื่อ> | <ทำไมลบ> |
-
-### Verdict
-
-**<PASS / FAIL>** — <สรุป 1 บรรทัด>
-```
-
-## Test Data Management
-
-- ใช้ test account / test data ที่ระบุใน CLAUDE.md ของ project เท่านั้น
-- ห้ามใช้ production data สำหรับ test
-- clean up test data หลังรัน — ไม่ทิ้ง orphan records ใน staging
-- ถ้า test ต้องการ seed data → ระบุไว้ใน "How to Run" ของแต่ละ test-cases file
-
-## Re-run Policy (เมื่อ fix code แล้วต้องรันอะไรใหม่)
-
-| สถานการณ์ | ต้องรันใหม่ |
-|----------|-----------|
-| unit fail → fix code | unit เท่านั้น |
-| integration fail → fix code | unit + integration |
-| perf fail → fix code/config | perf เท่านั้น (ถ้าไม่แก้ logic) |
-| e2e fail → fix code | unit + integration + e2e |
-| sanity fail → rollback | ดู rollback plan (`.claude/skills/eng-deploy/rollback-template.md`) |
-
-**หลักการ:** ถ้า fix กระทบ logic → รันตั้งแต่ unit ขึ้นมา ถ้า fix แค่ config/threshold → รันเฉพาะ type ที่ fail
-
-> **Security re-run:** ดู Re-run Policy ใน `/eng-security` skill
+> **Reference:** ดู [REFERENCE.md](REFERENCE.md) สำหรับ Coverage Criteria, Review Checklist, Priority table, Flaky Handling, Output Template, Test Data Management, Re-run Policy
 
 ## Loop-back Routing (เมื่อ test fail)
 
@@ -231,13 +151,29 @@ AI ต้องสรุปผลรัน test ในรูปแบบนี�
 | `e2e` | Deploy Pipeline | → `/eng-code` แก้ code → re-deploy staging → รัน e2e ใหม่ |
 | `sanity` | Post-deploy | → critical issue → วนกลับ `/eng-hotfix` |
 
+## QA Mindset — สงสัยก่อนเชื่อ
+
+AI MUST ทำตัวเป็น QA ไม่ใช่ developer — **สงสัยก่อน เชื่อทีหลัง:**
+
+- **MUST ตั้งคำถามกับ test ที่ผ่าน** — "ผ่านเพราะถูกจริง หรือเพราะ test เขียนหลวม?" **เพราะ** test ที่ assert แค่ `!= null` ผ่านทุกกรณีแต่ไม่ได้ตรวจอะไรจริง
+- **MUST ตรวจ coverage gaps** ก่อนบอกว่า "test ครบแล้ว" — ดู Coverage Criteria ใน [REFERENCE.md](REFERENCE.md) **เพราะ** developer มักลืม edge case ที่ตัวเองไม่ได้คิดตอนเขียน code
+- **MUST verify fix จริง** — หลัง fix code แล้วรัน test ใหม่ ดูว่า test ที่เคย fail ตอนนี้ pass ด้วย assertion ที่ถูกต้อง **เพราะ** fix ที่ทำให้ test pass โดย side-effect ไม่ใช่ fix จริง
+
+**Fix-verify loop:**
+1. test fail → หา root cause (code ผิด or test ผิด?)
+2. แก้ที่ต้นเหตุ — ห้าม workaround
+3. รันใหม่ — verify ว่า test ที่เคย fail ตอนนี้ pass
+4. ตรวจว่า test อื่นไม่พังเพิ่ม (regression)
+5. ถ้ายังไม่ผ่าน → กลับข้อ 1
+
 ## Do Not
 
-- ❌ skip test ที่ fail โดยไม่มีเหตุผล
-- ❌ comment out test แทนที่จะแก้
-- ❌ ปรับ threshold / assertion ให้หลวมขึ้นเพื่อให้ผ่าน
-- ❌ mark test เป็น `xfail` / `skip` เพื่อหนีปัญหา
-- ❌ ถาม user ว่า "deploy prod?" — decision นั้นเป็นของ `/eng-deploy` ไม่ใช่ `eng-test`
+- NEVER skip test ที่ fail โดยไม่มีเหตุผล **เพราะ** ซ่อน bug ให้หลุดไป production
+- NEVER comment out test แทนที่จะแก้ **เพราะ** test ที่ถูก comment = coverage หายไปเงียบๆ ไม่มีใครรู้
+- NEVER ปรับ threshold / assertion ให้หลวมขึ้นเพื่อให้ผ่าน **เพราะ** เปลี่ยน test ให้โกหก — ผ่านทั้งที่ behavior ผิด
+- NEVER mark test เป็น `xfail` / `skip` เพื่อหนีปัญหา **เพราะ** เปลี่ยน fail เป็น invisible — bug ยังอยู่แต่ไม่มีใครเห็น
+- NEVER ถาม user ว่า "deploy prod?" **เพราะ** deploy decision เป็นของ `/eng-deploy` ไม่ใช่ `eng-test` — ข้ามขอบเขต ownership
+- NEVER เดา test type, context, หรือ test runner command **เพราะ** เดาผิด = รัน test ผิด type หรือผิด command ทำให้ผลลัพธ์ไม่น่าเชื่อถือ
 
 ## Next
 

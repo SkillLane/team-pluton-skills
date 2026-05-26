@@ -36,19 +36,19 @@
 | 5 | Loop-back Routing (ทุก test type + context) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/4" target="_blank" rel="noopener noreferrer">#4 ↗</a> |
 | 6 | Self-review & Merge | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/commit/1c13b2d" target="_blank" rel="noopener noreferrer">1c13b2d ↗</a> |
 | | **── Phase 2: claudeskill5rules alignment ──** | | |
-| 7 | Frontmatter — trigger description + negative case (กฎ 1) | ⬜ | — |
-| 8 | Split SKILL.md — extract reference sections (กฎ 2) | ⬜ | — |
-| 9 | MUST/NEVER + reason — harden instructions + precondition gate (กฎ 3) | ⬜ | — |
-| 10 | Worked example — complete cycle demo (กฎ 2 checklist) | ⬜ | — |
-| 11 | QA / Bug hunt mindset — fix-verify loop (กฎ 5) | ⬜ | — |
-| 12 | Sync command file | ⬜ | — |
-| 13 | Final self-review against 5-rules checklist | ⬜ | — |
+| 7 | Frontmatter — trigger description + negative case (กฎ 1) | ✅ | — |
+| 8 | Split SKILL.md — extract reference sections (กฎ 2) | ✅ | — |
+| 9 | MUST/NEVER + reason — harden instructions + precondition gate (กฎ 3) | ✅ | — |
+| 10 | Worked example — complete cycle demo (กฎ 2 checklist) | ✅ | — |
+| 11 | QA / Bug hunt mindset — fix-verify loop (กฎ 5) | ✅ | — |
+| 12 | Sync command file | ✅ | — |
+| 13 | Final self-review against 5-rules checklist | ✅ | — |
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
 > **Updated:** 26/05/2026 (Bangkok)
 
-**สถานะสรุป:** 🟡 Phase 1 done (6/6) — Phase 2 เริ่ม: 7 phases ใหม่ตาม [claudeskill5rules.md](../claudeskill5rules.md)
+**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (7/7) — ครบทั้ง 13 phases
 
 ---
 
@@ -396,14 +396,14 @@ TC-U-013 fail → วิเคราะห์: code ไม่ throw error ที
 - [x] Plan doc อยู่ใน main, SKILL.md merged via PR #4
 
 **Phase 2 (claudeskill5rules alignment):**
-- [ ] Frontmatter description เป็น trigger: verb + scenario + edge + negative case (กฎ 1)
-- [ ] SKILL.md เป็นสารบัญ, detail อยู่ใน REFERENCE.md (กฎ 2)
-- [ ] ทุกคำสั่งเป็น MUST/NEVER + reason, ไม่มี soft language (กฎ 3)
-- [ ] มี precondition gate: refuse ถ้า test type / context / test runner ไม่ระบุ (กฎ 3)
-- [ ] มี worked example อย่างน้อย 1 complete cycle (กฎ 2 checklist)
-- [ ] มี QA section: doubt instruction + fix-verify loop ≥ 1 รอบ (กฎ 5)
-- [ ] Command file sync กับ SKILL.md ใหม่
-- [ ] ผ่าน checklist จาก claudeskill5rules.md ส่วนที่ 3 ครบทุกข้อ
+- [x] Frontmatter description เป็น trigger: verb + scenario + edge + negative case (กฎ 1)
+- [x] SKILL.md เป็นสารบัญ, detail อยู่ใน REFERENCE.md (กฎ 2)
+- [x] ทุกคำสั่งเป็น MUST/NEVER + reason, ไม่มี soft language (กฎ 3)
+- [x] มี precondition gate: refuse ถ้า test type / context / test runner ไม่ระบุ (กฎ 3)
+- [x] มี worked example อย่างน้อย 1 complete cycle (กฎ 2 checklist)
+- [x] มี QA section: doubt instruction + fix-verify loop ≥ 1 รอบ (กฎ 5)
+- [x] Command file sync กับ SKILL.md ใหม่
+- [x] ผ่าน checklist จาก claudeskill5rules.md ส่วนที่ 3 ครบทุกข้อ
 
 ---
 

@@ -38,13 +38,21 @@
 /eng-test sanity
 ```
 
+## Preconditions (MUST มีครบก่อนเริ่ม)
+
+| ต้องรู้ | ถ้าไม่มี |
+|---------|---------|
+| Test type (unit/integration/perf/e2e/sanity) | ถาม user — ห้ามเดา |
+| Context (Coding Loop/Deploy Pipeline/Hotfix/Post-deploy) | ถาม user — ห้ามเดา |
+| Test runner command (จาก CLAUDE.md ของ project) | ถาม user — ห้ามเดา |
+
 ## What AI Does
 
 **Normal mode (Coding Loop / Deploy Pipeline / Post-deploy):**
-1. ถามถ้าไม่ระบุ test type
+1. ตรวจ preconditions — ถามถ้าไม่ครบ
 2. อ่าน test cases file และ code changes
 3. **[PLAN]** เสนอ test case updates (Add/Edit/Remove) พร้อมเหตุผล
-4. **[CONFIRM]** รอ user approve ก่อนรันเสมอ — loop กลับถ้า user ขอแก้
+4. **[CONFIRM]** MUST รอ user approve ก่อนรันเสมอ — loop กลับถ้า user ขอแก้
 5. **[EXECUTE]** รัน test suite
 6. ถ้าไม่ผ่าน → route กลับตาม Loop-back Routing (ดู SKILL.md)
 
@@ -52,9 +60,10 @@
 1. รัน unit tests ทันที — ข้ามขั้น manage/confirm
 2. ถ้าไม่ผ่าน → route กลับ `/eng-code (expedited)`
 
-## Skill File
+## Skill Files
 
-`.claude/skills/eng-test/SKILL.md`
+- `.claude/skills/eng-test/SKILL.md` — workflow หลัก
+- `.claude/skills/eng-test/REFERENCE.md` — Coverage Criteria, Review Checklist, Priority table, Output Template, Re-run Policy
 
 ## Next
 
