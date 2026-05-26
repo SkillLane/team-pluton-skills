@@ -3,9 +3,10 @@
 > Owner: @thitichaya · Updated: 2026-05-26 · Scope: ปรับ `eng-test` SKILL.md และ command file ให้สอดคล้องกับ AI Agent Flow workflow บน team-pluton-skills
 
 > [!IMPORTANT]
-> **กฏ:** ทุกสิ่งที่ทำในแพลนนี้ต้องสอดคล้องกับความรับผิดชอบของ `eng-test` ใน [AI Agent Flow](../AI%20Agent%20Flow.md) เท่านั้น — ห้ามขยายหรือทับซ้อนกับ skill อื่น
+> **กฏ:** ทุกสิ่งที่ทำในแพลนนี้ต้องสอดคล้องกับสองเงื่อนไขนี้พร้อมกันเสมอ:
 >
-> ขอบเขตที่ `eng-test` รับผิดชอบตาม workflow:
+> **1. ขอบเขต workflow** — สอดคล้องกับความรับผิดชอบของ `eng-test` ใน [AI Agent Flow](../AI%20Agent%20Flow.md) เท่านั้น:
+>
 > | จุดเรียกใช้ | Test Type | Context |
 > |------------|-----------|---------|
 > | Coding Loop | unit | manage + run |
@@ -13,7 +14,14 @@
 > | Hotfix | unit only | expedited — ไม่ผ่าน manage cycle |
 > | Post-deploy | sanity | หลัง deploy production |
 >
-> สิ่งที่ **ไม่ใช่** ความรับผิดชอบของ `eng-test`: security review (→ `/eng-security`), ตัดสินใจ deploy prod (→ `/eng-deploy`), แก้ code เมื่อ test fail (→ `/eng-code`)
+> **2. ขอบเขต ownership** — แตะเฉพาะไฟล์ที่ QA รับผิดชอบตาม [CONTRIBUTING.md](../../CONTRIBUTING.md) เท่านั้น:
+>
+> | ไฟล์ที่แตะได้ | Owner |
+> |--------------|-------|
+> | `.claude/skills/eng-test/SKILL.md` | ✅ QA |
+> | `.claude/commands/eng-test.md` | ✅ QA |
+>
+> ห้ามแตะ: `eng-security`, `eng-deploy`, `eng-code`, `eng-review`, `eng-hotfix`, `eng-design` (Software Engineer), `pm-*` (Product), `flow-guide` (Team consensus)
 
 ---
 
