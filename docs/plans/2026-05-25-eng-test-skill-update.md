@@ -54,13 +54,13 @@
 | 19 | QA Mindset Reminder ที่ header ของ Step 2 | ✅ | feat/eng-test-karpathy-guidelines |
 | 20 | Tradeoff Surfacing Template ใน Step 0 เมื่อ boundary ไม่ชัด | ✅ | feat/eng-test-karpathy-guidelines |
 | | **── Phase 4: Matt Pocock Skills alignment ──** | | |
-| 21 | Problem-Type Classification — classify session type ใน Step 0 | ⬜ | — |
-| 22 | Seam Identification — ระบุ architectural seam ก่อน propose test cases | ⬜ | — |
-| 23 | Failure Hypothesis Generation — สร้าง 3-5 failure hypotheses ก่อนออกแบบ tests | ⬜ | — |
-| 24 | Tracer Bullet Protocol — รัน 1 critical-path test ก่อน expand full suite | ⬜ | — |
-| 25 | Testability Assessment Gate — ตรวจ code testability ก่อน Step 1 | ⬜ | — |
-| 26 | Test Case Lifecycle States — draft/approved/deprecated tracking ใน test-cases/*.md | ⬜ | — |
-| 27 | Controlled Vocabulary Glossary — เพิ่ม Glossary section ใน REFERENCE.md | ⬜ | — |
+| 21 | Problem-Type Classification — classify session type ใน Step 0 | ✅ | feat/eng-test-matt-pocock |
+| 22 | Seam Identification — ระบุ architectural seam ก่อน propose test cases | ✅ | feat/eng-test-matt-pocock |
+| 23 | Failure Hypothesis Generation — สร้าง 3-5 failure hypotheses ก่อนออกแบบ tests | ✅ | feat/eng-test-matt-pocock |
+| 24 | Tracer Bullet Protocol — รัน 1 critical-path test ก่อน expand full suite | ✅ | feat/eng-test-matt-pocock |
+| 25 | Testability Assessment Gate — ตรวจ code testability ก่อน Step 1 | ✅ | feat/eng-test-matt-pocock |
+| 26 | Test Case Lifecycle States — draft/approved/deprecated tracking ใน test-cases/*.md | ✅ | feat/eng-test-matt-pocock |
+| 27 | Controlled Vocabulary Glossary — เพิ่ม Glossary section ใน REFERENCE.md | ✅ | feat/eng-test-matt-pocock |
 | | **── Phase 5: Superpowers Alignment ──** | | |
 | 28 | Watch-the-Fail Validity Gate — flag test ใหม่ที่ pass ทันทีโดยไม่เคย observe failure | ⬜ | — |
 | 29 | Anti-Rationalization Tables — ตาราง excuse → counter สำหรับ coverage decisions | ⬜ | — |
@@ -74,7 +74,7 @@
 >
 > **Updated:** 27/05/2026 (Bangkok)
 
-**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (8/8) + Phase 3 done (6/6) — Phase 4 pending (0/7) — Phase 5 pending (0/7)
+**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (8/8) + Phase 3 done (6/6) + Phase 4 done (7/7) — Phase 5 pending (0/7)
 
 ---
 
