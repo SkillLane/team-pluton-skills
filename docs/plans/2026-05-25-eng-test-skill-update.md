@@ -46,12 +46,19 @@
 | 12 | Sync command file | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/6" target="_blank" rel="noopener noreferrer">#6 ↗</a> |
 | 13 | Final self-review against 5-rules checklist | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/6" target="_blank" rel="noopener noreferrer">#6 ↗</a> |
 | 14 | Scripts — validate, coverage check, report gen (กฎ 4) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/6" target="_blank" rel="noopener noreferrer">#6 ↗</a> |
+| | **── Phase 3: Karpathy Guidelines alignment ──** | | |
+| 15 | Behavioral Assumption Declaration — ประกาศ behavioral intent ก่อนเสนอ test cases | ⬜ | — |
+| 16 | Change Traceability — เพิ่ม "เพราะ code change ไหน" ใน proposal table | ⬜ | — |
+| 17 | Surgical Edit Rule — กฎห้ามแตะ test case rows นอกแผน | ⬜ | — |
+| 18 | Success Criteria Declaration ก่อน Step 4 (Execute) | ⬜ | — |
+| 19 | QA Mindset Reminder ที่ header ของ Step 2 | ⬜ | — |
+| 20 | Tradeoff Surfacing Template ใน Step 0 เมื่อ boundary ไม่ชัด | ⬜ | — |
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
 > **Updated:** 27/05/2026 (Bangkok)
 
-**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (8/8) — ครบทั้ง 14 phases
+**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (8/8) — Phase 3 pending (0/6)
 
 ---
 
@@ -425,7 +432,171 @@ TC-U-013 fail → วิเคราะห์: code ไม่ throw error ที
 
 ---
 
+## Phase 3 — Karpathy Guidelines Alignment
+
+> แรงบันดาลใจ: [andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) — 4 หลักการลด LLM coding mistakes ที่ transplant เป็น "QA-flavored" version
+
+### Gap Analysis (Karpathy 4 Rules → QA context)
+
+| กฎ Karpathy | ชื่อ | Gap ใน eng-test ปัจจุบัน |
+|-------------|------|--------------------------|
+| 1 | Think Before Coding | AI ไม่ประกาศ behavioral assumption ก่อนเขียน test — อาจเขียน test ที่ assert behavior ผิดโดยไม่รู้ |
+| 2 | Simplicity First | ไม่มีกลไก enforce "test ทุกตัวต้อง map กับ code change จริง" — AI อาจเสนอ test "nice to have" |
+| 3 | Surgical Changes | ไม่มีกฎห้ามแตะ test case rows ที่ไม่ได้อยู่ในแผน — อาจ renumber/reformat โดยไม่ตั้งใจ |
+| 4 | Goal-Driven Execution | Step 4 (Execute) ไม่มีการประกาศ success criteria ก่อนรัน — "ผ่าน" ไม่มีนิยามที่วัดได้ |
+
+---
+
+#### Phase 15 — Behavioral Assumption Declaration (กฎ 1: Think Before Testing)
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — เพิ่ม sub-step ใน Step 2 (Plan)
+
+**ปัญหาที่แก้:** AI เห็น code change → เดา behavioral intent → เขียน test ที่ assert behavior ผิด → test ผ่าน (เพราะ test เองก็ใช้ค่าผิด) → bug หลุดไป production โดยไม่มีใครรู้
+
+**สิ่งที่เพิ่ม — sub-step ก่อนเสนอ test cases ใน Step 2:**
+
+```markdown
+**2a. ประกาศ Behavioral Assumption (MUST ทำก่อนเสนอ)**
+
+ก่อนเสนอ test cases ใดๆ MUST ระบุสั้นๆ ว่าเข้าใจ behavior ที่ code ควรทำอย่างไร:
+"ฉันเข้าใจว่า [function/feature] ควร: [A], [B], [C]"
+
+ถ้าเข้าใจผิด → user แก้ก่อน → AI ค่อยเสนอ test cases
+
+NEVER เสนอ test cases โดยไม่ประกาศ assumption ก่อน **เพราะ** assumption ผิด = test ผิดทั้งชุด = ไม่ได้จับ bug จริง
+```
+
+**ตัวอย่าง (ดีกว่า):**
+```
+"ฉันเข้าใจว่า calculateDiscount(price, tier) ควร:
+ - gold tier → ลด 20%, silver → ลด 10%
+ - tier ไม่รู้จัก → throw InvalidTierError
+ - price = 0 → คืน 0 (ไม่ error)
+ถ้าเข้าใจผิดตรงไหน แก้ก่อนฉันจะเสนอ test cases"
+```
+
+---
+
+#### Phase 16 — Change Traceability (กฎ 2: Simplicity First → Only Test What Changed)
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — ปรับ proposal format ใน Step 2
+
+**ปัญหาที่แก้:** บรรทัด "ห้ามเสนอ test case ที่ไม่จำเป็น" มีอยู่แล้วแต่ไม่มีกลไก enforce — AI ยังเสนอ test "nice to have" ที่ดูสมเหตุสมผล surface แต่ไม่ได้ map กับ code change จริง
+
+**สิ่งที่เพิ่ม — ปรับ Add table format:**
+
+```markdown
+### Add
+| Test Case | ทดสอบอะไร | เพราะ code change ไหน |
+|-----------|-----------|----------------------|
+| UNIT-042  | gold tier ลด 20% | เพิ่ม function calculateDiscount ใหม่ทั้งหมด |
+| UNIT-043  | edge: price=0 → คืน 0 | calculateDiscount ไม่มี guard clause สำหรับ 0 |
+```
+
+**กฎที่เพิ่มใน Step 2:**
+```
+MUST ระบุ "เพราะ code change ไหน" ทุก test case ที่เสนอ
+NEVER เสนอ test case ที่ระบุ link กับ code change ไม่ได้ **เพราะ** test ที่ไม่ map กับ change จริงคือ noise ที่เพิ่ม maintenance cost โดยไม่เพิ่ม coverage ที่มีความหมาย
+```
+
+---
+
+#### Phase 17 — Surgical Edit Rule (กฎ 3: Surgical Changes)
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — เพิ่ม rule ใน Step 3 (Confirm) และ Step 4 (Execute)
+
+**ปัญหาที่แก้:** เมื่อ write ลง `.claude/test-cases/*.md` ไม่มีกฎห้าม AI แตะ rows อื่น — อาจ renumber test cases ทั้งหมด, reformat table, หรือ "clean up" test ที่ดู vague ได้โดยไม่ตั้งใจ ซึ่ง break traceability ที่ QA อ้างอิงใน ticket
+
+**สิ่งที่เพิ่ม — Surgical Edit Rule section:**
+
+```markdown
+## Surgical Edit Rule — MUST ปฏิบัติเสมอเมื่อแก้ไฟล์ test-cases
+
+- ONLY modify rows/sections ที่อยู่ใน approved plan จาก Step 3
+- NEVER reformat, reorder, หรือ renumber test cases อื่นที่ไม่ได้อยู่ในแผน **เพราะ** test case ID เป็น stable reference ที่ QA อ้างใน ticket, report, และ git history — เปลี่ยน ID = break traceability ทั้งหมด
+- NEVER "clean up" test cases เดิม ถึงแม้จะดู vague หรือ incomplete **เพราะ** การแก้ที่ไม่ได้ approve = unintended change ที่ user ไม่รู้
+- ถ้าเห็น test case เดิมที่มีปัญหา → mention ให้ user รู้ แต่ NEVER touch จนกว่า user จะ approve แยกต่างหาก
+```
+
+---
+
+#### Phase 18 — Success Criteria Declaration ก่อน Step 4 (กฎ 4: Goal-Driven Execution)
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — เพิ่ม declaration block ต้น Step 4
+
+**ปัญหาที่แก้:** Step 4 บอกแค่ "รัน test ตาม project test runner" — ไม่มีการประกาศว่า "ผ่าน" หมายความว่าอะไร ทำให้ AI อาจรายงาน PASS ทั้งที่ coverage ต่ำกว่า target หรือมี regression ในโมดูลอื่น
+
+**สิ่งที่เพิ่ม — declaration block ก่อนรัน:**
+
+```markdown
+### 4. รัน test suite
+
+**MUST ประกาศ Success Criteria ก่อนรัน:**
+```
+Success criteria สำหรับ run นี้:
+✓ [test cases ใหม่ที่ approve ทั้ง N ตัว] ผ่าน
+✓ test cases เดิม [ID-xxx ถึง ID-yyy] ไม่มี regression
+✓ coverage บน [ไฟล์ที่แก้] ≥ [target จาก CLAUDE.md] (ถ้า project กำหนด)
+ถ้าครบทุกข้อ = PASS → ไป [next step]
+```
+
+สำหรับ multi-step pipeline (integration → perf → e2e) MUST ระบุครบทุก type:
+```
+1. integration → verify: [condition ที่วัดได้]
+2. perf → verify: [condition ที่วัดได้]
+3. e2e → verify: [condition ที่วัดได้]
+```
+```
+
+---
+
+#### Phase 19 — QA Mindset Reminder ที่ Step 2 Header
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — เพิ่ม 2 บรรทัดที่ header ของ Step 2
+
+**ปัญหาที่แก้:** QA Mindset section อยู่ท้าย SKILL.md — แต่ mindset "สงสัยก่อนเชื่อ" ควรมีผลตั้งแต่ Step 2 (Plan) ไม่ใช่แค่ตอน verify ผล
+
+**สิ่งที่เพิ่ม — reminder line ที่ต้น Step 2:**
+
+```markdown
+### 2. วิเคราะห์และเสนอ test case updates
+
+> ⚠️ **QA Mindset ON:** ตรวจ coverage gaps ก่อนบอกว่าครบ — "ผ่านเพราะถูกจริง หรือ test เขียนหลวม?" (ดู Coverage Criteria ใน REFERENCE.md)
+```
+
+---
+
+#### Phase 20 — Tradeoff Surfacing Template ใน Step 0
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — เพิ่ม template ใน Step 0 (Intake)
+
+**ปัญหาที่แก้:** Step 0 บอก "NEVER เดา test type" แต่ไม่มี template สำหรับกรณีที่ boundary ของ test type ไม่ชัด — AI อาจ paralyzed หรือถามแบบไม่มีข้อมูลให้ user ตัดสินใจ
+
+**สิ่งที่เพิ่ม — tradeoff surfacing template:**
+
+```markdown
+**เมื่อ test type boundary ไม่ชัด → MUST present tradeoff ก่อนถาม:**
+
+"function นี้เรียก external service — test ได้ 2 แบบ:
+① unit (mock service) — เร็ว, isolated, จับ logic bug ใน function นี้
+② integration (real service บน staging) — ช้ากว่า, จับ contract bug ระหว่าง service
+แนะนำ [①/②] เพราะ [เหตุผลตาม context]
+ต้องการแบบไหนครับ?"
+
+NEVER ถามว่า "unit หรือ integration?" แบบ bare-question โดยไม่มีข้อมูล tradeoff **เพราะ** user ต้องได้ข้อมูลครบก่อนตัดสินใจ ไม่ใช่ถูก push ให้เลือกแบบตาบอด
+```
+
+---
+
 ## Success Criteria
+
+**Phase 3 (Karpathy Guidelines alignment):**
+- [ ] Step 2 มี Behavioral Assumption Declaration sub-step — AI ประกาศ behavioral intent ก่อนเสนอ test ทุกครั้ง
+- [ ] Add proposal table มีคอลัมน์ "เพราะ code change ไหน" — enforce change traceability
+- [ ] มี Surgical Edit Rule section — ห้ามแตะ rows นอกแผน พร้อมเหตุผล (break traceability)
+- [ ] Step 4 มี Success Criteria declaration block — ประกาศ "ผ่าน" หมายความว่าอะไรก่อนรันทุกครั้ง
+- [ ] Step 2 header มี QA Mindset reminder — mindset active ตั้งแต่ Plan ไม่ใช่แค่ Execute
+- [ ] Step 0 มี Tradeoff Surfacing template — present tradeoff ก่อนถาม ไม่ใช่ bare-question
 
 **Phase 1 (AI Agent Flow alignment):**
 - [x] SKILL.md มี Plan → Confirm → Execute structure ที่ชัดเจน ตรงกับ Universal Pattern ของ workflow
