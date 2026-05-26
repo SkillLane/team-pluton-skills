@@ -1,3 +1,8 @@
+---
+name: eng-test
+description: Use when running or managing test cases — unit after coding, integration/perf/e2e after deploy staging, sanity after deploy prod, or unit-only in hotfix context.
+---
+
 # eng-test — Test Case Management & Execution
 
 ใช้สำหรับจัดการ test cases (สร้าง / แก้ไข / ลบ) และรัน test suite ครอบคลุมทุก test type ใน flow
