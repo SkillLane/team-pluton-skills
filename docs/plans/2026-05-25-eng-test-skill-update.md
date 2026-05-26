@@ -36,19 +36,20 @@
 | 5 | Loop-back Routing (ทุก test type + context) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/4" target="_blank" rel="noopener noreferrer">#4 ↗</a> |
 | 6 | Self-review & Merge | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/commit/1c13b2d" target="_blank" rel="noopener noreferrer">1c13b2d ↗</a> |
 | | **── Phase 2: claudeskill5rules alignment ──** | | |
-| 7 | Frontmatter — trigger description + negative case (กฎ 1) | ⬜ | — |
-| 8 | Split SKILL.md — extract reference sections (กฎ 2) | ⬜ | — |
-| 9 | MUST/NEVER + reason — harden instructions + precondition gate (กฎ 3) | ⬜ | — |
-| 10 | Worked example — complete cycle demo (กฎ 2 checklist) | ⬜ | — |
-| 11 | QA / Bug hunt mindset — fix-verify loop (กฎ 5) | ⬜ | — |
-| 12 | Sync command file | ⬜ | — |
-| 13 | Final self-review against 5-rules checklist | ⬜ | — |
+| 7 | Frontmatter — trigger description + negative case (กฎ 1) | ✅ | — |
+| 8 | Split SKILL.md — extract reference sections (กฎ 2) | ✅ | — |
+| 9 | MUST/NEVER + reason — harden instructions + precondition gate (กฎ 3) | ✅ | — |
+| 10 | Worked example — complete cycle demo (กฎ 2 checklist) | ✅ | — |
+| 11 | QA / Bug hunt mindset — fix-verify loop (กฎ 5) | ✅ | — |
+| 12 | Sync command file | ✅ | — |
+| 13 | Final self-review against 5-rules checklist | ✅ | — |
+| 14 | Scripts — validate, coverage check, report gen (กฎ 4) | ✅ | — |
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
 > **Updated:** 26/05/2026 (Bangkok)
 
-**สถานะสรุป:** 🟡 Phase 1 done (6/6) — Phase 2 เริ่ม: 7 phases ใหม่ตาม [claudeskill5rules.md](../claudeskill5rules.md)
+**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (8/8) — ครบทั้ง 14 phases
 
 ---
 
@@ -165,7 +166,7 @@
 | 1 | Description = trigger instruction | มี description แต่ขาด edge case + negative case + proactive_triggers | ต้องเพิ่ม: scenario ที่ไม่ควรใช้ eng-test (security → `/eng-security`, code fix → `/eng-code`), กรณี re-run หลัง fix |
 | 2 | SKILL.md = สารบัญ, detail แยกไฟล์ | ทุกอย่างอยู่ใน SKILL.md เดียว (253 บรรทัด) ไม่มี reference file | ต้อง split sections หนัก (Coverage Criteria, Review Checklist, Output Template, Re-run Policy, Priority, Flaky Handling, Test Data) ออกเป็น `REFERENCE.md` |
 | 3 | MUST/NEVER + เหตุผล | "Do Not" section มี ❌ แต่ไม่มีเหตุผล, ภาษาบางจุดยัง soft | ต้องแปลงเป็น MUST/NEVER + reason ทุกข้อ, เพิ่ม precondition gate (refusal pattern) |
-| 4 | Scripts ฝังพร้อมรัน | ไม่มี `scripts/` เลย | **ไม่จำเป็นสำหรับ template repo** — eng-test ไม่มี action ที่ทำซ้ำแบบ deterministic (test runner ขึ้นกับ tech stack ของแต่ละ project) ดังนั้น skip กฎนี้พร้อมเหตุผล |
+| 4 | Scripts ฝังพร้อมรัน | ไม่มี `scripts/` เลย | ✅ **แก้แล้ว (Phase 14)** — สร้าง 3 scripts: `validate-test-cases.py` (ตรวจคุณภาพ test cases), `check-coverage.py` (ตรวจ 5 coverage categories), `gen-report.sh` (สร้าง report skeleton) — Python 3 stdlib only, ไม่ต้องติดตั้งอะไรเพิ่ม |
 | 5 | Bug hunt mindset / fix-verify loop | ไม่มี doubt instruction, ไม่มี fix-verify loop requirement, ไม่มี self-review before declaring pass | ต้องเพิ่ม QA section: doubt instruction + specific checks + fix-verify loop + optional subagent review |
 | — | Worked example (checklist ส่วนที่ 3) | ไม่มี worked example เลย | ต้องเพิ่มอย่างน้อย 1 example แสดง complete cycle |
 
@@ -374,7 +375,7 @@ TC-U-013 fail → วิเคราะห์: code ไม่ throw error ที
 **โครงสร้างไฟล์:**
 - [ ] `SKILL.md` ไม่เกิน 500 บรรทัด — ถ้าเกิน split เพิ่ม
 - [ ] มี `REFERENCE.md` แยก detail ออก + มี pointer ใน SKILL.md
-- [ ] กฎ 4 (scripts) ไม่จำเป็น — ระบุเหตุผลไว้ใน plan (template repo ไม่มี deterministic action)
+- [x] กฎ 4 (scripts) — มี 3 scripts: validate-test-cases.py, check-coverage.py, gen-report.sh
 - [ ] มี worked example อย่างน้อย 1 อันใน REFERENCE.md
 
 **เนื้อหา:**
@@ -382,6 +383,34 @@ TC-U-013 fail → วิเคราะห์: code ไม่ throw error ที
 - [ ] มี precondition gate — refuse ถ้า test type, context, หรือ test runner ไม่ระบุ
 - [ ] มี output flow ชัด (Output Template ใน REFERENCE.md)
 - [ ] มี QA section บังคับ fix-verify loop อย่างน้อย 1 รอบ
+
+---
+
+#### Phase 14 — Scripts: validate, coverage check, report gen (กฎ 4)
+
+**ไฟล์:** `.claude/skills/eng-test/scripts/` (ใหม่)
+
+**วิเคราะห์ repeated actions:**
+
+| Action | ทำตอนไหน | ทำซ้ำทุกครั้ง? | Deterministic? |
+|--------|---------|--------------|----------------|
+| Validate test cases ตาม Review Checklist | Step 1 (Plan) | ✅ | ✅ pattern matching |
+| Check 5 coverage criteria | Step 2 (Plan) | ✅ | ✅ keyword scan |
+| Generate Test Execution Report | Step 5 (Execute) | ✅ | ✅ rigid template |
+
+ทั้ง 3 actions ทำซ้ำ > 3 ครั้ง + ผลลัพธ์ deterministic → เขียนเป็น script ตามกฎ 4
+
+**Scripts ที่สร้าง:**
+
+| Script | ภาษา | ทำอะไร |
+|--------|------|--------|
+| `validate-test-cases.py` | Python 3 (stdlib only) | ตรวจ duplicates, priority 0-4, hardcoded credentials, vague expected |
+| `check-coverage.py` | Python 3 (stdlib only) | ตรวจ 5 categories: happy/edge/error/boundary/regression |
+| `gen-report.sh` | Bash | สร้าง Test Execution Report skeleton จาก type + scope |
+
+**Integration กับ SKILL.md:**
+- Step 1: MUST รัน validate + coverage ก่อนวิเคราะห์
+- Step 5: MUST ใช้ gen-report สร้าง report skeleton
 
 ---
 
@@ -396,14 +425,14 @@ TC-U-013 fail → วิเคราะห์: code ไม่ throw error ที
 - [x] Plan doc อยู่ใน main, SKILL.md merged via PR #4
 
 **Phase 2 (claudeskill5rules alignment):**
-- [ ] Frontmatter description เป็น trigger: verb + scenario + edge + negative case (กฎ 1)
-- [ ] SKILL.md เป็นสารบัญ, detail อยู่ใน REFERENCE.md (กฎ 2)
-- [ ] ทุกคำสั่งเป็น MUST/NEVER + reason, ไม่มี soft language (กฎ 3)
-- [ ] มี precondition gate: refuse ถ้า test type / context / test runner ไม่ระบุ (กฎ 3)
-- [ ] มี worked example อย่างน้อย 1 complete cycle (กฎ 2 checklist)
-- [ ] มี QA section: doubt instruction + fix-verify loop ≥ 1 รอบ (กฎ 5)
-- [ ] Command file sync กับ SKILL.md ใหม่
-- [ ] ผ่าน checklist จาก claudeskill5rules.md ส่วนที่ 3 ครบทุกข้อ
+- [x] Frontmatter description เป็น trigger: verb + scenario + edge + negative case (กฎ 1)
+- [x] SKILL.md เป็นสารบัญ, detail อยู่ใน REFERENCE.md (กฎ 2)
+- [x] ทุกคำสั่งเป็น MUST/NEVER + reason, ไม่มี soft language (กฎ 3)
+- [x] มี precondition gate: refuse ถ้า test type / context / test runner ไม่ระบุ (กฎ 3)
+- [x] มี worked example อย่างน้อย 1 complete cycle (กฎ 2 checklist)
+- [x] มี QA section: doubt instruction + fix-verify loop ≥ 1 รอบ (กฎ 5)
+- [x] Command file sync กับ SKILL.md ใหม่
+- [x] ผ่าน checklist จาก claudeskill5rules.md ส่วนที่ 3 ครบทุกข้อ
 
 ---
 

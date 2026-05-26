@@ -1,5 +1,7 @@
 # /eng-test — Test Case Management & Execution
 
+> **MUST:** อ่าน `.claude/skills/eng-test/SKILL.md` ก่อนเริ่มทำงานทุกครั้ง **เพราะ** ไฟล์นี้มี precondition gate, scripts, QA mindset, Do Not rules ที่ command file สรุปไม่หมด
+
 จัดการ test cases (สร้าง / แก้ไข / ลบ) และรัน test suite ตาม Universal Pattern: **Plan → Confirm → Execute**
 
 ## Usage
@@ -12,11 +14,11 @@
 
 | Type | เมื่อไหร่ | Test Cases File |
 |------|----------|-----------------|
-| `unit` | หลัง coding, ก่อน review | `test-cases/unit.md` |
-| `integration` | หลัง deploy staging | `test-cases/integration.md` |
-| `perf` | หลัง integration ผ่าน | `test-cases/perf.md` |
-| `e2e` | หลัง perf ผ่าน | `test-cases/e2e.md` |
-| `sanity` | หลัง deploy prod | `test-cases/sanity-prod.md` |
+| `unit` | หลัง coding, ก่อน review | `.claude/test-cases/unit.md` |
+| `integration` | หลัง deploy staging | `.claude/test-cases/integration.md` |
+| `perf` | หลัง integration ผ่าน | `.claude/test-cases/perf.md` |
+| `e2e` | หลัง perf ผ่าน | `.claude/test-cases/e2e.md` |
+| `sanity` | หลัง deploy prod | `.claude/test-cases/sanity-prod.md` |
 
 > **Security:** ใช้ `/eng-security` แยกต่างหาก — ไม่ใช่ test type ของ `/eng-test`
 
@@ -38,13 +40,21 @@
 /eng-test sanity
 ```
 
+## Preconditions (MUST มีครบก่อนเริ่ม)
+
+| ต้องรู้ | ถ้าไม่มี |
+|---------|---------|
+| Test type (unit/integration/perf/e2e/sanity) | ถาม user — ห้ามเดา |
+| Context (Coding Loop/Deploy Pipeline/Hotfix/Post-deploy) | ถาม user — ห้ามเดา |
+| Test runner command (จาก CLAUDE.md ของ project) | ถาม user — ห้ามเดา |
+
 ## What AI Does
 
 **Normal mode (Coding Loop / Deploy Pipeline / Post-deploy):**
-1. ถามถ้าไม่ระบุ test type
+1. ตรวจ preconditions — ถามถ้าไม่ครบ
 2. อ่าน test cases file และ code changes
 3. **[PLAN]** เสนอ test case updates (Add/Edit/Remove) พร้อมเหตุผล
-4. **[CONFIRM]** รอ user approve ก่อนรันเสมอ — loop กลับถ้า user ขอแก้
+4. **[CONFIRM]** MUST รอ user approve ก่อนรันเสมอ — loop กลับถ้า user ขอแก้
 5. **[EXECUTE]** รัน test suite
 6. ถ้าไม่ผ่าน → route กลับตาม Loop-back Routing (ดู SKILL.md)
 
@@ -52,9 +62,14 @@
 1. รัน unit tests ทันที — ข้ามขั้น manage/confirm
 2. ถ้าไม่ผ่าน → route กลับ `/eng-code (expedited)`
 
-## Skill File
+## Skill Files
 
-`.claude/skills/eng-test/SKILL.md`
+- `.claude/skills/eng-test/SKILL.md` — workflow หลัก
+- `.claude/skills/eng-test/REFERENCE.md` — Coverage Criteria, Review Checklist, Priority table, Output Template, Re-run Policy
+- `.claude/skills/eng-test/scripts/` — automation scripts:
+  - `validate-test-cases.py` — ตรวจคุณภาพ test cases (duplicates, priority, credentials)
+  - `check-coverage.py` — ตรวจ 5 coverage categories
+  - `gen-report.sh` — สร้าง Test Execution Report skeleton
 
 ## Next
 
