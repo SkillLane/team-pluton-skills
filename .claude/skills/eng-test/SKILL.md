@@ -113,7 +113,7 @@ python .claude/skills/eng-test/scripts/check-coverage.py .claude/test-cases/<typ
 - **แก้ไข** — ถ้า behavior เปลี่ยน ทำให้ test เดิมไม่ตรง
 - **ลบ** — ถ้า feature ถูกลบ ไม่มี code ให้ test แล้ว
 
-ถ้าไม่มีอะไรต้องเปลี่ยน → ข้ามไป Step 4 ได้เลย
+ถ้าไม่มี test case ต้องเปลี่ยน → MUST ข้ามไป Step 4 ทันที — ห้ามเสนอ test case ที่ไม่จำเป็น **เพราะ** test ที่ไม่ map กับ code change จริงคือ noise
 
 ---
 
@@ -136,7 +136,7 @@ python .claude/skills/eng-test/scripts/check-coverage.py .claude/test-cases/<typ
 - <test case ที่ลบ>: <อธิบายว่าลบเพราะอะไร>
 ```
 
-- user ขอแก้ → กลับ Plan (Step 2) แก้ตาม feedback แล้วเสนอใหม่
+- user ขอแก้ → MUST กลับ Plan (Step 2) ทันที — NEVER ดำเนินต่อหลังจาก user reject **เพราะ** test case ที่ user ไม่ approve = ไม่น่าเชื่อถือ
 - user approve → ไป Step 4
 
 ---
