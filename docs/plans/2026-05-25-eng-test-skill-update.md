@@ -61,12 +61,20 @@
 | 25 | Testability Assessment Gate — ตรวจ code testability ก่อน Step 1 | ⬜ | — |
 | 26 | Test Case Lifecycle States — draft/approved/deprecated tracking ใน test-cases/*.md | ⬜ | — |
 | 27 | Controlled Vocabulary Glossary — เพิ่ม Glossary section ใน REFERENCE.md | ⬜ | — |
+| | **── Phase 5: Superpowers Alignment ──** | | |
+| 28 | Watch-the-Fail Validity Gate — flag test ใหม่ที่ pass ทันทีโดยไม่เคย observe failure | ⬜ | — |
+| 29 | Anti-Rationalization Tables — ตาราง excuse → counter สำหรับ coverage decisions | ⬜ | — |
+| 30 | Testing Anti-Patterns Reference — สร้าง anti-patterns reference file | ⬜ | — |
+| 31 | Evidence-Before-Claims Gate — gate function ก่อน declare PASS/FAIL | ⬜ | — |
+| 32 | Defense-in-Depth Coverage Checklist — ตรวจ coverage ทุก layer ใน integration/e2e | ⬜ | — |
+| 33 | 3-Strikes Escalation Rule — threshold escalate ไป architecture review | ⬜ | — |
+| 34 | Backward Trace Protocol — trace root cause ย้อนกลับก่อน route ไป /eng-code | ⬜ | — |
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
 > **Updated:** 27/05/2026 (Bangkok)
 
-**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (8/8) — Phase 3 pending (0/6) — Phase 4 pending (0/7)
+**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (8/8) — Phase 3 pending (0/6) — Phase 4 pending (0/7) — Phase 5 pending (0/7)
 
 ---
 
@@ -844,9 +852,329 @@ NEVER เปลี่ยน state จาก `draft` → `approved` เองโ�
 
 ---
 
+---
+
+## Phase 5 — Superpowers Alignment
+
+> แรงบันดาลใจ: [obra/superpowers](https://github.com/obra/superpowers) — สกิล `test-driven-development`, `verification-before-completion`, `systematic-debugging` และ reference files `testing-anti-patterns.md`, `defense-in-depth.md`, `root-cause-tracing.md`
+
+### Gap Analysis (Superpowers Patterns → QA context)
+
+| Pattern จาก Superpowers | ชื่อ | Gap ใน eng-test ปัจจุบัน |
+|------------------------|------|--------------------------|
+| Watch-the-Fail (TDD) | test ที่ไม่เคย observe failure อาจทดสอบ behavior ผิด | Step 4 รัน test suite แต่ไม่มีกลไก flag new tests ที่ pass ทันทีโดยไม่มี prior failure observation |
+| Anti-Rationalization Tables (TDD + verification) | ตาราง excuse → counter-argument | Do Not section มีกฎ แต่ไม่มี pre-emptive rationalization prevention |
+| Testing Anti-Patterns (testing-anti-patterns.md) | 4 patterns: mock behavior, incomplete mocks, test-only methods, mocking without understanding | ไม่มี reference file ครอบ mock anti-patterns เลย |
+| Evidence-Before-Claims Gate (verification) | gate function: IDENTIFY → RUN → READ → VERIFY → CLAIM | QA mindset มี fix-verify loop แต่ AI ยังพูดว่า "should pass" หรือ "น่าจะผ่าน" โดยไม่มี fresh evidence ได้ |
+| Defense-in-Depth (defense-in-depth.md) | ตรวจ coverage ทุก layer ไม่ใช่แค่ top-level | Coverage criteria (5 หมวด) มีอยู่แล้ว แต่ไม่ระบุ layer-by-layer สำหรับ integration/e2e |
+| 3-Strikes Architecture Review (systematic-debugging) | ถ้า fix 3+ ครั้งแล้วยังไม่ผ่าน — ปัญหาอาจเป็น architecture | Loop-back routing วน /eng-code ไม่จำกัด ไม่มี escalation threshold |
+| Backward Trace Protocol (root-cause-tracing.md) | trace root cause ย้อนกลับผ่าน call chain ก่อน fix | วิเคราะห์แค่ "code ผิด / test ผิด" ไม่มี protocol หา origin ของ bad value |
+
+---
+
+### Phase Details
+
+#### Phase 28 — Watch-the-Fail Validity Gate
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — เพิ่ม validity check ใน Step 4
+
+**ปัญหาที่แก้:** เมื่อ AI เพิ่ม test case ใหม่แล้วรันทันที test อาจ pass ทันทีโดยไม่เคยถูก observe ว่า fail — นั่นหมายความว่า test อาจ assert behavior ผิด, mock กลืนข้อผิดพลาด, หรือ assertion หลวมเกินไป จนผ่านแม้ code ยังไม่ทำ behavior ที่ต้องการ
+
+**หลักการ (จาก TDD skill):** "If you didn't watch the test fail, you don't know if it tests the right thing."
+
+**สิ่งที่เพิ่ม — Validity Check block ใน Step 4 สำหรับ new test cases:**
+
+```markdown
+**Watch-the-Fail Validity Gate (MUST ทำถ้ามี new test cases ใน run นี้):**
+
+หลังรัน test suite — ถ้า new test cases ที่เพิ่งเพิ่มผ่านทั้งหมดทันที MUST ตรวจ:
+
+1. Test case เหล่านั้นเคยถูก observe ว่า fail ก่อนหน้านี้ไหม?
+   - ถ้า **เคย** (เช่น รันก่อน write code) → ✅ valid
+   - ถ้า **ไม่เคย** → ⚠️ Flag ให้ user review — "test cases ต่อไปนี้ pass ทันทีโดยไม่มี prior failure observation"
+
+2. ถ้า flag → MUST ระบุเหตุผลที่อาจเป็นไปได้:
+   - assertion หลวมเกินไป? (เช่น `!= null` แทน ค่าที่เฉพาะเจาะจง)
+   - mock ดูดข้อผิดพลาดไว้? (ดู Mock anti-patterns ใน REFERENCE.md)
+   - test ทดสอบ behavior ที่มีอยู่แล้ว ไม่ใช่ behavior ใหม่?
+
+3. user ตัดสินใจ: accept as-is / แก้ assertion / เพิ่ม negative test ก่อน
+
+NEVER declare test valid เพียงเพราะมันผ่าน — ผ่านทันทีโดยไม่เคย fail อาจหมายความว่า test ไม่ได้ทดสอบอะไรจริง
+```
+
+---
+
+#### Phase 29 — Anti-Rationalization Tables for Coverage Decisions
+
+**ไฟล์:** `.claude/skills/eng-test/REFERENCE.md` — เพิ่ม section ใหม่
+
+**ปัญหาที่แก้:** Do Not section มีกฎ MUST/NEVER แต่ไม่มีการ preemptively address common excuses ที่ AI หรือ user อาจใช้เพื่อ rationalize การลด coverage หรือข้าม test — excuses เหล่านี้มักฟังดูสมเหตุสมผลในขณะนั้นแต่สร้าง technical debt ทีหลัง
+
+**สิ่งที่เพิ่ม — Anti-Rationalization Tables section ใน REFERENCE.md:**
+
+```markdown
+## Anti-Rationalization Tables — Coverage & Test Decisions
+
+> ถ้า AI หรือ user คิดแบบนี้ → STOP — rationalization กำลังเกิดขึ้น
+
+### Coverage Cuts
+
+| Excuse | Reality | Action |
+|--------|---------|--------|
+| "สั้นแค่นี้ไม่ต้องมี test" | code สั้น = ง่ายต่อ regression เช่นกัน — test 30 วินาที คุ้มกว่า debug 2 ชั่วโมง | เขียน test |
+| "ฉัน manual test แล้ว" | manual ไม่มีหลักฐาน, รัน auto ไม่ได้เมื่อ code เปลี่ยน, ลืม edge case ได้ง่าย | เขียน automated test |
+| "test เดิม cover อยู่แล้ว" | ต้องตรวจจริงว่า test เดิม assert behavior ใหม่นี้หรือไม่ — อย่าสมมติ | ตรวจ test เดิม + เพิ่มถ้าไม่ครบ |
+| "เดี๋ยวค่อยเพิ่ม test ทีหลัง" | "ทีหลัง" ไม่เคยมา — tech debt สะสมและถูกลืม | เพิ่มตอนนี้ หรือสร้าง ticket ก่อน |
+| "ไม่มีเวลา" | ไม่มีเวลา test = มีเวลา debug production ทีหลัง — systematic เร็วกว่า guess-and-fix | เพิ่มอย่างน้อย P0 ก่อน |
+
+### Test Skipping
+
+| Excuse | Reality | Action |
+|--------|---------|--------|
+| "test นี้ fail แต่ไม่สำคัญ" | ถ้าไม่สำคัญ ทำไมมี test? ถ้าสำคัญ ต้องแก้ | แก้ root cause หรือลบ test พร้อมเหตุผล |
+| "flaky test เกิดน้อย" | flaky test ทำให้ทีมเพิกเฉย failure ทั้งหมดในระยะยาว | หา root cause ทันที |
+| "skip ไว้ก่อน เดี๋ยวแก้" | skip = invisible bug — ไม่มีใครเห็น ไม่มีใครแก้ | แก้ก่อน skip หรือสร้าง ticket ที่ระบุ owner + deadline |
+
+### Assertion Weakening
+
+| Excuse | Reality | Action |
+|--------|---------|--------|
+| "ลด threshold เพื่อให้ผ่าน" | threshold เดิมถูก — code หรือ config ที่ต้องแก้ ไม่ใช่ threshold | แก้ code/config |
+| "แค่ check !≠ null ก็พอ" | null check ≠ behavior test — ผ่านแม้ค่าผิดทั้งหมด | ระบุค่าที่คาดหวังให้เฉพาะเจาะจง |
+```
+
+---
+
+#### Phase 30 — Testing Anti-Patterns Reference
+
+**ไฟล์:** `.claude/skills/eng-test/REFERENCE.md` — เพิ่ม section ใหม่ (หรือแยกเป็น `testing-anti-patterns.md`)
+
+**ปัญหาที่แก้:** eng-test ไม่มี reference ครอบ anti-patterns ที่เกี่ยวกับ mocking และ test structure — ทำให้ AI อาจ propose test cases ที่ technically ผ่านแต่ไม่ทดสอบ real behavior
+
+**สิ่งที่เพิ่ม — Testing Anti-Patterns section ใน REFERENCE.md:**
+
+```markdown
+## Testing Anti-Patterns — ห้ามทำ
+
+> อ่านเมื่อ: เขียนหรือแก้ test, เพิ่ม mocks, หรือถูก tempt ให้เพิ่ม test-only methods ใน production code
+
+### Anti-Pattern A: Testing Mock Behavior แทน Real Behavior
+
+```typescript
+// ❌ ทดสอบว่า mock มีอยู่ ไม่ใช่ว่า component ทำงานได้
+expect(screen.getByTestId('api-mock')).toBeInTheDocument();
+
+// ✅ ทดสอบ behavior จริงของ component
+expect(screen.getByRole('button', { name: 'Submit' })).toBeEnabled();
+```
+
+NEVER assert บน mock element โดยตรง **เพราะ** test ผ่านแม้ component จริงพัง — ทดสอบแค่ว่า mock ถูก inject ไม่ใช่ว่า behavior ถูก
+
+**Gate ก่อนเขียน test:** "ฉันกำลังทดสอบ behavior ของ code จริง หรือแค่ว่า mock ถูก inject?"
+
+### Anti-Pattern B: Incomplete Mocks
+
+```typescript
+// ❌ mock แค่ field ที่ "คิดว่าต้องการ"
+const mockUser = { id: '123', name: 'Alice' };
+// Missing: role, permissions ที่ downstream code ใช้ → silent failure
+
+// ✅ mirror real API structure ให้ครบ
+const mockUser = { id: '123', name: 'Alice', role: 'admin', permissions: ['read', 'write'] };
+```
+
+MUST ตรวจ real API/structure ก่อน mock **เพราะ** partial mock ซ่อน downstream failures — test ผ่านแต่ integration พัง
+
+**Gate ก่อนสร้าง mock:** "ฉันรู้ว่า real structure มี field อะไรบ้าง? ครบทุก field ที่ code อาจใช้ไหม?"
+
+### Anti-Pattern C: Test-Only Methods ใน Production Code
+
+```typescript
+// ❌ method ที่ใช้แค่ใน test
+class PaymentService {
+  async destroy() { /* cleanup for test */ }
+}
+
+// ✅ ย้ายไป test utilities แทน
+// test-utils/payment.ts
+export async function cleanupPayment(service: PaymentService) { ... }
+```
+
+NEVER เพิ่ม method ใน production class เพื่อ test **เพราะ** ปนเปื้อน production API, อาจถูกเรียกโดยไม่ตั้งใจ, และสื่อสาร intent ที่ผิด
+
+**Gate ก่อนเพิ่ม method:** "method นี้ถูกเรียกจาก production code หรือแค่ test?"
+
+### Anti-Pattern D: Mocking โดยไม่เข้าใจ Dependencies
+
+NEVER mock โดยไม่รู้ว่า real method มี side effects อะไร **เพราะ** mock อาจตัด side effect ที่ test ตั้งใจพึ่งพา — test ผ่านด้วย logic ผิด
+
+**Gate ก่อน mock:** "real method ทำอะไรบ้าง? test นี้พึ่งพา side effect ไหนของมัน?"
+```
+
+---
+
+#### Phase 31 — Evidence-Before-Claims Gate สำหรับ Test Verdicts
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — เพิ่ม gate function ใน Step 5
+
+**ปัญหาที่แก้:** AI อาจพูดว่า "น่าจะผ่าน", "should pass แล้ว", "ดูเหมือนจะ OK" โดยไม่ได้รัน test จริงใน session ปัจจุบัน — หรืออ้างอิง output จาก previous session ที่อาจ stale แล้ว
+
+**หลักการ (จาก verification-before-completion skill):** "Evidence before claims, always."
+
+**สิ่งที่เพิ่ม — Evidence Gate ต้น Step 5:**
+
+```markdown
+### 5. จัดการผลลัพธ์
+
+**Evidence-Before-Claims Gate (MUST ผ่านก่อน declare verdict):**
+
+```
+ก่อน declare PASS หรือ FAIL MUST ตอบตัวเองได้ว่า:
+1. IDENTIFY: คำสั่งที่ prove claim คืออะไร? (เช่น `npm test`)
+2. RUN: รัน FULL command ใน session นี้ — ไม่ใช่ previous session
+3. READ: อ่าน output ทั้งหมด — นับ failures, ตรวจ exit code
+4. VERIFY: output ยืนยัน claim ได้จริงไหม?
+
+ถ้าผ่าน 4 ข้อ → THEN declare verdict พร้อมระบุ evidence
+```
+
+**Red Flags — ห้ามใช้คำเหล่านี้โดยไม่มี fresh evidence:**
+
+| คำที่ห้ามใช้โดยลำพัง | ทำไม |
+|---------------------|------|
+| "น่าจะผ่าน" / "should pass" | ความมั่นใจ ≠ หลักฐาน |
+| "ดูเหมือนจะ OK" / "seems to work" | ดูเหมือน ≠ ทดสอบแล้ว |
+| "ผ่านจาก run ก่อนหน้า" | previous run ≠ fresh evidence |
+| "test ไม่น่าจะ fail" | "ไม่น่า" ≠ "ไม่" |
+
+NEVER express satisfaction หรือ completion ก่อนรัน test จริงใน session นี้
+```
+
+---
+
+#### Phase 32 — Defense-in-Depth Coverage Checklist สำหรับ Multi-Layer Systems
+
+**ไฟล์:** `.claude/skills/eng-test/REFERENCE.md` — เพิ่มใน Coverage Criteria section
+
+**ปัญหาที่แก้:** Coverage criteria (5 หมวด: happy/edge/error/boundary/regression) ครอบ what-to-test แต่ไม่ครอบ where-to-test สำหรับ integration และ e2e tests ซึ่งผ่าน system หลาย layers — top-level test ผ่านอาจซ่อน failure ที่ layer ล่างได้
+
+**หลักการ (จาก defense-in-depth.md):** "Single validation feels sufficient. But that single check can be bypassed by different code paths."
+
+**สิ่งที่เพิ่ม — Defense-in-Depth Checklist ใน Coverage Criteria:**
+
+```markdown
+## Defense-in-Depth Coverage (Integration & E2E เท่านั้น)
+
+สำหรับ test type `integration` และ `e2e` MUST ตรวจว่า coverage มีที่ **ทุก layer** ที่ data ผ่าน:
+
+| Layer | ตรวจอะไร | ตัวอย่าง |
+|-------|---------|---------|
+| **Entry Point** | input validation ที่ API boundary | ส่ง empty/null input → ได้ error response ที่ถูก |
+| **Business Logic** | rule/calculation ตรงกับ spec | discount calculation ตาม tier ถูกต้อง |
+| **Data Layer** | ข้อมูลถูก persist/read ถูก | record ที่ save ≡ record ที่ query กลับมา |
+| **External Service** | contract ระหว่าง service ตรง | response structure ตรงกับ consumer expects |
+
+MUST: ถ้า system มี 4 layers → MUST มี test cover ≥ 3 layers **เพราะ** e2e test ผ่านไม่ได้พิสูจน์ว่าทุก layer ถูก — อาจมี layer หนึ่งที่ fail ซ่อนอยู่ใต้ retry logic
+
+ถ้า coverage ไม่ครบทุก layer → MUST เสนอ test case เพิ่มก่อน flag ว่า coverage ครบ
+```
+
+---
+
+#### Phase 33 — 3-Strikes Escalation Rule สำหรับ Persistent Test Failures
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — เพิ่ม escalation rule ใน Loop-back Routing section
+
+**ปัญหาที่แก้:** Loop-back routing ปัจจุบันส่ง /eng-code ทุกครั้งที่ test fail ไม่จำกัดจำนวน — ถ้า test type เดิม fail 3+ รอบหลัง fix attempts หลายครั้ง อาจหมายความว่าปัญหาเป็น architecture ไม่ใช่ implementation
+
+**หลักการ (จาก systematic-debugging Phase 4):** "If 3+ fixes have failed: pattern indicates architectural problem — STOP and question fundamentals."
+
+**สิ่งที่เพิ่ม — Escalation block ในส่วน Loop-back Routing:**
+
+```markdown
+## 3-Strikes Escalation — Architecture Review Gate
+
+นับ loop-back ของ test type เดียวกันใน session นี้:
+
+| ครั้งที่ fail | Action |
+|-------------|--------|
+| 1-2 ครั้ง | → Loop-back ปกติตาม Routing table |
+| **3+ ครั้ง** | → **STOP — surface Architecture Review** |
+
+เมื่อถึง 3+ ครั้ง MUST present ให้ user:
+
+```
+⚠️ [test type] fail ครั้งที่ [N] หลัง [N-1] รอบแก้ code
+
+Pattern นี้อาจบ่งชี้:
+① ปัญหาที่ architecture/design ไม่ใช่ implementation
+② Test มี assumption ผิดเกี่ยวกับ behavior ที่ควรเป็น
+③ Dependency ซ่อนเร้นที่ยังไม่ได้ระบุ
+
+แนะนำ: หยุด loop แล้วทบทวน [architecture / test design / dependencies]
+ก่อนรอบถัดไป — ต้องการให้วิเคราะห์อะไรเพิ่มครับ?
+```
+
+NEVER ทำ loop-back ครั้งที่ 4 โดยไม่ present architecture review ก่อน **เพราะ** loop-back ครั้งที่ 4 โดยไม่ตั้งคำถามกับ approach = systematic debugging ล้มเหลว
+```
+
+---
+
+#### Phase 34 — Backward Trace Protocol ก่อน Route ไป /eng-code
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — เพิ่ม sub-step ใน Step 5 เมื่อ test fail
+
+**ปัญหาที่แก้:** เมื่อ test fail ปัจจุบัน AI วิเคราะห์แค่ "code ผิด / test ผิด" แล้วรีบ route — แต่ไม่มี protocol trace root cause ย้อนกลับผ่าน call chain เพื่อหาว่า bad value มาจากจุดไหนจริงๆ ทำให้ fix อาจแก้ที่ symptom ไม่ใช่ source
+
+**หลักการ (จาก root-cause-tracing.md):** "Bugs often manifest deep in the call stack. Your instinct is to fix where the error appears — but that's treating a symptom."
+
+**สิ่งที่เพิ่ม — Backward Trace Protocol ใน Step 5 (ไม่ผ่าน):**
+
+```markdown
+**Backward Trace Protocol (MUST ทำก่อน route ไป /eng-code):**
+
+1. **Observe:** error message ระบุอะไร? (error type + location ใน call stack)
+2. **Immediate cause:** code ไหนที่ trigger error โดยตรง?
+3. **One level up:** อะไรเรียก code นั้น? ส่งค่าอะไรมา?
+4. **Trace to source:** ทำ step 3 ซ้ำจนถึงจุดที่ bad value เริ่มต้น (เช่น test setup, input data, config)
+5. **Fix at source:** ระบุว่า fix ควรอยู่ที่ layer ไหน — ไม่เสมอว่าเป็น layer ที่ error ปรากฎ
+
+Format การ report trace:
+```
+Failure trace:
+Error: [error message] ที่ [location]
+← เรียกจาก: [function/module]
+← เรียกจาก: [function/module]
+← Source: [origin ของ bad value] ← FIX HERE
+```
+
+ถ้า trace ได้ชัด → ระบุ fix point ให้ /eng-code
+ถ้า trace ไม่ชัด → เพิ่ม debug logging ที่แต่ละ layer ก่อน (ดู Defense-in-Depth ใน REFERENCE.md)
+
+NEVER route ไป /eng-code โดยบอกแค่ "code ผิด" โดยไม่ระบุว่า code ไหน และ bad value มาจากไหน
+**เพราะ** fix ที่ symptom layer = tech debt — bug กลับมาจาก code path อื่นในรูปแบบต่างกัน
+```
+
+---
+
+## Success Criteria (Phase 5 เพิ่มเติม)
+
+**Phase 5 (Superpowers alignment):**
+- [ ] Step 4 มี Watch-the-Fail gate — flag new tests ที่ pass ทันทีโดยไม่มี prior failure observation
+- [ ] REFERENCE.md มี Anti-Rationalization Tables — ครอบ coverage cuts, test skipping, assertion weakening
+- [ ] REFERENCE.md มี Testing Anti-Patterns section — 4 patterns: mock behavior, incomplete mocks, test-only methods, mocking without understanding
+- [ ] Step 5 มี Evidence-Before-Claims gate — AI ต้องรัน command fresh ก่อน declare verdict
+- [ ] Coverage Criteria มี Defense-in-Depth checklist — ตรวจ 4 layers สำหรับ integration/e2e
+- [ ] Loop-back Routing มี 3-Strikes escalation — present architecture review ที่ loop ครั้งที่ 3
+- [ ] Step 5 (fail branch) มี Backward Trace Protocol — trace root cause ย้อนกลับก่อน route ไป /eng-code
+
 ## References
 
 - <a href="https://github.com/SkillLane/team-pluton-skills/blob/main/docs/AI%20Agent%20Flow.md" target="_blank" rel="noopener noreferrer">AI Agent Flow workflow ↗</a>
 - <a href="https://github.com/SkillLane/team-pluton-skills/blob/main/.claude/skills/eng-test/SKILL.md" target="_blank" rel="noopener noreferrer">Current eng-test SKILL.md ↗</a>
 - <a href="https://github.com/SkillLane/team-pluton-skills/blob/main/.claude/commands/eng-test.md" target="_blank" rel="noopener noreferrer">eng-test command file ↗</a>
 - <a href="https://github.com/SkillLane/team-pluton-skills/blob/main/docs/claudeskill5rules.md" target="_blank" rel="noopener noreferrer">claudeskill5rules.md — 5 กฎเขียน Skill ระดับ Pro ↗</a>
+- <a href="https://github.com/obra/superpowers/tree/main/skills/test-driven-development" target="_blank" rel="noopener noreferrer">obra/superpowers — test-driven-development skill ↗</a>
+- <a href="https://github.com/obra/superpowers/tree/main/skills/verification-before-completion" target="_blank" rel="noopener noreferrer">obra/superpowers — verification-before-completion skill ↗</a>
+- <a href="https://github.com/obra/superpowers/tree/main/skills/systematic-debugging" target="_blank" rel="noopener noreferrer">obra/superpowers — systematic-debugging skill (+ defense-in-depth, root-cause-tracing) ↗</a>
