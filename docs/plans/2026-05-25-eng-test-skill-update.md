@@ -53,12 +53,20 @@
 | 18 | Success Criteria Declaration ก่อน Step 4 (Execute) | ⬜ | — |
 | 19 | QA Mindset Reminder ที่ header ของ Step 2 | ⬜ | — |
 | 20 | Tradeoff Surfacing Template ใน Step 0 เมื่อ boundary ไม่ชัด | ⬜ | — |
+| | **── Phase 4: Matt Pocock Skills alignment ──** | | |
+| 21 | Problem-Type Classification — classify session type ใน Step 0 | ⬜ | — |
+| 22 | Seam Identification — ระบุ architectural seam ก่อน propose test cases | ⬜ | — |
+| 23 | Failure Hypothesis Generation — สร้าง 3-5 failure hypotheses ก่อนออกแบบ tests | ⬜ | — |
+| 24 | Tracer Bullet Protocol — รัน 1 critical-path test ก่อน expand full suite | ⬜ | — |
+| 25 | Testability Assessment Gate — ตรวจ code testability ก่อน Step 1 | ⬜ | — |
+| 26 | Test Case Lifecycle States — draft/approved/deprecated tracking ใน test-cases/*.md | ⬜ | — |
+| 27 | Controlled Vocabulary Glossary — เพิ่ม Glossary section ใน REFERENCE.md | ⬜ | — |
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
 > **Updated:** 27/05/2026 (Bangkok)
 
-**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (8/8) — Phase 3 pending (0/6)
+**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (8/8) — Phase 3 pending (0/6) — Phase 4 pending (0/7)
 
 ---
 
@@ -598,6 +606,15 @@ NEVER ถามว่า "unit หรือ integration?" แบบ bare-questio
 - [ ] Step 2 header มี QA Mindset reminder — mindset active ตั้งแต่ Plan ไม่ใช่แค่ Execute
 - [ ] Step 0 มี Tradeoff Surfacing template — present tradeoff ก่อนถาม ไม่ใช่ bare-question
 
+**Phase 4 (Matt Pocock Skills alignment):**
+- [ ] Step 0 มี Problem-Type Classification — AI ระบุ session type (new-feature/regression-prevention/coverage-gap/refactor) ก่อนเสมอ
+- [ ] Step 0 มี Seam Identification — ระบุ architectural seam และ dependency ก่อน propose tests
+- [ ] Step 1 มี Testability Assessment — surface untestable code ก่อนเสนอ test cases
+- [ ] Step 2 มี Failure Hypothesis Generation — สร้าง 3-5 failure hypotheses ก่อน propose tests
+- [ ] Step 4 มี Tracer Bullet Protocol — รัน 1 critical-path test ก่อน suite ถ้า > 2 new cases
+- [ ] test-cases/*.md schema มีคอลัมน์ State (draft/approved/deprecated) + SKILL.md บังคับ lifecycle
+- [ ] REFERENCE.md มี Glossary section ที่ head ของไฟล์ — define 8 คำหลัก
+
 **Phase 1 (AI Agent Flow alignment):**
 - [x] SKILL.md มี Plan → Confirm → Execute structure ที่ชัดเจน ตรงกับ Universal Pattern ของ workflow
 - [x] ไม่มี case ที่ `eng-test` ทำงานโดยไม่รู้ว่ากำลังรัน test type ไหน
@@ -615,6 +632,215 @@ NEVER ถามว่า "unit หรือ integration?" แบบ bare-questio
 - [x] มี QA section: doubt instruction + fix-verify loop ≥ 1 รอบ (กฎ 5)
 - [x] Command file sync กับ SKILL.md ใหม่
 - [x] ผ่าน checklist จาก claudeskill5rules.md ส่วนที่ 3 ครบทุกข้อ
+
+---
+
+## Phase 4 — Matt Pocock Skills Alignment
+
+> แรงบันดาลใจ: [mattpocock/skills](https://github.com/mattpocock/skills) — แนวคิด skill design ที่เน้น problem-centric architecture, seam-based testing, controlled vocabulary, tracer bullet workflows, และ hypothesis-driven test design
+
+### Gap Analysis (Matt Pocock Patterns → QA context)
+
+| Pattern ของ Pocock | ชื่อ | Gap ใน eng-test ปัจจุบัน |
+|--------------------|------|--------------------------|
+| Problem-Centric Architecture | ระบุ problem type ของ session | Step 0 ถาม test type แต่ไม่ classify "ประเภทปัญหา" — AI ใช้ approach เดียวกันไม่ว่าจะเป็น regression prevention หรือ new feature |
+| Seam-Based Testing | ระบุ architectural seam ก่อน propose | Step 2 propose test cases โดยไม่ระบุ layer ที่เหมาะ — อาจเสนอ unit test สำหรับสิ่งที่ควรเป็น integration test |
+| Tracer Bullets | 1 test ก่อน ครบทีหลัง | ไม่มี protocol "รัน 1 critical-path test ก่อน" — เสี่ยงเขียน suite ทั้งหมดแล้วพบว่า runner/environment ผิดตั้งแต่ต้น |
+| Hypothesis-Driven Design | คิด failure modes ก่อนออกแบบ tests | มี behavioral assumption (item 15) แต่ไม่มี explicit step generate failure hypotheses — test อาจครอบ happy path แต่ miss failure modes ที่ไม่ชัดเจน |
+| Testability Assessment | ตรวจ testability ก่อนเขียน test | Step 1 validate test-cases/*.md แต่ไม่ตรวจว่า code ที่จะ test มี proper seams/DI หรือไม่ — อาจเสนอ test ที่รันไม่ได้จริง |
+| Lifecycle States | track state ของ test cases | test-cases/*.md ไม่มี state — ไม่รู้ว่า test ไหน AI-proposed ยัง draft หรือผ่าน approve แล้ว |
+| Controlled Vocabulary | glossary เดียวกัน | REFERENCE.md มี lookup tables แต่ไม่มี Glossary — AI กับ user อาจใช้คำ "seam", "boundary", "coverage" ต่างความหมาย |
+
+---
+
+### Phase Details
+
+#### Phase 21 — Problem-Type Classification ใน Step 0
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — เพิ่ม classification block ใน Step 0
+
+**ปัญหาที่แก้:** Step 0 ถาม test type (unit/integration/…) แต่ไม่ classify ว่า session นี้แก้ปัญหาประเภทไหน — ทำให้ AI ใช้ depth และ strategy เดียวกันไม่ว่าจะเป็น "เพิ่ม feature ใหม่" หรือ "ป้องกัน regression จาก bugfix"
+
+**สิ่งที่เพิ่ม — Problem-Type block ใน Step 0:**
+
+```markdown
+**0b. ระบุ Problem Type ของ session นี้ (MUST ระบุ 1 อย่างก่อนไปต่อ):**
+
+| Problem Type | ความหมาย | Strategy |
+|--------------|----------|----------|
+| `new-feature` | code เพิ่ม feature ใหม่ | เน้น happy path + edge + error coverage |
+| `regression-prevention` | bugfix — ป้องกันไม่ให้ bug กลับมา | เน้น targeted test ที่ pin พฤติกรรมที่แก้แล้ว |
+| `coverage-gap` | code มีอยู่แล้ว แต่ test ยังไม่ครบ | เน้น missing edge/boundary cases |
+| `refactor` | code เปลี่ยน structure ไม่เปลี่ยน behavior | verify tests เดิมยังผ่าน — MUST NOT เพิ่ม test ใหม่เว้นแต่ gap ชัดเจน |
+
+NEVER ใช้ strategy ของ `new-feature` กับ `regression-prevention` **เพราะ** regression test ต้องการ precision — pin พฤติกรรมที่แก้แล้ว ไม่ใช่ครอบทุก edge case ใหม่
+```
+
+---
+
+#### Phase 22 — Seam Identification ใน Step 0
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — เพิ่ม seam identification block ใน Step 0
+
+**ปัญหาที่แก้:** AI เสนอ test ที่ level ผิด — เช่น เสนอ unit test สำหรับ logic ที่ขึ้นอยู่กับ external service ซึ่งควรเป็น integration test ทำให้ test ผ่านใน isolation แต่จับ contract bug ไม่ได้
+
+**สิ่งที่เพิ่ม — Seam block ใน Step 0 (ทำหลัง 0b):**
+
+```markdown
+**0c. ระบุ Architectural Seam (MUST ทำก่อน Step 1):**
+
+"Seam" = จุดในสถาปัตยกรรมที่ code เชื่อมกับส่วนอื่น (external service / DB / another module)
+
+MUST ระบุ:
+1. **code ที่แก้** — function/module ไหนที่เปลี่ยน?
+2. **dependencies** — เรียก external API, DB, หรือ module อื่นหรือไม่?
+3. **seam ที่เหมาะ** — unit (ใน function เดียว) / integration (ข้าม module/service) / e2e?
+
+ถ้า code เรียก external service/DB → MUST propose integration test เสมอ แม้จะมี unit test อยู่แล้ว
+**เพราะ** unit test ที่ mock ทุกอย่างไม่จับ contract bugs ระหว่าง service
+
+ถ้าหา seam ไม่ชัด → ใช้ Tradeoff Template จาก Phase 20 ก่อนถาม user
+```
+
+---
+
+#### Phase 23 — Failure Hypothesis Generation ใน Step 2
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — เพิ่ม sub-step ใน Step 2 (Plan)
+
+**ปัญหาที่แก้:** item 15 (Behavioral Assumption) ให้ AI ประกาศว่าเข้าใจ *พฤติกรรมที่ถูกต้อง* — แต่ไม่มี step คิดว่า "อะไรน่าจะพัง" — ทำให้ test เน้น happy path แต่ miss failure modes ที่ไม่ชัดเจน
+
+**ความแตกต่างจาก item 15:**
+- **Item 15:** "ฉันเข้าใจว่า code ควร *ทำ* อะไร" (correct behavior)
+- **Item 23:** "ฉันคิดว่า code อาจ *พัง* เพราะอะไร" (failure modes)
+
+**สิ่งที่เพิ่ม — sub-step 2b ใน Step 2 (ทำหลัง behavioral assumption):**
+
+```markdown
+**2b. Generate Failure Hypotheses (MUST ทำก่อนเสนอ test cases):**
+
+สร้าง 3-5 failure hypotheses — "อะไรบ้างที่อาจพังใน code change นี้?"
+
+Format:
+```
+Failure Hypotheses:
+① [ชื่อ hypothesis] — [เหตุผลที่อาจเกิด] → ทดสอบด้วย [เงื่อนไข]
+② ...
+```
+
+ตัวอย่าง (calculateDiscount):
+```
+① Off-by-one ที่ tier threshold — exclusive แทน inclusive → input = ขอบบน threshold
+② Null pointer เมื่อ tier = null — ไม่มี null guard → tier = null
+③ Negative price ไม่มี validation → price = -100
+```
+
+test cases ที่เสนอ MUST cover hypothesis ทุกข้อ **เพราะ** hypothesis ที่ไม่มี test = blind spot
+ถ้าหา hypothesis ไม่ครบ 3 ข้อ → surface ให้ user ช่วย generate — ห้ามแต่งขึ้นมา
+```
+
+---
+
+#### Phase 24 — Tracer Bullet Protocol ใน Step 4
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — เพิ่ม protocol ต้น Step 4
+
+**ปัญหาที่แก้:** ไม่มีกลไก "รันสักอย่างก่อน" — AI อาจเขียน test suite ทั้งชุด (5-10 cases) แล้วพบว่า test runner config ผิด, import path ผิด, หรือ test environment ไม่พร้อม — เสียเวลาทั้ง suite
+
+**สิ่งที่เพิ่ม — Tracer Bullet block ต้น Step 4 (สำหรับ > 2 new test cases):**
+
+```markdown
+**Tracer Bullet First (MUST ทำถ้า new test cases ที่ approve > 2 cases):**
+
+1. เลือก test case ที่ cover critical path (happy path หลัก)
+2. รัน test นั้นอย่างเดียวก่อน
+3. ถ้า pass → รัน suite ทั้งหมด
+4. ถ้า fail:
+   - infrastructure fail (runner/import/env ผิด) → แก้ config ก่อน re-run tracer
+   - code fail → route ตาม Loop-back Routing ทันที — ไม่ต้องรัน test อื่นต่อ
+
+**เพราะ:** รัน 1 test ก่อนจับ infrastructure failure 10x เร็วกว่ารอ suite ทั้งหมด
+```
+
+---
+
+#### Phase 25 — Testability Assessment Gate ใน Step 1
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — เพิ่ม assessment block ใน Step 1
+
+**ปัญหาที่แก้:** Step 1 validate test-cases/*.md แต่ไม่ตรวจ code ที่จะ test — AI อาจเสนอ test cases ที่ logic ดีแต่รันไม่ได้เพราะ code มี hidden dependencies (global state, hardcoded configs, ไม่มี DI)
+
+**สิ่งที่เพิ่ม — Testability Assessment block ใน Step 1 (ทำก่อนวิเคราะห์ coverage):**
+
+```markdown
+**1b. Testability Assessment (MUST ทำก่อนเสนอ test cases):**
+
+| Signal | ตรวจอะไร | ผลถ้า fail |
+|--------|---------|-----------|
+| Dependency Injection | function รับ dependencies ผ่าน parameter/inject? | Mock ไม่ได้ → unit test ไม่มีความหมาย |
+| Hidden Global State | มี global variable/singleton ที่ state ข้าม tests? | Flaky tests จาก test order dependency |
+| Hardcoded External Config | มี hardcoded URL/credential/path? | รันบน environment อื่นไม่ได้ |
+| Pure-ish Function | return value ขึ้นอยู่กับ input + explicit side effects? | ต้องระบุ seam สำหรับ side effects |
+
+ถ้าพบปัญหา → **MUST surface ให้ user ก่อน** พร้อม recommendation (เช่น inject config ผ่าน parameter)
+**NEVER เสนอ test cases โดยรู้ว่า code ยัง untestable เพราะ** test ที่รันไม่ได้ = maintenance cost โดยไม่เพิ่ม coverage
+```
+
+---
+
+#### Phase 26 — Test Case Lifecycle States
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` + `.claude/skills/eng-test/REFERENCE.md`
+
+**ปัญหาที่แก้:** test-cases/*.md ไม่มี state tracking — ไม่รู้ว่า test ไหน AI-proposed (draft), ผ่าน approve, หรือรอลบ ทำให้ QA ต้อง recall context จาก git history
+
+**สิ่งที่เพิ่ม — State column ใน test-cases/*.md:**
+
+```markdown
+เพิ่มคอลัมน์ `State` ใน test-cases/*.md table:
+
+| ID | Description | Expected | Priority | State |
+|----|-------------|----------|----------|-------|
+| UNIT-042 | ... | ... | P1 | approved |
+| UNIT-043 | ... | ... | P2 | draft |
+| UNIT-039 | ... | ... | P1 | deprecated |
+
+State lifecycle:
+- `draft` — AI proposed, ยังไม่ผ่าน user confirm (ทุก new row เริ่มที่ draft)
+- `approved` — user confirm แล้ว (เปลี่ยนหลัง Step 3 Confirm เท่านั้น)
+- `deprecated` — user approve removal — ทิ้งไว้ 1 commit ก่อนลบเพื่อให้ git track ได้
+
+MUST: test case ใหม่ทุก row ที่ AI propose → เริ่มต้นที่ `draft` เสมอ
+NEVER เปลี่ยน state จาก `draft` → `approved` เองโดยไม่มี user confirm ใน Step 3
+**เพราะ:** State column ช่วย QA รู้ทันทีว่า test ไหน battle-tested และไหนยังรอรีวิว
+```
+
+---
+
+#### Phase 27 — Controlled Vocabulary Glossary ใน REFERENCE.md
+
+**ไฟล์:** `.claude/skills/eng-test/REFERENCE.md` — เพิ่ม Glossary section ต้นไฟล์
+
+**ปัญหาที่แก้:** AI และ user อาจใช้คำเดียวกันต่างความหมาย — "boundary test" คืออะไร? "coverage" หมายถึง line coverage หรือ behavior coverage? ความคลุมเครือยืด feedback loop โดยไม่จำเป็น
+
+**สิ่งที่เพิ่ม — Glossary section ต้น REFERENCE.md:**
+
+```markdown
+## Glossary — Testing Terms (shared vocabulary)
+
+> ถ้า user ใช้คำต่างจากนี้ MUST clarify ก่อน — clarity > brevity ในการสื่อสาร testing intent
+
+| คำ | ความหมายใน eng-test context |
+|----|----------------------------|
+| **Seam** | จุดในสถาปัตยกรรมที่ test สามารถ intercept เพื่อ isolate หรือ observe behavior |
+| **Boundary** | input value ที่อยู่ที่ขอบของ valid range (0, max, null, empty string) |
+| **Edge case** | scenario ที่เกิดน้อยแต่มี risk สูงถ้า handle ผิด |
+| **Coverage** | % ของ *behaviors* ที่มี test cover — ไม่ใช่ line coverage |
+| **Flaky test** | test ที่ผล pass/fail ไม่ stable ข้าม run (race condition, global state, time dependency) |
+| **Regression** | bug ที่เคยแก้แล้วกลับมาใหม่เพราะ code change อื่น |
+| **Tracer bullet** | test 1 ตัวที่ cover critical path เพื่อ validate environment/setup ก่อน expand suite |
+| **Draft test** | test case ที่ AI propose แต่ยังไม่ผ่าน user approve (state = draft) |
+```
 
 ---
 
