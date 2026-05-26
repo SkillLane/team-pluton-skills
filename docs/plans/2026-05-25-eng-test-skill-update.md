@@ -57,12 +57,21 @@
 
 ## Goal / Objectives
 
+**Phase 1 (AI Agent Flow alignment):**
 - ปรับ `eng-test` SKILL.md ให้มี Universal Pattern (Plan → Confirm → Execute) ตรงกับ AI Agent Flow workflow
 - แก้ test types ให้ตรงกับ workflow — ลบ `security` ออก และระบุ ownership ให้ `/eng-security` ชัดเจน
 - เพิ่ม call context awareness ครบ 4 modes (Coding Loop / Deploy Pipeline / Hotfix / Post-deploy)
 - แก้ loop-back routing ให้ถูกต้องทุก test type และทุก context
 - เพิ่ม intake question — ป้องกัน eng-test รันโดยไม่รู้ว่ากำลังรัน test type ไหน
 - Sync `.claude/commands/eng-test.md` ให้ตรงกับ SKILL.md ที่แก้แล้ว
+
+**Phase 2 (claudeskill5rules alignment):**
+- Align frontmatter description ให้เป็น trigger + negative case (กฎ 1)
+- แยก REFERENCE.md ออกจาก SKILL.md — ลด token load (กฎ 2)
+- แปลงภาษาทั้งหมดเป็น MUST/NEVER + reason + precondition gate (กฎ 3)
+- สร้าง 3 automation scripts: validate, coverage check, report gen (กฎ 4)
+- เพิ่ม QA Mindset section + fix-verify loop (กฎ 5)
+- เพิ่ม worked example — complete unit test cycle demo
 
 > **Scope:** `.claude/skills/eng-test/` (SKILL.md, REFERENCE.md, scripts/) และ `.claude/commands/eng-test.md` — ไม่แตะ skill อื่น
 
@@ -165,12 +174,12 @@
 
 | กฎ | ชื่อ | สถานะปัจจุบัน | Gap |
 |----|------|--------------|-----|
-| 1 | Description = trigger instruction | มี description แต่ขาด edge case + negative case + proactive_triggers | ต้องเพิ่ม: scenario ที่ไม่ควรใช้ eng-test (security → `/eng-security`, code fix → `/eng-code`), กรณี re-run หลัง fix |
-| 2 | SKILL.md = สารบัญ, detail แยกไฟล์ | ทุกอย่างอยู่ใน SKILL.md เดียว (253 บรรทัด) ไม่มี reference file | ต้อง split sections หนัก (Coverage Criteria, Review Checklist, Output Template, Re-run Policy, Priority, Flaky Handling, Test Data) ออกเป็น `REFERENCE.md` |
-| 3 | MUST/NEVER + เหตุผล | "Do Not" section มี ❌ แต่ไม่มีเหตุผล, ภาษาบางจุดยัง soft | ต้องแปลงเป็น MUST/NEVER + reason ทุกข้อ, เพิ่ม precondition gate (refusal pattern) |
-| 4 | Scripts ฝังพร้อมรัน | ไม่มี `scripts/` เลย | ✅ **แก้แล้ว (Phase 14)** — สร้าง 3 scripts: `validate-test-cases.py` (ตรวจคุณภาพ test cases), `check-coverage.py` (ตรวจ 5 coverage categories), `gen-report.sh` (สร้าง report skeleton) — Python 3 stdlib only, ไม่ต้องติดตั้งอะไรเพิ่ม |
-| 5 | Bug hunt mindset / fix-verify loop | ไม่มี doubt instruction, ไม่มี fix-verify loop requirement, ไม่มี self-review before declaring pass | ต้องเพิ่ม QA section: doubt instruction + specific checks + fix-verify loop + optional subagent review |
-| — | Worked example (checklist ส่วนที่ 3) | ไม่มี worked example เลย | ต้องเพิ่มอย่างน้อย 1 example แสดง complete cycle |
+| 1 | Description = trigger instruction | มี description แต่ขาด edge case + negative case + proactive_triggers | ✅ **แก้แล้ว (Phase 7)** — frontmatter เป็น verb + scenario + edge (re-run) + negative (4 skills) |
+| 2 | SKILL.md = สารบัญ, detail แยกไฟล์ | ทุกอย่างอยู่ใน SKILL.md เดียว (253 บรรทัด) ไม่มี reference file | ✅ **แก้แล้ว (Phase 8)** — แยก 7 sections ไป REFERENCE.md + worked example (Phase 10) |
+| 3 | MUST/NEVER + เหตุผล | "Do Not" section มี ❌ แต่ไม่มีเหตุผล, ภาษาบางจุดยัง soft | ✅ **แก้แล้ว (Phase 9)** — MUST/NEVER + reason ทุกข้อ + precondition gate + soft language hardened |
+| 4 | Scripts ฝังพร้อมรัน | ไม่มี `scripts/` เลย | ✅ **แก้แล้ว (Phase 14)** — สร้าง 3 scripts: `validate-test-cases.py`, `check-coverage.py`, `gen-report.sh` — Python 3 stdlib only |
+| 5 | Bug hunt mindset / fix-verify loop | ไม่มี doubt instruction, ไม่มี fix-verify loop requirement, ไม่มี self-review before declaring pass | ✅ **แก้แล้ว (Phase 11)** — QA Mindset section + doubt instruction + 5-step fix-verify loop |
+| — | Worked example (checklist ส่วนที่ 3) | ไม่มี worked example เลย | ✅ **แก้แล้ว (Phase 10)** — unit test cycle demo ครบ Step 0-5 + loop-back |
 
 ### Phase Details
 
@@ -371,20 +380,20 @@ TC-U-013 fail → วิเคราะห์: code ไม่ throw error ที
 ใช้ checklist จาก [claudeskill5rules.md ส่วนที่ 3](../claudeskill5rules.md) ตรวจทีละข้อ:
 
 **Frontmatter:**
-- [ ] `description` เขียนเป็น trigger (verb + scenario + edge + negative case)
-- [ ] ไม่มี `proactive_triggers` (ข้ามได้ — eng-test ถูก invoke ผ่าน slash command เสมอ ไม่ใช่ auto-discover)
+- [x] `description` เขียนเป็น trigger (verb + scenario + edge + negative case)
+- [x] ไม่มี `proactive_triggers` (ข้ามได้ — eng-test ถูก invoke ผ่าน slash command เสมอ ไม่ใช่ auto-discover)
 
 **โครงสร้างไฟล์:**
-- [ ] `SKILL.md` ไม่เกิน 500 บรรทัด — ถ้าเกิน split เพิ่ม
-- [ ] มี `REFERENCE.md` แยก detail ออก + มี pointer ใน SKILL.md
+- [x] `SKILL.md` ไม่เกิน 500 บรรทัด — ถ้าเกิน split เพิ่ม
+- [x] มี `REFERENCE.md` แยก detail ออก + มี pointer ใน SKILL.md
 - [x] กฎ 4 (scripts) — มี 3 scripts: validate-test-cases.py, check-coverage.py, gen-report.sh
-- [ ] มี worked example อย่างน้อย 1 อันใน REFERENCE.md
+- [x] มี worked example อย่างน้อย 1 อันใน REFERENCE.md
 
 **เนื้อหา:**
-- [ ] ภาษาเป็น MUST/NEVER + reason ทุกข้อ ไม่มี soft language
-- [ ] มี precondition gate — refuse ถ้า test type, context, หรือ test runner ไม่ระบุ
-- [ ] มี output flow ชัด (Output Template ใน REFERENCE.md)
-- [ ] มี QA section บังคับ fix-verify loop อย่างน้อย 1 รอบ
+- [x] ภาษาเป็น MUST/NEVER + reason ทุกข้อ ไม่มี soft language
+- [x] มี precondition gate — refuse ถ้า test type, context, หรือ test runner ไม่ระบุ
+- [x] มี output flow ชัด (Output Template ใน REFERENCE.md)
+- [x] มี QA section บังคับ fix-verify loop อย่างน้อย 1 รอบ
 
 ---
 
