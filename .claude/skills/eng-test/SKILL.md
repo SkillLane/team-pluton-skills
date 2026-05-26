@@ -29,7 +29,7 @@ description: >
 | **Hotfix** | ใน `/eng-hotfix` flow | unit only | **Expedited** — รัน unit ทันที ข้าม manage/review cycle |
 | **Post-deploy** | หลัง deploy production | sanity | Normal — manage + review + run |
 
-> **Hotfix Expedited Mode:** เมื่อ context = Hotfix → ข้าม Step 1–3 ทั้งหมด รัน unit tests ทันทีโดยไม่ต้องผ่าน test case manage/review cycle เพื่อความเร็ว
+> **Hotfix Expedited Mode:** เมื่อ context = Hotfix → ข้าม Step 0b, 0c, 1–3 ทั้งหมด รัน unit tests ทันทีโดยไม่ต้องผ่าน test case manage/review cycle เพื่อความเร็ว
 
 ## Acceptance Criteria
 
@@ -122,7 +122,7 @@ MUST ระบุ:
 
 ถ้าหา seam ไม่ชัด → ใช้ Tradeoff Template ด้านบนก่อนถาม user
 
-> ⚡ **Hotfix context:** ข้าม Step 1–3 ไปเลย → ไป Step 4 ทันที
+> ⚡ **Hotfix context:** ข้าม Step 0b, 0c, 1–3 ไปเลย → ไป Step 4 ทันที
 
 ---
 
@@ -168,25 +168,7 @@ NEVER เสนอ test cases โดยรู้ว่า code ยัง untesta
 
 NEVER เสนอ test cases โดยไม่ประกาศ assumption ก่อน **เพราะ** assumption ผิด = test ผิดทั้งชุด = ไม่ได้จับ bug จริง
 
-ตรวจว่า test cases ยังครอบคลุม code changes หรือไม่ (ใช้ผล coverage check จาก Step 1 ประกอบ) แล้วเสนอ:
-
-- **สร้างใหม่** — ถ้ามี feature/behavior ใหม่ที่ยังไม่มี test cover
-- **แก้ไข** — ถ้า behavior เปลี่ยน ทำให้ test เดิมไม่ตรง
-- **ลบ** — ถ้า feature ถูกลบ ไม่มี code ให้ test แล้ว
-
-**2b. Change Traceability — MUST ระบุ "เพราะ code change ไหน" ทุก test case ที่เสนอ:**
-
-```markdown
-### Add
-| Test Case | ทดสอบอะไร | เพราะ code change ไหน |
-|-----------|-----------|----------------------|
-| UNIT-042  | gold tier ลด 20% | เพิ่ม function calculateDiscount ใหม่ทั้งหมด |
-| UNIT-043  | edge: price=0 → คืน 0 | calculateDiscount ไม่มี guard clause สำหรับ 0 |
-```
-
-NEVER เสนอ test case ที่ระบุ link กับ code change ไม่ได้ **เพราะ** test ที่ไม่ map กับ change จริงคือ noise ที่เพิ่ม maintenance cost โดยไม่เพิ่ม coverage ที่มีความหมาย
-
-**2c. Generate Failure Hypotheses (MUST ทำก่อนเสนอ test cases):**
+**2b. Generate Failure Hypotheses (MUST ทำก่อนเสนอ test cases):**
 
 สร้าง 3-5 failure hypotheses — "อะไรบ้างที่อาจพังใน code change นี้?"
 
@@ -197,7 +179,25 @@ Failure Hypotheses:
 ```
 
 test cases ที่เสนอ MUST cover hypothesis ทุกข้อ **เพราะ** hypothesis ที่ไม่มี test = blind spot
-ถ้าหา hypothesis ไม่ครบ 3 ข้อ → surface ให้ user ช่วย generate — NEVER แต่งขึ้นมา
+ถ้าหา hypothesis ไม่ครบ 3 ข้อ → surface ให้ user ช่วย generate — NEVER แต่งขึ้นมา **เพราะ** hypothesis ที่แต่งขึ้น = false confidence ว่า test ครบ ทั้งที่ blind spot ยังอยู่
+
+ตรวจว่า test cases ยังครอบคลุม code changes หรือไม่ (ใช้ผล coverage check จาก Step 1 ประกอบ) แล้วเสนอ:
+
+- **สร้างใหม่** — ถ้ามี feature/behavior ใหม่ที่ยังไม่มี test cover
+- **แก้ไข** — ถ้า behavior เปลี่ยน ทำให้ test เดิมไม่ตรง
+- **ลบ** — ถ้า feature ถูกลบ ไม่มี code ให้ test แล้ว
+
+**2c. Change Traceability — MUST ระบุ "เพราะ code change ไหน" ทุก test case ที่เสนอ:**
+
+```markdown
+### Add
+| Test Case | ทดสอบอะไร | เพราะ code change ไหน |
+|-----------|-----------|----------------------|
+| UNIT-042  | gold tier ลด 20% | เพิ่ม function calculateDiscount ใหม่ทั้งหมด |
+| UNIT-043  | edge: price=0 → คืน 0 | calculateDiscount ไม่มี guard clause สำหรับ 0 |
+```
+
+NEVER เสนอ test case ที่ระบุ link กับ code change ไม่ได้ **เพราะ** test ที่ไม่ map กับ change จริงคือ noise ที่เพิ่ม maintenance cost โดยไม่เพิ่ม coverage ที่มีความหมาย
 
 ถ้าไม่มี test case ต้องเปลี่ยน → MUST ข้ามไป Step 4 ทันที — ห้ามเสนอ test case ที่ไม่จำเป็น **เพราะ** test ที่ไม่ map กับ code change จริงคือ noise
 
