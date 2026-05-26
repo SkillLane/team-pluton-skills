@@ -1,6 +1,6 @@
 # /eng-test — Test Case Management & Execution
 
-จัดการ test cases (สร้าง / แก้ไข / ลบ) และรัน test suite
+จัดการ test cases (สร้าง / แก้ไข / ลบ) และรัน test suite ตาม Universal Pattern: **Plan → Confirm → Execute**
 
 ## Usage
 
@@ -14,26 +14,43 @@
 |------|----------|-----------------|
 | `unit` | หลัง coding, ก่อน review | `test-cases/unit.md` |
 | `integration` | หลัง deploy staging | `test-cases/integration.md` |
-| `security` | หลัง integration test ผ่าน | `test-cases/security.md` |
-| `perf` | หลัง security test ผ่าน | `test-cases/perf.md` |
-| `e2e` | หลัง perf test ผ่าน | `test-cases/e2e.md` |
+| `perf` | หลัง integration ผ่าน | `test-cases/perf.md` |
+| `e2e` | หลัง perf ผ่าน | `test-cases/e2e.md` |
 | `sanity` | หลัง deploy prod | `test-cases/sanity-prod.md` |
+
+> **Security:** ใช้ `/eng-security` แยกต่างหาก — ไม่ใช่ test type ของ `/eng-test`
+
+## Call Modes
+
+| Context | Mode | Behavior |
+|---------|------|----------|
+| Coding Loop | Normal | manage test cases → confirm → run |
+| Deploy Pipeline | Normal | manage test cases → confirm → run |
+| **Hotfix** | **Expedited** | รัน unit tests ทันที ข้าม manage/confirm cycle |
+| Post-deploy | Normal | manage test cases → confirm → run |
 
 ## Examples
 
 ```
 /eng-test unit
 /eng-test integration
+/eng-test e2e
 /eng-test sanity
 ```
 
 ## What AI Does
 
-1. อ่าน test cases file ของ type ที่ระบุ
-2. review test cases ที่มีอยู่ — สร้างใหม่ / แก้ไข / ลบ ตามที่เหมาะสมกับ code changes
-3. รอ approve จากผู้ใช้ก่อนรัน (ถ้ามี test cases ใหม่)
-4. รัน test suite
-5. ถ้าไม่ผ่าน → ระบุ failure แล้ว route กลับ `/eng-code`
+**Normal mode (Coding Loop / Deploy Pipeline / Post-deploy):**
+1. ถามถ้าไม่ระบุ test type
+2. อ่าน test cases file และ code changes
+3. **[PLAN]** เสนอ test case updates (Add/Edit/Remove) พร้อมเหตุผล
+4. **[CONFIRM]** รอ user approve ก่อนรันเสมอ — loop กลับถ้า user ขอแก้
+5. **[EXECUTE]** รัน test suite
+6. ถ้าไม่ผ่าน → route กลับตาม Loop-back Routing (ดู SKILL.md)
+
+**Expedited mode (Hotfix):**
+1. รัน unit tests ทันที — ข้ามขั้น manage/confirm
+2. ถ้าไม่ผ่าน → route กลับ `/eng-code (expedited)`
 
 ## Skill File
 
@@ -41,6 +58,11 @@
 
 ## Next
 
-- unit ผ่าน → `/eng-review`
-- integration/security/perf/e2e ผ่าน → test type ถัดไปใน deploy pipeline
-- sanity ผ่าน → post-deploy monitoring → ✅ done
+| Test Type | Context | Next Step |
+|-----------|---------|-----------|
+| unit | Coding Loop | → `/eng-review` |
+| unit | Hotfix | → `/eng-review (expedited)` |
+| integration | Deploy Pipeline | → `/eng-security` |
+| perf | Deploy Pipeline | → `/eng-test e2e` |
+| e2e | Deploy Pipeline | → deploy pipeline ต่อ (`/eng-deploy` จัดการ production deploy decision) |
+| sanity | Post-deploy | → post-deploy monitoring → ✅ done |

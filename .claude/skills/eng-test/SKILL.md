@@ -2,6 +2,24 @@
 
 ใช้สำหรับจัดการ test cases (สร้าง / แก้ไข / ลบ) และรัน test suite ครอบคลุมทุก test type ใน flow
 
+> **Universal Pattern:** ทุกการเรียก `eng-test` ต้องผ่าน **Plan → Confirm → Execute**
+> - **Plan:** วิเคราะห์ code changes และเสนอ test case updates (Add/Edit/Remove)
+> - **Confirm:** รอ user approve ก่อนเสมอ — ห้าม execute ก่อน confirm
+> - **Execute:** รัน test suite หลัง approve — loop กลับ Plan ถ้า user ขอแก้
+
+## Call Context
+
+`eng-test` ถูกเรียกจาก 4 contexts ที่มี behavior ต่างกัน — ระบุ context ให้ถูกก่อนเสมอ:
+
+| Context | Triggered By | Test Types | Mode |
+|---------|--------------|------------|------|
+| **Coding Loop** | หลัง `/eng-code` pass | unit only | Normal — manage + review + run |
+| **Deploy Pipeline** | หลัง deploy staging | integration → perf → e2e | Normal — manage + review + run |
+| **Hotfix** | ใน `/eng-hotfix` flow | unit only | **Expedited** — รัน unit ทันที ข้าม manage/review cycle |
+| **Post-deploy** | หลัง deploy production | sanity | Normal — manage + review + run |
+
+> **Hotfix Expedited Mode:** เมื่อ context = Hotfix → ข้าม Step 1–3 ทั้งหมด รัน unit tests ทันทีโดยไม่ต้องผ่าน test case manage/review cycle เพื่อความเร็ว
+
 ## Acceptance Criteria
 
 - [ ] test cases สอดคล้องกับ code changes ล่าสุด (เพิ่ม/แก้/ลบตามที่เหมาะสม)
@@ -15,35 +33,55 @@
 |------|-----------------|----------|--------|
 | `unit` | `test-cases/unit.md` | หลัง coding, ก่อน review | ตรวจ function/module level |
 | `integration` | `test-cases/integration.md` | หลัง deploy staging | ตรวจ API/service interaction |
-| `security` | `test-cases/security.md` | หลัง integration ผ่าน | ตรวจ OWASP top 10 |
-| `perf` | `test-cases/perf.md` | หลัง security ผ่าน | ตรวจ response time, load |
+| `perf` | `test-cases/perf.md` | หลัง integration ผ่าน | ตรวจ response time, load |
 | `e2e` | `test-cases/e2e.md` | หลัง perf ผ่าน | ตรวจ user flow end-to-end |
 | `sanity` | `test-cases/sanity-prod.md` | หลัง deploy prod | ตรวจ critical paths บน prod |
 
+> **Security:** ไม่ใช่ test type ของ `eng-test` — ใช้ `/eng-security` แยกต่างหากใน deploy pipeline
+> `test-cases/security.md` เป็นของ `/eng-security` — ห้ามลบไฟล์นั้น
+
 ## Steps
 
-### 1. รับ test type และ context
+### 0. Intake — ระบุ test type และ context
 
-ระบุว่ากำลังรัน test type ไหน และ code changes ที่เกี่ยวข้องคืออะไร
+ถ้าไม่ระบุมาใน command → ถามก่อนทำสิ่งใด — ห้ามเดาเอง:
 
-**ถ้า user ไม่ระบุ test type:** ถามก่อนทำสิ่งใด — ห้ามเดาเอง
-> "ต้องการรัน test ประเภทไหนครับ? (unit / integration / security / perf / e2e / sanity)"
+> "รัน test type ไหนครับ?"
+> ① `unit`        — หลัง coding, ก่อน review
+> ② `integration` — หลัง deploy staging
+> ③ `perf`        — หลัง integration ผ่าน
+> ④ `e2e`         — หลัง perf ผ่าน
+> ⑤ `sanity`      — หลัง deploy prod
 
-### 2. อ่าน test cases ที่มีอยู่
+ระบุด้วยว่า context คืออะไร (Coding Loop / Deploy Pipeline / Hotfix / Post-deploy) เพื่อเลือก mode ที่ถูกต้อง
+
+> ⚡ **Hotfix context:** ข้าม Step 1–3 ไปเลย → ไป Step 4 ทันที
+
+---
+
+### — PLAN —
+
+### 1. อ่าน test cases ที่มีอยู่
 
 อ่านไฟล์ test cases ของ type ที่ระบุ (เช่น `test-cases/unit.md`) และ code ที่เปลี่ยนแปลง
 
-### 3. จัดการ test cases
+### 2. วิเคราะห์และเสนอ test case updates
 
-ตรวจว่า test cases ยังครอบคลุม code changes หรือไม่:
+ตรวจว่า test cases ยังครอบคลุม code changes หรือไม่ แล้วเสนอ:
 
 - **สร้างใหม่** — ถ้ามี feature/behavior ใหม่ที่ยังไม่มี test cover
 - **แก้ไข** — ถ้า behavior เปลี่ยน ทำให้ test เดิมไม่ตรง
 - **ลบ** — ถ้า feature ถูกลบ ไม่มี code ให้ test แล้ว
 
-### 4. review กับผู้ใช้
+ถ้าไม่มีอะไรต้องเปลี่ยน → ข้ามไป Step 4 ได้เลย
 
-ถ้ามีการเปลี่ยนแปลง test cases → present ให้ผู้ใช้ review ก่อนรัน:
+---
+
+### — CONFIRM —
+
+### 3. Review กับผู้ใช้ก่อนรัน
+
+ถ้ามีการเปลี่ยนแปลง test cases → present ให้ผู้ใช้ review และ approve ก่อนเสมอ:
 
 ```markdown
 ## Test Cases Update
@@ -58,20 +96,28 @@
 - <test case ที่ลบ>: <อธิบายว่าลบเพราะอะไร>
 ```
 
-### 5. รัน test suite
+- user ขอแก้ → กลับ Plan (Step 2) แก้ตาม feedback แล้วเสนอใหม่
+- user approve → ไป Step 4
+
+---
+
+### — EXECUTE —
+
+### 4. รัน test suite
 
 รัน test ตาม project test runner (ดูใน CLAUDE.md ของ project)
 
-### 6. จัดการผลลัพธ์
+### 5. จัดการผลลัพธ์
 
 **ผ่านทั้งหมด:**
-- รายงานผล → ไป step ถัดไปตาม flow
+- รายงานผลด้วย Output Template ด้านล่าง
+- ดู **Next** section เพื่อไป step ถัดไป
 
 **ไม่ผ่าน:**
 - ระบุ test ที่ fail + error message
 - วิเคราะห์ root cause:
-  - ถ้า code ผิด → route กลับ `/eng-code` พร้อมระบุจุดที่ต้องแก้
-  - ถ้า test case ผิด (test เขียนไม่ตรง behavior) → แก้ test case แล้วรันใหม่
+  - ถ้า code ผิด → route ตาม **Loop-back Routing** ด้านล่าง
+  - ถ้า test case ผิด (test เขียนไม่ตรง behavior) → กลับ Plan (Step 2) แก้ test case แล้วรันใหม่
 
 ## Coverage Criteria (AI ต้องตรวจก่อนบอกว่า test cases ครบ)
 
@@ -117,7 +163,7 @@ AI ต้องสรุปผลรัน test ในรูปแบบนี�
 ```markdown
 ## Test Execution Report
 
-**Type:** unit | integration | security | perf | e2e | sanity
+**Type:** unit | integration | perf | e2e | sanity
 **Date:** <วันที่รัน>
 **Scope:** <อธิบาย code changes ที่ test ครอบคลุม>
 
@@ -161,12 +207,24 @@ AI ต้องสรุปผลรัน test ในรูปแบบนี�
 |----------|-----------|
 | unit fail → fix code | unit เท่านั้น |
 | integration fail → fix code | unit + integration |
-| security fail → fix code | unit + integration + security |
 | perf fail → fix code/config | perf เท่านั้น (ถ้าไม่แก้ logic) |
 | e2e fail → fix code | unit + integration + e2e |
 | sanity fail → rollback | ดู rollback plan (`.claude/skills/eng-deploy/rollback-template.md`) |
 
 **หลักการ:** ถ้า fix กระทบ logic → รันตั้งแต่ unit ขึ้นมา ถ้า fix แค่ config/threshold → รันเฉพาะ type ที่ fail
+
+> **Security re-run:** ดู Re-run Policy ใน `/eng-security` skill
+
+## Loop-back Routing (เมื่อ test fail)
+
+| Test Type | Context | สิ่งที่ต้องทำ |
+|-----------|---------|--------------|
+| `unit` | Coding Loop | → `/eng-code` (normal) แก้ code → รัน unit ใหม่ |
+| `unit` | Hotfix | → `/eng-code` **(expedited)** แก้ code → รัน unit ใหม่ |
+| `integration` | Deploy Pipeline | → `/eng-code` แก้ code → re-deploy staging (`/eng-deploy`) → รัน integration ใหม่ |
+| `perf` | Deploy Pipeline | → `/eng-code` แก้ code/config → re-deploy staging → รัน perf ใหม่ |
+| `e2e` | Deploy Pipeline | → `/eng-code` แก้ code → re-deploy staging → รัน e2e ใหม่ |
+| `sanity` | Post-deploy | → critical issue → วนกลับ `/eng-hotfix` |
 
 ## Do Not
 
@@ -174,14 +232,17 @@ AI ต้องสรุปผลรัน test ในรูปแบบนี�
 - ❌ comment out test แทนที่จะแก้
 - ❌ ปรับ threshold / assertion ให้หลวมขึ้นเพื่อให้ผ่าน
 - ❌ mark test เป็น `xfail` / `skip` เพื่อหนีปัญหา
+- ❌ ถาม user ว่า "deploy prod?" — decision นั้นเป็นของ `/eng-deploy` ไม่ใช่ `eng-test`
 
 ## Next
 
 > **หมายเหตุ:** ชื่อ skill commands ด้านล่างเป็นค่า default ของ template — ปรับตาม project ถ้าใช้ชื่อต่างกัน
 
-- **unit** ผ่าน → `/eng-review`
-- **integration** ผ่าน → `/eng-security` (ใน deploy pipeline)
-- **security** ผ่าน → `/eng-test perf`
-- **perf** ผ่าน → `/eng-test e2e`
-- **e2e** ผ่าน → ถามผู้ใช้ "deploy prod?"
-- **sanity** ผ่าน → post-deploy monitoring → done
+| Test Type | Context | Next Step |
+|-----------|---------|-----------|
+| **unit** | Coding Loop | → `/eng-review` |
+| **unit** | Hotfix | → `/eng-review` **(expedited)** |
+| **integration** | Deploy Pipeline | → `/eng-security` |
+| **perf** | Deploy Pipeline | → `/eng-test e2e` |
+| **e2e** | Deploy Pipeline | → ส่งต่อ deploy pipeline (`/eng-deploy` จะถามผู้ใช้ว่าพร้อม deploy production หรือไม่) |
+| **sanity** | Post-deploy | → post-deploy monitoring → ✅ done |
