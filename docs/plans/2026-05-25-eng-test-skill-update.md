@@ -35,12 +35,20 @@
 | 4 | Call Context & Hotfix Mode (4 modes) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/4" target="_blank" rel="noopener noreferrer">#4 ↗</a> |
 | 5 | Loop-back Routing (ทุก test type + context) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/4" target="_blank" rel="noopener noreferrer">#4 ↗</a> |
 | 6 | Self-review & Merge | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/commit/1c13b2d" target="_blank" rel="noopener noreferrer">1c13b2d ↗</a> |
+| | **── Phase 2: claudeskill5rules alignment ──** | | |
+| 7 | Frontmatter — trigger description + negative case (กฎ 1) | ⬜ | — |
+| 8 | Split SKILL.md — extract reference sections (กฎ 2) | ⬜ | — |
+| 9 | MUST/NEVER + reason — harden instructions + precondition gate (กฎ 3) | ⬜ | — |
+| 10 | Worked example — complete cycle demo (กฎ 2 checklist) | ⬜ | — |
+| 11 | QA / Bug hunt mindset — fix-verify loop (กฎ 5) | ⬜ | — |
+| 12 | Sync command file | ⬜ | — |
+| 13 | Final self-review against 5-rules checklist | ⬜ | — |
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
 > **Updated:** 26/05/2026 (Bangkok)
 
-**สถานะสรุป:** ✅ เสร็จสมบูรณ์ — 6/6 phases done, merged via [PR #4](https://github.com/SkillLane/team-pluton-skills/pull/4) (2026-05-26)
+**สถานะสรุป:** 🟡 Phase 1 done (6/6) — Phase 2 เริ่ม: 7 phases ใหม่ตาม [claudeskill5rules.md](../claudeskill5rules.md)
 
 ---
 
@@ -146,14 +154,256 @@
 
 ---
 
+## Phase 2 — claudeskill5rules Alignment
+
+### Gap Analysis (5 กฎ)
+
+> อ้างอิง: [docs/claudeskill5rules.md](../claudeskill5rules.md)
+
+| กฎ | ชื่อ | สถานะปัจจุบัน | Gap |
+|----|------|--------------|-----|
+| 1 | Description = trigger instruction | มี description แต่ขาด edge case + negative case + proactive_triggers | ต้องเพิ่ม: scenario ที่ไม่ควรใช้ eng-test (security → `/eng-security`, code fix → `/eng-code`), กรณี re-run หลัง fix |
+| 2 | SKILL.md = สารบัญ, detail แยกไฟล์ | ทุกอย่างอยู่ใน SKILL.md เดียว (253 บรรทัด) ไม่มี reference file | ต้อง split sections หนัก (Coverage Criteria, Review Checklist, Output Template, Re-run Policy, Priority, Flaky Handling, Test Data) ออกเป็น `REFERENCE.md` |
+| 3 | MUST/NEVER + เหตุผล | "Do Not" section มี ❌ แต่ไม่มีเหตุผล, ภาษาบางจุดยัง soft | ต้องแปลงเป็น MUST/NEVER + reason ทุกข้อ, เพิ่ม precondition gate (refusal pattern) |
+| 4 | Scripts ฝังพร้อมรัน | ไม่มี `scripts/` เลย | **ไม่จำเป็นสำหรับ template repo** — eng-test ไม่มี action ที่ทำซ้ำแบบ deterministic (test runner ขึ้นกับ tech stack ของแต่ละ project) ดังนั้น skip กฎนี้พร้อมเหตุผล |
+| 5 | Bug hunt mindset / fix-verify loop | ไม่มี doubt instruction, ไม่มี fix-verify loop requirement, ไม่มี self-review before declaring pass | ต้องเพิ่ม QA section: doubt instruction + specific checks + fix-verify loop + optional subagent review |
+| — | Worked example (checklist ส่วนที่ 3) | ไม่มี worked example เลย | ต้องเพิ่มอย่างน้อย 1 example แสดง complete cycle |
+
+### Phase Details
+
+#### Phase 7 — Frontmatter: trigger description + negative case (กฎ 1)
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — YAML frontmatter
+
+**ปัจจุบัน:**
+```yaml
+---
+name: eng-test
+description: Use when running or managing test cases — unit after coding, integration/perf/e2e after deploy staging, sanity after deploy prod, or unit-only in hotfix context.
+---
+```
+
+**เปลี่ยนเป็น:**
+```yaml
+---
+name: eng-test
+description: >
+  Use when managing test cases (create/edit/remove) or running test suites.
+  Triggers: after /eng-code passes (unit), after deploy staging (integration → perf → e2e),
+  after deploy production (sanity), or in /eng-hotfix flow (unit-only expedited).
+  Also use when re-running tests after a code fix — see Re-run Policy in REFERENCE.md.
+  Do NOT use for: security testing (use /eng-security), writing code to fix failing tests
+  (use /eng-code), deploy decisions (use /eng-deploy), or PR review (use /eng-review).
+---
+```
+
+**สูตร:** verb + scenario + edge case (re-run) + negative case (4 skills ที่ห้ามทับ)
+
+---
+
+#### Phase 8 — Split SKILL.md: extract reference sections (กฎ 2)
+
+**ไฟล์:**
+- แก้: `.claude/skills/eng-test/SKILL.md` — เหลือ overview + workflow + pointers
+- สร้าง: `.claude/skills/eng-test/REFERENCE.md` — heavy detail sections
+
+**ย้ายไป REFERENCE.md:**
+
+| Section เดิมใน SKILL.md | เหตุผลที่ย้าย |
+|-------------------------|--------------|
+| Coverage Criteria (AI ต้องตรวจ...) | lookup table — ไม่ต้อง load ทุกครั้ง |
+| Test Case Review Checklist (QA ใช้ approve/reject) | lookup table |
+| Priority-Based Execution | lookup table |
+| Flaky Test Handling | ใช้เฉพาะเมื่อเจอ flaky |
+| Output Template — Test Execution Report | template — โหลดตอน execute เท่านั้น |
+| Test Data Management | ใช้เฉพาะตอน setup |
+| Re-run Policy | lookup table |
+
+**SKILL.md เหลือ:**
+- YAML frontmatter
+- Overview (1-2 บรรทัด)
+- Universal Pattern block
+- Call Context table
+- Intake question (Step 0)
+- Steps 1-5 (workflow — Plan/Confirm/Execute)
+- Loop-back Routing table
+- Do Not section
+- Next table
+- Pointers → `REFERENCE.md`
+
+**Pointer format ใน SKILL.md:**
+```markdown
+> 📋 ดู [REFERENCE.md](REFERENCE.md) สำหรับ: Coverage Criteria, Review Checklist, Priority table,
+> Flaky Handling, Output Template, Test Data Management, Re-run Policy
+```
+
+---
+
+#### Phase 9 — MUST/NEVER + reason + precondition gate (กฎ 3)
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md`
+
+**9a. แปลง "Do Not" section → MUST/NEVER + reason:**
+
+| เดิม | ใหม่ |
+|------|------|
+| ❌ skip test ที่ fail โดยไม่มีเหตุผล | **NEVER** skip test ที่ fail **เพราะ** test ที่ skip คือ test ที่ไม่เคยจับ bug — ถ้า fail แสดงว่า code หรือ test ผิดจริง ต้องหา root cause |
+| ❌ comment out test แทนที่จะแก้ | **NEVER** comment out test **เพราะ** เปลี่ยน fail เป็น invisible — bug ยังอยู่แต่ไม่มีใครเห็น ให้แก้ test ให้ตรง behavior จริง หรือลบพร้อมเหตุผลใน PR |
+| ❌ ปรับ threshold / assertion ให้หลวมขึ้นเพื่อให้ผ่าน | **NEVER** ลด threshold/assertion เพื่อให้ pass **เพราะ** เท่ากับซ่อน regression — ถ้า threshold เดิมผิดจริง ต้องมีเหตุผลและ user approve ก่อนเปลี่ยน |
+| ❌ mark test เป็น xfail / skip เพื่อหนีปัญหา | **NEVER** mark xfail/skip เพื่อหนีปัญหา **เพราะ** สร้าง false sense of security — ให้สร้าง ticket ระบุ root cause แทน |
+| ❌ ถาม user ว่า "deploy prod?" | **NEVER** ถาม "deploy prod?" **เพราะ** decision นั้นเป็นของ `/eng-deploy` ไม่ใช่ `eng-test` — ทำให้ boundary ระหว่าง skill ไม่ชัด |
+
+**9b. เพิ่ม precondition gate (refusal pattern):**
+
+```markdown
+## Preconditions — MUST refuse ถ้าไม่ครบ
+
+MUST refuse to proceed ถ้าข้อใดข้อหนึ่งไม่ผ่าน:
+
+1. **ไม่รู้ test type** — ถ้า user ไม่ระบุและไม่ตอบ intake question → หยุด ห้ามเดา
+2. **ไม่รู้ context** — ถ้าไม่ชัดว่ามาจาก Coding Loop / Deploy Pipeline / Hotfix / Post-deploy → ถามก่อน
+3. **ไม่มี test runner config** — ถ้า project ไม่มี CLAUDE.md ที่ระบุ test runner → บอก user ว่าต้อง config ก่อน
+
+NEVER guess test type หรือ context — ผิด test type = รัน test ผิดชุด = เสียเวลา + false confidence
+```
+
+**9c. แปลง soft language ที่เหลือ:**
+
+| เดิม | ใหม่ |
+|------|------|
+| "ถ้าไม่มีอะไรต้องเปลี่ยน → ข้ามไป Step 4 ได้เลย" | "ถ้าไม่มี test case ต้องเปลี่ยน → **MUST** ข้ามไป Step 4 ทันที — ห้ามเสนอ test case ที่ไม่จำเป็น **เพราะ** test ที่ไม่ map กับ code change จริงคือ noise" |
+| "user ขอแก้ → กลับ Plan (Step 2)" | "user ขอแก้ → **MUST** กลับ Plan (Step 2) ทันที — **NEVER** ดำเนินต่อหลังจาก user reject **เพราะ** ละเมิด Universal Pattern" |
+
+---
+
+#### Phase 10 — Worked example (กฎ 2 checklist)
+
+**ไฟล์:** `.claude/skills/eng-test/REFERENCE.md` (ท้ายไฟล์)
+
+เพิ่ม worked example แสดง complete cycle ของ eng-test unit mode:
+
+```markdown
+## Worked Example — Unit Test หลังเพิ่ม Login Feature
+
+**Context:** Coding Loop / Mode: Normal / Test type: unit
+
+### Step 0 — Intake
+User: `/eng-test unit`
+→ test type = unit, context = Coding Loop ✅
+
+### Step 1 — อ่าน test cases
+อ่าน `test-cases/unit.md` + ดู code changes (เพิ่ม `loginUser()` function)
+
+### Step 2 — Plan: เสนอ test case updates
+```
+## Test Cases Update
+
+### Add
+- TC-U-012: loginUser() — valid credentials → return user object + token
+- TC-U-013: loginUser() — wrong password → throw InvalidCredentialError
+- TC-U-014: loginUser() — locked account → throw AccountLockedError
+
+### Edit
+(ไม่มี)
+
+### Remove
+(ไม่มี)
+```
+
+### Step 3 — Confirm
+User: "approve" ✅
+
+### Step 4 — Execute: รัน test suite
+```
+npm test -- --grep "loginUser"
+✅ TC-U-012 PASS (45ms)
+❌ TC-U-013 FAIL — expected InvalidCredentialError, got generic Error
+✅ TC-U-014 PASS (12ms)
+```
+
+### Step 5 — จัดการผลลัพธ์
+TC-U-013 fail → วิเคราะห์: code ไม่ throw error ที่ถูก type → root cause = code ผิด
+→ route กลับ `/eng-code` (normal) พร้อมระบุ: "loginUser() ต้อง throw InvalidCredentialError แทน generic Error เมื่อ password ผิด"
+```
+
+---
+
+#### Phase 11 — QA / Bug hunt mindset: fix-verify loop (กฎ 5)
+
+**ไฟล์:** `.claude/skills/eng-test/SKILL.md` — เพิ่ม section ใหม่ก่อน "Do Not"
+
+```markdown
+## QA Mindset — Assume There Are Problems
+
+> "ผล test ผ่านหมดไม่ได้แปลว่าไม่มี bug — แปลว่ายังไม่เจอ"
+
+**Doubt instruction:** หลังรัน test suite ผ่านทั้งหมด MUST ตรวจสิ่งเหล่านี้ก่อนรายงาน PASS:
+
+1. **Coverage check** — test cases ครอบ code changes จริงหรือไม่? (ดู Coverage Criteria ใน REFERENCE.md)
+2. **False positive check** — มี test ที่ pass เพราะ assert ไม่เข้มพอหรือไม่?
+3. **Missing edge case** — มี edge case ที่ยังไม่มี test cover หรือไม่?
+
+**Fix-verify loop:** ถ้าพบปัญหาจาก 3 ข้อข้างบน:
+- แก้ test case → รัน test ใหม่ → ตรวจซ้ำ
+- NEVER declare PASS ก่อนทำ fix-verify อย่างน้อย 1 รอบ
+
+**NEVER rubber-stamp** — ถ้า test ผ่านหมดแต่ coverage ไม่ครอบ code change → ต้องเสนอ test case เพิ่มก่อน
+```
+
+---
+
+#### Phase 12 — Sync command file
+
+**ไฟล์:** `.claude/commands/eng-test.md`
+
+อัปเดต:
+- **description** ใน "What AI Does" ให้ตรงกับ SKILL.md ใหม่
+- เพิ่ม mention ว่ามี `REFERENCE.md` สำหรับ detail
+- เพิ่ม "Preconditions" ที่ eng-test จะ refuse ถ้าไม่ครบ
+
+---
+
+#### Phase 13 — Final self-review against 5-rules checklist
+
+ใช้ checklist จาก [claudeskill5rules.md ส่วนที่ 3](../claudeskill5rules.md) ตรวจทีละข้อ:
+
+**Frontmatter:**
+- [ ] `description` เขียนเป็น trigger (verb + scenario + edge + negative case)
+- [ ] ไม่มี `proactive_triggers` (ข้ามได้ — eng-test ถูก invoke ผ่าน slash command เสมอ ไม่ใช่ auto-discover)
+
+**โครงสร้างไฟล์:**
+- [ ] `SKILL.md` ไม่เกิน 500 บรรทัด — ถ้าเกิน split เพิ่ม
+- [ ] มี `REFERENCE.md` แยก detail ออก + มี pointer ใน SKILL.md
+- [ ] กฎ 4 (scripts) ไม่จำเป็น — ระบุเหตุผลไว้ใน plan (template repo ไม่มี deterministic action)
+- [ ] มี worked example อย่างน้อย 1 อันใน REFERENCE.md
+
+**เนื้อหา:**
+- [ ] ภาษาเป็น MUST/NEVER + reason ทุกข้อ ไม่มี soft language
+- [ ] มี precondition gate — refuse ถ้า test type, context, หรือ test runner ไม่ระบุ
+- [ ] มี output flow ชัด (Output Template ใน REFERENCE.md)
+- [ ] มี QA section บังคับ fix-verify loop อย่างน้อย 1 รอบ
+
+---
+
 ## Success Criteria
 
+**Phase 1 (AI Agent Flow alignment):**
 - [x] SKILL.md มี Plan → Confirm → Execute structure ที่ชัดเจน ตรงกับ Universal Pattern ของ workflow
 - [x] ไม่มี case ที่ `eng-test` ทำงานโดยไม่รู้ว่ากำลังรัน test type ไหน
 - [x] Test types ตรงกับ workflow — ไม่มี overlap กับ `/eng-security` และ ownership ของ `test-cases/security.md` ชัดเจน
 - [x] SKILL.md แยก behavior ตาม context ได้ถูกต้อง — Hotfix ไม่ช้าเพราะ manage cycle
 - [x] Loop-back routing ถูกต้องครบทุก test type และ context — ไม่มีการ route ผิด step หรือ overlap กับ `eng-deploy`
 - [x] Plan doc อยู่ใน main, SKILL.md merged via PR #4
+
+**Phase 2 (claudeskill5rules alignment):**
+- [ ] Frontmatter description เป็น trigger: verb + scenario + edge + negative case (กฎ 1)
+- [ ] SKILL.md เป็นสารบัญ, detail อยู่ใน REFERENCE.md (กฎ 2)
+- [ ] ทุกคำสั่งเป็น MUST/NEVER + reason, ไม่มี soft language (กฎ 3)
+- [ ] มี precondition gate: refuse ถ้า test type / context / test runner ไม่ระบุ (กฎ 3)
+- [ ] มี worked example อย่างน้อย 1 complete cycle (กฎ 2 checklist)
+- [ ] มี QA section: doubt instruction + fix-verify loop ≥ 1 รอบ (กฎ 5)
+- [ ] Command file sync กับ SKILL.md ใหม่
+- [ ] ผ่าน checklist จาก claudeskill5rules.md ส่วนที่ 3 ครบทุกข้อ
 
 ---
 
@@ -162,3 +412,4 @@
 - <a href="https://github.com/SkillLane/team-pluton-skills/blob/main/docs/AI%20Agent%20Flow.md" target="_blank" rel="noopener noreferrer">AI Agent Flow workflow ↗</a>
 - <a href="https://github.com/SkillLane/team-pluton-skills/blob/main/.claude/skills/eng-test/SKILL.md" target="_blank" rel="noopener noreferrer">Current eng-test SKILL.md ↗</a>
 - <a href="https://github.com/SkillLane/team-pluton-skills/blob/main/.claude/commands/eng-test.md" target="_blank" rel="noopener noreferrer">eng-test command file ↗</a>
+- <a href="https://github.com/SkillLane/team-pluton-skills/blob/main/docs/claudeskill5rules.md" target="_blank" rel="noopener noreferrer">claudeskill5rules.md — 5 กฎเขียน Skill ระดับ Pro ↗</a>
