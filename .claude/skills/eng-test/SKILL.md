@@ -29,7 +29,7 @@ description: >
 | **Hotfix** | ใน `/eng-hotfix` flow | unit only | **Expedited** — รัน unit ทันที ข้าม manage/review cycle |
 | **Post-deploy** | หลัง deploy production | sanity | Normal — manage + review + run |
 
-> **Hotfix Expedited Mode:** เมื่อ context = Hotfix → ข้าม Step 1–3 ทั้งหมด รัน unit tests ทันทีโดยไม่ต้องผ่าน test case manage/review cycle เพื่อความเร็ว
+> **Hotfix Expedited Mode:** เมื่อ context = Hotfix → ข้าม Step 0b, 0c, 1–3 ทั้งหมด รัน unit tests ทันทีโดยไม่ต้องผ่าน test case manage/review cycle เพื่อความเร็ว
 
 ## Acceptance Criteria
 
@@ -122,7 +122,7 @@ MUST ระบุ:
 
 ถ้าหา seam ไม่ชัด → ใช้ Tradeoff Template ด้านบนก่อนถาม user
 
-> ⚡ **Hotfix context:** ข้าม Step 1–3 ไปเลย → ไป Step 4 ทันที
+> ⚡ **Hotfix context:** ข้าม Step 0b, 0c, 1–3 ไปเลย → ไป Step 4 ทันที
 
 ---
 
@@ -168,25 +168,7 @@ NEVER เสนอ test cases โดยรู้ว่า code ยัง untesta
 
 NEVER เสนอ test cases โดยไม่ประกาศ assumption ก่อน **เพราะ** assumption ผิด = test ผิดทั้งชุด = ไม่ได้จับ bug จริง
 
-ตรวจว่า test cases ยังครอบคลุม code changes หรือไม่ (ใช้ผล coverage check จาก Step 1 ประกอบ) แล้วเสนอ:
-
-- **สร้างใหม่** — ถ้ามี feature/behavior ใหม่ที่ยังไม่มี test cover
-- **แก้ไข** — ถ้า behavior เปลี่ยน ทำให้ test เดิมไม่ตรง
-- **ลบ** — ถ้า feature ถูกลบ ไม่มี code ให้ test แล้ว
-
-**2b. Change Traceability — MUST ระบุ "เพราะ code change ไหน" ทุก test case ที่เสนอ:**
-
-```markdown
-### Add
-| Test Case | ทดสอบอะไร | เพราะ code change ไหน |
-|-----------|-----------|----------------------|
-| UNIT-042  | gold tier ลด 20% | เพิ่ม function calculateDiscount ใหม่ทั้งหมด |
-| UNIT-043  | edge: price=0 → คืน 0 | calculateDiscount ไม่มี guard clause สำหรับ 0 |
-```
-
-NEVER เสนอ test case ที่ระบุ link กับ code change ไม่ได้ **เพราะ** test ที่ไม่ map กับ change จริงคือ noise ที่เพิ่ม maintenance cost โดยไม่เพิ่ม coverage ที่มีความหมาย
-
-**2c. Generate Failure Hypotheses (MUST ทำก่อนเสนอ test cases):**
+**2b. Generate Failure Hypotheses (MUST ทำก่อนเสนอ test cases):**
 
 สร้าง 3-5 failure hypotheses — "อะไรบ้างที่อาจพังใน code change นี้?"
 
@@ -197,7 +179,25 @@ Failure Hypotheses:
 ```
 
 test cases ที่เสนอ MUST cover hypothesis ทุกข้อ **เพราะ** hypothesis ที่ไม่มี test = blind spot
-ถ้าหา hypothesis ไม่ครบ 3 ข้อ → surface ให้ user ช่วย generate — NEVER แต่งขึ้นมา
+ถ้าหา hypothesis ไม่ครบ 3 ข้อ → surface ให้ user ช่วย generate — NEVER แต่งขึ้นมา **เพราะ** hypothesis ที่แต่งขึ้น = false confidence ว่า test ครบ ทั้งที่ blind spot ยังอยู่
+
+ตรวจว่า test cases ยังครอบคลุม code changes หรือไม่ (ใช้ผล coverage check จาก Step 1 ประกอบ) แล้วเสนอ:
+
+- **สร้างใหม่** — ถ้ามี feature/behavior ใหม่ที่ยังไม่มี test cover
+- **แก้ไข** — ถ้า behavior เปลี่ยน ทำให้ test เดิมไม่ตรง
+- **ลบ** — ถ้า feature ถูกลบ ไม่มี code ให้ test แล้ว
+
+**2c. Change Traceability — MUST ระบุ "เพราะ code change ไหน" ทุก test case ที่เสนอ:**
+
+```markdown
+### Add
+| Test Case | ทดสอบอะไร | เพราะ code change ไหน |
+|-----------|-----------|----------------------|
+| UNIT-042  | gold tier ลด 20% | เพิ่ม function calculateDiscount ใหม่ทั้งหมด |
+| UNIT-043  | edge: price=0 → คืน 0 | calculateDiscount ไม่มี guard clause สำหรับ 0 |
+```
+
+NEVER เสนอ test case ที่ระบุ link กับ code change ไม่ได้ **เพราะ** test ที่ไม่ map กับ change จริงคือ noise ที่เพิ่ม maintenance cost โดยไม่เพิ่ม coverage ที่มีความหมาย
 
 ถ้าไม่มี test case ต้องเปลี่ยน → MUST ข้ามไป Step 4 ทันที — ห้ามเสนอ test case ที่ไม่จำเป็น **เพราะ** test ที่ไม่ map กับ code change จริงคือ noise
 
@@ -267,7 +267,31 @@ Success criteria สำหรับ run นี้:
 
 รัน test ตาม project test runner (ดูใน CLAUDE.md ของ project)
 
+**Watch-the-Fail Validity Gate (MUST ทำถ้ามี new test cases ใน run นี้):**
+
+หลังรัน test suite — ถ้า new test cases ที่เพิ่งเพิ่มผ่านทั้งหมดทันที MUST ตรวจ:
+
+1. test cases เหล่านั้นเคยถูก observe ว่า fail ก่อนหน้านี้ไหม?
+   - ถ้า **เคย** → ✅ valid
+   - ถ้า **ไม่เคย** → ⚠️ Flag ให้ user review: "test cases ต่อไปนี้ pass ทันทีโดยไม่มี prior failure observation"
+2. ถ้า flag → MUST ระบุเหตุผลที่อาจเป็นไปได้: assertion หลวม? mock ดูดข้อผิดพลาด? ทดสอบ behavior ที่มีอยู่แล้ว?
+3. user ตัดสินใจ: accept as-is / แก้ assertion / เพิ่ม negative test ก่อน
+
+NEVER declare test valid เพียงเพราะมันผ่าน — ผ่านทันทีโดยไม่เคย fail อาจหมายความว่า test ไม่ได้ทดสอบ behavior จริง
+
 ### 5. จัดการผลลัพธ์
+
+**Evidence-Before-Claims Gate — MUST ผ่านก่อน declare verdict:**
+
+```
+ก่อน declare PASS หรือ FAIL MUST ตอบตัวเองได้ว่า:
+1. IDENTIFY: คำสั่งที่ prove claim คืออะไร?
+2. RUN: รัน FULL command ใน session นี้ — ไม่ใช่ previous session
+3. READ: อ่าน output ทั้งหมด — นับ failures, ตรวจ exit code
+4. VERIFY: output ยืนยัน claim ได้จริงไหม?
+```
+
+NEVER ใช้คำว่า "น่าจะผ่าน", "should pass", "ดูเหมือนจะ OK" โดยไม่มี fresh evidence **เพราะ** ความมั่นใจ ≠ หลักฐาน
 
 **ผ่านทั้งหมด:**
 - MUST สร้าง report ด้วย script แล้วกรอกผล:
@@ -277,11 +301,27 @@ Success criteria สำหรับ run นี้:
   **เพราะ** format เดียวกันทำให้ QA scan ผลได้เร็วและเทียบ run ข้ามวันได้ (ดู Output Template ใน [REFERENCE.md](REFERENCE.md))
 - ดู **Next** section เพื่อไป step ถัดไป
 
-**ไม่ผ่าน:**
-- ระบุ test ที่ fail + error message
-- วิเคราะห์ root cause:
-  - ถ้า code ผิด → route ตาม **Loop-back Routing** ด้านล่าง
-  - ถ้า test case ผิด (test เขียนไม่ตรง behavior) → กลับ Plan (Step 2) แก้ test case แล้วรันใหม่
+**ไม่ผ่าน — Backward Trace Protocol (MUST ทำก่อน route ไป /eng-code):**
+
+```
+Failure trace:
+Error: [error message] ที่ [location]
+← เรียกจาก: [function/module]
+← เรียกจาก: [function/module]
+← Source: [origin ของ bad value] ← FIX HERE
+```
+
+1. **Observe:** error message ระบุอะไร?
+2. **Immediate cause:** code ไหนที่ trigger error โดยตรง?
+3. **Trace up:** อะไรเรียก code นั้น? ส่งค่าอะไรมา?
+4. **Source:** ทำ step 3 ซ้ำจนถึงจุดที่ bad value เริ่มต้น
+5. **Fix at source:** route พร้อมระบุ layer ที่ควรแก้
+
+ถ้า trace ไม่ชัด → เพิ่ม debug logging ที่แต่ละ layer ก่อน (ดู Defense-in-Depth ใน REFERENCE.md)
+
+NEVER route ไป /eng-code โดยบอกแค่ "code ผิด" โดยไม่ระบุว่า code ไหน **เพราะ** fix ที่ symptom = bug กลับมาจาก code path อื่น
+
+ถ้า test case ผิด (test เขียนไม่ตรง behavior) → กลับ Plan (Step 2) แก้ test case แล้วรันใหม่
 
 > **Reference:** ดู [REFERENCE.md](REFERENCE.md) สำหรับ Glossary, Coverage Criteria, Review Checklist, Priority table, Flaky Handling, Output Template, Test Data Management, Re-run Policy
 
@@ -295,6 +335,31 @@ Success criteria สำหรับ run นี้:
 | `perf` | Deploy Pipeline | → `/eng-code` แก้ code/config → re-deploy staging → รัน perf ใหม่ |
 | `e2e` | Deploy Pipeline | → `/eng-code` แก้ code → re-deploy staging → รัน e2e ใหม่ |
 | `sanity` | Post-deploy | → critical issue → วนกลับ `/eng-hotfix` |
+
+**3-Strikes Escalation — Architecture Review Gate:**
+
+นับ loop-back ของ test type เดียวกันใน session นี้:
+
+| ครั้งที่ fail | Action |
+|-------------|--------|
+| 1-2 ครั้ง | → Loop-back ปกติตาม table ด้านบน |
+| **3+ ครั้ง** | → **STOP — surface Architecture Review** |
+
+เมื่อถึง 3+ ครั้ง MUST present:
+
+```
+⚠️ [test type] fail ครั้งที่ [N] หลัง [N-1] รอบแก้ code
+
+Pattern นี้อาจบ่งชี้:
+① ปัญหาที่ architecture/design ไม่ใช่ implementation
+② Test มี assumption ผิดเกี่ยวกับ behavior ที่ควรเป็น
+③ Dependency ซ่อนเร้นที่ยังไม่ได้ระบุ
+
+แนะนำ: หยุด loop แล้วทบทวน [architecture / test design / dependencies]
+ก่อนรอบถัดไป — ต้องการให้วิเคราะห์อะไรเพิ่มครับ?
+```
+
+NEVER ทำ loop-back ครั้งที่ 4 โดยไม่ present architecture review ก่อน **เพราะ** loop-back ครั้งที่ 4 โดยไม่ตั้งคำถามกับ approach = systematic debugging ล้มเหลว
 
 ## QA Mindset — สงสัยก่อนเชื่อ
 

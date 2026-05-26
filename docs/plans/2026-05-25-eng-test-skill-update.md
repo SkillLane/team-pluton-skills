@@ -62,19 +62,19 @@
 | 26 | Test Case Lifecycle States — draft/approved/deprecated tracking ใน test-cases/*.md | ✅ | feat/eng-test-matt-pocock |
 | 27 | Controlled Vocabulary Glossary — เพิ่ม Glossary section ใน REFERENCE.md | ✅ | feat/eng-test-matt-pocock |
 | | **── Phase 5: Superpowers Alignment ──** | | |
-| 28 | Watch-the-Fail Validity Gate — flag test ใหม่ที่ pass ทันทีโดยไม่เคย observe failure | ⬜ | — |
-| 29 | Anti-Rationalization Tables — ตาราง excuse → counter สำหรับ coverage decisions | ⬜ | — |
-| 30 | Testing Anti-Patterns Reference — สร้าง anti-patterns reference file | ⬜ | — |
-| 31 | Evidence-Before-Claims Gate — gate function ก่อน declare PASS/FAIL | ⬜ | — |
-| 32 | Defense-in-Depth Coverage Checklist — ตรวจ coverage ทุก layer ใน integration/e2e | ⬜ | — |
-| 33 | 3-Strikes Escalation Rule — threshold escalate ไป architecture review | ⬜ | — |
-| 34 | Backward Trace Protocol — trace root cause ย้อนกลับก่อน route ไป /eng-code | ⬜ | — |
+| 28 | Watch-the-Fail Validity Gate — flag test ใหม่ที่ pass ทันทีโดยไม่เคย observe failure | ✅ | feat/eng-test-superpowers |
+| 29 | Anti-Rationalization Tables — ตาราง excuse → counter สำหรับ coverage decisions | ✅ | feat/eng-test-superpowers |
+| 30 | Testing Anti-Patterns Reference — สร้าง anti-patterns reference file | ✅ | feat/eng-test-superpowers |
+| 31 | Evidence-Before-Claims Gate — gate function ก่อน declare PASS/FAIL | ✅ | feat/eng-test-superpowers |
+| 32 | Defense-in-Depth Coverage Checklist — ตรวจ coverage ทุก layer ใน integration/e2e | ✅ | feat/eng-test-superpowers |
+| 33 | 3-Strikes Escalation Rule — threshold escalate ไป architecture review | ✅ | feat/eng-test-superpowers |
+| 34 | Backward Trace Protocol — trace root cause ย้อนกลับก่อน route ไป /eng-code | ✅ | feat/eng-test-superpowers |
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
 > **Updated:** 27/05/2026 (Bangkok)
 
-**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (8/8) + Phase 3 done (6/6) + Phase 4 done (7/7) — Phase 5 pending (0/7)
+**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (8/8) + Phase 3 done (6/6) + Phase 4 done (7/7) + Phase 5 done (7/7) — ALL PHASES COMPLETE ✅
 
 ---
 
