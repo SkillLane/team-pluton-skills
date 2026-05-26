@@ -6,6 +6,7 @@
 
 **Files affected:**
 - `.claude/skills/eng-test/SKILL.md`
+- `.claude/commands/eng-test.md`
 
 ---
 
@@ -14,10 +15,11 @@
 | # | Gap | รายละเอียด |
 |---|-----|-----------|
 | 1 | ไม่ follow Universal Pattern | SKILL.md ไม่มี Plan → Confirm → Execute loop ที่ workflow กำหนดให้ทุก step ต้องมี |
-| 2 | `security` test type ซ้ำซ้อน | Workflow ใช้ `/eng-security` (skill แยก) ใน deploy pipeline แต่ SKILL.md ยังมี security เป็น test type ของตัวเอง |
+| 2 | `security` test type ซ้ำซ้อน | Workflow ใช้ `/eng-security` (skill แยก) ใน deploy pipeline แต่ SKILL.md ยังมี security เป็น test type ของตัวเอง — ต้องระบุด้วยว่า `test-cases/security.md` เป็นของ `/eng-security` ไม่ใช่ eng-test |
 | 3 | ไม่มี call context awareness | `eng-test` ถูกเรียกจาก 4 จุด (Coding Loop / Deploy Pipeline / Hotfix / Post-deploy) แต่ SKILL.md ไม่แยก behavior ตาม context โดยเฉพาะ Hotfix expedited mode |
-| 4 | Loop-back routing ผิด | ตอน integration/perf/e2e fail → workflow กำหนดให้ loop กลับ Coding Loop แล้ว re-deploy staging แต่ SKILL.md แค่บอก route กลับ `/eng-code` |
+| 4 | Loop-back routing ผิดและไม่ครบ | (a) integration/perf/e2e fail → workflow กำหนดให้ loop กลับ Coding Loop แล้ว re-deploy staging แต่ SKILL.md แค่บอก route กลับ `/eng-code`; (b) e2e pass → SKILL.md ให้ eng-test ถาม "deploy prod?" แต่ workflow กำหนดให้ decision นี้อยู่ใน eng-deploy; (c) unit fail ใน Hotfix context → ต้องกลับ `/eng-code (expedited)` ไม่ใช่ normal mode |
 | 5 | ไม่มี intake question | ถ้าผู้ใช้พิมพ์ `/eng-test` โดยไม่ระบุ test type → ควรถาม ไม่ใช่เดาหรือ error |
+| 6 | Command file ไม่ sync | `.claude/commands/eng-test.md` ยังมี security ในตาราง test types และ "What AI Does" ไม่ตรงกับ modes ใหม่ |
 
 ---
 
@@ -76,11 +78,11 @@
 
 แก้ Test Types table:
 - **ลบ** `security` ออกจาก test types ของ `eng-test`
-- เพิ่ม note/redirect: "security ใช้ `/eng-security` (แยก skill) ไม่ใช่ `/eng-test security`"
+- เพิ่ม note/redirect: "security ใช้ `/eng-security` (แยก skill) — `test-cases/security.md` เป็นของ `/eng-security` ไม่ใช่ eng-test ห้ามลบไฟล์นั้น"
 - คง 5 types ที่เหลือ: unit / integration / perf / e2e / sanity
 
 </td>
-      <td>Test types ตรงกับ workflow — ไม่มี overlap กับ `/eng-security`</td>
+      <td>Test types ตรงกับ workflow — ไม่มี overlap กับ `/eng-security` และ ownership ของ test-cases/security.md ชัดเจน</td>
       <td align="center">☐</td>
     </tr>
     <tr>
@@ -108,21 +110,28 @@
       <td>5</td>
       <td>
 
-แก้ "จัดการผลลัพธ์ / Next" section ให้ routing ตรงกับ workflow:
+แก้ "จัดการผลลัพธ์ / Next" section ให้ routing ตรงกับ workflow ครบทุก case:
 
-**Unit fail:**
-- → route กลับ `/eng-code` (Coding Loop)
+**Unit fail (Coding Loop context):**
+- → route กลับ `/eng-code` (normal)
+
+**Unit fail (Hotfix context):**
+- → route กลับ `/eng-code` **(expedited)**
 
 **Integration / perf / e2e fail:**
 - → route กลับ Coding Loop (`/eng-code`) แก้ code
-- → re-deploy staging (`/eng-deploy`)
+- → re-deploy staging (ผ่าน `/eng-deploy`)
 - → รัน test type นั้นใหม่
+
+**e2e pass:**
+- → รายงาน "e2e ผ่าน" แล้วส่งต่อ deploy pipeline
+- ❌ **ห้าม** eng-test ถาม "deploy prod?" เอง — decision นั้นเป็นของ `eng-deploy`
 
 **Sanity fail:**
 - → critical issue → วนกลับ Hotfix flow
 
 </td>
-      <td>Loop-back routing ถูกต้องทุก test type — ไม่มีการ route ผิด step</td>
+      <td>Loop-back routing ถูกต้องครบทุก test type และ context — ไม่มีการ route ผิด step หรือ overlap กับ eng-deploy</td>
       <td align="center">☐</td>
     </tr>
     <tr>
