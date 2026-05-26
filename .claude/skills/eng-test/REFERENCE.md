@@ -2,6 +2,21 @@
 
 > Detail sections แยกจาก SKILL.md — Claude โหลดเฉพาะเมื่อต้องใช้
 
+## Glossary — Testing Terms (shared vocabulary)
+
+> ถ้า user ใช้คำต่างจากนี้ MUST clarify ก่อน — clarity > brevity ในการสื่อสาร testing intent
+
+| คำ | ความหมายใน eng-test context |
+|----|----------------------------|
+| **Seam** | จุดในสถาปัตยกรรมที่ test สามารถ intercept เพื่อ isolate หรือ observe behavior |
+| **Boundary** | input value ที่อยู่ที่ขอบของ valid range (0, max, null, empty string) |
+| **Edge case** | scenario ที่เกิดน้อยแต่มี risk สูงถ้า handle ผิด |
+| **Coverage** | % ของ *behaviors* ที่มี test cover — ไม่ใช่ line coverage |
+| **Flaky test** | test ที่ผล pass/fail ไม่ stable ข้าม run (race condition, global state, time dependency) |
+| **Regression** | bug ที่เคยแก้แล้วกลับมาใหม่เพราะ code change อื่น |
+| **Tracer bullet** | test 1 ตัวที่ cover critical path เพื่อ validate environment/setup ก่อน expand suite |
+| **Draft test** | test case ที่ AI propose แต่ยังไม่ผ่าน user approve (State = draft) |
+
 ## Coverage Criteria
 
 AI MUST ตรวจก่อนบอกว่า test cases ครบ — ถ้าขาดข้อใดข้อหนึ่ง MUST เสนอ test case เพิ่ม:

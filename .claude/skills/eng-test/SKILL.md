@@ -98,6 +98,30 @@ action ที่ทำซ้ำทุกครั้ง → ใช้ script แ
 
 NEVER ถามว่า "unit หรือ integration?" แบบ bare-question โดยไม่มีข้อมูล tradeoff **เพราะ** user ต้องได้ข้อมูลครบก่อนตัดสินใจ ไม่ใช่ถูก push ให้เลือกแบบตาบอด
 
+**0b. ระบุ Problem Type ของ session นี้ (MUST ระบุ 1 อย่างก่อนไปต่อ):**
+
+| Problem Type | ความหมาย | Strategy |
+|--------------|----------|----------|
+| `new-feature` | code เพิ่ม feature ใหม่ | เน้น happy path + edge + error coverage |
+| `regression-prevention` | bugfix — ป้องกันไม่ให้ bug กลับมา | เน้น targeted test ที่ pin พฤติกรรมที่แก้แล้ว |
+| `coverage-gap` | code มีอยู่แล้ว แต่ test ยังไม่ครบ | เน้น missing edge/boundary cases |
+| `refactor` | code เปลี่ยน structure ไม่เปลี่ยน behavior | verify tests เดิมยังผ่าน — MUST NOT เพิ่ม test ใหม่เว้นแต่ gap ชัดเจน |
+
+NEVER ใช้ strategy ของ `new-feature` กับ `regression-prevention` **เพราะ** regression test ต้องการ precision — pin พฤติกรรมที่แก้แล้ว ไม่ใช่ครอบทุก edge case ใหม่
+
+**0c. ระบุ Architectural Seam (MUST ทำก่อน Step 1):**
+
+"Seam" = จุดในสถาปัตยกรรมที่ code เชื่อมกับส่วนอื่น (external service / DB / another module)
+
+MUST ระบุ:
+1. **code ที่แก้** — function/module ไหนที่เปลี่ยน?
+2. **dependencies** — เรียก external API, DB, หรือ module อื่นหรือไม่?
+3. **seam ที่เหมาะ** — unit (ใน function เดียว) / integration (ข้าม module/service) / e2e?
+
+ถ้า code เรียก external service/DB → MUST propose integration test เสมอ แม้จะมี unit test อยู่แล้ว **เพราะ** unit test ที่ mock ทุกอย่างไม่จับ contract bugs ระหว่าง service
+
+ถ้าหา seam ไม่ชัด → ใช้ Tradeoff Template ด้านบนก่อนถาม user
+
 > ⚡ **Hotfix context:** ข้าม Step 1–3 ไปเลย → ไป Step 4 ทันที
 
 ---
@@ -116,6 +140,18 @@ python .claude/skills/eng-test/scripts/check-coverage.py .claude/test-cases/<typ
 ```
 
 ถ้า script พบ issues → MUST แก้ไขก่อนเสนอ test case updates **เพราะ** เสนอ test case ใหม่บนฐานที่มีปัญหา = สร้างปัญหาทับปัญหา
+
+**1b. Testability Assessment (MUST ทำก่อนเสนอ test cases):**
+
+| Signal | ตรวจอะไร | ผลถ้า fail |
+|--------|---------|-----------|
+| Dependency Injection | function รับ dependencies ผ่าน parameter/inject? | Mock ไม่ได้ → unit test ไม่มีความหมาย |
+| Hidden Global State | มี global variable/singleton ที่ state ข้าม tests? | Flaky tests จาก test order dependency |
+| Hardcoded External Config | มี hardcoded URL/credential/path? | รันบน environment อื่นไม่ได้ |
+| Pure-ish Function | return value ขึ้นอยู่กับ input + explicit side effects? | ต้องระบุ seam สำหรับ side effects |
+
+ถ้าพบปัญหา → MUST surface ให้ user ก่อน พร้อม recommendation (เช่น inject config ผ่าน parameter)
+NEVER เสนอ test cases โดยรู้ว่า code ยัง untestable **เพราะ** test ที่รันไม่ได้ = maintenance cost โดยไม่เพิ่ม coverage
 
 ### 2. วิเคราะห์และเสนอ test case updates
 
@@ -150,6 +186,19 @@ NEVER เสนอ test cases โดยไม่ประกาศ assumption �
 
 NEVER เสนอ test case ที่ระบุ link กับ code change ไม่ได้ **เพราะ** test ที่ไม่ map กับ change จริงคือ noise ที่เพิ่ม maintenance cost โดยไม่เพิ่ม coverage ที่มีความหมาย
 
+**2c. Generate Failure Hypotheses (MUST ทำก่อนเสนอ test cases):**
+
+สร้าง 3-5 failure hypotheses — "อะไรบ้างที่อาจพังใน code change นี้?"
+
+```
+Failure Hypotheses:
+① [ชื่อ hypothesis] — [เหตุผลที่อาจเกิด] → ทดสอบด้วย [เงื่อนไข]
+② ...
+```
+
+test cases ที่เสนอ MUST cover hypothesis ทุกข้อ **เพราะ** hypothesis ที่ไม่มี test = blind spot
+ถ้าหา hypothesis ไม่ครบ 3 ข้อ → surface ให้ user ช่วย generate — NEVER แต่งขึ้นมา
+
 ถ้าไม่มี test case ต้องเปลี่ยน → MUST ข้ามไป Step 4 ทันที — ห้ามเสนอ test case ที่ไม่จำเป็น **เพราะ** test ที่ไม่ map กับ code change จริงคือ noise
 
 ---
@@ -174,7 +223,18 @@ NEVER เสนอ test case ที่ระบุ link กับ code change �
 ```
 
 - user ขอแก้ → MUST กลับ Plan (Step 2) ทันที — NEVER ดำเนินต่อหลังจาก user reject **เพราะ** test case ที่ user ไม่ approve = ไม่น่าเชื่อถือ
-- user approve → ไป Step 4
+- user approve → อัปเดต State column ใน test-cases/*.md: new rows `draft` → `approved`, removed rows → `deprecated` (ทิ้งไว้ 1 commit ก่อนลบ) → ไป Step 4
+
+**Test Case Lifecycle States:**
+
+| State | ความหมาย | เปลี่ยนเมื่อ |
+|-------|----------|------------|
+| `draft` | AI proposed ยังไม่ผ่าน user confirm | ทุก new row เริ่มที่ draft เสมอ |
+| `approved` | user confirm แล้ว | หลัง Step 3 Confirm เท่านั้น |
+| `deprecated` | approve removal แล้ว | ทิ้งไว้ 1 commit → ลบ |
+
+MUST: new test case ทุก row → เริ่มที่ `draft`
+NEVER เปลี่ยน `draft` → `approved` เองโดยไม่มี user confirm **เพราะ** State column ช่วย QA รู้ทันทีว่า test ไหน battle-tested และไหนยังรอ review
 
 ---
 
@@ -194,6 +254,17 @@ Success criteria สำหรับ run นี้:
 
 สำหรับ multi-step pipeline (integration → perf → e2e) MUST ระบุ success criteria ของแต่ละ type ก่อนรัน type นั้น
 
+**Tracer Bullet First (MUST ทำถ้า new test cases ที่ approve > 2 cases):**
+
+1. เลือก test case ที่ cover critical path (happy path หลัก)
+2. รัน test นั้นอย่างเดียวก่อน
+3. ถ้า pass → รัน suite ทั้งหมด
+4. ถ้า fail:
+   - infrastructure fail (runner/import/env ผิด) → แก้ config ก่อน re-run tracer
+   - code fail → route ตาม Loop-back Routing ทันที — ไม่ต้องรัน test อื่นต่อ
+
+**เพราะ:** รัน 1 test ก่อนจับ infrastructure failure 10x เร็วกว่ารอ suite ทั้งหมด
+
 รัน test ตาม project test runner (ดูใน CLAUDE.md ของ project)
 
 ### 5. จัดการผลลัพธ์
@@ -212,7 +283,7 @@ Success criteria สำหรับ run นี้:
   - ถ้า code ผิด → route ตาม **Loop-back Routing** ด้านล่าง
   - ถ้า test case ผิด (test เขียนไม่ตรง behavior) → กลับ Plan (Step 2) แก้ test case แล้วรันใหม่
 
-> **Reference:** ดู [REFERENCE.md](REFERENCE.md) สำหรับ Coverage Criteria, Review Checklist, Priority table, Flaky Handling, Output Template, Test Data Management, Re-run Policy
+> **Reference:** ดู [REFERENCE.md](REFERENCE.md) สำหรับ Glossary, Coverage Criteria, Review Checklist, Priority table, Flaky Handling, Output Template, Test Data Management, Re-run Policy
 
 ## Loop-back Routing (เมื่อ test fail)
 
