@@ -1,5 +1,7 @@
 # /eng-test — Test Case Management & Execution
 
+> **MUST:** อ่าน `.claude/skills/eng-test/SKILL.md` ก่อนเริ่มทำงานทุกครั้ง **เพราะ** ไฟล์นี้มี precondition gate, scripts, QA mindset, Do Not rules ที่ command file สรุปไม่หมด
+
 จัดการ test cases (สร้าง / แก้ไข / ลบ) และรัน test suite ตาม Universal Pattern: **Plan → Confirm → Execute**
 
 ## Usage
@@ -12,11 +14,11 @@
 
 | Type | เมื่อไหร่ | Test Cases File |
 |------|----------|-----------------|
-| `unit` | หลัง coding, ก่อน review | `test-cases/unit.md` |
-| `integration` | หลัง deploy staging | `test-cases/integration.md` |
-| `perf` | หลัง integration ผ่าน | `test-cases/perf.md` |
-| `e2e` | หลัง perf ผ่าน | `test-cases/e2e.md` |
-| `sanity` | หลัง deploy prod | `test-cases/sanity-prod.md` |
+| `unit` | หลัง coding, ก่อน review | `.claude/test-cases/unit.md` |
+| `integration` | หลัง deploy staging | `.claude/test-cases/integration.md` |
+| `perf` | หลัง integration ผ่าน | `.claude/test-cases/perf.md` |
+| `e2e` | หลัง perf ผ่าน | `.claude/test-cases/e2e.md` |
+| `sanity` | หลัง deploy prod | `.claude/test-cases/sanity-prod.md` |
 
 > **Security:** ใช้ `/eng-security` แยกต่างหาก — ไม่ใช่ test type ของ `/eng-test`
 

@@ -42,14 +42,14 @@ description: >
 
 | Type | Test Cases File | เมื่อไหร่ | ทำอะไร |
 |------|-----------------|----------|--------|
-| `unit` | `test-cases/unit.md` | หลัง coding, ก่อน review | ตรวจ function/module level |
-| `integration` | `test-cases/integration.md` | หลัง deploy staging | ตรวจ API/service interaction |
-| `perf` | `test-cases/perf.md` | หลัง integration ผ่าน | ตรวจ response time, load |
-| `e2e` | `test-cases/e2e.md` | หลัง perf ผ่าน | ตรวจ user flow end-to-end |
-| `sanity` | `test-cases/sanity-prod.md` | หลัง deploy prod | ตรวจ critical paths บน prod |
+| `unit` | `.claude/test-cases/unit.md` | หลัง coding, ก่อน review | ตรวจ function/module level |
+| `integration` | `.claude/test-cases/integration.md` | หลัง deploy staging | ตรวจ API/service interaction |
+| `perf` | `.claude/test-cases/perf.md` | หลัง integration ผ่าน | ตรวจ response time, load |
+| `e2e` | `.claude/test-cases/e2e.md` | หลัง perf ผ่าน | ตรวจ user flow end-to-end |
+| `sanity` | `.claude/test-cases/sanity-prod.md` | หลัง deploy prod | ตรวจ critical paths บน prod |
 
 > **Security:** ไม่ใช่ test type ของ `eng-test` — ใช้ `/eng-security` แยกต่างหากใน deploy pipeline
-> `test-cases/security.md` เป็นของ `/eng-security` — ห้ามลบไฟล์นั้น
+> `.claude/test-cases/security.md` เป็นของ `/eng-security` — ห้ามลบไฟล์นั้น
 
 ## Scripts
 
@@ -94,13 +94,13 @@ action ที่ทำซ้ำทุกครั้ง → ใช้ script แ
 
 ### 1. อ่าน test cases ที่มีอยู่ + validate
 
-อ่านไฟล์ test cases ของ type ที่ระบุ (เช่น `test-cases/unit.md`) และ code ที่เปลี่ยนแปลง
+อ่านไฟล์ test cases ของ type ที่ระบุ (เช่น `.claude/test-cases/unit.md`) และ code ที่เปลี่ยนแปลง
 
 MUST รัน scripts ตรวจสอบก่อนวิเคราะห์:
 
 ```bash
-python .claude/skills/eng-test/scripts/validate-test-cases.py test-cases/<type>.md
-python .claude/skills/eng-test/scripts/check-coverage.py test-cases/<type>.md
+python .claude/skills/eng-test/scripts/validate-test-cases.py .claude/test-cases/<type>.md
+python .claude/skills/eng-test/scripts/check-coverage.py .claude/test-cases/<type>.md
 ```
 
 ถ้า script พบ issues → MUST แก้ไขก่อนเสนอ test case updates **เพราะ** เสนอ test case ใหม่บนฐานที่มีปัญหา = สร้างปัญหาทับปัญหา
