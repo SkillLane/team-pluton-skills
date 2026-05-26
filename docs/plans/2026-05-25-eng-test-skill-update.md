@@ -29,18 +29,18 @@
 
 | No. | Phase | Status | PR/Commit |
 | :---: | :--- | :---: | :--- |
-| 1 | Universal Pattern (Plan → Confirm → Execute loop) | ⬜ | — |
-| 2 | Intake Question (ถ้าไม่ระบุ test type) | ⬜ | — |
-| 3 | Test Types & Security (ลบ security ออก, redirect → eng-security) | ⬜ | — |
-| 4 | Call Context & Hotfix Mode (4 modes) | ⬜ | — |
-| 5 | Loop-back Routing (ทุก test type + context) | ⬜ | — |
-| 6 | Self-review & Merge | ⬜ | — |
+| 1 | Universal Pattern (Plan → Confirm → Execute loop) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/4" target="_blank" rel="noopener noreferrer">#4 ↗</a> |
+| 2 | Intake Question (ถ้าไม่ระบุ test type) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/4" target="_blank" rel="noopener noreferrer">#4 ↗</a> |
+| 3 | Test Types & Security (ลบ security ออก, redirect → eng-security) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/4" target="_blank" rel="noopener noreferrer">#4 ↗</a> |
+| 4 | Call Context & Hotfix Mode (4 modes) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/4" target="_blank" rel="noopener noreferrer">#4 ↗</a> |
+| 5 | Loop-back Routing (ทุก test type + context) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/4" target="_blank" rel="noopener noreferrer">#4 ↗</a> |
+| 6 | Self-review & Merge | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/commit/1c13b2d" target="_blank" rel="noopener noreferrer">1c13b2d ↗</a> |
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
 > **Updated:** 26/05/2026 (Bangkok)
 
-**สถานะสรุป:** ⬜ ยังไม่เริ่ม — 6 phases รอดำเนินการ
+**สถานะสรุป:** ✅ เสร็จสมบูรณ์ — 6/6 phases done, merged via [PR #4](https://github.com/SkillLane/team-pluton-skills/pull/4) (2026-05-26)
 
 ---
 
@@ -148,12 +148,12 @@
 
 ## Success Criteria
 
-- [ ] SKILL.md มี Plan → Confirm → Execute structure ที่ชัดเจน ตรงกับ Universal Pattern ของ workflow
-- [ ] ไม่มี case ที่ `eng-test` ทำงานโดยไม่รู้ว่ากำลังรัน test type ไหน
-- [ ] Test types ตรงกับ workflow — ไม่มี overlap กับ `/eng-security` และ ownership ของ `test-cases/security.md` ชัดเจน
-- [ ] SKILL.md แยก behavior ตาม context ได้ถูกต้อง — Hotfix ไม่ช้าเพราะ manage cycle
-- [ ] Loop-back routing ถูกต้องครบทุก test type และ context — ไม่มีการ route ผิด step หรือ overlap กับ `eng-deploy`
-- [ ] Plan doc อยู่ใน main, SKILL.md อยู่ใน PR พร้อม review
+- [x] SKILL.md มี Plan → Confirm → Execute structure ที่ชัดเจน ตรงกับ Universal Pattern ของ workflow
+- [x] ไม่มี case ที่ `eng-test` ทำงานโดยไม่รู้ว่ากำลังรัน test type ไหน
+- [x] Test types ตรงกับ workflow — ไม่มี overlap กับ `/eng-security` และ ownership ของ `test-cases/security.md` ชัดเจน
+- [x] SKILL.md แยก behavior ตาม context ได้ถูกต้อง — Hotfix ไม่ช้าเพราะ manage cycle
+- [x] Loop-back routing ถูกต้องครบทุก test type และ context — ไม่มีการ route ผิด step หรือ overlap กับ `eng-deploy`
+- [x] Plan doc อยู่ใน main, SKILL.md merged via PR #4
 
 ---
 
