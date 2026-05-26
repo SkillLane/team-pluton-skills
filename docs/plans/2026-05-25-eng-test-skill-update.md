@@ -47,12 +47,12 @@
 | 13 | Final self-review against 5-rules checklist | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/6" target="_blank" rel="noopener noreferrer">#6 ↗</a> |
 | 14 | Scripts — validate, coverage check, report gen (กฎ 4) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/6" target="_blank" rel="noopener noreferrer">#6 ↗</a> |
 | | **── Phase 3: Karpathy Guidelines alignment ──** | | |
-| 15 | Behavioral Assumption Declaration — ประกาศ behavioral intent ก่อนเสนอ test cases | ⬜ | — |
-| 16 | Change Traceability — เพิ่ม "เพราะ code change ไหน" ใน proposal table | ⬜ | — |
-| 17 | Surgical Edit Rule — กฎห้ามแตะ test case rows นอกแผน | ⬜ | — |
-| 18 | Success Criteria Declaration ก่อน Step 4 (Execute) | ⬜ | — |
-| 19 | QA Mindset Reminder ที่ header ของ Step 2 | ⬜ | — |
-| 20 | Tradeoff Surfacing Template ใน Step 0 เมื่อ boundary ไม่ชัด | ⬜ | — |
+| 15 | Behavioral Assumption Declaration — ประกาศ behavioral intent ก่อนเสนอ test cases | ✅ | feat/eng-test-karpathy-guidelines |
+| 16 | Change Traceability — เพิ่ม "เพราะ code change ไหน" ใน proposal table | ✅ | feat/eng-test-karpathy-guidelines |
+| 17 | Surgical Edit Rule — กฎห้ามแตะ test case rows นอกแผน | ✅ | feat/eng-test-karpathy-guidelines |
+| 18 | Success Criteria Declaration ก่อน Step 4 (Execute) | ✅ | feat/eng-test-karpathy-guidelines |
+| 19 | QA Mindset Reminder ที่ header ของ Step 2 | ✅ | feat/eng-test-karpathy-guidelines |
+| 20 | Tradeoff Surfacing Template ใน Step 0 เมื่อ boundary ไม่ชัด | ✅ | feat/eng-test-karpathy-guidelines |
 | | **── Phase 4: Matt Pocock Skills alignment ──** | | |
 | 21 | Problem-Type Classification — classify session type ใน Step 0 | ⬜ | — |
 | 22 | Seam Identification — ระบุ architectural seam ก่อน propose test cases | ⬜ | — |
@@ -74,7 +74,7 @@
 >
 > **Updated:** 27/05/2026 (Bangkok)
 
-**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (8/8) — Phase 3 pending (0/6) — Phase 4 pending (0/7) — Phase 5 pending (0/7)
+**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (8/8) + Phase 3 done (6/6) — Phase 4 pending (0/7) — Phase 5 pending (0/7)
 
 ---
 

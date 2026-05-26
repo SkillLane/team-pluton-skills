@@ -86,6 +86,18 @@ action ที่ทำซ้ำทุกครั้ง → ใช้ script แ
 
 ระบุด้วยว่า context คืออะไร (Coding Loop / Deploy Pipeline / Hotfix / Post-deploy) เพื่อเลือก mode ที่ถูกต้อง
 
+**เมื่อ test type boundary ไม่ชัด → MUST present tradeoff ก่อนถาม:**
+
+```
+"function นี้เรียก external service — test ได้ 2 แบบ:
+① unit (mock service) — เร็ว, isolated, จับ logic bug ใน function นี้
+② integration (real service บน staging) — ช้ากว่า, จับ contract bug ระหว่าง service
+แนะนำ [①/②] เพราะ [เหตุผลตาม context]
+ต้องการแบบไหนครับ?"
+```
+
+NEVER ถามว่า "unit หรือ integration?" แบบ bare-question โดยไม่มีข้อมูล tradeoff **เพราะ** user ต้องได้ข้อมูลครบก่อนตัดสินใจ ไม่ใช่ถูก push ให้เลือกแบบตาบอด
+
 > ⚡ **Hotfix context:** ข้าม Step 1–3 ไปเลย → ไป Step 4 ทันที
 
 ---
@@ -107,11 +119,36 @@ python .claude/skills/eng-test/scripts/check-coverage.py .claude/test-cases/<typ
 
 ### 2. วิเคราะห์และเสนอ test case updates
 
+> ⚠️ **QA Mindset ON:** ตรวจ coverage gaps ก่อนบอกว่าครบ — "ผ่านเพราะถูกจริง หรือ test เขียนหลวม?" (ดู Coverage Criteria ใน REFERENCE.md)
+
+**2a. ประกาศ Behavioral Assumption (MUST ทำก่อนเสนอ)**
+
+ก่อนเสนอ test cases ใดๆ MUST ระบุสั้นๆ ว่าเข้าใจ behavior ที่ code ควรทำอย่างไร:
+
+```
+"ฉันเข้าใจว่า [function/feature] ควร: [A], [B], [C]
+ถ้าเข้าใจผิดตรงไหน แก้ก่อนฉันจะเสนอ test cases"
+```
+
+NEVER เสนอ test cases โดยไม่ประกาศ assumption ก่อน **เพราะ** assumption ผิด = test ผิดทั้งชุด = ไม่ได้จับ bug จริง
+
 ตรวจว่า test cases ยังครอบคลุม code changes หรือไม่ (ใช้ผล coverage check จาก Step 1 ประกอบ) แล้วเสนอ:
 
 - **สร้างใหม่** — ถ้ามี feature/behavior ใหม่ที่ยังไม่มี test cover
 - **แก้ไข** — ถ้า behavior เปลี่ยน ทำให้ test เดิมไม่ตรง
 - **ลบ** — ถ้า feature ถูกลบ ไม่มี code ให้ test แล้ว
+
+**2b. Change Traceability — MUST ระบุ "เพราะ code change ไหน" ทุก test case ที่เสนอ:**
+
+```markdown
+### Add
+| Test Case | ทดสอบอะไร | เพราะ code change ไหน |
+|-----------|-----------|----------------------|
+| UNIT-042  | gold tier ลด 20% | เพิ่ม function calculateDiscount ใหม่ทั้งหมด |
+| UNIT-043  | edge: price=0 → คืน 0 | calculateDiscount ไม่มี guard clause สำหรับ 0 |
+```
+
+NEVER เสนอ test case ที่ระบุ link กับ code change ไม่ได้ **เพราะ** test ที่ไม่ map กับ change จริงคือ noise ที่เพิ่ม maintenance cost โดยไม่เพิ่ม coverage ที่มีความหมาย
 
 ถ้าไม่มี test case ต้องเปลี่ยน → MUST ข้ามไป Step 4 ทันที — ห้ามเสนอ test case ที่ไม่จำเป็น **เพราะ** test ที่ไม่ map กับ code change จริงคือ noise
 
@@ -144,6 +181,18 @@ python .claude/skills/eng-test/scripts/check-coverage.py .claude/test-cases/<typ
 ### — EXECUTE —
 
 ### 4. รัน test suite
+
+**MUST ประกาศ Success Criteria ก่อนรัน:**
+
+```
+Success criteria สำหรับ run นี้:
+✓ [test cases ใหม่ที่ approve ทั้ง N ตัว] ผ่าน
+✓ test cases เดิม [ID-xxx ถึง ID-yyy] ไม่มี regression
+✓ coverage บน [ไฟล์ที่แก้] ≥ [target จาก CLAUDE.md] (ถ้า project กำหนด)
+ถ้าครบทุกข้อ = PASS → ไป [next step]
+```
+
+สำหรับ multi-step pipeline (integration → perf → e2e) MUST ระบุ success criteria ของแต่ละ type ก่อนรัน type นั้น
 
 รัน test ตาม project test runner (ดูใน CLAUDE.md ของ project)
 
@@ -190,6 +239,13 @@ AI MUST ทำตัวเป็น QA ไม่ใช่ developer — **สง
 3. รันใหม่ — verify ว่า test ที่เคย fail ตอนนี้ pass
 4. ตรวจว่า test อื่นไม่พังเพิ่ม (regression)
 5. ถ้ายังไม่ผ่าน → กลับข้อ 1
+
+## Surgical Edit Rule — MUST ปฏิบัติเสมอเมื่อแก้ไฟล์ test-cases
+
+- ONLY modify rows/sections ที่อยู่ใน approved plan จาก Step 3
+- NEVER reformat, reorder, หรือ renumber test cases อื่นที่ไม่ได้อยู่ในแผน **เพราะ** test case ID เป็น stable reference ที่ QA อ้างใน ticket, report, และ git history — เปลี่ยน ID = break traceability ทั้งหมด
+- NEVER "clean up" test cases เดิม ถึงแม้จะดู vague หรือ incomplete **เพราะ** การแก้ที่ไม่ได้ approve = unintended change ที่ user ไม่รู้
+- ถ้าเห็น test case เดิมที่มีปัญหา → mention ให้ user รู้ แต่ NEVER touch จนกว่า user จะ approve แยกต่างหาก
 
 ## Do Not
 
