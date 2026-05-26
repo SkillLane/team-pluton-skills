@@ -51,6 +51,18 @@ description: >
 > **Security:** ไม่ใช่ test type ของ `eng-test` — ใช้ `/eng-security` แยกต่างหากใน deploy pipeline
 > `test-cases/security.md` เป็นของ `/eng-security` — ห้ามลบไฟล์นั้น
 
+## Scripts
+
+action ที่ทำซ้ำทุกครั้ง → ใช้ script แทนการ generate ใหม่ **เพราะ** ผลลัพธ์ deterministic + ลด token:
+
+| Script | ทำอะไร | เรียกตอน |
+|--------|--------|---------|
+| `python scripts/validate-test-cases.py <file>` | ตรวจคุณภาพ test cases: duplicates, priority, credentials, vague expected | Step 1 (Plan) |
+| `python scripts/check-coverage.py <file>` | ตรวจ 5 coverage categories ว่าครบ/ขาด | Step 2 (Plan) |
+| `bash scripts/gen-report.sh <type> "<scope>"` | สร้าง Test Execution Report skeleton | Step 5 (Execute) |
+
+> **Path:** scripts อยู่ใน `.claude/skills/eng-test/scripts/` — ไม่ต้องติดตั้งอะไรเพิ่ม (Python 3 stdlib only)
+
 ## Steps
 
 ### 0. Intake — ระบุ test type และ context
@@ -80,13 +92,22 @@ description: >
 
 ### — PLAN —
 
-### 1. อ่าน test cases ที่มีอยู่
+### 1. อ่าน test cases ที่มีอยู่ + validate
 
 อ่านไฟล์ test cases ของ type ที่ระบุ (เช่น `test-cases/unit.md`) และ code ที่เปลี่ยนแปลง
 
+MUST รัน scripts ตรวจสอบก่อนวิเคราะห์:
+
+```bash
+python .claude/skills/eng-test/scripts/validate-test-cases.py test-cases/<type>.md
+python .claude/skills/eng-test/scripts/check-coverage.py test-cases/<type>.md
+```
+
+ถ้า script พบ issues → MUST แก้ไขก่อนเสนอ test case updates **เพราะ** เสนอ test case ใหม่บนฐานที่มีปัญหา = สร้างปัญหาทับปัญหา
+
 ### 2. วิเคราะห์และเสนอ test case updates
 
-ตรวจว่า test cases ยังครอบคลุม code changes หรือไม่ แล้วเสนอ:
+ตรวจว่า test cases ยังครอบคลุม code changes หรือไม่ (ใช้ผล coverage check จาก Step 1 ประกอบ) แล้วเสนอ:
 
 - **สร้างใหม่** — ถ้ามี feature/behavior ใหม่ที่ยังไม่มี test cover
 - **แก้ไข** — ถ้า behavior เปลี่ยน ทำให้ test เดิมไม่ตรง
@@ -129,7 +150,11 @@ description: >
 ### 5. จัดการผลลัพธ์
 
 **ผ่านทั้งหมด:**
-- MUST รายงานผลด้วย Output Template ใน [REFERENCE.md](REFERENCE.md) **เพราะ** format เดียวกันทำให้ QA scan ผลได้เร็วและเทียบ run ข้ามวันได้
+- MUST สร้าง report ด้วย script แล้วกรอกผล:
+  ```bash
+  bash .claude/skills/eng-test/scripts/gen-report.sh <type> "<scope>"
+  ```
+  **เพราะ** format เดียวกันทำให้ QA scan ผลได้เร็วและเทียบ run ข้ามวันได้ (ดู Output Template ใน [REFERENCE.md](REFERENCE.md))
 - ดู **Next** section เพื่อไป step ถัดไป
 
 **ไม่ผ่าน:**

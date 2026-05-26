@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Validate test-cases markdown file for quality issues.
+
+Usage: python scripts/validate-test-cases.py <test-cases-file>
+Example: python scripts/validate-test-cases.py .claude/test-cases/unit.md
+
+Checks (maps to Review Checklist in REFERENCE.md):
+- Duplicate test case numbers within a module
+- Invalid priority values (must be 0-4)
+- Hardcoded credentials / real URLs
+- Vague expected values that can't be verified
+- Empty required columns (test case name, expected)
+"""
+
+import sys
+import re
+from pathlib import Path
+
+CREDENTIAL_PATTERNS = [
+    (r'\b[A-Za-z0-9._%+-]+@(?!example\.com\b|test\.com\b|x\.com\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b', 'real email address'),
+    (r'https?://(?!example\.com|localhost|127\.0\.0\.1|staging\b|<)[^\s|>]+\.[a-z]{2,}[^\s|]*', 'hardcoded URL'),
+    (r'\b(sk-|pk_live_|pk_test_|Bearer\s+ey|ghp_|gho_|AKIA|xox[bpas]-)[A-Za-z0-9_-]+', 'API key/token'),
+    (r'password\s*[=:]\s*["\'][^<\s]{4,}["\']', 'hardcoded password'),
+]
+
+VAGUE_PATTERNS = [
+    (r'^\s*ผ่าน\s*$', '"ผ่าน" อย่างเดียว — ต้องระบุว่าผ่านแบบไหน'),
+    (r'^\s*ทำงานได้\s*$', '"ทำงานได้" — ต้องระบุ expected output ที่วัดได้'),
+    (r'^\s*ถูกต้อง\s*$', '"ถูกต้อง" — ต้องระบุว่าถูกต้องอย่างไร'),
+    (r'^\s*สำเร็จ\s*$', '"สำเร็จ" — ต้องระบุ expected result ที่วัดได้'),
+    (r'^\s*OK\s*$', '"OK" — ต้องระบุ expected output'),
+    (r'^\s*-\s*$', 'expected เป็น "-" — ต้องระบุ expected output'),
+    (r'^\s*pass\s*$', '"pass" — ต้องระบุ expected output ที่วัดได้'),
+]
+
+
+def parse_tables(content):
+    """Parse markdown tables. Returns list of (section_name, header, rows)."""
+    lines = content.split('\n')
+    tables = []
+    current_section = "(top-level)"
+    header = None
+    separator_seen = False
+    rows = []
+
+    for line in lines:
+        stripped = line.strip()
+
+        if stripped.startswith('### '):
+            if header and rows:
+                tables.append((current_section, header, rows))
+            current_section = stripped.lstrip('#').strip()
+            header = None
+            separator_seen = False
+            rows = []
+            continue
+
+        if '|' not in stripped:
+            if header and rows:
+                tables.append((current_section, header, rows))
+                header = None
+                separator_seen = False
+                rows = []
+            continue
+
+        cells = [c.strip() for c in stripped.split('|')[1:-1]]
+        if not cells:
+            continue
+
+        if header is None and not separator_seen:
+            if cells[0] in ('#', 'No', 'No.', 'Scenario') or any(
+                k in cells[0].lower() for k in ['#']
+            ):
+                header = cells
+                continue
+
+        if header and not separator_seen and all(
+            set(c.strip()) <= set('-: ') for c in cells
+        ):
+            separator_seen = True
+            continue
+
+        if header and separator_seen:
+            rows.append(cells)
+
+    if header and rows:
+        tables.append((current_section, header, rows))
+
+    return tables
+
+
+def find_expected_columns(header):
+    """Find indices of columns that contain expected values."""
+    indices = []
+    for i, h in enumerate(header):
+        hl = h.lower()
+        if 'expected' in hl or hl in ('expected',):
+            indices.append(i)
+    return indices
+
+
+def validate(filepath):
+    """Run all validations. Returns (issues, stats)."""
+    content = Path(filepath).read_text(encoding='utf-8')
+    tables = parse_tables(content)
+    issues = []
+    total_cases = 0
+    priority_counts = {i: 0 for i in range(5)}
+
+    for section, header, rows in tables:
+        seen_numbers = set()
+        priority_idx = len(header) - 1
+        expected_indices = find_expected_columns(header)
+
+        for row in rows:
+            total_cases += 1
+            row_num = row[0] if row else '?'
+
+            # Duplicate check
+            key = f"{section}:{row_num}"
+            if row_num in seen_numbers:
+                issues.append(f"[DUPLICATE] {section}: #{row_num} ซ้ำในกลุ่มเดียวกัน")
+            seen_numbers.add(row_num)
+
+            # Priority check
+            if priority_idx < len(row):
+                pri = row[priority_idx].strip()
+                if pri.isdigit() and int(pri) in range(5):
+                    priority_counts[int(pri)] += 1
+                elif pri:
+                    issues.append(
+                        f"[PRIORITY] {section} #{row_num}: priority '{pri}' ไม่ valid (ต้อง 0-4)"
+                    )
+
+            # Credential check — scan all cells
+            for i, cell in enumerate(row):
+                for pattern, desc in CREDENTIAL_PATTERNS:
+                    if re.search(pattern, cell):
+                        col_name = header[i] if i < len(header) else f"col{i}"
+                        issues.append(
+                            f"[CREDENTIAL] {section} #{row_num} [{col_name}]: พบ {desc}"
+                        )
+
+            # Vague expected check
+            for idx in expected_indices:
+                if idx < len(row):
+                    for pattern, desc in VAGUE_PATTERNS:
+                        if re.search(pattern, row[idx], re.IGNORECASE):
+                            issues.append(f"[VAGUE] {section} #{row_num}: {desc}")
+
+            # Empty test case name
+            if len(row) > 1 and not row[1].strip():
+                issues.append(f"[EMPTY] {section} #{row_num}: ชื่อ Test Case ว่าง")
+
+    stats = {
+        'total': total_cases,
+        'priorities': priority_counts,
+        'issues': len(issues),
+        'sections': len(tables),
+    }
+
+    return issues, stats
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("Usage: python validate-test-cases.py <test-cases-file>")
+        print("Example: python validate-test-cases.py .claude/test-cases/unit.md")
+        sys.exit(1)
+
+    filepath = sys.argv[1]
+    if not Path(filepath).exists():
+        print(f"Error: file not found: {filepath}")
+        sys.exit(1)
+
+    issues, stats = validate(filepath)
+
+    print(f"## Validation Report: {Path(filepath).name}")
+    print()
+    print("| Metric | Value |")
+    print("|--------|-------|")
+    print(f"| Total test cases | {stats['total']} |")
+    print(f"| Sections (modules) | {stats['sections']} |")
+    for pri in range(5):
+        print(f"| Priority {pri} | {stats['priorities'][pri]} |")
+    print(f"| Issues found | {stats['issues']} |")
+    print()
+
+    if issues:
+        print("### Issues")
+        print()
+        for issue in issues:
+            print(f"- {issue}")
+        print()
+        sys.exit(1)
+    else:
+        print("✅ No issues found")
+        sys.exit(0)
+
+
+if __name__ == '__main__':
+    main()

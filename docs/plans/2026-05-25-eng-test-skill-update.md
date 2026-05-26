@@ -43,12 +43,13 @@
 | 11 | QA / Bug hunt mindset — fix-verify loop (กฎ 5) | ✅ | — |
 | 12 | Sync command file | ✅ | — |
 | 13 | Final self-review against 5-rules checklist | ✅ | — |
+| 14 | Scripts — validate, coverage check, report gen (กฎ 4) | ✅ | — |
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
 > **Updated:** 26/05/2026 (Bangkok)
 
-**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (7/7) — ครบทั้ง 13 phases
+**สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (8/8) — ครบทั้ง 14 phases
 
 ---
 
@@ -374,7 +375,7 @@ TC-U-013 fail → วิเคราะห์: code ไม่ throw error ที
 **โครงสร้างไฟล์:**
 - [ ] `SKILL.md` ไม่เกิน 500 บรรทัด — ถ้าเกิน split เพิ่ม
 - [ ] มี `REFERENCE.md` แยก detail ออก + มี pointer ใน SKILL.md
-- [ ] กฎ 4 (scripts) ไม่จำเป็น — ระบุเหตุผลไว้ใน plan (template repo ไม่มี deterministic action)
+- [x] กฎ 4 (scripts) — มี 3 scripts: validate-test-cases.py, check-coverage.py, gen-report.sh
 - [ ] มี worked example อย่างน้อย 1 อันใน REFERENCE.md
 
 **เนื้อหา:**
@@ -382,6 +383,34 @@ TC-U-013 fail → วิเคราะห์: code ไม่ throw error ที
 - [ ] มี precondition gate — refuse ถ้า test type, context, หรือ test runner ไม่ระบุ
 - [ ] มี output flow ชัด (Output Template ใน REFERENCE.md)
 - [ ] มี QA section บังคับ fix-verify loop อย่างน้อย 1 รอบ
+
+---
+
+#### Phase 14 — Scripts: validate, coverage check, report gen (กฎ 4)
+
+**ไฟล์:** `.claude/skills/eng-test/scripts/` (ใหม่)
+
+**วิเคราะห์ repeated actions:**
+
+| Action | ทำตอนไหน | ทำซ้ำทุกครั้ง? | Deterministic? |
+|--------|---------|--------------|----------------|
+| Validate test cases ตาม Review Checklist | Step 1 (Plan) | ✅ | ✅ pattern matching |
+| Check 5 coverage criteria | Step 2 (Plan) | ✅ | ✅ keyword scan |
+| Generate Test Execution Report | Step 5 (Execute) | ✅ | ✅ rigid template |
+
+ทั้ง 3 actions ทำซ้ำ > 3 ครั้ง + ผลลัพธ์ deterministic → เขียนเป็น script ตามกฎ 4
+
+**Scripts ที่สร้าง:**
+
+| Script | ภาษา | ทำอะไร |
+|--------|------|--------|
+| `validate-test-cases.py` | Python 3 (stdlib only) | ตรวจ duplicates, priority 0-4, hardcoded credentials, vague expected |
+| `check-coverage.py` | Python 3 (stdlib only) | ตรวจ 5 categories: happy/edge/error/boundary/regression |
+| `gen-report.sh` | Bash | สร้าง Test Execution Report skeleton จาก type + scope |
+
+**Integration กับ SKILL.md:**
+- Step 1: MUST รัน validate + coverage ก่อนวิเคราะห์
+- Step 5: MUST ใช้ gen-report สร้าง report skeleton
 
 ---
 

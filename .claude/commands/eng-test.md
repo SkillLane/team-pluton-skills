@@ -64,6 +64,10 @@
 
 - `.claude/skills/eng-test/SKILL.md` — workflow หลัก
 - `.claude/skills/eng-test/REFERENCE.md` — Coverage Criteria, Review Checklist, Priority table, Output Template, Re-run Policy
+- `.claude/skills/eng-test/scripts/` — automation scripts:
+  - `validate-test-cases.py` — ตรวจคุณภาพ test cases (duplicates, priority, credentials)
+  - `check-coverage.py` — ตรวจ 5 coverage categories
+  - `gen-report.sh` — สร้าง Test Execution Report skeleton
 
 ## Next
 
