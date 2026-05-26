@@ -1,6 +1,6 @@
 # eng-test Skill Update — Plan
 
-> Owner: @thitichaya · Updated: 2026-05-26 · Scope: ปรับ `eng-test` SKILL.md และ command file ให้สอดคล้องกับ AI Agent Flow workflow บน team-pluton-skills
+> Owner: @thitichaya · Updated: 2026-05-27 · Scope: ปรับ `eng-test` SKILL.md, REFERENCE.md, command file, และ scripts ให้สอดคล้องกับ AI Agent Flow workflow + claudeskill5rules บน team-pluton-skills
 
 > [!IMPORTANT]
 > **กฏ:** ทุกสิ่งที่ทำในแพลนนี้ต้องสอดคล้องกับสองเงื่อนไขนี้พร้อมกันเสมอ:
@@ -19,6 +19,8 @@
 > | ไฟล์ที่แตะได้ | Owner |
 > |--------------|-------|
 > | `.claude/skills/eng-test/SKILL.md` | ✅ QA |
+> | `.claude/skills/eng-test/REFERENCE.md` | ✅ QA |
+> | `.claude/skills/eng-test/scripts/*` | ✅ QA |
 > | `.claude/commands/eng-test.md` | ✅ QA |
 >
 > ห้ามแตะ: `eng-security`, `eng-deploy`, `eng-code`, `eng-review`, `eng-hotfix`, `eng-design` (Software Engineer), `pm-*` (Product), `flow-guide` (Team consensus)
@@ -36,18 +38,18 @@
 | 5 | Loop-back Routing (ทุก test type + context) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/4" target="_blank" rel="noopener noreferrer">#4 ↗</a> |
 | 6 | Self-review & Merge | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/commit/1c13b2d" target="_blank" rel="noopener noreferrer">1c13b2d ↗</a> |
 | | **── Phase 2: claudeskill5rules alignment ──** | | |
-| 7 | Frontmatter — trigger description + negative case (กฎ 1) | ✅ | — |
-| 8 | Split SKILL.md — extract reference sections (กฎ 2) | ✅ | — |
-| 9 | MUST/NEVER + reason — harden instructions + precondition gate (กฎ 3) | ✅ | — |
-| 10 | Worked example — complete cycle demo (กฎ 2 checklist) | ✅ | — |
-| 11 | QA / Bug hunt mindset — fix-verify loop (กฎ 5) | ✅ | — |
-| 12 | Sync command file | ✅ | — |
-| 13 | Final self-review against 5-rules checklist | ✅ | — |
-| 14 | Scripts — validate, coverage check, report gen (กฎ 4) | ✅ | — |
+| 7 | Frontmatter — trigger description + negative case (กฎ 1) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/6" target="_blank" rel="noopener noreferrer">#6 ↗</a> |
+| 8 | Split SKILL.md — extract reference sections (กฎ 2) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/6" target="_blank" rel="noopener noreferrer">#6 ↗</a> |
+| 9 | MUST/NEVER + reason — harden instructions + precondition gate (กฎ 3) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/6" target="_blank" rel="noopener noreferrer">#6 ↗</a> |
+| 10 | Worked example — complete cycle demo (กฎ 2 checklist) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/6" target="_blank" rel="noopener noreferrer">#6 ↗</a> |
+| 11 | QA / Bug hunt mindset — fix-verify loop (กฎ 5) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/6" target="_blank" rel="noopener noreferrer">#6 ↗</a> |
+| 12 | Sync command file | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/6" target="_blank" rel="noopener noreferrer">#6 ↗</a> |
+| 13 | Final self-review against 5-rules checklist | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/6" target="_blank" rel="noopener noreferrer">#6 ↗</a> |
+| 14 | Scripts — validate, coverage check, report gen (กฎ 4) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/6" target="_blank" rel="noopener noreferrer">#6 ↗</a> |
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
-> **Updated:** 26/05/2026 (Bangkok)
+> **Updated:** 27/05/2026 (Bangkok)
 
 **สถานะสรุป:** ✅ Phase 1 done (6/6) + Phase 2 done (8/8) — ครบทั้ง 14 phases
 
@@ -62,7 +64,7 @@
 - เพิ่ม intake question — ป้องกัน eng-test รันโดยไม่รู้ว่ากำลังรัน test type ไหน
 - Sync `.claude/commands/eng-test.md` ให้ตรงกับ SKILL.md ที่แก้แล้ว
 
-> **Scope:** `.claude/skills/eng-test/SKILL.md` และ `.claude/commands/eng-test.md` เท่านั้น — ไม่แตะไฟล์อื่น
+> **Scope:** `.claude/skills/eng-test/` (SKILL.md, REFERENCE.md, scripts/) และ `.claude/commands/eng-test.md` — ไม่แตะ skill อื่น
 
 ---
 
