@@ -99,11 +99,9 @@ mkdir -p "$PROJECT/.github"
 cp    .github/PULL_REQUEST_TEMPLATE.md "$PROJECT/.github/PULL_REQUEST_TEMPLATE.md"
 ```
 
-จากนั้นกรอก `CLAUDE.md`, แทนที่ sample test cases, กรอก deploy config แล้ว restart AI assistant
+จากนั้นกรอก `CLAUDE.md`, แทนที่ sample test cases, กรอก deploy config ใน `.claude/skills/eng-deploy/SKILL.md` แล้ว restart AI assistant
 
 → ขั้นตอนแบบละเอียดทุก step: [Setup Guide](https://github.com/SkillLane/team-pluton-skills/wiki/Setup-Guide)
-
----
 
 ## Updating the Standard
 
