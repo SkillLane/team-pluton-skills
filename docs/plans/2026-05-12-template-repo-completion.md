@@ -15,17 +15,17 @@
 
 | Command | Skill | Owner | Status | Remark |
 |---------|-------|-------|--------|--------|
-| `/flow` | `flow-guide` | Team | พร้อมให้เรียกใช้งาน | รับงานจากผู้ใช้ ถาม intake questions แล้ว route ไปยัง skill ตาม work type — รอ sync routing หลัง skill อื่นอัปเดต + dry-run (Step 6) |
-| `/pm-prd` | `pm-prd` | Product | มี baseline แล้ว รอ Owner มาอัปเดต skill | สร้าง PRD สำหรับ feature ใหม่ — รอเพิ่ม output template สมบูรณ์ + pre-PRD questions (Step 3) |
-| `/pm-plan` | `pm-plan-phase` | Product | มี baseline แล้ว รอ Owner มาอัปเดต skill | วางแผน phase/milestone หลัง PRD อนุมัติ — รอเพิ่ม phase breakdown format + milestone criteria (Step 3) |
-| `/pm-issue` | `pm-issue` | Product | มี baseline แล้ว รอ Owner มาอัปเดต skill | แตก ticket ที่ engineer รับไปทำได้เลย — รอเพิ่ม ticket template + acceptance criteria guide (Step 3) |
-| `/eng-design` | `eng-system-design` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | ออกแบบ system architecture สำหรับ large scope — รอเพิ่ม diagram format + decision log (Step 4) |
-| `/eng-code` | `eng-coding` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | เขียน/แก้โค้ดตาม ticket — รอเพิ่ม self-review checklist (Step 4) |
-| `/eng-review` | `eng-pr-review` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | Review PR ก่อน merge — รอเพิ่ม expedited review mode สำหรับ hotfix (Step 4) |
-| `/eng-test` | `eng-test` | QA | พร้อมให้เรียกใช้งาน | จัดการและรัน test cases ทุก type (unit/intg/sec/perf/e2e/sanity) — รอ dry-run end-to-end กับ AI จริง (Step 6) |
-| `/eng-deploy` | `eng-deploy` | Engineer / DevOps | มี baseline แล้ว รอ Owner มาอัปเดต skill | Deploy staging → production พร้อม safety gates — รอเพิ่ม deploy commands template + rollback criteria (Step 4) |
-| `/eng-hotfix` | `eng-hotfix` | Engineer / DevOps | มี baseline แล้ว รอ Owner มาอัปเดต skill | แก้ด่วนเมื่อ production มีปัญหา — รอเพิ่ม hotfix pipeline + post-mortem template (Step 4) |
-| `/eng-security` | `eng-security` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | Security review ก่อน merge/deploy — รอเพิ่ม OWASP checklist + remediation guide (Step 4) |
+| `/flow` | `flow-guide` | Team | พร้อมให้เรียกใช้งาน | รับงานจากผู้ใช้ ถาม intake questions แล้ว route ไปยัง skill ตาม work type — รอ sync routing หลัง skill อื่นอัปเดต + dry-run ([Step 6](#step-6)) |
+| `/pm-prd` | `pm-prd` | Product | มี baseline แล้ว รอ Owner มาอัปเดต skill | สร้าง PRD สำหรับ feature ใหม่ — รอเพิ่ม output template สมบูรณ์ + pre-PRD questions ([Step 3](#step-3)) |
+| `/pm-plan` | `pm-plan-phase` | Product | มี baseline แล้ว รอ Owner มาอัปเดต skill | วางแผน phase/milestone หลัง PRD อนุมัติ — รอเพิ่ม phase breakdown format + milestone criteria ([Step 3](#step-3)) |
+| `/pm-issue` | `pm-issue` | Product | มี baseline แล้ว รอ Owner มาอัปเดต skill | แตก ticket ที่ engineer รับไปทำได้เลย — รอเพิ่ม ticket template + acceptance criteria guide ([Step 3](#step-3)) |
+| `/eng-design` | `eng-system-design` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | ออกแบบ system architecture สำหรับ large scope — รอเพิ่ม diagram format + decision log ([Step 4](#step-4)) |
+| `/eng-code` | `eng-coding` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | เขียน/แก้โค้ดตาม ticket — รอเพิ่ม self-review checklist ([Step 4](#step-4)) |
+| `/eng-review` | `eng-pr-review` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | Review PR ก่อน merge — รอเพิ่ม expedited review mode สำหรับ hotfix ([Step 4](#step-4)) |
+| `/eng-test` | `eng-test` | QA | พร้อมให้เรียกใช้งาน | จัดการและรัน test cases ทุก type (unit/intg/sec/perf/e2e/sanity) — รอ dry-run end-to-end กับ AI จริง ([Step 6](#step-6)) |
+| `/eng-deploy` | `eng-deploy` | Engineer / DevOps | มี baseline แล้ว รอ Owner มาอัปเดต skill | Deploy staging → production พร้อม safety gates — รอเพิ่ม deploy commands template + rollback criteria ([Step 4](#step-4)) |
+| `/eng-hotfix` | `eng-hotfix` | Engineer / DevOps | มี baseline แล้ว รอ Owner มาอัปเดต skill | แก้ด่วนเมื่อ production มีปัญหา — รอเพิ่ม hotfix pipeline + post-mortem template ([Step 4](#step-4)) |
+| `/eng-security` | `eng-security` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | Security review ก่อน merge/deploy — รอเพิ่ม OWASP checklist + remediation guide ([Step 4](#step-4)) |
 
 ---
 
@@ -57,13 +57,13 @@
       <td align="center">✅</td>
     </tr>
     <tr>
-      <td>3</td>
+      <td id="step-3">3</td>
       <td><strong>Product (PO/BA)</strong> — เสริม skill files ในความรับผิดชอบ<ul><li><code>pm-prd/SKILL.md</code> — output template สมบูรณ์ + pre-PRD questions</li><li><code>pm-plan-phase/SKILL.md</code> — phase breakdown format + milestone criteria</li><li><code>pm-issue/SKILL.md</code> — ticket template + acceptance criteria guide</li><li><code>flow-guide/SKILL.md</code> — อัปเดตตาม skill ใหม่ที่เพิ่ม (ต้องผ่าน team consensus)</li></ul></td>
       <td>AI สร้าง PRD / ticket / แผน phase ได้ถูก format โดยไม่ต้องบอกซ้ำ</td>
       <td align="center">⬜</td>
     </tr>
     <tr>
-      <td>4</td>
+      <td id="step-4">4</td>
       <td><strong>Software Engineer</strong> — เสริม skill files ในความรับผิดชอบ<ul><li><code>eng-system-design/SKILL.md</code> — architecture diagram + decision log format</li><li><code>eng-coding/SKILL.md</code> — self-review checklist</li><li><code>eng-pr-review/SKILL.md</code> — expedited review mode สำหรับ hotfix</li><li><code>eng-deploy/SKILL.md</code> + <code>ROLLBACK_TEMPLATE.md</code> + <code>monitoring_checklist.md</code> — deploy commands template + rollback trigger criteria</li><li><code>eng-hotfix/SKILL.md</code> — hotfix pipeline + post-mortem template</li><li><code>eng-security/SKILL.md</code> — OWASP checklist + remediation guide</li></ul></td>
       <td>AI เดิน coding / deploy / hotfix / security flow ได้โดยอัตโนมัติ ลด back-and-forth</td>
       <td align="center">⬜</td>
@@ -75,7 +75,7 @@
       <td align="center">✅</td>
     </tr>
     <tr>
-      <td>6</td>
+      <td id="step-6">6</td>
       <td>Dry-run ทุก skill กับ AI จริง และแก้ไขตามผล</td>
       <td>ทุก skill ผ่าน AI-agnostic checklist และทำงานได้จริง</td>
       <td align="center">🔄 (QA ✅)</td>
