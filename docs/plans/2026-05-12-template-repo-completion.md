@@ -8,7 +8,7 @@
 
 ---
 
-## Owner Backlog (Updated 27 May 2026, 9:57 AM)
+## Owner Backlog (Updated 27 May 2026, 4:30 PM)
 
 สิ่งที่แต่ละฝ่ายต้องเติมเองในส่วนที่รับผิดชอบ — baseline พร้อมแล้ว flow รันได้แล้ว
 
@@ -22,7 +22,7 @@
 | `/eng-design` | `eng-system-design` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | ออกแบบ system architecture สำหรับ large scope — ยังต้องเพิ่ม design checklist |
 | `/eng-code` | `eng-coding` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | เขียน/แก้โค้ดตาม ticket — ยังต้องเพิ่ม self-review criteria |
 | `/eng-review` | `eng-pr-review` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | Review PR ก่อน merge — ยังต้องเพิ่ม review checklist |
-| `/eng-test` | `eng-test` | QA | มี baseline แล้ว รอ Owner มาอัปเดต skill | จัดการและรัน test cases — ยังต้องเพิ่ม test case patterns ใน `test-cases/*.md` |
+| `/eng-test` | `eng-test` | QA | พร้อมให้เรียกใช้งาน | test-cases ทั้ง 6 ไฟล์ migrate เป็น ISTQB® CTFL + ISO/IEC/IEEE 29119-3 format ครบแล้ว (English, `*-NNN` IDs, `State`/`Result`/`Preconditions` ทุก section, 126 cases รวม); validator รองรับ P0–P4 + ข้ามตาราง step แล้ว |
 | `/eng-deploy` | `eng-deploy` | Engineer / DevOps | มี baseline แล้ว รอ Owner มาอัปเดต skill | Deploy staging → production พร้อม safety gates — ต้องกรอก deploy commands จริงและ monitoring time |
 | `/eng-hotfix` | `eng-hotfix` | Engineer / DevOps | มี baseline แล้ว รอ Owner มาอัปเดต skill | แก้ด่วนเมื่อ production มีปัญหา — ต้องกรอก rollback procedures ใน `ROLLBACK_TEMPLATE.md` |
 | `/eng-security` | `eng-security` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | Security review checklist ก่อน merge และก่อน deploy — ยังต้องเพิ่ม OWASP patterns เฉพาะ project |
@@ -185,8 +185,9 @@ GEMINI.md         ← Gemini CLI
 |---------------|-------|---------|
 | `.claude/commands/` | ✅ ครบ | 11 commands แยกต่อ skill (1:1) |
 | `.claude/skills/` | ⚠️ scaffold | เนื้อหาดี แต่ยังต้องเสริมตาม Phase 1 |
-| `.claude/skills/eng-test/` | ✅ เสริมแล้ว | coverage criteria, review checklist, priority, flaky handling, output template |
-| `.claude/test-cases/` | ✅ เสริมแล้ว | sample patterns สมบูรณ์ทุก type (unit/integration/security/perf/e2e/sanity) |
+| `.claude/skills/eng-test/` | ✅ เสริมแล้ว | coverage criteria, review checklist, priority P0–P4, flaky handling, output template; `REFERENCE.md` อัปเดต priority table แล้ว |
+| `.claude/skills/eng-test/scripts/` | ✅ เสริมแล้ว | `validate-test-cases.py` รองรับ P0–P4, English vague patterns, ข้าม step table ใน e2e; `check-coverage.py` ครบ 5 หมวด |
+| `.claude/test-cases/` | ✅ เสริมแล้ว | 6 ไฟล์ครบ (unit 30, intg 28, sec 31, perf 19, e2e 5 scenarios, sanity 13 = 126 cases); ISTQB® CTFL + ISO/IEC/IEEE 29119-3 format; English content, `*-NNN` IDs, `Preconditions`/`State`/`Result` ทุกไฟล์ |
 | `CLAUDE.md` | ⚠️ placeholder | ต้องกรอกต่อ project |
 | `CONTRIBUTING.md` | ✅ ใหม่ | ownership table + contributing guide |
 | `docs/skill-writing-guide.md` | ✅ ใหม่ | definition of done สำหรับ skill file |
