@@ -429,7 +429,13 @@ my-project/                          ← project repo
     │   ├── pm-issue/SKILL.md
     │   ├── eng-system-design/SKILL.md
     │   ├── eng-coding/SKILL.md
-    │   ├── eng-test/SKILL.md
+    │   ├── eng-test/
+    │   │   ├── SKILL.md
+    │   │   ├── REFERENCE.md
+    │   │   └── scripts/
+    │   │       ├── validate-test-cases.py
+    │   │       ├── check-coverage.py
+    │   │       └── gen-report.sh
     │   ├── eng-pr-review/SKILL.md
     │   ├── eng-deploy/
     │   │   ├── SKILL.md
