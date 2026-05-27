@@ -83,3 +83,12 @@ description: >
 
 **Severity Critical / High → บล็อก merge ทันที**
 **Medium / Low → สร้าง ticket แก้ใน sprint ถัดไป**
+
+## Next
+
+| Context | ผลลัพธ์ | Next Step |
+|---------|---------|-----------|
+| Deploy Pipeline | ผ่าน (ไม่มี Critical/High) | → `/eng-test perf` |
+| Deploy Pipeline | fail (มี Critical/High) | → `/eng-code` แก้ → re-deploy staging → `/eng-security` ใหม่ |
+| PR Review / Coding | ผ่าน | → merge ต่อได้ |
+| PR Review / Coding | fail (มี Critical/High) | → `/eng-code` แก้ก่อน re-review |

@@ -34,16 +34,14 @@ deploy staging
 
 ### 2. รัน Test Suite บน Staging
 
-รันตามลำดับ:
+รันตามลำดับ — แต่ละขั้นต้องผ่านก่อนจึงไปขั้นถัดไป:
 
-1. **Integration test** — ดู `.claude/test-cases/integration.md`
-2. **Security test** — ดู `.claude/test-cases/security.md`
-3. **Perf test** — ดู `.claude/test-cases/perf.md`
-4. **E2E test** — ดู `.claude/test-cases/e2e.md`
+1. **`/eng-test integration`** — ดู `.claude/test-cases/integration.md`
+2. **`/eng-security`** — รัน security checklist skill (ไม่ใช่แค่อ่าน test cases) แล้วดู `.claude/test-cases/security.md` ประกอบ
+3. **`/eng-test perf`** — ดู `.claude/test-cases/perf.md`
+4. **`/eng-test e2e`** — ดู `.claude/test-cases/e2e.md`
 
-แต่ละ test ที่ไม่ผ่าน:
-- แก้ code หรือ test script
-- ผ่าน unit test → ผ่าน pr-review → merge → re-deploy staging
+แต่ละ step ที่ไม่ผ่าน → วนกลับ Coding Loop (`/eng-code` → unit test → review → merge → re-deploy staging)
 
 ### 3. ถาม "deploy prod?"
 
@@ -68,6 +66,21 @@ deploy prod
 - Monitor N นาที (TODO: กำหนด N ตาม project)
 - มี alert → Hotfix path
 - ไม่มี alert → ✅ done
+
+## Next
+
+| สถานะ | Next Step |
+|-------|-----------|
+| deploy staging fail | → แก้ infra/config → deploy staging ใหม่ |
+| integration fail | → `/eng-code` → re-deploy staging → integration ใหม่ |
+| security fail (Critical/High) | → `/eng-code` → re-deploy staging → `/eng-security` ใหม่ |
+| perf fail | → `/eng-code` → re-deploy staging → perf ใหม่ |
+| e2e fail | → `/eng-code` → re-deploy staging → e2e ใหม่ |
+| ทุก test ผ่าน | → ถาม user "deploy prod?" → ยืนยัน rollback plan → deploy prod |
+| deploy prod fail | → rollback ทันที → แก้ → deploy staging ใหม่ |
+| sanity fail | → `/eng-hotfix` |
+| monitoring alert | → `/eng-hotfix` |
+| monitoring ผ่าน | → ✅ done |
 
 ## TODO (ปรับตาม project)
 
