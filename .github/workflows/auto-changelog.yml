@@ -1,0 +1,193 @@
+name: Auto Changelog
+
+# สร้าง/อัปเดต changelog อัตโนมัติเมื่อมีการแก้ไข SKILL.md ใน PR
+# - 1 skill = 1 ไฟล์ changelog (YYYYMMDD_skillname.md)
+# - วันที่ในชื่อไฟล์ = วันที่ update ล่าสุด → rename เมื่อวันเปลี่ยน
+# - prepend entry ใหม่ไว้ด้านบนของไฟล์ที่มีอยู่เสมอ
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.claude/skills/**/SKILL.md'
+
+jobs:
+  update-changelog:
+    # ป้องกัน infinite loop เมื่อ bot commit กลับมาที่ branch
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      # checkout ด้วย SHA (immutable) เพื่อป้องกัน ref injection จาก head_ref
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      # ตั้ง local branch ให้ตรงกับ PR branch เพื่อ push กลับ
+      # ใช้ env var แทนการ inline ${{ }} ใน run: ป้องกัน shell injection
+      - name: Set up branch for push
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: git checkout -B "$HEAD_REF"
+
+      - name: Detect changed SKILL.md files
+        id: detect
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch origin "$BASE_REF" --depth=1
+          CHANGED=$(git diff --name-only "origin/$BASE_REF"...HEAD \
+            | grep -E '^\.claude/skills/[^/]+/SKILL\.md$' || true)
+          printf '%s' "$CHANGED" > /tmp/changed_skills.txt
+          echo "=== Changed SKILL.md files ==="
+          cat /tmp/changed_skills.txt || echo "(none)"
+
+      - name: Update changelog files
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          python3 - << 'PYEOF'
+          import os, re, glob, subprocess
+          from datetime import datetime, timezone
+
+          changed_raw = open('/tmp/changed_skills.txt').read().strip()
+          if not changed_raw:
+              print("No SKILL.md changes detected — skipping")
+              exit(0)
+
+          changed = [l.strip() for l in changed_raw.splitlines() if l.strip()]
+
+          today         = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+          today_file    = datetime.now(timezone.utc).strftime('%Y%m%d')
+          today_display = datetime.now(timezone.utc).strftime('%d/%m/%Y')
+
+          pr_title  = os.environ['PR_TITLE']
+          pr_number = os.environ['PR_NUMBER']
+          pr_author = os.environ['PR_AUTHOR']
+          pr_url    = os.environ['PR_URL']
+
+          # ตรวจ change type จาก conventional commit prefix
+          change_type = 'changed'
+          if re.match(r'^feat', pr_title, re.I):   change_type = 'added'
+          elif re.match(r'^fix', pr_title, re.I):  change_type = 'fixed'
+          elif re.match(r'^(remove|revert|drop)', pr_title, re.I): change_type = 'removed'
+
+          commit = subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD']).decode().strip()
+
+          # ตัด conventional commit prefix ออกจาก title สำหรับ short title
+          short_title = re.sub(r'^[a-z]+(\([^)]+\))?: ', '', pr_title)
+
+          changelog_dir = 'docs/changelog'
+          os.makedirs(changelog_dir, exist_ok=True)
+
+          for skill_file in changed:
+              # .claude/skills/eng-test/SKILL.md → skill_folder=eng-test, skill_key=eng_test
+              skill_folder  = skill_file.split('/')[2]
+              skill_key     = skill_folder.replace('-', '_')
+              skill_display = ' '.join(w.capitalize() for w in skill_folder.split('-'))
+
+              # anchor ใช้สำหรับ link ใน Update Summary table
+              anchor    = today + '--' + re.sub(r'[^a-z0-9-]', '', short_title.lower().replace(' ', '-'))
+              table_row = f'| {today_display} | [{short_title}](#{anchor}) |'
+
+              new_entry = (
+                  f'## {today} — {short_title}\n\n'
+                  f'**ประเภท:** {change_type}\n'
+                  f'**ผู้ทำ:** {pr_author} + AI session\n\n'
+                  f'รายละเอียดสิ่งที่เปลี่ยน:\n\n'
+                  f'**`.claude/skills/{skill_folder}/SKILL.md`**\n'
+                  f'- (ดูรายละเอียดใน PR)\n\n'
+                  f'**เหตุผล:** {pr_title}\n\n'
+                  f'PR: [#{pr_number}]({pr_url}) · Commit: `{commit}`\n\n'
+                  f'---'
+              )
+
+              new_file = f'{changelog_dir}/{today_file}_{skill_key}.md'
+
+              # หาไฟล์เดิม (prefix วันที่ต่างออกไป)
+              existing_list = [
+                  m for m in glob.glob(f'{changelog_dir}/*_{skill_key}.md')
+                  if os.path.basename(m) != f'{today_file}_{skill_key}.md'
+              ]
+              existing = existing_list[0] if existing_list else None
+
+              if existing:
+                  # วันที่เปลี่ยน → rename + prepend entry
+                  with open(existing) as f:
+                      content = f.read()
+
+                  # เพิ่ม row ใน Update Summary table (หลัง separator |---|---|)
+                  content = re.sub(
+                      r'(\|[-: ]+\|[-: ]+\|)',
+                      lambda m: m.group(0) + '\n' + table_row,
+                      content, count=1
+                  )
+                  # prepend entry หลัง --- separator แรก
+                  content = re.sub(
+                      r'^---$',
+                      '---\n\n' + new_entry + '\n',
+                      content, count=1, flags=re.MULTILINE
+                  )
+
+                  with open(new_file, 'w') as f:
+                      f.write(content)
+                  os.remove(existing)
+                  subprocess.run(['git', 'rm', '--cached', existing], check=False)
+                  print(f'RENAMED+UPDATED: {existing} → {new_file}')
+
+              elif os.path.exists(new_file):
+                  # วันที่เดิม → prepend entry เข้าไฟล์เดิม
+                  with open(new_file) as f:
+                      content = f.read()
+
+                  content = re.sub(
+                      r'(\|[-: ]+\|[-: ]+\|)',
+                      lambda m: m.group(0) + '\n' + table_row,
+                      content, count=1
+                  )
+                  content = re.sub(
+                      r'^---$',
+                      '---\n\n' + new_entry + '\n',
+                      content, count=1, flags=re.MULTILINE
+                  )
+
+                  with open(new_file, 'w') as f:
+                      f.write(content)
+                  print(f'UPDATED (same date): {new_file}')
+
+              else:
+                  # ไฟล์ใหม่ทั้งหมด — สร้างจาก template
+                  content = (
+                      f'# {skill_display}\n\n'
+                      f'## Update Summary\n\n'
+                      f'| วันที่ | รายละเอียดโดยสังเขป |\n'
+                      f'|--------|---------------------|\n'
+                      f'{table_row}\n\n'
+                      f'---\n\n'
+                      f'{new_entry}\n'
+                  )
+                  with open(new_file, 'w') as f:
+                      f.write(content)
+                  print(f'CREATED: {new_file}')
+
+          PYEOF
+
+      - name: Commit changelog updates
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/changelog/
+          if git diff --cached --quiet; then
+            echo "No changelog changes — nothing to commit"
+            exit 0
+          fi
+          git commit -m "chore(changelog): auto-update for PR #${PR_NUMBER} [auto-changelog]"
+          git push
