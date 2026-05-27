@@ -19,7 +19,6 @@
 | `eng-deploy`, `eng-hotfix` | Engineer/DevOps | deploy commands จริง, monitoring N นาที |
 | `eng-security` | Engineer | OWASP patterns เพิ่มเติม |
 | `eng-test` | QA | test case patterns ใน `test-cases/*.md` |
-| `CLAUDE.md` | แต่ละ project | tech stack, domain, conventions |
 
 ---
 

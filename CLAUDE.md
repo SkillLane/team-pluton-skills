@@ -1,42 +1,59 @@
 # [Project Name] — Claude Context
 
-> Copy this file to your project root and fill in all TODO sections before using /flow
+> **Setup:** Copy this file to your project root. Replace every `<...>` placeholder with your actual values before running any `/flow` command.
+> Fields marked **required** must be filled — skills will not route correctly without them.
 
-## Tech Stack
-<!-- TODO: Fill in tech stack -->
-- Frontend:
-- Backend:
-- Database:
-- Infrastructure:
-- CI/CD:
+---
 
-## Domain
-<!-- TODO: Describe the business domain and key concepts -->
+## Tech Stack *(required)*
 
-## Repository Structure
-<!-- TODO: Describe key directories -->
+- Frontend: `<e.g. Next.js 14, React, Tailwind CSS>`
+- Backend: `<e.g. Node.js + Express, Python + FastAPI>`
+- Database: `<e.g. PostgreSQL, Firebase Firestore>`
+- Infrastructure: `<e.g. Vercel, GCP Cloud Run, AWS ECS>`
+- CI/CD: `<e.g. GitHub Actions>`
+
+## Domain *(required)*
+
+`<One paragraph describing what this system does and who uses it.>`
+
+**Key concepts / glossary:**
+
+| Term | Meaning |
+|------|---------|
+| `<Term>` | `<Definition>` |
+
+## Repository Structure *(required)*
+
+```
+<project-root>/
+├── <src or app dir>    ← <what's here>
+├── <api or server dir> ← <what's here>
+├── <infra or deploy>   ← <what's here>
+└── CLAUDE.md           ← this file
+```
 
 ## Conventions
-<!-- TODO: Describe naming, code style, patterns used -->
-- Branch naming:
-- Commit message:
-- PR convention: ใช้ `.github/PULL_REQUEST_TEMPLATE.md` เป็น format บังคับ — ทุก PR ต้องมี What / Why / Changes / Type of Change / Testing / Checklist
+
+- Branch naming: `<e.g. feat/<ticket-id>-short-desc, fix/<ticket-id>-short-desc>`
+- Commit message: `<e.g. conventional commits: feat(scope): message>`
+- PR convention: Use `.github/PULL_REQUEST_TEMPLATE.md` — every PR must have What / Why / Changes / Type of Change / Testing / Checklist
 
 ## PR Convention (Claude must follow)
 
-ทุกครั้งที่รัน `gh pr create` MUST ใช้ format จาก `.github/PULL_REQUEST_TEMPLATE.md`:
+Every `gh pr create` MUST follow the format from `.github/PULL_REQUEST_TEMPLATE.md`:
 
 ```
 ## What
-<อธิบายว่าทำอะไร>
+<what was done>
 
 ## Why
-<อธิบายว่าทำไม — ปัญหาที่แก้ / เหตุผลที่ทำ>
+<why — problem solved / reason>
 
 ## Changes
-| File | สิ่งที่เปลี่ยน |
-|------|--------------|
-| path/to/file | อธิบาย |
+| File | What changed |
+|------|-------------|
+| path/to/file | description |
 
 ## Type of Change
 - [ ] Bug fix
@@ -45,21 +62,26 @@
 - [ ] Documentation only
 
 ## Testing
-- [ ] <checklist สิ่งที่ต้องตรวจก่อน merge>
+- [ ] <checklist items before merge>
 
 ## Checklist
-- [ ] ไม่กระทบ skill / component ที่ไม่ได้อยู่ใน scope
-- [ ] ไม่มี breaking change ที่ไม่ได้แจ้ง
-- [ ] ถ้าแก้ SKILL.md — body content สอดคล้องกับ AI Agent Flow
+- [ ] Does not affect skills / components outside scope
+- [ ] No undisclosed breaking changes
+- [ ] If SKILL.md edited — content aligns with AI Agent Flow
 ```
 
-NEVER เปิด PR โดยไม่มี section ครบทั้ง 6 (What / Why / Changes / Type of Change / Testing / Checklist)
+NEVER open a PR missing any of the 6 sections above.
 
-## Environment
-<!-- TODO: Describe environments -->
-- Staging:
-- Production:
-- Local dev:
+## Environment *(required)*
+
+- Staging: `<URL or identifier>`
+- Production: `<URL or identifier>`
+- Local dev: `<e.g. http://localhost:3000 — run: npm run dev>`
 
 ## Key Contacts
-<!-- TODO: Team members and roles -->
+
+| Role | Name | Contact |
+|------|------|---------|
+| `<Tech Lead>` | `<Name>` | `<@handle or email>` |
+| `<Product>` | `<Name>` | `<@handle or email>` |
+| `<DevOps>` | `<Name>` | `<@handle or email>` |
