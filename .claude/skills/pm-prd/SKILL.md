@@ -11,6 +11,13 @@ description: >
 
 ใช้เมื่อต้องการสร้าง Product Requirements Document สำหรับ feature ใหม่
 
+## สกิลนี้ทำอะไรบ้าง
+
+- รับ feature idea จาก user
+- เขียน problem statement + user stories
+- เขียน acceptance criteria + success metrics
+- ขอ user approve ก่อนส่งต่อ `/pm-plan`
+
 ## Acceptance Criteria
 
 - [ ] มี problem statement ที่ชัดเจน

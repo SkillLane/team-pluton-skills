@@ -13,6 +13,15 @@ description: >
 
 ใช้สำหรับจัดการ test cases (สร้าง / แก้ไข / ลบ) และรัน test suite ครอบคลุมทุก test type ใน flow
 
+## สกิลนี้ทำอะไรบ้าง
+
+- ระบุ test type (unit / integration / perf / e2e / sanity) และ context
+- อ่าน + validate test cases ที่มีอยู่
+- ร่าง test case updates (Add / Edit / Remove)
+- รีวิวและปรับ test cases ด้วย agent อัตโนมัติก่อนส่ง user
+- ขอ confirm จาก user
+- รัน test suite + สร้าง execution report
+
 > **Universal Pattern:** ทุกการเรียก `eng-test` MUST ผ่าน **Plan → Agent Review → Confirm → Execute**
 > - **Plan:** วิเคราะห์ code changes และเสนอ test case updates (Add/Edit/Remove)
 > - **Agent Review:** ใช้ `pr-review-toolkit:pr-test-analyzer` รีวิวและปรับ test cases ให้ดีที่สุดก่อนส่ง user — NEVER ข้ามขั้นนี้

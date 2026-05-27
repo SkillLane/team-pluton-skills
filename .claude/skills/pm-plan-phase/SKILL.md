@@ -11,6 +11,13 @@ description: >
 
 ใช้เมื่อต้องการแตก PRD ออกเป็น phase และ milestone ที่ทำได้จริง
 
+## สกิลนี้ทำอะไรบ้าง
+
+- รับ PRD ที่ approve แล้ว
+- แตกงานออกเป็น phases ที่ ship ได้ด้วยตัวเอง
+- กำหนด milestone + dependencies ระหว่าง phase
+- ขอ user approve ก่อนส่งต่อ `/pm-issue`
+
 ## Acceptance Criteria
 
 - [ ] แต่ละ phase มีขอบเขตชัดเจน

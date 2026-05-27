@@ -11,6 +11,15 @@ description: >
 
 ใช้ระหว่าง code review และก่อน deploy ทุกครั้ง — ตรวจ security issues ที่พบบ่อยใน web application
 
+## สกิลนี้ทำอะไรบ้าง
+
+- ตรวจ auth/authz ทุก endpoint
+- ตรวจ input validation + SQL injection + XSS
+- ตรวจ secrets + credentials ที่รั่วใน code
+- ตรวจ dependency CVEs
+- ตรวจ error disclosure + CORS + security headers
+- ออก security verdict พร้อม severity (Critical / High / Medium / Low)
+
 ## When to Use
 
 - ตอน `/eng-review` — รัน checklist นี้ทุก PR

@@ -12,6 +12,12 @@ description: >
 
 skill นี้อธิบายภาพรวมของระบบทั้งหมด ให้ AI อ่านก่อนทุกครั้งที่รับคำสั่ง `/flow`
 
+## สกิลนี้ทำอะไรบ้าง
+
+- ถาม work type จาก user (Feature / Improvement / Bug Fix / Hotfix)
+- รับ context เพิ่มเติม (scope, details, status)
+- route ไปยัง skill ที่เหมาะสม
+
 ## Available Commands
 
 | Command | หน้าที่ |

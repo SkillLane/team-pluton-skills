@@ -11,6 +11,14 @@ description: >
 
 ใช้สำหรับเขียนหรือแก้ code ตาม ticket / acceptance criteria
 
+## สกิลนี้ทำอะไรบ้าง
+
+- วิเคราะห์ ticket + acceptance criteria ก่อนลงมือ
+- ออกแบบ approach (ไฟล์ที่แก้, ลำดับขั้นตอน)
+- เขียนหรือแก้ code ตาม acceptance criteria
+- รัน type check + tests เพื่อยืนยันก่อนส่ง
+- ส่งต่อไป `/eng-test`
+
 ## Acceptance Criteria
 
 - [ ] code ทำงานตาม acceptance criteria ครบ
