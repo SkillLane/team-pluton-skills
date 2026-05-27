@@ -1,87 +1,87 @@
 # Unit Test Cases
 
-test cases ระดับ unit — ทดสอบ function / component เดี่ยวๆ แบบ isolated
+Test cases for unit-level testing — isolated function/module verification.
 
 ## Quality Criteria
 
-- [ ] test แต่ละ case ทดสอบ behavior เดียว
-- [ ] ครอบคลุม happy path, edge cases, error cases
-- [ ] ไม่มี dependency กับ external service (mock ทั้งหมด)
-- [ ] รันเร็ว (< 5 วินาทีต่อ suite)
+- [ ] Each case tests a single behavior
+- [ ] Covers happy path, edge cases, and error cases
+- [ ] No external service dependencies (all dependencies mocked)
+- [ ] Full suite runs in < 5 seconds
 
-## Sample Patterns (ลบแล้วแทนที่ด้วย test cases จริงของ project)
+## Sample Patterns
 
-### [Calculation Module — ตัวอย่าง]
+> Replace with your project's actual modules. Keep IDs stable — never renumber existing rows.
 
-| # | Test Case | Input | Expected | Priority |
-|---|-----------|-------|----------|----------|
-| 1 | คำนวณถูกเมื่อ input ปกติ | amount=100, rate=0.07 | 107 | 0 |
-| 2 | คืนค่า 0 เมื่อ amount เป็น 0 | amount=0, rate=0.07 | 0 (ศูนย์) | 1 |
-| 3 | throw error เมื่อ amount ติดลบ | amount=-1 | Error: "invalid amount" | 1 |
-| 4 | คำนวณถูกเมื่อ rate เป็น 0 | amount=100, rate=0 | 100 | 2 |
-| 5 | คำนวณถูกเมื่อค่า max | amount=999999999, rate=0.07 | 1069999998.93 | 2 |
+### Calculation Module
 
-### [Validation Utility — ตัวอย่าง]
+| ID | Test Case | Input | Expected | Priority | State |
+|----|-----------|-------|----------|----------|-------|
+| UNIT-001 | Correct result — normal input | amount=100, rate=0.07 | 107 | P0 | draft |
+| UNIT-002 | Returns 0 — amount is 0 | amount=0, rate=0.07 | 0 | P1 | draft |
+| UNIT-003 | Throws — negative amount | amount=-1 | Error: "invalid amount" | P1 | draft |
+| UNIT-004 | Correct result — rate is 0 | amount=100, rate=0 | 100 | P2 | draft |
+| UNIT-005 | Correct result — max value | amount=999999999, rate=0.07 | 1069999998.93 | P2 | draft |
 
-| # | Test Case | Input | Expected | Priority |
-|---|-----------|-------|----------|----------|
-| 1 | email ถูก format | "user@example.com" | true | 0 |
-| 2 | email ไม่มี @ | "userexample.com" | false | 0 |
-| 3 | email ว่าง | "" | false | 1 |
-| 4 | email เป็น null | null | false | 1 |
-| 5 | email มี space | "user @example.com" | false | 2 |
-| 6 | email ยาวเกิน limit | "a{256}@example.com" | false | 3 |
+### Email Validation
 
-### [Formatting Utility — ตัวอย่าง]
+| ID | Test Case | Input | Expected | Priority | State |
+|----|-----------|-------|----------|----------|-------|
+| UNIT-010 | Valid email accepted | "user@example.com" | true | P0 | draft |
+| UNIT-011 | Missing @ rejected | "userexample.com" | false | P0 | draft |
+| UNIT-012 | Empty string rejected | "" | false | P1 | draft |
+| UNIT-013 | Null rejected | null | false | P1 | draft |
+| UNIT-014 | Space in email rejected | "user @example.com" | false | P2 | draft |
+| UNIT-015 | Exceeds max length rejected | "a{256}@example.com" | false | P3 | draft |
 
-| # | Test Case | Input | Expected | Priority |
-|---|-----------|-------|----------|----------|
-| 1 | format วันที่ปกติ | "2026-01-15" | "15 ม.ค. 2569" | 0 |
-| 2 | format วันที่ invalid | "not-a-date" | Error: "invalid date" | 1 |
-| 3 | format เมื่อ input เป็น null | null | Error: "date required" | 1 |
-| 4 | format วันที่แสดง leading zero ถูก | "2026-01-05" | "05 ม.ค. 2569" (มี leading zero) | 4 |
+### Date Formatter
 
-### [Async / Promise Utility — ตัวอย่าง]
+| ID | Test Case | Input | Expected | Priority | State |
+|----|-----------|-------|----------|----------|-------|
+| UNIT-020 | Formats valid date | "2026-01-15" | "15 Jan 2026" | P0 | draft |
+| UNIT-021 | Throws — invalid date string | "not-a-date" | Error: "invalid date" | P1 | draft |
+| UNIT-022 | Throws — null input | null | Error: "date required" | P1 | draft |
+| UNIT-023 | Renders leading zero | "2026-01-05" | "05 Jan 2026" | P4 | draft |
 
-| # | Test Case | Input | Expected | Priority |
-|---|-----------|-------|----------|----------|
-| 1 | fetch data สำเร็จ | id=1 (mock API คืน { name: "A" }) | resolved: { name: "A" } | 0 |
-| 2 | reject เมื่อ service ไม่ตอบภายใน 3s | id=1, mock delay 5s | Error: "request timeout" | 0 |
-| 3 | reject เมื่อ id ไม่มีอยู่จริง | id=999 (mock API คืน 404) | Error: "not found" | 1 |
-| 4 | ไม่ call ซ้ำถ้ามี cache | เรียก fetchData(1) สองครั้งติดกัน | mock ถูก call แค่ 1 ครั้ง, ผลลัพธ์เท่ากัน | 2 |
+### Async / Promise Helper
 
-### [Date / Time Utility — ตัวอย่าง]
+| ID | Test Case | Input | Expected | Priority | State |
+|----|-----------|-------|----------|----------|-------|
+| UNIT-030 | Resolves on success | id=1, mock returns { name: "A" } | resolved: { name: "A" } | P0 | draft |
+| UNIT-031 | Rejects on timeout | id=1, mock delay 5 s, timeout 3 s | Error: "request timeout" | P0 | draft |
+| UNIT-032 | Rejects on 404 | id=999, mock returns 404 | Error: "not found" | P1 | draft |
+| UNIT-033 | Cache hit — no duplicate call | fetchData(1) called twice | mock called once; result identical | P2 | draft |
 
-| # | Test Case | Input | Expected | Priority |
-|---|-----------|-------|----------|----------|
-| 1 | แปลง ISO date เป็น Thai format | "2026-01-15T00:00:00Z" | "15 ม.ค. 2569" | 0 |
-| 2 | handle leap year ถูก | "2024-02-29" | valid date, ไม่ error | 1 |
-| 3 | handle invalid date | "2026-02-30" | Error: "invalid date" | 1 |
-| 4 | handle timezone ต่างกัน | "2026-01-15T23:30:00+07:00" | แสดงวันที่ตาม timezone ที่กำหนด | 2 |
-| 5 | handle null / undefined | null | Error: "date required" | 1 |
+### Date / Time Utility
 
-### [Array / Collection Utility — ตัวอย่าง]
+| ID | Test Case | Input | Expected | Priority | State |
+|----|-----------|-------|----------|----------|-------|
+| UNIT-040 | Converts ISO to display format | "2026-01-15T00:00:00Z" | "15 Jan 2026" | P0 | draft |
+| UNIT-041 | Handles leap year | "2024-02-29" | valid date, no error | P1 | draft |
+| UNIT-042 | Throws — invalid calendar date | "2026-02-30" | Error: "invalid date" | P1 | draft |
+| UNIT-043 | Respects timezone offset | "2026-01-15T23:30:00+07:00" | display matches given timezone | P2 | draft |
+| UNIT-044 | Throws — null / undefined | null | Error: "date required" | P1 | draft |
 
-| # | Test Case | Input | Expected | Priority |
-|---|-----------|-------|----------|----------|
-| 1 | filter ได้ถูกเมื่อมี match | [1,2,3,4], filter > 2 | [3, 4] | 0 |
-| 2 | filter คืน empty เมื่อไม่มี match | [1,2], filter > 10 | [] | 1 |
-| 3 | sort เรียงลำดับถูก | [3,1,2] | [1, 2, 3] | 0 |
-| 4 | deduplicate ลบค่าซ้ำ | [1,2,2,3,3] | [1, 2, 3] | 1 |
-| 5 | handle empty array | [] | [] (ไม่ error) | 1 |
-| 6 | handle null input | null | Error: "input required" หรือ [] | 1 |
+### Array / Collection Utility
 
-> **หมายเหตุ:** ตัวอย่างข้างต้นเป็น sample pattern — แทนที่ด้วย module จริงของ project
+| ID | Test Case | Input | Expected | Priority | State |
+|----|-----------|-------|----------|----------|-------|
+| UNIT-050 | Filter returns matches | [1,2,3,4], predicate > 2 | [3, 4] | P0 | draft |
+| UNIT-051 | Filter returns empty — no match | [1,2], predicate > 10 | [] | P1 | draft |
+| UNIT-052 | Sort ascending | [3,1,2] | [1, 2, 3] | P0 | draft |
+| UNIT-053 | Deduplicates values | [1,2,2,3,3] | [1, 2, 3] | P1 | draft |
+| UNIT-054 | Handles empty array | [] | [] | P1 | draft |
+| UNIT-055 | Handles null input | null | Error: "input required" | P1 | draft |
 
 ## How to Run
 
 ```bash
-# TODO: กรอก command สำหรับ project นี้
-# เช่น: pnpm test:unit
+# TODO: fill in your project's test command
+# e.g. pnpm test:unit
 ```
 
 ## Coverage Target
 
-<!-- TODO: กำหนด coverage target สำหรับ project นี้ -->
+<!-- TODO: set coverage targets for your project -->
 - Statements: ≥ ?%
 - Branches: ≥ ?%
