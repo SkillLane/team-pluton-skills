@@ -30,6 +30,12 @@ These files are **living documents** — update them continuously as the product
 
 ---
 
+## Standard Reference
+
+Test case structure in this template conforms to **ISTQB® Certified Tester Foundation Level (CTFL)** test case design principles and **ISO/IEC/IEEE 29119-3** *Software and Systems Engineering — Software Testing — Part 3: Test Documentation*. Performance metrics and efficiency thresholds additionally reference **ISO/IEC 25010** *Systems and Software Quality Requirements and Evaluation (SQuaRE) — Performance Efficiency* characteristics.
+
+---
+
 ## Test Case Format
 
 ### ID Convention
@@ -46,9 +52,9 @@ Each test case has a stable ID — **never renumber or reassign existing IDs**.
 
 New IDs continue from the last used number in each file.
 
-### State Column
+### State Column (Lifecycle)
 
-Every row has a `State` column tracking lifecycle:
+Every row has a `State` column tracking test case lifecycle:
 
 | State | Meaning | When Changed |
 |-------|---------|-------------|
@@ -57,6 +63,21 @@ Every row has a `State` column tracking lifecycle:
 | `deprecated` | Approved for removal — keep 1 commit before deleting | After user approves removal |
 
 **NEVER** change `draft` → `approved` without explicit user approval.
+
+### Result Column (Execution)
+
+Every row has a `Result` column recording the last execution verdict (per ISO/IEC/IEEE 29119-3):
+
+| Result | Meaning |
+|--------|---------|
+| `Not Run` | Test case has not been executed yet (default) |
+| `Pass` | Actual result matches expected result |
+| `Fail` | Actual result does not match expected result |
+| `Blocked` | Execution could not proceed due to a blocker (environment, dependency, etc.) |
+
+### Preconditions Block
+
+Each test group has a **Preconditions** block above its table (per ISTQB test case design). Preconditions specify the required system state, environment, and data that must be in place before any case in the group can be executed.
 
 ### Priority
 

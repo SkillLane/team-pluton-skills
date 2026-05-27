@@ -2,6 +2,11 @@
 
 Test cases for end-to-end testing — real user flows via browser on staging.
 
+> **Standard Reference** — Test case structure conforms to ISTQB® Certified Tester Foundation Level (CTFL) test case design principles and ISO/IEC/IEEE 29119-3 *Software and Systems Engineering — Software Testing — Part 3: Test Documentation*.
+> **Preconditions** define required system state and data prior to execution;
+> **State** tracks test case lifecycle (`draft` → `approved` → `deprecated`);
+> **Result** records execution verdict (`Not Run` · `Pass` · `Fail` · `Blocked`).
+
 ## Quality Criteria
 
 - [ ] Covers all critical user journeys
@@ -11,23 +16,23 @@ Test cases for end-to-end testing — real user flows via browser on staging.
 
 ## Scenarios
 
-> State is tracked at the scenario level. Steps within each scenario share the scenario's State.
+> `State` and `Result` are tracked at the scenario level. Steps within each scenario share the scenario's lifecycle and execution status.
 > Keep IDs stable — never renumber existing rows.
 
-| ID | Scenario | Priority | State |
-|----|----------|----------|-------|
-| E2E-001 | Login → Dashboard | P0 | draft |
-| E2E-002 | CRUD Item | P0 | draft |
-| E2E-003 | Search → View Detail | P1 | draft |
-| E2E-004 | Error Recovery on Form | P1 | draft |
-| E2E-005 | Form Validation UX | P2 | draft |
+| ID | Scenario | Preconditions | Priority | State | Result |
+|----|----------|--------------|----------|-------|--------|
+| E2E-001 | Login → Dashboard | Staging up · test user account exists with valid credentials | P0 | draft | Not Run |
+| E2E-002 | CRUD Item | Staging up · user logged in with permission to create / edit / delete \<resources\> | P0 | draft | Not Run |
+| E2E-003 | Search → View Detail | Staging up · user logged in · ≥ 1 item seeded matching the search keyword | P1 | draft | Not Run |
+| E2E-004 | Error Recovery on Form | Staging up · user logged in with permission to create \<resources\> | P1 | draft | Not Run |
+| E2E-005 | Form Validation UX | Staging up · user logged in with access to a form with required fields | P2 | draft | Not Run |
 
 ---
 
 ### E2E-001 Login → Dashboard
 
-| Step | Action | Expected |
-|------|--------|----------|
+| Step | Action | Expected Result |
+|------|--------|----------------|
 | 1 | Navigate to /login | Login form visible (email + password fields) |
 | 2 | Submit wrong credentials | Error message shown; stays on login page |
 | 3 | Submit correct credentials | Redirected to /dashboard |
@@ -39,8 +44,8 @@ Test cases for end-to-end testing — real user flows via browser on staging.
 
 ### E2E-002 CRUD Item
 
-| Step | Action | Expected |
-|------|--------|----------|
+| Step | Action | Expected Result |
+|------|--------|----------------|
 | 1 | Navigate to /\<resources\> | Item list (or empty state) visible |
 | 2 | Click "Create" | Create form displayed |
 | 3 | Fill all required fields and submit | Success message; new item appears in list |
@@ -53,8 +58,8 @@ Test cases for end-to-end testing — real user flows via browser on staging.
 
 ### E2E-003 Search → View Detail
 
-| Step | Action | Expected |
-|------|--------|----------|
+| Step | Action | Expected Result |
+|------|--------|----------------|
 | 1 | Navigate to /\<resources\> | Search bar visible |
 | 2 | Type a keyword that has results | Matching results shown |
 | 3 | Type a keyword with no results | Empty state / "No results found" shown |
@@ -66,8 +71,8 @@ Test cases for end-to-end testing — real user flows via browser on staging.
 
 ### E2E-004 Error Recovery on Form
 
-| Step | Action | Expected |
-|------|--------|----------|
+| Step | Action | Expected Result |
+|------|--------|----------------|
 | 1 | Navigate to /\<resources\>/new | Create form displayed |
 | 2 | Submit with only some fields filled | Validation error shown on missing fields |
 | 3 | Fill the missing fields and submit again | Created successfully; previously entered data not lost |
@@ -78,8 +83,8 @@ Test cases for end-to-end testing — real user flows via browser on staging.
 
 ### E2E-005 Form Validation UX
 
-| Step | Action | Expected |
-|------|--------|----------|
+| Step | Action | Expected Result |
+|------|--------|----------------|
 | 1 | Type invalid email format and blur | Inline error shown on that field |
 | 2 | Correct the email value | Error clears |
 | 3 | Submit with a required field empty | Focus moves to first empty field; error shown |
