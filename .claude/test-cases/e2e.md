@@ -97,9 +97,12 @@ Test cases for end-to-end testing — real user flows via browser on staging.
 ## How to Run
 
 ```bash
-# TODO: fill in your project's test command
+# TODO: fill in your project's e2e test command
 # e.g. pnpm playwright test --project=chromium
 ```
+
+> **Browser automation during manual e2e:** ถ้าต้องการ browser automation แบบ interactive (screenshot, form fill, link check)
+> ให้ใช้ `/playwright-skill` ผ่าน Skill tool แทนที่จะรัน script เอง
 
 ## Environment
 

@@ -22,9 +22,9 @@ description: >
 - ขอ confirm จาก user
 - รัน test suite + สร้าง execution report
 
-> **Universal Pattern:** ทุกการเรียก `eng-test` MUST ผ่าน **Plan → Agent Review → Confirm → Execute**
+> **Universal Pattern:** ทุกการเรียก `eng-test` MUST ผ่าน **Plan → Self-Review → Confirm → Execute**
 > - **Plan:** วิเคราะห์ code changes และเสนอ test case updates (Add/Edit/Remove)
-> - **Agent Review:** ใช้ `pr-review-toolkit:pr-test-analyzer` รีวิวและปรับ test cases ให้ดีที่สุดก่อนส่ง user — NEVER ข้ามขั้นนี้
+> - **Self-Review:** Claude ทำ inline review ตาม checklist ก่อนส่ง user — NEVER ข้ามขั้นนี้
 > - **Confirm:** MUST รอ user approve ก่อนเสมอ — NEVER execute ก่อน confirm **เพราะ** test case ที่ไม่ผ่าน review อาจทดสอบผิด behavior
 > - **Execute:** รัน test suite หลัง approve — loop กลับ Plan ถ้า user ขอแก้
 
@@ -213,55 +213,34 @@ NEVER เสนอ test case ที่ระบุ link กับ code change �
 
 ---
 
-### — AGENT REVIEW —
+### — SELF-REVIEW —
 
-### 2.5. ใช้ Agent รีวิวและปรับ test cases ก่อนส่ง user
+### 2.5. Self-Review test cases ก่อนส่ง user
 
-หลัง draft test cases ครบจาก Step 2 → MUST ใช้ `pr-review-toolkit:pr-test-analyzer` agent รีวิวก่อนเสมอ — NEVER ส่ง draft ตรงให้ user
+หลัง draft test cases ครบจาก Step 2 → MUST รัน inline self-review ตาม checklist ด้านล่างก่อนเสมอ — NEVER ส่ง draft ตรงให้ user
 
-**เหตุผล:** agent มุมมองอิสระจาก AI ที่ draft มา → จับ blind spot ที่อาจมองข้าม เช่น assertion หลวม, edge case ขาด, false confidence, test ที่จะ pass เสมอโดยไม่ได้ทดสอบอะไรจริง
+**เหตุผล:** review ด้วย checklist คนละมุม (critic mindset) → จับ blind spot ที่อาจมองข้ามตอน draft เช่น assertion หลวม, edge case ขาด, false confidence, test ที่จะ pass เสมอโดยไม่ได้ทดสอบอะไรจริง
 
-**สิ่งที่ agent ตรวจ:**
-- Assertion quality — assert ครบและแม่นยำพอไหม? ไม่ใช่แค่ `!= null` หรือ `!= undefined`
-- Coverage completeness — hypothesis ทุกข้อใน Step 2b มี test cover หรือไม่?
-- Edge/boundary cases — missing inputs, null, empty, overflow, concurrent access ที่ยังไม่ได้ cover?
-- False positives — test ที่จะ pass เสมอโดยไม่ได้ทดสอบ behavior จริง
-- Test isolation — test มี hidden dependency หรือ side effect ข้าม tests?
-
-**วิธีเรียก agent:**
+**Self-Review Checklist — ตรวจทุกข้อ:**
 
 ```
-Agent({
-  subagent_type: "pr-review-toolkit:pr-test-analyzer",
-  prompt: "Review these proposed test case specifications for quality before they are presented to the user for approval.
+สำหรับ test case แต่ละตัว ตอบให้ได้ก่อน proceed:
 
-Test type: <unit/integration/perf/e2e/sanity>
-Problem type: <new-feature/regression-prevention/coverage-gap/refactor>
-
-Failure hypotheses identified:
-<list from Step 2b>
-
-Proposed test cases (draft):
-<full draft test cases from Step 2>
-
-Please check for:
-1. Assertion quality — are assertions specific enough to catch real bugs, or are they too loose?
-2. Coverage gaps — are all failure hypotheses covered by at least one test case?
-3. Missing edge/boundary cases (nulls, empty inputs, overflow, error paths)
-4. False positives — test cases that will always pass regardless of the code behavior
-5. Test isolation issues — hidden dependencies or state leaking between tests
-
-Return a prioritized list of issues found and specific improvement suggestions per test case."
-})
+[ ] Assertion quality — assert ระบุค่าเฉพาะเจาะจงพอไหม? ไม่ใช่แค่ != null หรือ != undefined?
+[ ] Coverage completeness — hypothesis ทุกข้อใน Step 2b มี test cover ครบไหม?
+[ ] Edge/boundary cases — null, empty, 0, max, overflow, concurrent access ครบไหม?
+[ ] False positives — test นี้จะ pass แม้ code พัง ไหม? ถ้าใช่ → assertion อ่อนเกินไป
+[ ] Test isolation — test มี hidden dependency หรือ state leak ข้าม tests ไหม?
 ```
 
-**หลัง agent return:**
-1. อ่านผล review ทั้งหมด
-2. แก้ไข test cases ตาม findings ที่ valid — ปรับ assertion ให้แม่นยำ, เพิ่ม edge case ที่ขาด, ลบ false positive
-3. ถ้า agent พบ issue ที่ต้องการ assumption clarification → กลับ Step 2a ก่อน
-4. เมื่อ test cases ผ่าน agent review และปรับแล้ว → ไป Step 3 พร้อม polished version
+**วิธี self-review:**
+1. อ่าน draft test cases ทั้งหมดด้วย critic mindset — สมมติว่า implementation ผิด ดู test นี้จะ catch ได้ไหม
+2. ทำเครื่องหมาย issue แต่ละตัว พร้อม improvement suggestion
+3. แก้ไข test cases ตาม issues ที่พบ — ปรับ assertion, เพิ่ม edge case, ลบ false positive
+4. ถ้าพบ issue ที่ต้องการ assumption clarification → กลับ Step 2a ก่อน
+5. เมื่อผ่าน checklist ครบทุกข้อแล้ว → ไป Step 3 พร้อม polished version
 
-NEVER ส่งต่อไป Step 3 โดยไม่ผ่าน agent review **เพราะ** user ควรได้รับ test cases ที่ผ่านการปรับปรุงแล้ว ไม่ใช่ draft แรก
+NEVER ส่งต่อไป Step 3 โดยไม่ผ่าน self-review **เพราะ** user ควรได้รับ test cases ที่ผ่านการปรับปรุงแล้ว ไม่ใช่ draft แรก
 
 ---
 
