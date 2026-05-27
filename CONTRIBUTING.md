@@ -105,29 +105,7 @@ git checkout -b feat/<skill-name>-<what-you-change>
 
 **ไฟล์ที่แก้บ่อยที่สุด: `.claude/skills/<skill-name>/SKILL.md`**
 
-โครงสร้างที่ทุก SKILL.md ต้องมีครบ:
-
-```
----
-name: <skill-name>          ← ชื่อ skill (ตรงกับชื่อ folder)
-description: >              ← AI ใช้ตัดสินใจว่าจะ route มา skill นี้มั้ย
-  Use when ...
-  Do NOT use for: ...
----
-
-# <skill-name> — <Title>   ← H1 + title
-<คำอธิบายสั้น 1 บรรทัด>
-
-## สกิลนี้ทำอะไรบ้าง      ← ต้องอยู่ถัดจาก H1 เสมอ (bullet list สั้นๆ)
-
-## Acceptance Criteria      ← AI รู้ว่างานเสร็จเมื่อไหร่ (checklist)
-
-## Steps                    ← ลำดับขั้นตอนที่ AI ทำตาม
-
-## Do Not                   ← สิ่งที่ห้ามทำ + เหตุผล
-
-## Next                     ← หลังเสร็จไปต่อ skill ไหน
-```
+โครงสร้าง 5 ส่วนที่ทุก SKILL.md ต้องมีครบ — ดูที่ [`docs/skill-writing-guide.md`](docs/skill-writing-guide.md)
 
 **กรณีที่ต้องแตะ `.claude/commands/<command>.md` ด้วย:**
 - เปลี่ยน command name (กระทบทุก project ที่ใช้อยู่ → แจ้งทีมก่อน)
@@ -187,21 +165,7 @@ description: >              ← AI ใช้ตัดสินใจว่าจ
 
 ### Step 7: ตรวจ Checklist ก่อน Push
 
-**AI-agnostic checklist** (จาก [`docs/skill-writing-guide.md`](docs/skill-writing-guide.md)):
-- [ ] ไม่มีคำสั่ง tool เฉพาะ platform (ไม่มี "use Bash tool", "use Edit tool", "กด Ctrl+K")
-- [ ] ใช้ภาษากลาง ("แก้ไขไฟล์", "รันคำสั่ง", "สร้างไฟล์")
-- [ ] อธิบาย WHAT + WHY — ไม่ระบุ HOW ที่ขึ้นกับ AI
-- [ ] ไม่มี hardcoded project name, repo path, URL
-- [ ] ไม่มี test case ที่อ้างอิง business logic จริงของ project ใด
-
-**Quality checklist:**
-- [ ] มี Acceptance Criteria ที่ตรวจสอบได้
-- [ ] มี step-by-step ที่ AI ทำตามได้โดยไม่ต้องเดา
-- [ ] มี output template หรือตัวอย่าง
-- [ ] มี Next step ที่ถูกต้อง
-- [ ] section `## สกิลนี้ทำอะไรบ้าง` อยู่ถัดจาก H1 ทันที
-- [ ] ไม่แก้ไฟล์ที่ไม่เกี่ยวข้องกับ skill นั้น
-- [ ] dry-run กับ AI จริงแล้ว (ถ้าทำได้)
+ตรวจ **AI-agnostic checklist** และ **Quality checklist** ทุก item ก่อน push — ดูรายการครบที่ [`docs/skill-writing-guide.md`](docs/skill-writing-guide.md)
 
 ---
 
