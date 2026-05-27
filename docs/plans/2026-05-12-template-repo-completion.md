@@ -8,6 +8,21 @@
 
 ---
 
+## Owner Backlog <sub>อัปเดต 27 May 2026, 09:57</sub>
+
+สิ่งที่แต่ละฝ่ายต้องเติมเองในส่วนที่รับผิดชอบ — baseline พร้อมแล้ว flow รันได้แล้ว
+
+| ส่วน | เจ้าของ | สิ่งที่ยังว่าง |
+|------|---------|--------------|
+| `pm-prd`, `pm-plan-phase`, `pm-issue` | Product | template รายละเอียด, format output |
+| `eng-coding`, `eng-pr-review`, `eng-system-design` | Engineer | checklist, self-review criteria |
+| `eng-deploy`, `eng-hotfix` | Engineer/DevOps | deploy commands จริง, monitoring N นาที |
+| `eng-security` | Engineer | OWASP patterns เพิ่มเติม |
+| `eng-test` | QA | test case patterns ใน `test-cases/*.md` |
+| `CLAUDE.md` | แต่ละ project | tech stack, domain, conventions |
+
+---
+
 ## Action Plan
 
 <table>
