@@ -20,53 +20,16 @@
 
 ## Who Owns What
 
-| Role | Skills ที่รับผิดชอบ | ไฟล์ตัวอย่างที่ควรอ่าน |
-|------|---------------------|------------------------|
-| **PO / BA** | `flow-guide`, `pm-prd`, `pm-plan-phase`, `pm-issue` | `.claude/skills/pm-prd/SKILL.md` |
-| **Software Engineer** | `eng-system-design`, `eng-coding`, `eng-pr-review`, `eng-deploy`, `eng-hotfix`, `eng-security` | `.claude/skills/eng-coding/SKILL.md` |
-| **QA** | `eng-test` + `test-cases/*.md` ทั้งหมด | `.claude/skills/eng-test/SKILL.md` |
+→ [CONTRIBUTING.md → Ownership Table](../CONTRIBUTING.md#ownership-table)
 
 ---
 
 ## Repo Structure
 
-```
-team-pluton-skills/
-│
-├── docs/                        ← คุณอยู่ที่นี่
-│   ├── README.md
-│   ├── AI Agent Flow.md
-│   ├── skill-writing-guide.md
-│   └── test-cases-guide.md
-│
-└── .claude/
-    ├── commands/                ← slash commands (1:1 กับ skill)
-    │   ├── flow.md              → /flow
-    │   ├── pm-prd.md            → /pm-prd
-    │   └── ...
-    │
-    ├── skills/                  ← ไฟล์ SKILL.md ของแต่ละ command
-    │   ├── pm-prd/SKILL.md
-    │   ├── eng-coding/SKILL.md
-    │   └── ...
-    │
-    └── test-cases/              ← รายการ test cases แยกตาม type
-        ├── unit.md
-        ├── integration.md
-        └── ...
-```
+→ [README.md → Structure](../README.md#structure)
 
 ---
 
 ## How to Write a New Skill
 
-```
-1. อ่าน AI Agent Flow.md → เข้าใจว่า skill นั้นอยู่ใน flow ตรงไหน
-2. อ่าน Skill Writing Guide → รู้ format และ checklist
-3. เปิดไฟล์ตัวอย่างของ role ตัวเอง → ดู structure จริง
-4. เขียน SKILL.md ของ skill ที่รับผิดชอบ
-5. ตรวจ AI-agnostic checklist + quality checklist
-6. สร้าง PR → review → merge
-```
-
-> ⚠️ แก้ skill ที่ template repo นี้เท่านั้น — ห้ามแก้โดยตรงใน project repo
+→ [CONTRIBUTING.md → How to Edit a Skill](../CONTRIBUTING.md#how-to-edit-a-skill)
