@@ -46,6 +46,7 @@ Each test case has a stable ID — **never renumber or reassign existing IDs**.
 |------|-----------|---------|
 | `unit.md` | `UNIT-` | `UNIT-001` |
 | `integration.md` | `INTG-` | `INTG-001` |
+| `security.md` | `SEC-` | `SEC-001` |
 | `e2e.md` | `E2E-` | `E2E-001` |
 | `perf.md` | `PERF-` | `PERF-001` |
 | `sanity-prod.md` | `SAN-` | `SAN-001` |

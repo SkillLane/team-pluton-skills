@@ -54,6 +54,7 @@ Test cases for integration-level testing — API endpoints and service interacti
 | INTG-031 | Login — wrong password | POST /api/auth/login | wrong password | 401 | `{ error: "invalid credentials" }` | P0 | draft | Not Run |
 | INTG-032 | Login — unknown account | POST /api/auth/login | non-existent email | 401 | `{ error: "invalid credentials" }` | P0 | draft | Not Run |
 | INTG-033 | Protected endpoint — expired token | GET /api/\<protected\> | expired token | 401 | `{ error: "token expired" }` | P0 | draft | Not Run |
+| INTG-034 | Login — locked account | POST /api/auth/login | locked account email | 403 | `{ error: "account locked" }` | P1 | draft | Not Run |
 
 ### File Upload
 

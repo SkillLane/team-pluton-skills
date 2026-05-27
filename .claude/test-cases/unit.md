@@ -41,7 +41,7 @@ Test cases for unit-level testing — isolated function/module verification.
 | UNIT-012 | Empty string rejected | "" | false | P1 | draft | Not Run |
 | UNIT-013 | Null rejected | null | false | P1 | draft | Not Run |
 | UNIT-014 | Space in email rejected | "user @example.com" | false | P2 | draft | Not Run |
-| UNIT-015 | Exceeds max length rejected | "a{256}@example.com" | false | P3 | draft | Not Run |
+| UNIT-015 | Exceeds max length rejected | 256-char local part + "@example.com" | false | P3 | draft | Not Run |
 
 ### Date Formatter
 

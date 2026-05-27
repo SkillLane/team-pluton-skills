@@ -133,6 +133,9 @@ def validate(filepath):
     priority_counts = {i: 0 for i in range(5)}
 
     for section, header, rows in tables:
+        # Skip step tables (e.g. E2E step tables with Step | Action | Expected Result)
+        if header and header[0].strip().lower() == 'step':
+            continue
         seen_numbers = set()
         priority_idx = find_priority_column(header)
         expected_indices = find_expected_columns(header)
