@@ -38,6 +38,7 @@
 - Branch naming: `<e.g. feat/<ticket-id>-short-desc, fix/<ticket-id>-short-desc>`
 - Commit message: `<e.g. conventional commits: feat(scope): message>`
 - PR convention: Use `.github/PULL_REQUEST_TEMPLATE.md` — every PR must have What / Why / Changes / Type of Change / Testing / Checklist
+- Test runner: `<e.g. npm test, pytest, go test ./...>` — command ที่ใช้รัน test suite ทั้งหมด (required โดย /eng-test)
 
 ## PR Convention (Claude must follow)
 

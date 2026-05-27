@@ -19,9 +19,14 @@ Template repo สำหรับ Pluton team — ประกอบด้วย 
 team-pluton-skills/
 ├── CLAUDE.md                          ← context placeholder (กรอกตาม project)
 ├── CONTRIBUTING.md                    ← วิธี contribute + ownership table
+├── scripts/
+│   └── sync-cache.sh                  ← helper script สำหรับ sync skills เข้า project
 ├── docs/
 │   ├── AI Agent Flow.md               ← flow document หลัก
+│   ├── SKILL_TEMPLATE.md              ← template สำหรับสร้าง skill ใหม่
 │   ├── skill-writing-guide.md         ← คู่มือเขียน SKILL.md
+│   ├── test-cases-guide.md            ← คู่มือเขียน test cases
+│   ├── changelog/                     ← changelog รายละเอียดต่อ skill
 │   └── plans/                         ← implementation plans
 └── .claude/
     ├── commands/                      ← 1 command = 1 slash command
@@ -43,7 +48,10 @@ team-pluton-skills/
     │   ├── pm-issue/SKILL.md
     │   ├── eng-system-design/SKILL.md
     │   ├── eng-coding/SKILL.md
-    │   ├── eng-test/SKILL.md          ← NEW: test case management
+    │   ├── eng-test/
+    │   │   ├── SKILL.md               ← test case management + execution
+    │   │   ├── REFERENCE.md           ← glossary, coverage criteria, re-run policy
+    │   │   └── scripts/               ← validate-test-cases.py, check-coverage.py, gen-report.sh
     │   ├── eng-pr-review/SKILL.md
     │   ├── eng-security/SKILL.md
     │   ├── eng-hotfix/SKILL.md
@@ -214,6 +222,8 @@ cp -r .claude/commands/ "$PROJECT/.claude/commands/"
 - Skill ที่ดีต้องมีอะไร
 - AI-agnostic checklist
 - ตัวอย่าง good/bad
+
+ใช้ [docs/SKILL_TEMPLATE.md](docs/SKILL_TEMPLATE.md) เป็นจุดเริ่มต้นเมื่อสร้าง skill ใหม่
 
 ## AI Compatibility
 

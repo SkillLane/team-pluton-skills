@@ -35,6 +35,8 @@
 - AI-agnostic checklist
 - Quality checklist
 
+> **สร้าง skill ใหม่?** ใช้ [`docs/SKILL_TEMPLATE.md`](docs/SKILL_TEMPLATE.md) เป็น starting point — copy แล้วแทนที่ `<...>` placeholder ทั้งหมด
+
 ### 2. สร้าง Branch
 
 ```bash
@@ -53,6 +55,7 @@ git checkout -b feat/<skill-name>-enhance
 
 - [ ] ผ่าน AI-agnostic checklist (ดูใน skill-writing-guide.md)
 - [ ] ผ่าน Quality checklist (ดูใน skill-writing-guide.md)
+- [ ] SKILL.md มี section `## สกิลนี้ทำอะไรบ้าง` อยู่บนสุด (หลัง H1 + description)
 - [ ] ไม่แก้ไฟล์ที่ไม่เกี่ยวข้อง
 - [ ] ไม่มี project-specific content
 
