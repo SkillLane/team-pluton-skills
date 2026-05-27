@@ -79,8 +79,8 @@ gh pr create --title "feat(skills): enhance <skill-name>" --body "..."
 
 ### 6. Review + Merge
 
-- **@thitichaya ต้องเป็น reviewer ทุก PR — mandatory, ขาดไม่ได้**
-- PR ต้องมีอย่างน้อย 1 reviewer (นับ @thitichaya ได้)
+- **@Thitic9203 ต้องเป็น reviewer ทุก PR — mandatory, ขาดไม่ได้**
+- PR ต้องมีอย่างน้อย 1 reviewer (นับ @Thitic9203 ได้)
 - reviewer ตรวจ AI-agnostic checklist + quality checklist
 - merge แล้ว → แจ้งทีมใน channel
 
