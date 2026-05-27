@@ -22,7 +22,7 @@
 | `/eng-design` | `eng-system-design` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | ออกแบบ system architecture สำหรับ large scope — ยังต้องเพิ่ม design checklist |
 | `/eng-code` | `eng-coding` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | เขียน/แก้โค้ดตาม ticket — ยังต้องเพิ่ม self-review criteria |
 | `/eng-review` | `eng-pr-review` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | Review PR ก่อน merge — ยังต้องเพิ่ม review checklist |
-| `/eng-test` | `eng-test` | QA | พร้อมให้เรียกใช้งาน | test-cases ทั้ง 6 ไฟล์ migrate เป็น ISTQB® CTFL + ISO/IEC/IEEE 29119-3 format ครบแล้ว (English, `*-NNN` IDs, `State`/`Result`/`Preconditions` ทุก section, 126 cases รวม); validator รองรับ P0–P4 + ข้ามตาราง step แล้ว |
+| `/eng-test` | `eng-test` | QA | พร้อมให้เรียกใช้งาน | จัดการและรัน test cases ทุก type (unit/integration/security/perf/e2e/sanity) — รอ dry-run end-to-end กับ AI จริง (Step 6) |
 | `/eng-deploy` | `eng-deploy` | Engineer / DevOps | มี baseline แล้ว รอ Owner มาอัปเดต skill | Deploy staging → production พร้อม safety gates — ต้องกรอก deploy commands จริงและ monitoring time |
 | `/eng-hotfix` | `eng-hotfix` | Engineer / DevOps | มี baseline แล้ว รอ Owner มาอัปเดต skill | แก้ด่วนเมื่อ production มีปัญหา — ต้องกรอก rollback procedures ใน `ROLLBACK_TEMPLATE.md` |
 | `/eng-security` | `eng-security` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | Security review checklist ก่อน merge และก่อน deploy — ยังต้องเพิ่ม OWASP patterns เฉพาะ project |
