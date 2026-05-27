@@ -49,7 +49,7 @@ team-pluton-skills/
     │   ├── eng-hotfix/SKILL.md
     │   └── eng-deploy/
     │       ├── SKILL.md
-    │       ├── ROLLBACK-TEMPLATE.md
+    │       ├── ROLLBACK_TEMPLATE.md
     │       └── monitoring-checklist.md
     └── test-cases/                    ← ⚠️ sample patterns — แทนที่ด้วยของ project จริง
         ├── unit.md

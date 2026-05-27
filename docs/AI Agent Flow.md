@@ -433,7 +433,7 @@ my-project/                          ← project repo
     │   ├── eng-pr-review/SKILL.md
     │   ├── eng-deploy/
     │   │   ├── SKILL.md
-    │   │   ├── ROLLBACK-TEMPLATE.md
+    │   │   ├── ROLLBACK_TEMPLATE.md
     │   │   └── monitoring-checklist.md
     │   ├── eng-hotfix/SKILL.md
     │   └── eng-security/SKILL.md
