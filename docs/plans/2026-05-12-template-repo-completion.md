@@ -8,7 +8,7 @@
 
 ---
 
-## Owner Backlog <sub>อัปเดต 27 May 2026, 09:57</sub>
+## Owner Backlog (Updated 27 May 2026, 09:57)
 
 สิ่งที่แต่ละฝ่ายต้องเติมเองในส่วนที่รับผิดชอบ — baseline พร้อมแล้ว flow รันได้แล้ว
 
