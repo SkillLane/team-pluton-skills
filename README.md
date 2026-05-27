@@ -78,34 +78,81 @@ team-pluton-skills/
 
 ## Getting Started
 
+ทำครั้งเดียวเมื่อเริ่มใช้ใน project จริง
+
+### Step 1 — Copy files into project repo
+
 ```bash
-# 1. copy skills เข้า project
-cp -r team-pluton-skills/.claude/ <your-project>/.claude/
-cp team-pluton-skills/CLAUDE.md   <your-project>/CLAUDE.md
+PROJECT=<path-to-your-project-repo>
 
-# 2. กรอก CLAUDE.md ของ project
-#    - Tech stack, Domain, Conventions, Environment
-
-# 3. แทนที่ sample test cases ด้วย test cases จริงของ project
-#    - ลบตัวอย่างใน test-cases/*.md ออก
-#    - ใส่ test cases จริง: unit, integration, e2e, sanity-prod ฯลฯ
-
-# 4. กรอก eng-deploy/SKILL.md
-#    - deploy commands จริงของ project
-#    - เวลา post-deploy monitoring
-
-# 5. restart AI assistant แล้วใช้ /flow ได้เลย
+cp -r .claude/          "$PROJECT/.claude/"
+cp    CLAUDE.md         "$PROJECT/CLAUDE.md"
+mkdir -p "$PROJECT/.github"
+cp    .github/PULL_REQUEST_TEMPLATE.md "$PROJECT/.github/PULL_REQUEST_TEMPLATE.md"
 ```
+
+### Step 2 — Fill in CLAUDE.md
+
+เปิด `CLAUDE.md` ใน project repo แล้วแทนที่ทุก `<...>` placeholder:
+
+| Section | ต้องกรอก | ตัวอย่าง |
+|---------|---------|---------|
+| Tech Stack | Frontend, Backend, Database, Infrastructure, CI/CD | `Next.js 14, FastAPI, PostgreSQL, GCP Cloud Run, GitHub Actions` |
+| Domain | อธิบาย system และ user หลัก + glossary | `ระบบ LMS สำหรับ learner / instructor — course, enrollment, certificate` |
+| Repository Structure | directories สำคัญและหน้าที่ | `src/app/ ← Next.js pages, api/ ← FastAPI routes` |
+| Conventions | branch naming, commit format | `feat/<ticket>-desc`, `conventional commits` |
+| Environment | URL staging, prod, local | `staging.example.com`, `example.com`, `localhost:3000` |
+| Key Contacts | Tech Lead, Product, DevOps | ชื่อ + @handle |
+
+> Fields **Tech Stack**, **Domain**, **Repository Structure**, และ **Environment** คือ required — AI จะ route ผิดถ้าไม่กรอก
+
+### Step 3 — Replace sample test cases
+
+`.claude/test-cases/` มีแค่ตัวอย่าง — ต้องแทนที่ด้วย test cases จริงของ project ก่อนใช้งาน:
+
+```
+.claude/test-cases/
+├── unit.md          ← แทนที่ด้วย unit test checklist ของ project
+├── integration.md   ← แทนที่ด้วย integration test checklist
+├── e2e.md           ← แทนที่ด้วย E2E scenarios จริง
+├── perf.md          ← แทนที่ด้วย SLA ที่ต้องผ่าน
+├── security.md      ← แทนที่ด้วย threat model ของ project
+└── sanity-prod.md   ← แทนที่ด้วย sanity check หลัง deploy prod
+```
+
+### Step 4 — Configure deploy skill
+
+เปิด `.claude/skills/eng-deploy/SKILL.md` แล้วกรอกส่วน TODO:
+
+```
+## TODO (ปรับตาม project)
+- [ ] deploy command สำหรับ staging   → <e.g. gh workflow run deploy.yml -f env=staging>
+- [ ] deploy command สำหรับ production → <e.g. gh workflow run deploy.yml -f env=prod>
+- [ ] เวลา monitoring หลัง deploy      → <e.g. 15 นาที>
+```
+
+### Step 5 — Restart Claude Code และเริ่มใช้
+
+```bash
+# restart Claude Code แล้วรัน
+/flow
+```
+
+---
 
 ## Updating the Standard
 
-```bash
-# แก้ที่ repo นี้ก่อน → push → แต่ละ project ดึง update มา
-cp -r team-pluton-skills/.claude/skills/   <your-project>/.claude/skills/
-cp -r team-pluton-skills/.claude/commands/ <your-project>/.claude/commands/
+เมื่อ template repo นี้มีการอัปเดต skills — ดึง update เข้า project โดยไม่ทับของที่ customize แล้ว:
 
-# ⚠️ ไม่ copy test-cases/ ทับ — แต่ละ project มี test cases จริงของตัวเองแล้ว
-# ⚠️ ไม่ copy CLAUDE.md ทับ — กรอก context เฉพาะ project แล้ว
+```bash
+PROJECT=<path-to-your-project-repo>
+
+cp -r .claude/skills/   "$PROJECT/.claude/skills/"
+cp -r .claude/commands/ "$PROJECT/.claude/commands/"
+
+# ⚠️ ห้าม copy สิ่งเหล่านี้ทับ:
+#   test-cases/  — project มี test cases จริงของตัวเองแล้ว
+#   CLAUDE.md    — กรอก context เฉพาะ project แล้ว
 ```
 
 ## Usage
