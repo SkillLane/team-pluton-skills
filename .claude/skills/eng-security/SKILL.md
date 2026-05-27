@@ -1,3 +1,12 @@
+---
+name: eng-security
+description: >
+  Use for security review during PR review or as part of the deploy pipeline.
+  Triggered by /eng-security or within /eng-deploy pipeline (after integration test, before perf test).
+  Covers: auth/authz, input validation, XSS, secrets, dependency CVEs, error disclosure, CORS/headers.
+  Do NOT use as the primary deployment skill or as a substitute for /eng-review.
+---
+
 # eng-security — Security Review
 
 ใช้ระหว่าง code review และก่อน deploy ทุกครั้ง — ตรวจ security issues ที่พบบ่อยใน web application

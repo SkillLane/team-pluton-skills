@@ -1,3 +1,12 @@
+---
+name: pm-prd
+description: >
+  Use when creating a Product Requirements Document (PRD) for a new feature.
+  Triggered by /pm-prd or when routed from /flow with work type = Feature.
+  Covers: problem statement, user stories, acceptance criteria, success metrics, user approval.
+  Do NOT use for bug fixes, improvements, or planning phases.
+---
+
 # pm-prd — สร้าง PRD
 
 ใช้เมื่อต้องการสร้าง Product Requirements Document สำหรับ feature ใหม่

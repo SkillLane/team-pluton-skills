@@ -1,3 +1,13 @@
+---
+name: pm-issue
+description: >
+  Use when creating tickets/issues for engineers.
+  Triggered by /pm-issue, after phase plan approval (Feature path),
+  or directly from /flow with work type = Improvement.
+  Each ticket must have acceptance criteria and fit in 1-2 days.
+  Do NOT use for PRD writing (use /pm-prd) or phase planning (use /pm-plan).
+---
+
 # pm-issue — สร้าง Ticket / Issue
 
 ใช้เมื่อต้องแตกงานออกเป็น ticket ที่ engineer รับไปทำได้

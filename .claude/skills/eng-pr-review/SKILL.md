@@ -1,3 +1,12 @@
+---
+name: eng-pr-review
+description: >
+  Use when reviewing a pull request before merging.
+  Triggered by /eng-review or after unit tests pass in the coding loop.
+  Covers: correctness, readability, architecture, security, performance, verdict (Approved / Changes Requested).
+  Do NOT use for writing code (use /eng-code) or running tests (use /eng-test).
+---
+
 # eng-pr-review — PR Review
 
 ใช้สำหรับ review PR ก่อน merge เพื่อให้แน่ใจว่า code มีคุณภาพและไม่ทำของเดิมมีปัญหา

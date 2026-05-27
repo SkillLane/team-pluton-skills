@@ -1,3 +1,12 @@
+---
+name: pm-plan-phase
+description: >
+  Use when breaking an approved PRD into phases and milestones.
+  Triggered by /pm-plan or after PRD is approved in the /pm-prd flow.
+  Covers: phase scope, milestone timeline, dependencies, user approval.
+  Do NOT use for creating tickets (use /pm-issue) or writing PRDs (use /pm-prd).
+---
+
 # pm-plan-phase — วางแผน Phase
 
 ใช้เมื่อต้องการแตก PRD ออกเป็น phase และ milestone ที่ทำได้จริง
