@@ -1,5 +1,7 @@
 # team-pluton-skills
 
+![Version](https://img.shields.io/badge/version-1.0.4-blue)
+
 Template repo สำหรับ Pluton team — ประกอบด้วย AI agent flow, skill files, และ test case sample patterns
 
 > **หมายเหตุ:** repo นี้ไม่มี source code ของระบบใดๆ มีแต่ skill structure สำหรับ copy เข้า project จริง

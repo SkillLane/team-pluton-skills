@@ -43,6 +43,7 @@ jobs:
 
           sed -i "s/\"version\": \"${CURRENT}\"/\"version\": \"${NEW}\"/g" "$FILE"
           sed -i "s/\"version\": \"${CURRENT}\"/\"version\": \"${NEW}\"/g" ".claude-plugin/marketplace.json"
+          sed -i "s/version-${CURRENT}-blue/version-${NEW}-blue/g" "README.md"
 
           echo "version=${NEW}" >> "$GITHUB_OUTPUT"
           echo "prev=${CURRENT}" >> "$GITHUB_OUTPUT"

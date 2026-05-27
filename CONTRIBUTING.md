@@ -28,92 +28,238 @@
 
 ## How to Edit a Skill
 
-### 1. อ่าน Skill Writing Guide ก่อน
+### แผนที่ไฟล์สำคัญใน repo
 
-อ่าน [`docs/skill-writing-guide.md`](docs/skill-writing-guide.md) ให้เข้าใจ:
-- Skill ที่ดีต้องมีอะไร (5 ส่วน)
-- AI-agnostic checklist
-- Quality checklist
+ก่อนแก้อะไรต้องรู้ว่าแต่ละไฟล์คืออะไร:
 
-> **สร้าง skill ใหม่?** ใช้ [`docs/SKILL_TEMPLATE.md`](docs/SKILL_TEMPLATE.md) เป็น starting point — copy แล้วแทนที่ `<...>` placeholder ทั้งหมด
+| Path | คืออะไร | แก้เมื่อไหร่ |
+|------|---------|-------------|
+| `.claude/skills/<skill-name>/SKILL.md` | **ตัว skill จริง** — AI อ่านและทำตาม | เมื่ออยากเปลี่ยน behavior ของ skill |
+| `.claude/commands/<command>.md` | คำสั่งที่ user พิมพ์ (เช่น `/eng-code`) — ส่งต่อไป SKILL.md | เมื่อต้องเปลี่ยน trigger หรือ routing เท่านั้น |
+| `.claude/test-cases/*.md` | Sample test case pattern (ไม่ใช่ test จริงของ project) | เมื่ออยากเพิ่ม pattern ตัวอย่าง |
+| `docs/skill-writing-guide.md` | คู่มือเขียน skill — 5 ส่วนที่ต้องมี + checklist | อ่านก่อนแก้ทุกครั้ง |
+| `docs/claudeskill5rules.md` | 5 กฎหลักของ skill ที่ดี (เวอร์ชันละเอียด) | อ่านก่อนแก้ทุกครั้ง |
+| `docs/SKILL_TEMPLATE.md` | Template เริ่มต้นสำหรับสร้าง skill ใหม่ | Copy เมื่อสร้าง skill ใหม่ |
+| `docs/AI Agent Flow.md` | ภาพรวม flow ทั้งหมดของทีม — skill แต่ละตัวอยู่ตรงไหน | อ่านเพื่อเข้าใจ context ก่อนแก้ flow-related skills |
+| `.github/PULL_REQUEST_TEMPLATE.md` | Template PR — ต้องกรอกครบทุก section | ดูเวลาเปิด PR |
 
-### 2. สร้าง Branch
+---
+
+### Step 0: Setup (ครั้งแรกเท่านั้น)
+
+```bash
+git clone git@github.com:SkillLane/team-pluton-skills.git
+cd team-pluton-skills
+```
+
+ไม่ต้อง install dependency ใดๆ — repo นี้เป็น markdown ล้วน
+
+---
+
+### Step 1: อ่านเอกสารก่อนเริ่มทุกครั้ง
+
+**อ่านทั้งสองไฟล์นี้ก่อนแก้ทุกครั้ง — ไม่มีข้อยกเว้น:**
+
+1. [`docs/skill-writing-guide.md`](docs/skill-writing-guide.md) — เข้าใจ 5 ส่วนที่ทุก SKILL.md ต้องมี, AI-agnostic checklist, quality checklist, และตัวอย่าง good vs bad
+2. [claudeskill5rules.md](https://github.com/SkillLane/team-pluton-skills/blob/main/docs/claudeskill5rules.md) — 5 กฎหลักที่ทำให้ skill สั่ง AI ได้จริง
+
+**ดูตัวอย่าง skill จริงก่อนเขียน:**
+
+| Role ของคุณ | ดูตัวอย่างที่ไหน |
+|------------|-----------------|
+| PO / BA | `.claude/skills/pm-prd/SKILL.md`, `.claude/skills/pm-issue/SKILL.md` |
+| Software Engineer | `.claude/skills/eng-coding/SKILL.md`, `.claude/skills/eng-deploy/SKILL.md` |
+| QA | `.claude/skills/eng-test/SKILL.md` |
+
+> **สร้าง skill ใหม่?** Copy [`docs/SKILL_TEMPLATE.md`](docs/SKILL_TEMPLATE.md) ไปเป็น `.claude/skills/<skill-name>/SKILL.md` แล้วแทนที่ `<...>` ทุกตัว — ห้ามเปิด blank file เริ่มเอง
+
+---
+
+### Step 2: ตรวจก่อนว่า skill ไหนรับผิดชอบ
+
+ดู Ownership Table ด้านบน — ถ้า skill ที่อยากแก้ไม่ใช่ของตัวเอง:
+- **tag owner** ใน PR description และ request review จาก owner คนนั้น
+- **`flow-guide/SKILL.md`** — ห้ามแก้คนเดียวเด็ดขาด ต้อง discuss ทีมก่อนทุกกรณี
+
+---
+
+### Step 3: Pull main ล่าสุด + สร้าง Branch
 
 ```bash
 git checkout main
 git pull origin main
-git checkout -b feat/<skill-name>-enhance
+git checkout -b feat/<skill-name>-<what-you-change>
+# ตัวอย่าง: feat/eng-coding-add-self-review-step
+#            feat/pm-prd-clarify-acceptance-criteria
+#            fix/eng-test-wrong-next-step
 ```
 
-### 3. แก้ไข SKILL.md
+**ห้ามสร้าง branch จาก branch เก่าที่ค้างไว้ — pull main ใหม่เสมอ**
 
-- แก้เฉพาะ skill ที่ตัวเองรับผิดชอบ
-- ถ้าต้องแก้ skill ของคนอื่น → tag owner ใน PR
-- ถ้าต้องแก้ `flow-guide/SKILL.md` → ต้อง discuss กับทีมก่อน
+---
 
-### 4. ตรวจ Checklist ก่อน PR
+### Step 4: แก้ไฟล์ที่ถูก
 
-- [ ] ผ่าน AI-agnostic checklist (ดูใน skill-writing-guide.md)
-- [ ] ผ่าน Quality checklist (ดูใน skill-writing-guide.md)
-- [ ] SKILL.md มี section `## สกิลนี้ทำอะไรบ้าง` อยู่บนสุด (หลัง H1 + description)
-- [ ] ไม่แก้ไฟล์ที่ไม่เกี่ยวข้อง
-- [ ] ไม่มี project-specific content
+**ไฟล์ที่แก้บ่อยที่สุด: `.claude/skills/<skill-name>/SKILL.md`**
 
-### 5. สร้าง PR
+โครงสร้างที่ทุก SKILL.md ต้องมีครบ:
+
+```
+---
+name: <skill-name>          ← ชื่อ skill (ตรงกับชื่อ folder)
+description: >              ← AI ใช้ตัดสินใจว่าจะ route มา skill นี้มั้ย
+  Use when ...
+  Do NOT use for: ...
+---
+
+# <skill-name> — <Title>   ← H1 + title
+<คำอธิบายสั้น 1 บรรทัด>
+
+## สกิลนี้ทำอะไรบ้าง      ← ต้องอยู่ถัดจาก H1 เสมอ (bullet list สั้นๆ)
+
+## Acceptance Criteria      ← AI รู้ว่างานเสร็จเมื่อไหร่ (checklist)
+
+## Steps                    ← ลำดับขั้นตอนที่ AI ทำตาม
+
+## Do Not                   ← สิ่งที่ห้ามทำ + เหตุผล
+
+## Next                     ← หลังเสร็จไปต่อ skill ไหน
+```
+
+**กรณีที่ต้องแตะ `.claude/commands/<command>.md` ด้วย:**
+- เปลี่ยน command name (กระทบทุก project ที่ใช้อยู่ → แจ้งทีมก่อน)
+- เปลี่ยน routing ว่า command นี้เรียก skill ไหน
+- กรณีปกติ (แก้ content ใน skill) → **ไม่ต้องแตะ commands/ เลย**
+
+**ไฟล์ที่ห้ามแตะถ้าไม่ได้รับมอบหมาย:**
+- `.claude/commands/flow.md` — meta command รวม flow ทั้งหมด
+- `.claude/skills/flow-guide/SKILL.md` — ต้อง team consensus
+- `CLAUDE.md` — project context ของ repo นี้
+- `docs/AI Agent Flow.md` — ต้อง team consensus
+
+---
+
+### Step 5: สิ่งที่ต้องทำ vs ห้ามทำในการแก้ SKILL.md
+
+**ต้องทำ:**
+- ✅ เขียนให้ AI-agnostic — ใช้ "แก้ไขไฟล์", "รันคำสั่ง" ไม่ใช่ "ใช้ Edit tool", "ใช้ Bash tool"
+- ✅ ระบุ Acceptance Criteria ที่ตรวจสอบได้จริง (ไม่ใช่ "code ดี" แต่เป็น "lint ผ่าน", "test ผ่าน")
+- ✅ เรียง Steps ตามลำดับที่ทำจริง
+- ✅ ระบุ Next step ให้ถูก skill
+- ✅ ใช้ placeholder สำหรับค่าที่ต้องกรอกต่อ: `<project-name>`, `TODO: กำหนดตาม project`
+
+**ห้ามทำ:**
+- ❌ ใส่ URL, endpoint, หรือ deploy command ของ project จริง
+- ❌ ใส่ business logic หรือ test case ที่อ้างอิง project ใดโดยเฉพาะ
+- ❌ ลบ section หลักออก (Acceptance Criteria, Steps, Do Not, Next)
+- ❌ เปลี่ยน `name:` ใน frontmatter โดยไม่ update commands/ ด้วย
+- ❌ เพิ่ม tool-specific instruction (Bash, Edit, Read, Ctrl+K)
+
+---
+
+### Step 6: Dry-run กับ AI จริง (แนะนำอย่างยิ่ง)
+
+ก่อน push ให้ทดสอบ skill ที่แก้กับ Claude Code จริง:
+
+1. ใน Claude Code พิมพ์ command ของ skill นั้น (เช่น `/eng-code`)
+2. ดูว่า AI ทำตาม step ครบมั้ย
+3. ดูว่า output ออกมาตรงกับ template มั้ย
+4. ถ้า AI ถามสิ่งที่ skill ควรระบุไว้แล้ว → แสดงว่า Steps ไม่ชัดพอ ต้องแก้
+
+---
+
+### Step 7: ตรวจ Checklist ก่อน Push
+
+**AI-agnostic checklist** (จาก [`docs/skill-writing-guide.md`](docs/skill-writing-guide.md)):
+- [ ] ไม่มีคำสั่ง tool เฉพาะ platform (ไม่มี "use Bash tool", "use Edit tool", "กด Ctrl+K")
+- [ ] ใช้ภาษากลาง ("แก้ไขไฟล์", "รันคำสั่ง", "สร้างไฟล์")
+- [ ] อธิบาย WHAT + WHY — ไม่ระบุ HOW ที่ขึ้นกับ AI
+- [ ] ไม่มี hardcoded project name, repo path, URL
+- [ ] ไม่มี test case ที่อ้างอิง business logic จริงของ project ใด
+
+**Quality checklist:**
+- [ ] มี Acceptance Criteria ที่ตรวจสอบได้
+- [ ] มี step-by-step ที่ AI ทำตามได้โดยไม่ต้องเดา
+- [ ] มี output template หรือตัวอย่าง
+- [ ] มี Next step ที่ถูกต้อง
+- [ ] section `## สกิลนี้ทำอะไรบ้าง` อยู่ถัดจาก H1 ทันที
+- [ ] ไม่แก้ไฟล์ที่ไม่เกี่ยวข้องกับ skill นั้น
+- [ ] dry-run กับ AI จริงแล้ว (ถ้าทำได้)
+
+---
+
+### Step 8: Push + เปิด PR
 
 ```bash
-git push -u origin feat/<skill-name>-enhance
-gh pr create --title "feat(skills): enhance <skill-name>" --body "..."
+git add .claude/skills/<skill-name>/SKILL.md   # ระบุไฟล์ให้ชัด ห้าม git add -A
+git commit -m "feat(skills): <อธิบายสั้นๆ ว่าแก้อะไร>"
+git push -u origin feat/<skill-name>-<what-you-change>
+gh pr create --title "feat(skills): <อธิบายสั้นๆ>" --body "$(cat .github/PULL_REQUEST_TEMPLATE.md)"
 ```
 
 **PR ต้องมีครบ 6 section ตาม [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) — ขาด section ใด section หนึ่งไม่ได้:**
 
-| Section | เนื้อหา |
-|---------|---------|
-| `## What` | อธิบายว่าทำอะไร (list หรือตารางก็ได้) |
-| `## Why` | เหตุผล / ปัญหาที่แก้ / เหตุผลที่ทำ |
-| `## Changes` | ตารางไฟล์ที่เปลี่ยนและสิ่งที่เปลี่ยน |
-| `## Type of Change` | เลือก: Bug fix / Enhancement / Breaking change / Documentation only |
-| `## Testing` | checklist สิ่งที่ต้องตรวจก่อน merge |
+| Section | ต้องกรอกอะไร |
+|---------|-------------|
+| `## What` | อธิบายว่าแก้อะไรใน skill ไหน (list หรือตาราง) |
+| `## Why` | เหตุผล — skill เดิมมีปัญหาอะไร / ทำไมต้องเปลี่ยน |
+| `## Changes` | ตารางไฟล์ที่แก้ + สิ่งที่เปลี่ยนในแต่ละไฟล์ |
+| `## Type of Change` | เลือกให้ถูก: Bug fix / Enhancement / Breaking change / Documentation only |
+| `## Testing` | checklist สิ่งที่ต้องตรวจก่อน merge (เช่น dry-run ผ่าน, checklist ผ่าน) |
 | `## Checklist` | ✓ ไม่กระทบ skill/component นอก scope · ✓ ไม่มี breaking change ที่ไม่แจ้ง · ✓ ถ้าแก้ SKILL.md — body สอดคล้องกับ AI Agent Flow |
 
-### 6. Review + Merge
+> **Breaking change** = ลบ/เปลี่ยน command name, ลบ section หลักใน SKILL.md, เปลี่ยน frontmatter `name:` — ต้องแจ้งทีมก่อน PR
 
-- **@Thitic9203 ต้องเป็น reviewer ทุก PR — mandatory, ขาดไม่ได้**
-- PR ต้องมีอย่างน้อย 1 reviewer (นับ @Thitic9203 ได้)
-- reviewer ตรวจ AI-agnostic checklist + quality checklist
-- merge แล้ว → แจ้งทีมใน channel
+---
+
+### Step 9: Review + Merge
+
+1. **Assign reviewer: @Thitic9203 — mandatory ทุก PR ขาดไม่ได้**
+2. ถ้าแก้ skill ของคนอื่น → tag owner คนนั้นเป็น reviewer เพิ่มด้วย
+3. reviewer ตรวจ AI-agnostic checklist + quality checklist ทุก item
+4. ถ้า PR ผ่าน → squash and merge เข้า main
+5. หลัง merge → แจ้งทีมใน channel พร้อมลิงก์ PR
+
+---
+
+### Step 10: Sync ไป Project (หลัง Merge)
+
+หลัง merge เข้า main แล้ว แต่ละ project ดึง update ด้วย:
+
+```bash
+# รันจาก root ของ project ที่ต้อง sync
+cp -r ../team-pluton-skills/.claude/skills/   .claude/skills/
+cp -r ../team-pluton-skills/.claude/commands/ .claude/commands/
+```
+
+**ห้าม copy สิ่งเหล่านี้:**
+
+| ห้าม copy | เหตุผล |
+|-----------|--------|
+| `test-cases/` | แต่ละ project มี test cases จริงของตัวเองแล้ว |
+| `CLAUDE.md` | แต่ละ project กรอก context เฉพาะ project แล้ว |
+| `.github/` | workflow และ template เฉพาะของ template repo |
 
 ---
 
 ## Rules
 
-### Don't
+### ห้ามทำเด็ดขาด
 
-- ❌ แก้ skill โดยตรงใน project repo → แก้ที่ template repo นี้เสมอ
-- ❌ ใส่ project-specific content (URL, endpoint, deploy command จริง)
+- ❌ แก้ skill โดยตรงใน project repo — แก้ที่ template repo นี้เสมอ แล้วค่อย sync
+- ❌ commit ตรงเข้า main — ทุกการแก้ต้องผ่าน PR
+- ❌ `git add -A` หรือ `git add .` — ระบุไฟล์ที่แก้เท่านั้น
+- ❌ ใส่ project-specific content (URL, endpoint, deploy command, business logic จริง)
 - ❌ แก้ `flow-guide/SKILL.md` โดยไม่ผ่าน team consensus
-- ❌ ลบ/เปลี่ยน command name โดยไม่แจ้งทีม (กระทบ project ที่ใช้อยู่)
-- ❌ commit ตรงเข้า main
+- ❌ ลบ/เปลี่ยน command name โดยไม่แจ้งทีม (กระทบทุก project ที่ใช้อยู่)
+- ❌ เปิด PR โดยไม่มี @Thitic9203 เป็น reviewer
+- ❌ merge PR ของตัวเองโดยไม่รอ review
 
-### Allowed
+### ทำได้เลย (ไม่ต้องถามก่อน)
 
-- ✅ เพิ่มเนื้อหาใน skill ที่ตัวเองรับผิดชอบ
-- ✅ แก้ typo / ปรับคำอธิบายให้ชัดขึ้น (แต่ก็ต้อง PR)
-- ✅ เพิ่ม sample test case pattern ใน test-cases/
+- ✅ เพิ่ม/ปรับ content ใน skill ที่ตัวเองรับผิดชอบ
+- ✅ แก้ typo / ปรับคำอธิบายให้ชัดขึ้น
+- ✅ เพิ่ม step ใน skill ของตัวเอง (ไม่ลบ)
+- ✅ เพิ่ม sample test case pattern ใน `test-cases/`
 - ✅ เพิ่ม template / checklist ใน skill ของตัวเอง
-
----
-
-## Syncing Template to Project
-
-หลัง merge เข้า main ใน template repo แล้ว แต่ละ project ดึง update:
-
-```bash
-# copy skills + commands (ไม่ copy test-cases ทับ)
-cp -r team-pluton-skills/.claude/skills/   <project>/.claude/skills/
-cp -r team-pluton-skills/.claude/commands/ <project>/.claude/commands/
-```
-
-> ⚠️ **ไม่ copy `test-cases/` ทับ** — แต่ละ project มี test cases จริงของตัวเองแล้ว
-> ⚠️ **ไม่ copy `CLAUDE.md` ทับ** — แต่ละ project กรอก context เฉพาะ project แล้ว
+- ✅ แก้ `docs/` (guide, template) — แต่ก็ต้อง PR
