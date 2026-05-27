@@ -41,7 +41,8 @@ Wiki             → Extended guides — editable โดยตรงบน GitHu
 |---------|--------------|-------------|
 | Project description + Principles | README.md | Wiki/Home |
 | Directory structure tree | README.md | docs/README.md, CONTRIBUTING.md |
-| Slash Commands table | README.md | docs/AI Agent Flow.md *(keep link)* |
+| Slash Commands quick-reference | README.md | — |
+| Slash Commands with "When to Use" | docs/AI Agent Flow.md | — *(different table, different purpose — both stay)* |
 | Ownership table | CONTRIBUTING.md | docs/README.md, docs/skill-writing-guide.md |
 | Contributor workflow (Steps 0-11) | CONTRIBUTING.md | docs/skill-writing-guide.md Workflow section |
 | SKILL.md format + checklists | docs/skill-writing-guide.md | CONTRIBUTING.md Steps 4 & 7 *(link instead)* |
@@ -57,7 +58,7 @@ Wiki             → Extended guides — editable โดยตรงบน GitHu
 - **Remove:** Getting Started Steps 1-5 (detailed) → replace with Quick Start (3-line bash snippet + link to `Wiki/Setup-Guide`)
 - **Remove:** "Updating the Standard" section → link to `Wiki/Setup-Guide`
 - **Remove:** AI Compatibility section → link to `Wiki/Setup-Guide`
-- **Keep:** description, principles, structure tree, slash commands table, contributing links, references
+- **Keep:** description, principles, structure tree, slash commands quick-reference table, contributing links, references
 
 ### CONTRIBUTING.md
 - **Remove:** SKILL.md skeleton from Step 4 → link to `docs/skill-writing-guide.md`
@@ -77,7 +78,7 @@ Wiki             → Extended guides — editable โดยตรงบน GitHu
 
 ### docs/AI Agent Flow.md
 - **Remove:** "How to Use in Your Project" (Steps 1-6) → add brief note linking to `Wiki/Setup-Guide`
-- **Keep:** Slash Commands table, Universal Pattern, Work Types, Coding Loop, Deploy Pipeline, Usage Examples
+- **Keep:** Slash Commands table (with "When to Use" column — this is flow-context content, not duplicate of README), Universal Pattern, Work Types, Coding Loop, Deploy Pipeline, Usage Examples
 
 ### Wiki/Home.md
 - **Remove:** description, principles, quick start bash snippet, usage examples → replace with one-liner + link to repo README
