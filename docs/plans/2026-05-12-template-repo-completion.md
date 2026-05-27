@@ -10,23 +10,23 @@
 
 ## Owner Backlog (Updated 27 May 2026, 9:57 AM)
 
-สิ่งที่แต่ละฝ่ายต้องเติมเองในส่วนที่รับผิดชอบ — baseline พร้อมแล้ว flow รันได้แล้ว
+What each team needs to fill in — baseline is in place, flow is runnable.
 
-**ความพร้อม:** `พร้อมใช้` = สมบูรณ์ · `baseline` = ใช้งานได้แต่ยังขาด detail · `ต้องกรอกก่อน` = ยังใช้ไม่ได้จนกว่าจะกรอกข้อมูล
+**Status:** `Ready` = skill covers the full workflow defined in AI Agent Flow · `Pending owner update` = has baseline, owner needs to update skill content
 
-| Command | Skill | เจ้าของ | ความพร้อม | หมายเหตุ |
-|---------|-------|---------|-----------|---------|
-| `/flow` | `flow-guide` | Team | พร้อมใช้ | Master entry — รับงานจากผู้ใช้ ถาม intake questions แล้ว route ไปยัง skill ที่ถูกต้องตาม work type |
-| `/pm-prd` | `pm-prd` | Product | baseline | สร้าง PRD สำหรับ feature ใหม่ — ยังต้องเพิ่ม template รายละเอียดและ format output |
-| `/pm-plan` | `pm-plan-phase` | Product | baseline | วางแผน phase/milestone หลัง PRD อนุมัติ — ยังต้องเพิ่ม template รายละเอียด |
-| `/pm-issue` | `pm-issue` | Product | baseline | แตก ticket ที่ engineer รับไปทำได้เลย — ยังต้องเพิ่ม format output |
-| `/eng-design` | `eng-system-design` | Engineer | baseline | ออกแบบ system architecture สำหรับ large scope — ยังต้องเพิ่ม design checklist |
-| `/eng-code` | `eng-coding` | Engineer | baseline | เขียน/แก้โค้ดตาม ticket — ยังต้องเพิ่ม self-review criteria |
-| `/eng-review` | `eng-pr-review` | Engineer | baseline | Review PR ก่อน merge — ยังต้องเพิ่ม review checklist |
-| `/eng-test` | `eng-test` | QA | baseline | จัดการและรัน test cases — ยังต้องเพิ่ม test case patterns ใน `test-cases/*.md` |
-| `/eng-deploy` | `eng-deploy` | Engineer/DevOps | ต้องกรอกก่อน | Deploy staging → production พร้อม safety gates — ต้องกรอก deploy commands จริงและ monitoring time |
-| `/eng-hotfix` | `eng-hotfix` | Engineer/DevOps | ต้องกรอกก่อน | แก้ด่วนเมื่อ production มีปัญหา — ต้องกรอก rollback procedures ใน `ROLLBACK_TEMPLATE.md` |
-| `/eng-security` | `eng-security` | Engineer | baseline | Security review checklist ก่อน merge และก่อน deploy — ยังต้องเพิ่ม OWASP patterns เฉพาะ project |
+| Command | Skill | Owner | Status | Remark |
+|---------|-------|-------|--------|--------|
+| `/flow` | `flow-guide` | Team | Ready | Master entry — receives work from user, asks intake questions, routes to the correct skill by work type |
+| `/pm-prd` | `pm-prd` | Product | Pending owner update | Creates PRD for a new feature — needs detailed template and output format |
+| `/pm-plan` | `pm-plan-phase` | Product | Pending owner update | Plans phase/milestone after PRD is approved — needs detailed template |
+| `/pm-issue` | `pm-issue` | Product | Pending owner update | Breaks work into tickets engineers can pick up — needs output format |
+| `/eng-design` | `eng-system-design` | Engineer | Pending owner update | Designs system architecture for large-scope work — needs design checklist |
+| `/eng-code` | `eng-coding` | Engineer | Pending owner update | Writes and edits code per ticket — needs self-review criteria |
+| `/eng-review` | `eng-pr-review` | Engineer | Pending owner update | Reviews PR before merge — needs review checklist |
+| `/eng-test` | `eng-test` | QA | Pending owner update | Manages and runs test cases — needs test case patterns in `test-cases/*.md` |
+| `/eng-deploy` | `eng-deploy` | Engineer / DevOps | Pending owner update | Deploys staging → production with safety gates — needs real deploy commands and monitoring duration |
+| `/eng-hotfix` | `eng-hotfix` | Engineer / DevOps | Pending owner update | Urgent fix when production has an issue — needs rollback procedures in `ROLLBACK_TEMPLATE.md` |
+| `/eng-security` | `eng-security` | Engineer | Pending owner update | Security review checklist before merge and before deploy — needs project-specific OWASP patterns |
 
 ---
 
