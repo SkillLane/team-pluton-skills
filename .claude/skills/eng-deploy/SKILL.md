@@ -52,7 +52,7 @@ deploy staging
 ### 4. ยืนยัน Rollback Plan
 
 ก่อน deploy prod ต้องตรวจว่า rollback plan พร้อม
-ดู template ที่ `rollback-template.md`
+ดู template ที่ `ROLLBACK-TEMPLATE.md`
 
 ### 5. Deploy Production
 

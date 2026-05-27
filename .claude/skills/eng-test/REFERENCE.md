@@ -114,7 +114,7 @@ AI MUST สรุปผลรัน test ในรูปแบบนี้ทุ
 | integration fail → fix code | unit + integration |
 | perf fail → fix code/config | perf เท่านั้น (ถ้าไม่แก้ logic) |
 | e2e fail → fix code | unit + integration + e2e |
-| sanity fail → rollback | ดู rollback plan (`.claude/skills/eng-deploy/rollback-template.md`) |
+| sanity fail → rollback | ดู rollback plan (`.claude/skills/eng-deploy/ROLLBACK-TEMPLATE.md`) |
 
 **หลักการ:** ถ้า fix กระทบ logic → MUST รันตั้งแต่ unit ขึ้นมา **เพราะ** logic change อาจ break test ที่เคย pass ก่อนหน้า ถ้า fix แค่ config/threshold → รันเฉพาะ type ที่ fail
 

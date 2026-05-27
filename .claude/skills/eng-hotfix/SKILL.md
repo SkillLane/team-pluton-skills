@@ -18,7 +18,7 @@ description: >
 prod มีปัญหา
   │
   ├─── ผลกระทบรุนแรง / แก้ใช้เวลา > 30 นาที ──→ ROLLBACK ก่อน
-  │                                                ดู rollback-template.md
+  │                                                ดู ROLLBACK-TEMPLATE.md
   │
   └─── แก้ได้เร็ว / ผลกระทบจำกัด ──→ FIX เลย (ทำตาม steps ด้านล่าง)
 ```
@@ -47,7 +47,7 @@ prod มีปัญหา
 ### 5. Merge → Deploy Prod (Direct)
 - hotfix สามารถ deploy prod โดยไม่ผ่าน full test suite บน staging ได้
 - **แต่ต้องมี rollback plan พร้อมก่อน**
-- ดู `eng-deploy/rollback-template.md`
+- ดู `eng-deploy/ROLLBACK-TEMPLATE.md`
 
 ### 6. Verify
 - รัน sanity test ทันทีหลัง deploy
