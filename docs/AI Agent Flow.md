@@ -434,7 +434,7 @@ my-project/                          ← project repo
     │   ├── eng-deploy/
     │   │   ├── SKILL.md
     │   │   ├── ROLLBACK_TEMPLATE.md
-    │   │   └── monitoring-checklist.md
+    │   │   └── monitoring_checklist.md
     │   ├── eng-hotfix/SKILL.md
     │   └── eng-security/SKILL.md
     │
