@@ -116,12 +116,12 @@ def find_expected_columns(header):
 
 
 def find_priority_column(header):
-    """Find index of priority column by name. Falls back to last column."""
+    """Find index of priority column by name. Returns None if not found."""
     for i, h in enumerate(header):
         hl = h.lower()
         if hl in ('priority', 'prio', 'pri', 'p') or 'priority' in hl:
             return i
-    return len(header) - 1
+    return None
 
 
 def validate(filepath):
@@ -148,7 +148,7 @@ def validate(filepath):
             seen_numbers.add(row_num)
 
             # Priority check — accepts P0-P4 (ISTQB style) or 0-4 (legacy)
-            if priority_idx < len(row):
+            if priority_idx is not None and priority_idx < len(row):
                 pri = row[priority_idx].strip()
                 p_match = re.match(r'^[Pp]([0-4])$', pri)
                 if p_match:

@@ -100,11 +100,13 @@ Each test group has a **Preconditions** block above its table (per ISTQB test ca
 ```markdown
 ### Module Name
 
-| ID | Test Case | Input | Expected | Priority | State |
-|----|-----------|-------|----------|----------|-------|
-| UNIT-001 | Correct result — normal input | amount=100, rate=0.07 | 107 | P0 | approved |
-| UNIT-002 | Returns 0 — amount is 0 | amount=0 | 0 | P1 | approved |
-| UNIT-003 | Throws — negative amount | amount=-1 | Error: "invalid amount" | P1 | draft |
+**Preconditions:** Module imported; no external dependencies; all I/O mocked.
+
+| ID | Test Case | Input | Expected Result | Priority | State | Result |
+|----|-----------|-------|-----------------|----------|-------|--------|
+| UNIT-001 | Correct result — normal input | amount=100, rate=0.07 | 107 | P0 | approved | Not Run |
+| UNIT-002 | Returns 0 — amount is 0 | amount=0 | 0 | P1 | approved | Not Run |
+| UNIT-003 | Throws — negative amount | amount=-1 | Error: "invalid amount" | P1 | draft | Not Run |
 ```
 
 ### Integration Test Case
@@ -112,11 +114,13 @@ Each test group has a **Preconditions** block above its table (per ISTQB test ca
 ```markdown
 ### API / Service Flow
 
-| ID | Test Case | Method + Path | Request Body / Params | Expected Status | Expected Response | Priority | State |
-|----|-----------|--------------|----------------------|-----------------|-------------------|----------|-------|
-| INTG-001 | Create — success | POST /api/<resources> | valid payload + auth token | 201 | `{ id, status: "created" }` | P0 | approved |
-| INTG-002 | Create — no auth | POST /api/<resources> | valid payload, no token | 401 | `{ error: "unauthorized" }` | P0 | approved |
-| INTG-003 | Create — missing field | POST /api/<resources> | missing required field | 400 | `{ error: "validation failed", fields: [...] }` | P1 | draft |
+**Preconditions:** Staging environment running · database seeded with base data · valid auth token available.
+
+| ID | Test Case | Method + Path | Request Body / Params | Expected Status | Expected Response | Priority | State | Result |
+|----|-----------|--------------|----------------------|-----------------|-------------------|----------|-------|--------|
+| INTG-001 | Create — success | POST /api/<resources> | valid payload + auth token | 201 | `{ id, status: "created" }` | P0 | approved | Not Run |
+| INTG-002 | Create — no auth | POST /api/<resources> | valid payload, no token | 401 | `{ error: "unauthorized" }` | P0 | approved | Not Run |
+| INTG-003 | Create — missing field | POST /api/<resources> | missing required field | 400 | `{ error: "validation failed", fields: [...] }` | P1 | draft | Not Run |
 ```
 
 ### Security Test Case
@@ -124,12 +128,14 @@ Each test group has a **Preconditions** block above its table (per ISTQB test ca
 ```markdown
 ### Category (e.g. Authentication / Input Validation / Security Headers)
 
-| ID | Test Case | Scenario | Expected | Priority | State |
-|----|-----------|----------|----------|----------|-------|
-| SEC-001 | SQL injection in login | `' OR 1=1--` in email field | 400 / sanitized, no token | P0 | approved |
-| SEC-002 | Stored XSS | `<script>alert(1)</script>` saved and rendered | escaped, script not executed | P0 | approved |
-| SEC-003 | No token — rejected | request without Authorization header | 401 | P0 | approved |
-| SEC-004 | No server version in response | inspect response headers | no X-Powered-By or Server version | P1 | draft |
+**Preconditions:** Staging environment running · test user accounts available.
+
+| ID | Test Case | Scenario | Expected Result | Priority | State | Result |
+|----|-----------|----------|-----------------|----------|-------|--------|
+| SEC-001 | SQL injection in login | `' OR 1=1--` in email field | 400 / sanitized, no token | P0 | approved | Not Run |
+| SEC-002 | Stored XSS | `<script>alert(1)</script>` saved and rendered | escaped, script not executed | P0 | approved | Not Run |
+| SEC-003 | No token — rejected | request without Authorization header | 401 | P0 | approved | Not Run |
+| SEC-004 | No server version in response | inspect response headers | no X-Powered-By or Server version | P1 | draft | Not Run |
 ```
 
 ### Performance Test Case
@@ -137,10 +143,12 @@ Each test group has a **Preconditions** block above its table (per ISTQB test ca
 ```markdown
 ### Load Test Scenarios
 
-| ID | Scenario | Method + Path | Concurrent Users | Duration | p95 Target | p99 Target | Priority | State |
-|----|----------|--------------|-----------------|----------|------------|------------|----------|-------|
-| PERF-001 | Read endpoint — normal load | GET /api/<resources> | 50 | 60 s | < 300 ms | < 500 ms | P0 | approved |
-| PERF-002 | Read endpoint — peak load | GET /api/<resources> | 200 | 60 s | < 1 s | < 2 s | P1 | approved |
+**Preconditions:** Staging environment running · database seeded · load testing tool configured.
+
+| ID | Scenario | Method + Path | Concurrent Users | Duration | p95 Target | p99 Target | Priority | State | Result |
+|----|----------|--------------|-----------------|----------|------------|------------|----------|-------|--------|
+| PERF-001 | Read endpoint — normal load | GET /api/<resources> | 50 | 60 s | < 300 ms | < 500 ms | P0 | approved | Not Run |
+| PERF-002 | Read endpoint — peak load | GET /api/<resources> | 200 | 60 s | < 1 s | < 2 s | P1 | approved | Not Run |
 ```
 
 ### E2E Test Case
@@ -148,14 +156,14 @@ Each test group has a **Preconditions** block above its table (per ISTQB test ca
 ```markdown
 ## Scenarios
 
-| ID | Scenario | Priority | State |
-|----|----------|----------|-------|
-| E2E-001 | Login → Dashboard | P0 | approved |
+| ID | Scenario | Preconditions | Priority | State | Result |
+|----|----------|---------------|----------|-------|--------|
+| E2E-001 | Login → Dashboard | Staging up · test user account exists | P0 | approved | Not Run |
 
 ### E2E-001 Login → Dashboard
 
-| Step | Action | Expected |
-|------|--------|----------|
+| Step | Action | Expected Result |
+|------|--------|-----------------|
 | 1 | Navigate to /login | Login form visible (email + password fields) |
 | 2 | Submit wrong credentials | Error message shown; stays on login page |
 | 3 | Submit correct credentials | Redirected to /dashboard |
@@ -169,11 +177,13 @@ Each test group has a **Preconditions** block above its table (per ISTQB test ca
 ```markdown
 ### Critical Path Checks
 
-| ID | Check | Method | Expected | Rollback Trigger | Priority | State |
-|----|-------|--------|----------|-----------------|----------|-------|
-| SAN-001 | Health check endpoint | GET /api/health | 200, `{ status: "ok" }` | status ≠ 200 | P0 | approved |
-| SAN-002 | Auth works | POST /api/auth/login | 200, token returned | no token | P0 | approved |
-| SAN-003 | <core feature> | <action> | <expected> | <condition> | P0 | draft |
+**Preconditions:** Production deploy just completed · deploy logs show no errors · run within 30 minutes of deploy completion.
+
+| ID | Check | Method | Expected Result | Rollback Trigger | Priority | State | Result |
+|----|-------|--------|-----------------|-----------------|----------|-------|--------|
+| SAN-001 | Health check endpoint | GET /api/health | 200, `{ status: "ok" }` | status ≠ 200 | P0 | approved | Not Run |
+| SAN-002 | Auth works | POST /api/auth/login | 200, token returned | no token | P0 | approved | Not Run |
+| SAN-003 | <core feature> | <action> | <expected> | <condition> | P0 | draft | Not Run |
 ```
 
 ---
@@ -183,8 +193,10 @@ Each test group has a **Preconditions** block above its table (per ISTQB test ca
 ### Bad — too vague, not verifiable
 
 ```markdown
-| UNIT-001 | login works | - | pass | P0 | draft |
+| UNIT-001 | login works | - | pass | P0 | draft | Not Run |
 ```
+
+*Issues: test case name is vague ("login works"), input is "-", expected is "pass" — `validate-test-cases.py` will flag this with `[VAGUE]`.*
 
 ### Good — specific input and expected result
 
