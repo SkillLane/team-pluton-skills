@@ -80,16 +80,34 @@ team-pluton-skills/
 
 ทำครั้งเดียวเมื่อเริ่มใช้ใน project จริง
 
-### Step 1 — Copy files into project repo
+### Prerequisites (ต้องมีก่อน)
+
+| สิ่งที่ต้องการ | ตรวจสอบ | ถ้ายังไม่มี |
+|--------------|---------|-----------|
+| **Claude Code** — AI assistant ที่ใช้รัน `/flow` และ skill ทั้งหมด | เปิด terminal แล้วพิมพ์ `claude --version` | ดาวน์โหลดได้ที่ [claude.ai/code](https://claude.ai/code) |
+| **Git** | พิมพ์ `git --version` | ติดตั้งผ่าน [git-scm.com](https://git-scm.com) |
+| **Terminal** — Command Line บน Mac (Terminal.app / iTerm) หรือ Windows (WSL / Git Bash) | เปิดได้เลย | — |
+
+> **Claude Code คืออะไร?** — เป็น AI assistant ที่อยู่ใน terminal ของคุณ พิมพ์ `/flow` แล้ว AI จะถามคำถามเพื่อเข้าใจงาน จากนั้นช่วยวางแผนและเขียนโค้ดได้เลย — ไม่ใช่แค่ search หรือ chatbot ทั่วไป
+
+---
+
+### Step 1 — Clone repo นี้ แล้ว copy files เข้า project
+
+เปิด terminal แล้วรัน command ด้านล่าง **ในตำแหน่งที่ clone `team-pluton-skills` ไว้**:
 
 ```bash
-PROJECT=<path-to-your-project-repo>
+# บอกว่า project ของคุณอยู่ที่ไหน (เปลี่ยน path ให้ตรง)
+PROJECT=/path/to/your-project-repo   # เช่น /Users/yourname/work/ndlp
 
+# copy ไฟล์ทั้งหมดที่จำเป็น
 cp -r .claude/          "$PROJECT/.claude/"
 cp    CLAUDE.md         "$PROJECT/CLAUDE.md"
 mkdir -p "$PROJECT/.github"
 cp    .github/PULL_REQUEST_TEMPLATE.md "$PROJECT/.github/PULL_REQUEST_TEMPLATE.md"
 ```
+
+> **ไม่แน่ใจ path?** เปิด Finder / Explorer แล้วหา folder ของ project ลาก folder มาวางใน terminal เพื่อรับ path อัตโนมัติ
 
 ### Step 2 — Fill in CLAUDE.md
 
@@ -131,12 +149,18 @@ cp    .github/PULL_REQUEST_TEMPLATE.md "$PROJECT/.github/PULL_REQUEST_TEMPLATE.m
 - [ ] เวลา monitoring หลัง deploy      → <e.g. 15 นาที>
 ```
 
-### Step 5 — Restart Claude Code และเริ่มใช้
+### Step 5 — Restart Claude Code แล้วเริ่มใช้
 
-```bash
-# restart Claude Code แล้วรัน
+**วิธี restart Claude Code:**
+- **Desktop app** (Mac/Windows): ปิดแล้วเปิด app ใหม่
+- **Terminal (CLI)**: พิมพ์ `exit` แล้วรัน `claude` ใหม่ในโฟลเดอร์ project
+
+จากนั้นพิมพ์:
+```
 /flow
 ```
+
+**สิ่งที่จะเกิดขึ้น:** AI จะทักทายและถามคำถามทีละข้อ เช่น "งานที่ต้องการดำเนินการเป็นประเภทใด?" — ตอบไปได้เลย AI จะ route งานไปยัง step ที่ถูกต้องเอง ไม่ต้องรู้จัก skill ทั้งหมดก่อน
 
 ---
 
