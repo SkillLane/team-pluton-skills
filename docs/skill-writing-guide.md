@@ -4,15 +4,7 @@
 
 ---
 
-## Who Writes What
-
-| Role | Skills ที่รับผิดชอบ |
-|------|---------------------|
-| **PO / BA** | `flow-guide`, `pm-prd`, `pm-plan-phase`, `pm-issue` |
-| **Software Engineer** | `eng-system-design`, `eng-coding`, `eng-pr-review`, `eng-deploy`, `eng-hotfix`, `eng-security` |
-| **QA** | `eng-test` + ไฟล์ `test-cases/*.md` ทั้งหมด |
-
-> QA ดูคู่มือเขียน test cases เพิ่มเติมได้ที่ [test-cases-guide.md](test-cases-guide.md)
+> ดู Ownership Table (ใครรับผิดชอบ skill ไหน) ได้ที่ [CONTRIBUTING.md](../CONTRIBUTING.md#ownership-table)
 
 ---
 
@@ -172,13 +164,4 @@ AI รู้ว่าหลังเสร็จต้องไปไหน
 
 ## Workflow สำหรับแก้ไข Skill
 
-```
-1. สร้าง branch จาก main
-2. แก้ SKILL.md ที่ต้องการ
-3. ตรวจ AI-agnostic checklist + quality checklist
-4. (optional) dry-run กับ AI จริง
-5. สร้าง PR → review โดยทีม
-6. merge เข้า main
-```
-
-> ⚠️ **ห้ามแก้ skill โดยตรงใน project repo** — แก้ที่ template repo นี้ก่อนเสมอ แล้วค่อย sync ไป project
+→ [CONTRIBUTING.md → How to Edit a Skill](../CONTRIBUTING.md#how-to-edit-a-skill)
