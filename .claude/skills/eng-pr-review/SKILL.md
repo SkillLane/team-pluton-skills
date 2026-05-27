@@ -11,6 +11,14 @@ description: >
 
 ใช้สำหรับ review PR ก่อน merge เพื่อให้แน่ใจว่า code มีคุณภาพและไม่ทำของเดิมมีปัญหา
 
+## สกิลนี้ทำอะไรบ้าง
+
+- อ่าน PR description และ ticket เพื่อเข้าใจ context
+- ตรวจ correctness + logic + edge cases
+- ตรวจ readability + architecture
+- ตรวจ security + performance เบื้องต้น
+- ออก verdict: Approved หรือ Changes Requested
+
 ## Acceptance Criteria
 
 - [ ] code ตรงกับ acceptance criteria

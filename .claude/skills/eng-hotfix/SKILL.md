@@ -12,6 +12,16 @@ description: >
 
 ใช้เมื่อ production มีปัญหาและต้องแก้ด่วน — ทำเร็ว แต่ไม่ข้ามขั้นตอนที่สำคัญ
 
+## สกิลนี้ทำอะไรบ้าง
+
+- ประเมิน impact และตัดสินใจ rollback vs fix
+- แก้ code แบบ expedited (ข้ามขั้นที่ไม่จำเป็น)
+- รัน unit tests cover กรณีที่มีปัญหา
+- review PR แบบ expedited
+- deploy ตรงไป production พร้อม rollback plan
+- รัน sanity check + monitor
+- เขียน post-mortem
+
 ## First Step: Rollback or Fix
 
 ```

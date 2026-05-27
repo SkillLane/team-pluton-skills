@@ -12,6 +12,13 @@ description: >
 
 ใช้เมื่อต้องแตกงานออกเป็น ticket ที่ engineer รับไปทำได้
 
+## สกิลนี้ทำอะไรบ้าง
+
+- รับ scope จาก phase plan หรือ improvement request
+- แตกงานออกเป็น tickets ที่ทำได้ใน 1-2 วัน
+- เขียน acceptance criteria + priority + dependencies ต่อ ticket
+- ขอ user approve ก่อนส่งต่อ `/eng-code` หรือ `/eng-design`
+
 ## Acceptance Criteria
 
 - [ ] แต่ละ ticket มี acceptance criteria ชัดเจน

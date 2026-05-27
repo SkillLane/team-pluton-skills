@@ -12,6 +12,14 @@ description: >
 
 ใช้สำหรับ deploy จาก main ไปยัง staging และ production
 
+## สกิลนี้ทำอะไรบ้าง
+
+- deploy ไปยัง staging
+- รัน integration → security → perf → e2e tests ตาม pipeline
+- ขอ confirm จาก user ก่อน deploy production
+- deploy ไปยัง production
+- รัน sanity check + ตั้ง post-deploy monitoring
+
 ## Acceptance Criteria (Before Prod Deploy)
 
 - [ ] deploy staging สำเร็จ

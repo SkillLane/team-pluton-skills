@@ -12,6 +12,14 @@ description: >
 
 ใช้สำหรับ feature ใหญ่ที่ต้องออกแบบ architecture ก่อนลงมือ code
 
+## สกิลนี้ทำอะไรบ้าง
+
+- ตรวจสอบว่า scope ต้องออกแบบ architecture ก่อนหรือไม่
+- ร่าง component diagram + data flow
+- ออกแบบ API contract + data model
+- ระบุ edge cases, trade-offs, failure scenarios
+- ขอ user approve ก่อนส่งต่อ `/eng-code`
+
 ## Acceptance Criteria
 
 - [ ] มี component diagram หรือ sequence diagram
