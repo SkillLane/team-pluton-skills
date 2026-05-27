@@ -204,6 +204,58 @@ NEVER เสนอ test case ที่ระบุ link กับ code change �
 
 ---
 
+### — AGENT REVIEW —
+
+### 2.5. ใช้ Agent รีวิวและปรับ test cases ก่อนส่ง user
+
+หลัง draft test cases ครบจาก Step 2 → MUST ใช้ `pr-review-toolkit:pr-test-analyzer` agent รีวิวก่อนเสมอ — NEVER ส่ง draft ตรงให้ user
+
+**เหตุผล:** agent มุมมองอิสระจาก AI ที่ draft มา → จับ blind spot ที่อาจมองข้าม เช่น assertion หลวม, edge case ขาด, false confidence, test ที่จะ pass เสมอโดยไม่ได้ทดสอบอะไรจริง
+
+**สิ่งที่ agent ตรวจ:**
+- Assertion quality — assert ครบและแม่นยำพอไหม? ไม่ใช่แค่ `!= null` หรือ `!= undefined`
+- Coverage completeness — hypothesis ทุกข้อใน Step 2b มี test cover หรือไม่?
+- Edge/boundary cases — missing inputs, null, empty, overflow, concurrent access ที่ยังไม่ได้ cover?
+- False positives — test ที่จะ pass เสมอโดยไม่ได้ทดสอบ behavior จริง
+- Test isolation — test มี hidden dependency หรือ side effect ข้าม tests?
+
+**วิธีเรียก agent:**
+
+```
+Agent({
+  subagent_type: "pr-review-toolkit:pr-test-analyzer",
+  prompt: "Review these proposed test case specifications for quality before they are presented to the user for approval.
+
+Test type: <unit/integration/perf/e2e/sanity>
+Problem type: <new-feature/regression-prevention/coverage-gap/refactor>
+
+Failure hypotheses identified:
+<list from Step 2b>
+
+Proposed test cases (draft):
+<full draft test cases from Step 2>
+
+Please check for:
+1. Assertion quality — are assertions specific enough to catch real bugs, or are they too loose?
+2. Coverage gaps — are all failure hypotheses covered by at least one test case?
+3. Missing edge/boundary cases (nulls, empty inputs, overflow, error paths)
+4. False positives — test cases that will always pass regardless of the code behavior
+5. Test isolation issues — hidden dependencies or state leaking between tests
+
+Return a prioritized list of issues found and specific improvement suggestions per test case."
+})
+```
+
+**หลัง agent return:**
+1. อ่านผล review ทั้งหมด
+2. แก้ไข test cases ตาม findings ที่ valid — ปรับ assertion ให้แม่นยำ, เพิ่ม edge case ที่ขาด, ลบ false positive
+3. ถ้า agent พบ issue ที่ต้องการ assumption clarification → กลับ Step 2a ก่อน
+4. เมื่อ test cases ผ่าน agent review และปรับแล้ว → ไป Step 3 พร้อม polished version
+
+NEVER ส่งต่อไป Step 3 โดยไม่ผ่าน agent review **เพราะ** user ควรได้รับ test cases ที่ผ่านการปรับปรุงแล้ว ไม่ใช่ draft แรก
+
+---
+
 ### — CONFIRM —
 
 ### 3. Review กับผู้ใช้ก่อนรัน
