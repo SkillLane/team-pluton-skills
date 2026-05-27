@@ -202,23 +202,23 @@ Each test group has a **Preconditions** block above its table (per ISTQB test ca
 ### Good — specific input and expected result
 
 ```markdown
-| INTG-030 | Login — valid credentials | POST /api/auth/login | valid credentials | 200 | `{ token, expiresIn }` | P0 | approved |
-| INTG-031 | Login — wrong password | POST /api/auth/login | wrong password | 401 | `{ error: "invalid credentials" }` | P0 | approved |
-| INTG-032 | Login — locked account | POST /api/auth/login | locked account email | 403 | `{ error: "account locked" }` | P1 | draft |
+| INTG-030 | Login — valid credentials | POST /api/auth/login | valid credentials | 200 | `{ token, expiresIn }` | P0 | approved | Not Run |
+| INTG-031 | Login — wrong password | POST /api/auth/login | wrong password | 401 | `{ error: "invalid credentials" }` | P0 | approved | Not Run |
+| INTG-032 | Login — locked account | POST /api/auth/login | locked account email | 403 | `{ error: "account locked" }` | P1 | draft | Not Run |
 ```
 
 ### Bad — unit-level test placed in integration.md
 
 ```markdown
 # integration.md
-| INTG-099 | calculateTax returns correct value | amount=100 | 107 | P1 | draft |
+| INTG-099 | calculateTax returns correct value | amount=100 | 107 | P1 | draft | Not Run |
 ```
 
 ### Good — tests at the real service boundary
 
 ```markdown
 # integration.md
-| INTG-001 | Create order — tax calculated and persisted | POST /api/orders + valid payload | 201, order in DB has correct tax field | P0 | approved |
+| INTG-001 | Create order — tax calculated and persisted | POST /api/orders + valid payload | 201, order in DB has correct tax field | P0 | approved | Not Run |
 ```
 
 ---
