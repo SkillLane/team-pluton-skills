@@ -1,72 +1,85 @@
 # Performance Test Cases
 
-test cases ด้าน performance — ทดสอบ response time, throughput, และ load บน staging
+Test cases for performance testing — response time, throughput, and load on staging.
+
+> **Standard Reference** — Test case structure conforms to ISTQB® Certified Tester Foundation Level (CTFL) test case design principles and ISO/IEC/IEEE 29119-3 *Software and Systems Engineering — Software Testing — Part 3: Test Documentation*. Performance metrics and pass/fail thresholds additionally reference ISO/IEC 25010 *Systems and Software Quality Requirements and Evaluation (SQuaRE) — Performance Efficiency* characteristics.
+> **Preconditions** define required system state and data prior to execution;
+> **State** tracks test case lifecycle (`draft` → `approved` → `deprecated`);
+> **Result** records execution verdict (`Not Run` · `Pass` · `Fail` · `Blocked`).
 
 ## Quality Criteria
 
-- [ ] ทดสอบ critical paths ที่ user ใช้บ่อยที่สุด
-- [ ] วัด p95, p99 latency
-- [ ] ทดสอบทั้ง normal load และ peak load
-- [ ] ไม่มี memory leak หรือ resource exhaustion
+- [ ] Tests critical paths used most frequently by users
+- [ ] Measures p95 and p99 latency
+- [ ] Covers both normal load and peak load
+- [ ] No memory leak or resource exhaustion under sustained load
 
-## Sample Patterns (ลบแล้วแทนที่ด้วย test cases จริงของ project)
+## Load Test Scenarios
 
-### Load Test Scenarios
+**Preconditions:** Staging environment running · representative test data seeded · no concurrent load tests in progress · system monitoring active (CPU, memory, latency).
 
-| # | Scenario | Method + Path | Concurrent Users | Duration | p95 Target | p99 Target | Priority |
-|---|----------|--------------|-----------------|----------|------------|------------|----------|
-| 1 | Read-heavy endpoint (normal) | GET /api/<resources> | 50 | 60s | < 300ms | < 500ms | 0 |
-| 2 | Read-heavy endpoint (peak) | GET /api/<resources> | 200 | 60s | < 1s | < 2s | 1 |
-| 3 | Write endpoint (normal) | POST /api/<resources> | 20 | 60s | < 500ms | < 1s | 0 |
-| 4 | Search / filter endpoint | GET /api/<resources>?q=... | 30 | 60s | < 500ms | < 1s | 1 |
-| 5 | Auth endpoint | POST /api/auth/login | 50 | 30s | < 300ms | < 500ms | 0 |
+> Keep IDs stable — never renumber existing rows.
 
-### Stress Test Scenarios
+| ID | Scenario | Method + Path | Concurrent Users | Duration | p95 Target | p99 Target | Priority | State | Result |
+|----|----------|--------------|-----------------|----------|------------|------------|----------|-------|--------|
+| PERF-001 | Read endpoint — normal load | GET /api/\<resources\> | 50 | 60 s | < 300 ms | < 500 ms | P0 | draft | Not Run |
+| PERF-002 | Read endpoint — peak load | GET /api/\<resources\> | 200 | 60 s | < 1 s | < 2 s | P1 | draft | Not Run |
+| PERF-003 | Write endpoint — normal load | POST /api/\<resources\> | 20 | 60 s | < 500 ms | < 1 s | P0 | draft | Not Run |
+| PERF-004 | Search / filter endpoint | GET /api/\<resources\>?q=... | 30 | 60 s | < 500 ms | < 1 s | P1 | draft | Not Run |
+| PERF-005 | Auth endpoint | POST /api/auth/login | 50 | 30 s | < 300 ms | < 500 ms | P0 | draft | Not Run |
 
-| # | Scenario | Concurrent Users | Duration | Pass Criteria | Priority |
-|---|----------|-----------------|----------|---------------|----------|
-| 1 | Sustained high load | 500 | 300s | error rate < 1%, no crash | 1 |
-| 2 | Spike test | 10 → 300 ใน 10s | 60s | ระบบ recover ภายใน 30s หลัง spike | 2 |
+## Stress Test Scenarios
 
-### Database Query Performance
+**Preconditions:** Same as Load Test Scenarios · error-rate alerts configured · rollback plan ready.
 
-| # | Scenario | Query Type | Data Size | Target | Priority |
-|---|----------|-----------|-----------|--------|----------|
-| 1 | Single record lookup by primary key | SELECT by id | > 1M rows | < 50ms | 1 |
-| 2 | List query with pagination | SELECT with LIMIT/OFFSET | > 1M rows | < 200ms | 1 |
-| 3 | Full-text search | SELECT with search condition | > 1M rows | < 500ms | 2 |
-| 4 | Aggregation query | COUNT / SUM / GROUP BY | > 1M rows | < 1s | 2 |
+| ID | Scenario | Concurrent Users | Duration | Pass Criteria | Priority | State | Result |
+|----|----------|-----------------|----------|---------------|----------|-------|--------|
+| PERF-010 | Sustained high load | 500 | 300 s | error rate < 1%, no crash | P1 | draft | Not Run |
+| PERF-011 | Spike test | 10 → 300 in 10 s | 60 s | system recovers within 30 s after spike | P2 | draft | Not Run |
 
-### Resource Monitoring (ตรวจระหว่าง load test)
+## Database Query Performance
 
-| # | Metric | วิธีตรวจ | Pass Criteria | Priority |
-|---|--------|---------|---------------|----------|
-| 1 | Memory usage | วัด RSS ก่อน/หลัง load test | ไม่เพิ่มขึ้นเรื่อยๆ (ไม่มี leak) | 1 |
-| 2 | Open connections | ตรวจ DB connection pool | ไม่เกิน pool max, คืน connection หลังใช้ | 1 |
-| 3 | File descriptors | ตรวจ open FDs ของ process | ไม่เพิ่มขึ้นเรื่อยๆ หลัง load test จบ | 2 |
-| 4 | Event loop lag (Node.js) | วัด event loop delay | < 100ms ระหว่าง load | 2 |
+**Preconditions:** Staging database seeded with > 1 M rows in target table · query analyzer / slow-query log enabled.
 
-### Thresholds (ล้มเหลวถ้า)
+| ID | Scenario | Query Type | Data Size | Target | Priority | State | Result |
+|----|----------|-----------|-----------|--------|----------|-------|--------|
+| PERF-020 | Single record lookup by primary key | SELECT by id | > 1 M rows | < 50 ms | P1 | draft | Not Run |
+| PERF-021 | List with pagination | SELECT with LIMIT/OFFSET | > 1 M rows | < 200 ms | P1 | draft | Not Run |
+| PERF-022 | Full-text search | SELECT with search condition | > 1 M rows | < 500 ms | P2 | draft | Not Run |
+| PERF-023 | Aggregation query | COUNT / SUM / GROUP BY | > 1 M rows | < 1 s | P2 | draft | Not Run |
 
-<!-- TODO: ปรับ threshold ตาม project — ค่าในวงเล็บเป็น typical range สำหรับอ้างอิง -->
+## Resource Monitoring (during load test)
 
-| # | Metric | Threshold | Typical Range | Priority |
-|---|--------|-----------|---------------|----------|
-| 1 | p99 latency | > <!-- TODO: กำหนดตาม project --> ms | 500ms-2s สำหรับ API ทั่วไป | 0 |
-| 2 | Error rate | > <!-- TODO: กำหนดตาม project --> % | < 1% normal load, < 5% peak load | 0 |
-| 3 | Memory growth | > <!-- TODO: กำหนดตาม project --> MB | < 50MB ต่อ 1000 requests | 1 |
-| 4 | CPU average | > <!-- TODO: กำหนดตาม project --> % | < 70% sustained | 1 |
+**Preconditions:** Load test running · system monitoring tool active (e.g. Prometheus, Grafana, or equivalent).
 
-> **หมายเหตุ:** ตัวอย่างข้างต้นเป็น sample pattern — แทนที่ endpoint, concurrent users, และ threshold ด้วยค่าจริงของ project
+| ID | Metric | How to Measure | Pass Criteria | Priority | State | Result |
+|----|--------|---------------|---------------|----------|-------|--------|
+| PERF-030 | Memory usage | measure RSS before / after load | no continuous growth (no leak) | P1 | draft | Not Run |
+| PERF-031 | DB connection pool | inspect open connections | stays within pool max; connections returned | P1 | draft | Not Run |
+| PERF-032 | File descriptors | inspect open FDs of process | no continuous growth after load test | P2 | draft | Not Run |
+| PERF-033 | Event loop lag (Node.js) | measure event loop delay | < 100 ms during load | P2 | draft | Not Run |
+
+## Failure Thresholds
+
+<!-- TODO: adjust thresholds to your project's SLA — values in brackets are typical ranges for reference -->
+
+**Preconditions:** Load test completed · metrics collected and exported.
+
+| ID | Metric | Fail If | Typical Range | Priority | State | Result |
+|----|--------|---------|---------------|----------|-------|--------|
+| PERF-040 | p99 latency | > <!-- TODO --> ms | 500 ms – 2 s (general API) | P0 | draft | Not Run |
+| PERF-041 | Error rate | > <!-- TODO --> % | < 1% normal · < 5% peak | P0 | draft | Not Run |
+| PERF-042 | Memory growth | > <!-- TODO --> MB | < 50 MB per 1 000 requests | P1 | draft | Not Run |
+| PERF-043 | CPU average | > <!-- TODO --> % | < 70% sustained | P1 | draft | Not Run |
 
 ## How to Run
 
 ```bash
-# TODO: กรอก command สำหรับ project นี้
-# เช่น: k6 run tests/perf/load.js
+# TODO: fill in your project's test command
+# e.g. k6 run tests/perf/load.js
 ```
 
 ## Environment
 
 - Target: staging
-- ห้ามรันบน production
+- **Do NOT run against production**

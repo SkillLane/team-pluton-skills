@@ -24,13 +24,20 @@ CREDENTIAL_PATTERNS = [
 ]
 
 VAGUE_PATTERNS = [
-    (r'^\s*ผ่าน\s*$', '"ผ่าน" อย่างเดียว — ต้องระบุว่าผ่านแบบไหน'),
-    (r'^\s*ทำงานได้\s*$', '"ทำงานได้" — ต้องระบุ expected output ที่วัดได้'),
-    (r'^\s*ถูกต้อง\s*$', '"ถูกต้อง" — ต้องระบุว่าถูกต้องอย่างไร'),
-    (r'^\s*สำเร็จ\s*$', '"สำเร็จ" — ต้องระบุ expected result ที่วัดได้'),
-    (r'^\s*OK\s*$', '"OK" — ต้องระบุ expected output'),
-    (r'^\s*-\s*$', 'expected เป็น "-" — ต้องระบุ expected output'),
-    (r'^\s*pass\s*$', '"pass" — ต้องระบุ expected output ที่วัดได้'),
+    # Thai
+    (r'^\s*ผ่าน\s*$', '"ผ่าน" — must specify what passes'),
+    (r'^\s*ทำงานได้\s*$', '"ทำงานได้" — must specify measurable expected output'),
+    (r'^\s*ถูกต้อง\s*$', '"ถูกต้อง" — must specify how it is correct'),
+    (r'^\s*สำเร็จ\s*$', '"สำเร็จ" — must specify measurable expected result'),
+    # English
+    (r'^\s*OK\s*$', '"OK" — must specify expected output'),
+    (r'^\s*-\s*$', 'expected is "-" — must specify expected output'),
+    (r'^\s*pass\s*$', '"pass" — must specify measurable expected output'),
+    (r'^\s*works\s*$', '"works" — must specify measurable expected output'),
+    (r'^\s*success\s*$', '"success" — must specify measurable expected result'),
+    (r'^\s*correct\s*$', '"correct" — must specify how it is correct'),
+    (r'^\s*valid\s*$', '"valid" — must specify what makes it valid'),
+    (r'^\s*no\s+error\s*$', '"no error" — must specify expected output or behavior'),
 ]
 
 
@@ -109,12 +116,12 @@ def find_expected_columns(header):
 
 
 def find_priority_column(header):
-    """Find index of priority column by name. Falls back to last column."""
+    """Find index of priority column by name. Returns None if not found."""
     for i, h in enumerate(header):
         hl = h.lower()
         if hl in ('priority', 'prio', 'pri', 'p') or 'priority' in hl:
             return i
-    return len(header) - 1
+    return None
 
 
 def validate(filepath):
@@ -126,6 +133,9 @@ def validate(filepath):
     priority_counts = {i: 0 for i in range(5)}
 
     for section, header, rows in tables:
+        # Skip step tables (e.g. E2E step tables with Step | Action | Expected Result)
+        if header and header[0].strip().lower() == 'step':
+            continue
         seen_numbers = set()
         priority_idx = find_priority_column(header)
         expected_indices = find_expected_columns(header)
@@ -140,14 +150,17 @@ def validate(filepath):
                 issues.append(f"[DUPLICATE] {section}: #{row_num} ซ้ำในกลุ่มเดียวกัน")
             seen_numbers.add(row_num)
 
-            # Priority check
-            if priority_idx < len(row):
+            # Priority check — accepts P0-P4 (ISTQB style) or 0-4 (legacy)
+            if priority_idx is not None and priority_idx < len(row):
                 pri = row[priority_idx].strip()
-                if pri.isdigit() and int(pri) in range(5):
+                p_match = re.match(r'^[Pp]([0-4])$', pri)
+                if p_match:
+                    priority_counts[int(p_match.group(1))] += 1
+                elif pri.isdigit() and int(pri) in range(5):
                     priority_counts[int(pri)] += 1
                 elif pri:
                     issues.append(
-                        f"[PRIORITY] {section} #{row_num}: priority '{pri}' ไม่ valid (ต้อง 0-4)"
+                        f"[PRIORITY] {section} #{row_num}: priority '{pri}' ไม่ valid (ต้องเป็น P0-P4)"
                     )
 
             # Credential check — scan all cells
@@ -206,7 +219,7 @@ def main():
     print(f"| Total test cases | {stats['total']} |")
     print(f"| Sections (modules) | {stats['sections']} |")
     for pri in range(5):
-        print(f"| Priority {pri} | {stats['priorities'][pri]} |")
+        print(f"| Priority P{pri} | {stats['priorities'][pri]} |")
     print(f"| Issues found | {stats['issues']} |")
     print()
 

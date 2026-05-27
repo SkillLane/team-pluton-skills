@@ -33,22 +33,22 @@ QA ใช้ approve/reject สิ่งที่ AI เสนอ — MUST ผ�
 
 - [ ] test case ทดสอบ behavior เดียว ไม่ปนหลายเรื่อง?
 - [ ] input + expected ระบุชัด ไม่คลุมเครือ? (ไม่ใช่ "ทำงานได้")
-- [ ] priority ถูกต้อง? (0 = critical block release, 4 = cosmetic)
+- [ ] priority ถูกต้อง? (P0 = critical block release, P4 = cosmetic)
 - [ ] ไม่ซ้ำกับ test case ที่มีอยู่แล้ว?
 - [ ] อยู่ถูก test type? (unit ไม่ปนอยู่ใน integration)
 - [ ] ไม่มี hardcoded credential / URL จริง?
 
 ## Priority-Based Execution
 
-| Priority | ระดับ | กฎ |
-|----------|-------|-----|
-| **0** | Highest | MUST ผ่านทั้งหมดก่อนไป step ถัดไป — block release |
-| **1** | High | MUST ผ่าน — แก้ใน sprint นี้ |
-| **2** | Medium | ควรผ่าน — แก้ใน sprint นี้ถ้าทำได้ |
-| **3** | Low | edge case ที่เกิดไม่บ่อย — แก้ sprint ถัดไป |
-| **4** | Lowest | cosmetic — เก็บ backlog |
+| Priority | Level | Rule |
+|----------|-------|------|
+| **P0** | Critical | MUST all pass before advancing to next step — blocks release |
+| **P1** | High | MUST pass — fix in this sprint |
+| **P2** | Medium | Should pass — fix in this sprint if possible |
+| **P3** | Low | Rare edge case — fix in next sprint |
+| **P4** | Lowest | Cosmetic / no functional impact — add to backlog |
 
-**กฎ:** Priority 0 MUST ผ่านหมดก่อนขยับ step ถัดไปได้ ถ้ามี Priority 0 fail → block ทันที **เพราะ** Priority 0 คือ critical path ที่กระทบ user โดยตรง ปล่อยผ่าน = ship bug ไปหา production
+**กฎ:** P0 MUST ผ่านหมดก่อนขยับ step ถัดไปได้ ถ้ามี P0 fail → block ทันที **เพราะ** P0 คือ critical path ที่กระทบ user โดยตรง ปล่อยผ่าน = ship bug ไปหา production
 
 ## Flaky Test Handling
 

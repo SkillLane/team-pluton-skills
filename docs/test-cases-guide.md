@@ -1,72 +1,142 @@
 # Test Cases Guide
 
-คู่มือสำหรับ QA ในการเขียนและดูแลไฟล์ test cases ใน `.claude/test-cases/`
+A guide for QA on writing and maintaining test case files in `.claude/test-cases/`.
 
 ---
 
 ## What Are Test Case Files
 
-ไฟล์ใน `.claude/test-cases/` คือ **รายการ test cases** ที่ AI จะอ่านก่อนรัน test ทุกครั้ง AI จะ:
+Files in `.claude/test-cases/` are **test case registries** that the AI reads before every test run. The AI will:
 
-1. ตรวจว่า test cases ยังครอบคลุม code changes ล่าสุดหรือไม่
-2. เสนอเพิ่ม / แก้ไข / ลบ test cases ตามที่เหมาะสม
-3. รอ QA approve ก่อนรัน
-4. รัน test suite และรายงานผล
+1. Check whether existing test cases still cover the latest code changes
+2. Propose additions / edits / removals with traceability to the code change
+3. Wait for QA approval before executing
+4. Run the test suite and report results
 
-ไฟล์เหล่านี้คือ **living document** — ต้องอัปเดตตลอดตามที่ product เปลี่ยน ไม่ใช่เขียนครั้งเดียวแล้วทิ้ง
+These files are **living documents** — update them continuously as the product evolves.
 
 ---
 
 ## Files to Maintain
 
-| ไฟล์ | Test Type | เมื่อไหร่ที่รัน | ทดสอบอะไร |
-|------|-----------|----------------|-----------|
-| `unit.md` | Unit | หลัง coding ทุกครั้ง ก่อน review | function / component เดี่ยวๆ แบบ isolated |
-| `integration.md` | Integration | หลัง deploy staging | API / service ทำงานร่วมกันได้ |
-| `security.md` | Security | หลัง integration ผ่าน | ช่องโหว่ OWASP top 10 |
-| `perf.md` | Performance | หลัง security ผ่าน | response time, load ภายใต้เกณฑ์ |
-| `e2e.md` | End-to-End | หลัง perf ผ่าน | user flows จริงผ่าน browser บน staging |
-| `sanity-prod.md` | Sanity | ทันทีหลัง deploy production | critical paths ยังทำงานได้บน prod |
+| File | Test Type | When to Run | What It Tests |
+|------|-----------|-------------|---------------|
+| `unit.md` | Unit | After every coding session, before review | Isolated functions / components |
+| `integration.md` | Integration | After deploy to staging | API / service interactions |
+| `security.md` | Security | After integration passes | OWASP Top 10 vulnerabilities |
+| `perf.md` | Performance | After security passes | Response time and load within thresholds |
+| `e2e.md` | End-to-End | After perf passes | Real user flows via browser on staging |
+| `sanity-prod.md` | Sanity | Immediately after production deploy | Critical paths still working on prod |
 
 ---
 
-## Format ของ Test Case ที่ดี
+## Standard Reference
+
+Test case structure in this template conforms to **ISTQB® Certified Tester Foundation Level (CTFL)** test case design principles and **ISO/IEC/IEEE 29119-3** *Software and Systems Engineering — Software Testing — Part 3: Test Documentation*. Performance metrics and efficiency thresholds additionally reference **ISO/IEC 25010** *Systems and Software Quality Requirements and Evaluation (SQuaRE) — Performance Efficiency* characteristics.
+
+---
+
+## Test Case Format
+
+### ID Convention
+
+Each test case has a stable ID — **never renumber or reassign existing IDs**.
+
+| File | ID Prefix | Example |
+|------|-----------|---------|
+| `unit.md` | `UNIT-` | `UNIT-001` |
+| `integration.md` | `INTG-` | `INTG-001` |
+| `security.md` | `SEC-` | `SEC-001` |
+| `e2e.md` | `E2E-` | `E2E-001` |
+| `perf.md` | `PERF-` | `PERF-001` |
+| `sanity-prod.md` | `SAN-` | `SAN-001` |
+
+New IDs continue from the last used number in each file.
+
+### State Column (Lifecycle)
+
+Every row has a `State` column tracking test case lifecycle:
+
+| State | Meaning | When Changed |
+|-------|---------|-------------|
+| `draft` | AI proposed — awaiting user approval | All new rows start here |
+| `approved` | User confirmed in Step 3 (Confirm) | Only after explicit user approval |
+| `deprecated` | Approved for removal — keep 1 commit before deleting | After user approves removal |
+
+**NEVER** change `draft` → `approved` without explicit user approval.
+
+### Result Column (Execution)
+
+Every row has a `Result` column recording the last execution verdict (per ISO/IEC/IEEE 29119-3):
+
+| Result | Meaning |
+|--------|---------|
+| `Not Run` | Test case has not been executed yet (default) |
+| `Pass` | Actual result matches expected result |
+| `Fail` | Actual result does not match expected result |
+| `Blocked` | Execution could not proceed due to a blocker (environment, dependency, etc.) |
+
+### Preconditions Block
+
+Each test group has a **Preconditions** block above its table (per ISTQB test case design). Preconditions specify the required system state, environment, and data that must be in place before any case in the group can be executed.
+
+### Priority
+
+| Priority | Level | Meaning | If Fails |
+|----------|-------|---------|---------|
+| P0 | Critical | System broken without it | Blocks release immediately |
+| P1 | High | Affects primary user flow | Fix in this sprint |
+| P2 | Medium | Affects partial user flow | Fix in this sprint if possible |
+| P3 | Low | Rare edge case | Fix in next sprint |
+| P4 | Lowest | Cosmetic / no functional impact | Add to backlog |
+
+> **All P0 cases must pass** before advancing to the next step in the deploy pipeline.
+
+---
+
+## Format Examples
 
 ### Unit Test Case
 
 ```markdown
-### [ชื่อ module / function]
+### Module Name
 
-| # | Test Case | Input | Expected | Priority |
-|---|-----------|-------|----------|----------|
-| 1 | คำนวณถูกเมื่อ input ปกติ | amount=100, rate=0.07 | 107 | 0 |
-| 2 | คืนค่า 0 เมื่อ amount เป็น 0 | amount=0 | 0 | 1 |
-| 3 | throw error เมื่อ amount ติดลบ | amount=-1 | Error: "invalid amount" | 1 |
+**Preconditions:** Module imported; no external dependencies; all I/O mocked.
+
+| ID | Test Case | Input | Expected Result | Priority | State | Result |
+|----|-----------|-------|-----------------|----------|-------|--------|
+| UNIT-001 | Correct result — normal input | amount=100, rate=0.07 | 107 | P0 | approved | Not Run |
+| UNIT-002 | Returns 0 — amount is 0 | amount=0 | 0 | P1 | approved | Not Run |
+| UNIT-003 | Throws — negative amount | amount=-1 | Error: "invalid amount" | P1 | draft | Not Run |
 ```
 
 ### Integration Test Case
 
 ```markdown
-### [ชื่อ API / service flow]
+### API / Service Flow
 
-| # | Test Case | Method + Path | Input | Expected Status | Expected Response | Priority |
-|---|-----------|--------------|-------|-----------------|-------------------|----------|
-| 1 | สร้าง order สำเร็จ | POST /api/<resources> | valid payload + auth token | 201 | { id: ..., status: "created" } | 0 |
-| 2 | สร้าง order — ไม่มี auth | POST /api/<resources> | valid payload, no token | 401 | { error: "unauthorized" } | 0 |
-| 3 | สร้าง order — payload ไม่ครบ | POST /api/<resources> | missing required field | 400 | { error: "validation failed", fields: [...] } | 1 |
+**Preconditions:** Staging environment running · database seeded with base data · valid auth token available.
+
+| ID | Test Case | Method + Path | Request Body / Params | Expected Status | Expected Response | Priority | State | Result |
+|----|-----------|--------------|----------------------|-----------------|-------------------|----------|-------|--------|
+| INTG-001 | Create — success | POST /api/<resources> | valid payload + auth token | 201 | `{ id, status: "created" }` | P0 | approved | Not Run |
+| INTG-002 | Create — no auth | POST /api/<resources> | valid payload, no token | 401 | `{ error: "unauthorized" }` | P0 | approved | Not Run |
+| INTG-003 | Create — missing field | POST /api/<resources> | missing required field | 400 | `{ error: "validation failed", fields: [...] }` | P1 | draft | Not Run |
 ```
 
 ### Security Test Case
 
 ```markdown
-### [ชื่อหมวด เช่น Authentication / Input Validation / Security Headers]
+### Category (e.g. Authentication / Input Validation / Security Headers)
 
-| # | Test Case | Scenario | Expected | Priority |
-|---|-----------|----------|----------|----------|
-| 1 | SQL injection ใน login | ใส่ `' OR 1=1--` ใน field email | 400 / sanitized, ไม่ได้ token | 0 |
-| 2 | XSS — stored | ใส่ `<script>alert(1)</script>` ใน input ที่ save + render | escaped, ไม่ execute script | 0 |
-| 3 | ไม่มี token → reject | request ไม่มี Authorization header | 401 | 0 |
-| 4 | response ไม่มี server version | ดู response headers | ไม่มี X-Powered-By, Server version | 1 |
+**Preconditions:** Staging environment running · test user accounts available.
+
+| ID | Test Case | Scenario | Expected Result | Priority | State | Result |
+|----|-----------|----------|-----------------|----------|-------|--------|
+| SEC-001 | SQL injection in login | `' OR 1=1--` in email field | 400 / sanitized, no token | P0 | approved | Not Run |
+| SEC-002 | Stored XSS | `<script>alert(1)</script>` saved and rendered | escaped, script not executed | P0 | approved | Not Run |
+| SEC-003 | No token — rejected | request without Authorization header | 401 | P0 | approved | Not Run |
+| SEC-004 | No server version in response | inspect response headers | no X-Powered-By or Server version | P1 | draft | Not Run |
 ```
 
 ### Performance Test Case
@@ -74,26 +144,33 @@
 ```markdown
 ### Load Test Scenarios
 
-| # | Scenario | Method + Path | Concurrent Users | Duration | p95 Target | p99 Target | Priority |
-|---|----------|--------------|-----------------|----------|------------|------------|----------|
-| 1 | Read-heavy endpoint (normal) | GET /api/<resources> | 50 | 60s | < 300ms | < 500ms | 0 |
-| 2 | Read-heavy endpoint (peak) | GET /api/<resources> | 200 | 60s | < 1s | < 2s | 1 |
-| 3 | Write endpoint (normal) | POST /api/<resources> | 20 | 60s | < 500ms | < 1s | 0 |
+**Preconditions:** Staging environment running · database seeded · load testing tool configured.
+
+| ID | Scenario | Method + Path | Concurrent Users | Duration | p95 Target | p99 Target | Priority | State | Result |
+|----|----------|--------------|-----------------|----------|------------|------------|----------|-------|--------|
+| PERF-001 | Read endpoint — normal load | GET /api/<resources> | 50 | 60 s | < 300 ms | < 500 ms | P0 | approved | Not Run |
+| PERF-002 | Read endpoint — peak load | GET /api/<resources> | 200 | 60 s | < 1 s | < 2 s | P1 | approved | Not Run |
 ```
 
 ### E2E Test Case
 
 ```markdown
-### [ชื่อ user journey]
+## Scenarios
 
-| # | Step | Action | Expected | Priority |
-|---|------|--------|----------|----------|
-| 1 | เปิดหน้า login | navigate ไป /login | เห็น form email + password | 0 |
-| 2 | กรอก credential ผิด | email=wrong@x.com, password=wrong | เห็น error message | 0 |
-| 3 | กรอก credential ถูก | email=<test-email>, password=<test-password> | redirect ไป /dashboard | 0 |
-| 4 | เห็น dashboard | - | header, เมนู, content โหลดครบ | 0 |
+| ID | Scenario | Preconditions | Priority | State | Result |
+|----|----------|---------------|----------|-------|--------|
+| E2E-001 | Login → Dashboard | Staging up · test user account exists | P0 | approved | Not Run |
 
-**Pass Criteria:** user เห็น dashboard พร้อม content หลัง login สำเร็จ
+### E2E-001 Login → Dashboard
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /login | Login form visible (email + password fields) |
+| 2 | Submit wrong credentials | Error message shown; stays on login page |
+| 3 | Submit correct credentials | Redirected to /dashboard |
+| 4 | Inspect dashboard | Header, nav, and content all loaded |
+
+**Pass Criteria:** User sees dashboard with content after successful login.
 ```
 
 ### Sanity Test Case
@@ -101,114 +178,99 @@
 ```markdown
 ### Critical Path Checks
 
-| # | Check | Method | Expected | Rollback if | Priority |
-|---|-------|--------|----------|-------------|----------|
-| 1 | Homepage โหลดได้ | GET / | 200, content แสดงผล | ไม่ได้ 200 | 0 |
-| 2 | Login ได้ | POST /api/auth/login | 200, token returned | ไม่ได้ token | 0 |
-| 3 | <core feature สำคัญ> | <action> | <expected> | <condition> | 0 |
+**Preconditions:** Production deploy just completed · deploy logs show no errors · run within 30 minutes of deploy completion.
 
-### Smoke Checks (Manual)
-
-- [ ] <manual check 1>
-- [ ] <manual check 2>
+| ID | Check | Method | Expected Result | Rollback Trigger | Priority | State | Result |
+|----|-------|--------|-----------------|-----------------|----------|-------|--------|
+| SAN-001 | Health check endpoint | GET /api/health | 200, `{ status: "ok" }` | status ≠ 200 | P0 | approved | Not Run |
+| SAN-002 | Auth works | POST /api/auth/login | 200, token returned | no token | P0 | approved | Not Run |
+| SAN-003 | <core feature> | <action> | <expected> | <condition> | P0 | draft | Not Run |
 ```
-
----
-
-## Priority ของ Test Case
-
-| Priority | ระดับ | ความหมาย | ถ้า fail |
-|----------|-------|----------|---------|
-| **0** | Highest | Critical — ระบบพังถ้าไม่มี | block release ทันที |
-| **1** | High | กระทบ user flow หลัก | ต้องแก้ใน sprint นี้ |
-| **2** | Medium | กระทบ user flow บางส่วน | ควรแก้ใน sprint นี้ถ้าทำได้ |
-| **3** | Low | edge case ที่เกิดไม่บ่อย | แก้ใน sprint ถัดไป |
-| **4** | Lowest | cosmetic / ไม่กระทบ function | เก็บไว้ใน backlog |
-
-> **Priority 0 (Highest) ต้องผ่านทั้งหมด** ก่อนขยับไป step ถัดไปใน deploy pipeline ได้
 
 ---
 
 ## Good vs Bad Test Case
 
-### Bad — กว้างเกินไป ตรวจสอบไม่ได้
+### Bad — too vague, not verifiable
 
 ```markdown
-| 1 | login ทำงานได้ | - | ผ่าน | 0 |
+| UNIT-001 | login works | - | pass | P0 | draft | Not Run |
 ```
 
-### Good — ระบุ input/expected ชัดเจน
+*Issues: test case name is vague ("login works"), input is "-", expected is "pass" — `validate-test-cases.py` will flag this with `[VAGUE]`.*
+
+### Good — specific input and expected result
 
 ```markdown
-| 1 | login ด้วย email + password ถูกต้อง | email=<test-email>, password=<test-password> | 200 + JWT token ใน response | 0 |
-| 2 | login ด้วย password ผิด | email=<test-email>, password=WRONG | 401 + { error: "invalid credentials" } | 0 |
-| 3 | login ด้วย account ที่ถูก lock | email=<locked-email> | 403 + { error: "account locked" } | 1 |
+| INTG-030 | Login — valid credentials | POST /api/auth/login | valid credentials | 200 | `{ token, expiresIn }` | P0 | approved | Not Run |
+| INTG-031 | Login — wrong password | POST /api/auth/login | wrong password | 401 | `{ error: "invalid credentials" }` | P0 | approved | Not Run |
+| INTG-032 | Login — locked account | POST /api/auth/login | locked account email | 403 | `{ error: "account locked" }` | P1 | draft | Not Run |
 ```
 
-### Bad — unit test ซ้ำอยู่ใน integration.md
+### Bad — unit-level test placed in integration.md
 
 ```markdown
 # integration.md
-| 1 | ฟังก์ชัน calculateTax คืนค่าถูก | amount=100 | 107 | 1 |
+| INTG-099 | calculateTax returns correct value | amount=100 | 107 | P1 | draft | Not Run |
 ```
 
-### Good — test ที่ service boundary จริง
+### Good — tests at the real service boundary
 
 ```markdown
 # integration.md
-| 1 | สั่งซื้อสินค้า — ระบบคำนวณภาษีและบันทึก DB ถูก | POST /orders + valid payload | order ใน DB มี tax field ถูกต้อง | 0 |
+| INTG-001 | Create order — tax calculated and persisted | POST /api/orders + valid payload | 201, order in DB has correct tax field | P0 | approved | Not Run |
 ```
 
 ---
 
 ## What Not to Include (Template Repo)
 
-| ห้าม | เหตุผล | ทำแทน |
-|------|--------|-------|
-| URL จริงของ project | template ใช้ร่วมทุก project | ใช้ `<!-- TODO: กรอก staging URL -->` |
-| email / password จริง | security risk | ใช้ `<test-email>`, `<test-password>` |
-| business logic เฉพาะ project | project อื่นใช้ไม่ได้ | ใส่ใน test-cases ของ project repo โดยตรง |
-| threshold ที่ต้อง project-specific | แต่ละ project ต่างกัน | ใส่ `TODO: กำหนดตาม project` |
-| service จริงของ third-party (Stripe, Omise) | ต้อง project-specific | ใส่ `TODO: กำหนด payment provider` |
+| Do Not Include | Reason | Use Instead |
+|---------------|--------|-------------|
+| Real project URLs | Template is shared across projects | `<!-- TODO: staging URL -->` |
+| Real emails / passwords | Security risk | `<test-email>`, `<test-password>` |
+| Project-specific business logic | Other projects cannot use it | Add directly in the project repo |
+| Project-specific thresholds | Varies per project | `<!-- TODO: set for your project -->` |
+| Real third-party service names (Stripe, Omise) | Project-specific | `<!-- TODO: payment provider -->` |
 
 ---
 
-## Workflow สำหรับ QA
+## Workflow for QA
 
 ### On New Code Changes
 
 ```
-1. รับ code change (feature / bug fix) จาก Software Engineer
-2. ดูว่า test cases เดิมยังครอบคลุมหรือไม่
-3. เพิ่ม / แก้ / ลบ test cases ตามที่เหมาะสม
-4. สร้าง PR → review โดย QA + Software Engineer
-5. merge เข้า main
+1. Receive code change (feature / bug fix) from Software Engineer
+2. Check whether existing test cases still cover the change
+3. Add / edit / remove test cases as needed (new rows start at State: draft)
+4. Create PR → review by QA + Software Engineer
+5. Merge into main
 ```
 
-> AI จะอ่านไฟล์นี้และเสนอการเปลี่ยนแปลงให้อัตโนมัติทุกครั้งที่รัน `/eng-test`
-> QA ทำหน้าที่ **approve หรือปรับ** สิ่งที่ AI เสนอ — ไม่ต้องเขียน test ทุกบรรทัดเอง
+> The AI reads these files automatically on every `/eng-test` run and proposes changes.
+> QA's role is to **approve or adjust** what the AI proposes — not to write every line manually.
 
 ### On Importing to a Real Project
 
-กรอก `TODO` ทั้งหมดในแต่ละไฟล์ก่อนใช้งาน:
+Fill in all `TODO` markers in each file before use:
 
-1. **`unit.md`** — กรอก command รัน test + coverage target
-2. **`integration.md`** — กรอก command + base URL ของ staging
-3. **`security.md`** — กรอก scope ที่ต้องตรวจ + tools ที่ใช้ + staging URL
-4. **`perf.md`** — กรอก threshold ที่ยอมรับได้ + load testing tool
-5. **`e2e.md`** — กรอก browser target + staging URL + command
-6. **`sanity-prod.md`** — กรอก production URL + critical paths ของ project
-7. **`test-cases-guide.md`** — ลบส่วน "What Not to Include (Template Repo)" ที่ไม่จำเป็นใน project repo + ปรับ guide ให้ตรงกับ project
+1. **`unit.md`** — test runner command + coverage targets
+2. **`integration.md`** — test runner command + staging base URL
+3. **`security.md`** — scope to test + tools + staging URL
+4. **`perf.md`** — thresholds + load testing tool
+5. **`e2e.md`** — browser target + staging URL + command
+6. **`sanity-prod.md`** — production URL + project's critical paths
+7. **`test-cases-guide.md`** — remove the "What Not to Include (Template Repo)" section; adapt the guide to your project
 
 ---
 
 ## When a Test Fails
 
-| สาเหตุ | สิ่งที่ทำ |
-|--------|---------|
-| Code ผิด | route กลับ `/eng-code` พร้อมระบุ failure |
-| Test case เขียนไม่ตรง behavior จริง | แก้ test case แล้วรันใหม่ |
-| Environment ไม่พร้อม (staging ดาวน์) | แก้ environment ก่อน ไม่ skip test |
-| Flaky test (ผ่านบ้างไม่ผ่านบ้าง) | หา root cause ก่อน — ห้าม skip |
+| Cause | Action |
+|-------|--------|
+| Code is wrong | Route back to `/eng-code` with failure detail |
+| Test case does not match actual behavior | Fix the test case, then re-run |
+| Environment not ready (staging down) | Fix the environment — do not skip the test |
+| Flaky test (passes sometimes) | Find root cause first — never skip |
 
-> ห้าม skip / comment out / ปรับ threshold ให้หลวมขึ้นเพื่อให้ผ่าน
+> Never skip / comment out / loosen thresholds just to make a test pass.
