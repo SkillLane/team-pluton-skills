@@ -43,7 +43,7 @@
     </tr>
     <tr>
       <td>4</td>
-      <td><strong>Software Engineer</strong> — เสริม skill files ในความรับผิดชอบ<ul><li><code>eng-system-design/SKILL.md</code> — architecture diagram + decision log format</li><li><code>eng-coding/SKILL.md</code> — self-review checklist</li><li><code>eng-pr-review/SKILL.md</code> — expedited review mode สำหรับ hotfix</li><li><code>eng-deploy/SKILL.md</code> + <code>ROLLBACK_TEMPLATE.md</code> + <code>monitoring-checklist.md</code> — deploy commands template + rollback trigger criteria</li><li><code>eng-hotfix/SKILL.md</code> — hotfix pipeline + post-mortem template</li><li><code>eng-security/SKILL.md</code> — OWASP checklist + remediation guide</li></ul></td>
+      <td><strong>Software Engineer</strong> — เสริม skill files ในความรับผิดชอบ<ul><li><code>eng-system-design/SKILL.md</code> — architecture diagram + decision log format</li><li><code>eng-coding/SKILL.md</code> — self-review checklist</li><li><code>eng-pr-review/SKILL.md</code> — expedited review mode สำหรับ hotfix</li><li><code>eng-deploy/SKILL.md</code> + <code>ROLLBACK_TEMPLATE.md</code> + <code>monitoring_checklist.md</code> — deploy commands template + rollback trigger criteria</li><li><code>eng-hotfix/SKILL.md</code> — hotfix pipeline + post-mortem template</li><li><code>eng-security/SKILL.md</code> — OWASP checklist + remediation guide</li></ul></td>
       <td>AI เดิน coding / deploy / hotfix / security flow ได้โดยอัตโนมัติ ลด back-and-forth</td>
       <td align="center">⬜</td>
     </tr>
@@ -508,7 +508,7 @@ Template พร้อม rollout เมื่อ:
 - [ ] กรอก CLAUDE.md ครบทุก section ✓
 - [ ] กรอก test-cases/ อย่างน้อย 3 cases ต่อประเภท ✓
 - [ ] กรอก eng-deploy/SKILL.md: deploy commands จริง ✓
-- [ ] กรอก eng-deploy/monitoring-checklist.md: thresholds จริง ✓
+- [ ] กรอก eng-deploy/monitoring_checklist.md: thresholds จริง ✓
 
 ## แทนที่ Sample Test Cases
 - [ ] ลบ sample cases ใน test-cases/ ทั้งหมด ✓

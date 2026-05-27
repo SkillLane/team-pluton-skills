@@ -50,7 +50,7 @@ team-pluton-skills/
     │   └── eng-deploy/
     │       ├── SKILL.md
     │       ├── ROLLBACK_TEMPLATE.md
-    │       └── monitoring-checklist.md
+    │       └── monitoring_checklist.md
     └── test-cases/                    ← ⚠️ sample patterns — แทนที่ด้วยของ project จริง
         ├── unit.md
         ├── integration.md
