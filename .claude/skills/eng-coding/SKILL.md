@@ -1,3 +1,12 @@
+---
+name: eng-coding
+description: >
+  Use when writing or editing code per ticket/acceptance criteria.
+  Triggered by /eng-code or when routed from /flow (Bug Fix), /eng-design (after approve),
+  /pm-issue (small scope), or /eng-test (fail → fix code), or /eng-review (changes requested).
+  Do NOT use for reviewing PRs (use /eng-review), running tests (use /eng-test), or deploying (use /eng-deploy).
+---
+
 # eng-coding — Coding
 
 ใช้สำหรับเขียนหรือแก้ code ตาม ticket / acceptance criteria

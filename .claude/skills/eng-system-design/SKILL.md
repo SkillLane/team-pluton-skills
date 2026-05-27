@@ -1,3 +1,13 @@
+---
+name: eng-system-design
+description: >
+  Use when designing system architecture before coding — required for large scope
+  (≥3 files changed, new API endpoint, or schema/data model change).
+  Triggered by /eng-design or when routed from /pm-issue with large scope.
+  Covers: component diagram, API contract, data model, edge cases, trade-offs, user approval.
+  Do NOT use for small-scope work (<3 files, no new API, no schema change) — go directly to /eng-code.
+---
+
 # eng-system-design — System Design
 
 ใช้สำหรับ feature ใหญ่ที่ต้องออกแบบ architecture ก่อนลงมือ code

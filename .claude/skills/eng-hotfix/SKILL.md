@@ -1,3 +1,13 @@
+---
+name: eng-hotfix
+description: >
+  Use when production has an urgent issue requiring immediate fix.
+  Triggered by /eng-hotfix or from /flow with work type = Hotfix.
+  Covers: assess impact (rollback vs fix), expedited code fix, unit test, PR review,
+  direct prod deploy, sanity check, post-mortem.
+  Do NOT use for planned bug fixes — use /eng-code → /eng-test → /eng-review → /eng-deploy instead.
+---
+
 # eng-hotfix — Hotfix Pipeline
 
 ใช้เมื่อ production มีปัญหาและต้องแก้ด่วน — ทำเร็ว แต่ไม่ข้ามขั้นตอนที่สำคัญ

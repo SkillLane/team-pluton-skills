@@ -1,3 +1,13 @@
+---
+name: flow-guide
+description: >
+  Use when the user runs /flow (master entry point for all work types).
+  Greet the user, ask intake questions (work type, details, scope/status),
+  then route to the correct skill: Feature→/pm-prd, Improvement→/pm-issue,
+  Bug Fix→/eng-code, Hotfix→/eng-hotfix.
+  Do NOT use for any specific coding, testing, or deployment task — only for routing.
+---
+
 # flow-guide — Meta Skill: ระบบ AI Agent Flow
 
 skill นี้อธิบายภาพรวมของระบบทั้งหมด ให้ AI อ่านก่อนทุกครั้งที่รับคำสั่ง `/flow`

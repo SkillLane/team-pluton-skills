@@ -1,3 +1,13 @@
+---
+name: eng-deploy
+description: >
+  Use when deploying from main branch to staging then production.
+  Triggered by /eng-deploy or after PR is merged to main in the coding loop.
+  Pipeline: deploy staging → integration test → security review → perf test → e2e test
+  → confirm with user → deploy production → sanity test → monitoring.
+  Do NOT use for hotfixes (use /eng-hotfix) or running standalone tests (use /eng-test).
+---
+
 # eng-deploy — Deploy Pipeline
 
 ใช้สำหรับ deploy จาก main ไปยัง staging และ production
