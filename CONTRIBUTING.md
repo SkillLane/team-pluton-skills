@@ -37,6 +37,9 @@
 | `.claude/skills/<skill-name>/SKILL.md` | **ตัว skill จริง** — AI อ่านและทำตาม | เมื่ออยากเปลี่ยน behavior ของ skill |
 | `.claude/commands/<command>.md` | คำสั่งที่ user พิมพ์ (เช่น `/eng-code`) — ส่งต่อไป SKILL.md | เมื่อต้องเปลี่ยน trigger หรือ routing เท่านั้น |
 | `.claude/test-cases/*.md` | Sample test case pattern (ไม่ใช่ test จริงของ project) | เมื่ออยากเพิ่ม pattern ตัวอย่าง |
+| `.claude-plugin/plugin.json` | Plugin manifest — ชื่อ, คำอธิบาย, **version** ของ plugin | เมื่อ bump version ก่อน release |
+| `.claude-plugin/marketplace.json` | Marketplace manifest — source URL + version ที่ใช้ distribute | เมื่อ bump version ก่อน release (ต้องตรงกับ plugin.json) |
+| `scripts/sync-cache.sh` | Sync plugin ไป local Claude Code cache — ใช้ทดสอบโดยไม่ต้อง reinstall | รันหลังแก้ไขก่อน dry-run |
 | `docs/skill-writing-guide.md` | คู่มือเขียน skill — 5 ส่วนที่ต้องมี + checklist | อ่านก่อนแก้ทุกครั้ง |
 | `docs/claudeskill5rules.md` | 5 กฎหลักของ skill ที่ดี (เวอร์ชันละเอียด) | อ่านก่อนแก้ทุกครั้ง |
 | `docs/SKILL_TEMPLATE.md` | Template เริ่มต้นสำหรับสร้าง skill ใหม่ | Copy เมื่อสร้าง skill ใหม่ |
@@ -159,12 +162,26 @@ description: >              ← AI ใช้ตัดสินใจว่าจ
 
 ### Step 6: Dry-run กับ AI จริง (แนะนำอย่างยิ่ง)
 
-ก่อน push ให้ทดสอบ skill ที่แก้กับ Claude Code จริง:
+ก่อน push ให้ sync cache แล้วทดสอบ skill ที่แก้กับ Claude Code จริง:
 
-1. ใน Claude Code พิมพ์ command ของ skill นั้น (เช่น `/eng-code`)
-2. ดูว่า AI ทำตาม step ครบมั้ย
-3. ดูว่า output ออกมาตรงกับ template มั้ย
-4. ถ้า AI ถามสิ่งที่ skill ควรระบุไว้แล้ว → แสดงว่า Steps ไม่ชัดพอ ต้องแก้
+**1. Sync plugin ไป local cache:**
+```bash
+./scripts/sync-cache.sh
+# → Synced team-pluton-skills vX.X.X → ~/.claude/plugins/cache/local/...
+```
+
+> **ครั้งแรกเท่านั้น — ติดตั้งเป็น git hook** เพื่อให้ sync อัตโนมัติทุกครั้งที่ `git pull`:
+> ```bash
+> ./scripts/sync-cache.sh --hook
+> ```
+
+**2. Restart Claude Code** เพื่อให้ cache ใหม่โหลด
+
+**3. ทดสอบ:**
+- พิมพ์ command ของ skill นั้น (เช่น `/eng-code`)
+- ดูว่า AI ทำตาม step ครบมั้ย
+- ดูว่า output ออกมาตรงกับ template มั้ย
+- ถ้า AI ถามสิ่งที่ skill ควรระบุไว้แล้ว → แสดงว่า Steps ไม่ชัดพอ ต้องแก้
 
 ---
 
@@ -188,10 +205,39 @@ description: >              ← AI ใช้ตัดสินใจว่าจ
 
 ---
 
-### Step 8: Push + เปิด PR
+### Step 8: Bump Version (ถ้า PR นี้เป็น release)
+
+ไม่ต้อง bump version ทุก PR — bump เฉพาะเมื่อ PR นี้จะ release ออกให้ผู้ใช้จริง:
+
+| เหตุการณ์ | Version bump |
+|-----------|-------------|
+| แก้ typo / คำอธิบาย | ไม่ต้อง bump |
+| ปรับ content ใน skill เดิม | `patch` (1.0.4 → **1.0.5**) |
+| เพิ่ม step หรือ section ใหม่ในใน skill เดิม | `patch` |
+| เพิ่ม skill ใหม่ทั้งตัว | `minor` (1.0.4 → **1.1.0**) |
+| เปลี่ยน command name / ลบ skill / เปลี่ยน flow หลัก | `major` (1.0.4 → **2.0.0**) |
+
+**ถ้าต้อง bump — ต้องอัปเดต 2 ไฟล์ให้ตรงกันเสมอ:**
+
+`.claude-plugin/plugin.json`:
+```json
+{ "version": "1.0.5" }
+```
+
+`.claude-plugin/marketplace.json` (อัปเดต 2 จุด):
+```json
+{
+  "metadata": { "version": "1.0.5" },
+  "plugins": [{ "version": "1.0.5" }]
+}
+```
+
+### Step 9: Push + เปิด PR
 
 ```bash
 git add .claude/skills/<skill-name>/SKILL.md   # ระบุไฟล์ให้ชัด ห้าม git add -A
+# ถ้า bump version ด้วย ให้ add ทั้ง 2 ไฟล์ manifest:
+# git add .claude-plugin/plugin.json .claude-plugin/marketplace.json
 git commit -m "feat(skills): <อธิบายสั้นๆ ว่าแก้อะไร>"
 git push -u origin feat/<skill-name>-<what-you-change>
 gh pr create --title "feat(skills): <อธิบายสั้นๆ>" --body "$(cat .github/PULL_REQUEST_TEMPLATE.md)"
@@ -212,17 +258,23 @@ gh pr create --title "feat(skills): <อธิบายสั้นๆ>" --body 
 
 ---
 
-### Step 9: Review + Merge
+### Step 10: Review + Merge + Tag Release
 
 1. **Assign reviewer: @Thitic9203 — mandatory ทุก PR ขาดไม่ได้**
 2. ถ้าแก้ skill ของคนอื่น → tag owner คนนั้นเป็น reviewer เพิ่มด้วย
 3. reviewer ตรวจ AI-agnostic checklist + quality checklist ทุก item
 4. ถ้า PR ผ่าน → squash and merge เข้า main
-5. หลัง merge → แจ้งทีมใน channel พร้อมลิงก์ PR
+5. **ถ้า PR นี้ bump version → สร้าง git tag หลัง merge ทันที:**
+   ```bash
+   git checkout main && git pull origin main
+   git tag v1.0.5
+   git push origin v1.0.5
+   ```
+6. หลัง merge → แจ้งทีมใน channel พร้อมลิงก์ PR (และ tag ถ้ามี)
 
 ---
 
-### Step 10: Sync ไป Project (หลัง Merge)
+### Step 11: Sync ไป Project (หลัง Merge)
 
 หลัง merge เข้า main แล้ว แต่ละ project ดึง update ด้วย:
 
