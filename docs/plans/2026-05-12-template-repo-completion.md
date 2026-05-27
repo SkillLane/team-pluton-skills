@@ -12,13 +12,21 @@
 
 สิ่งที่แต่ละฝ่ายต้องเติมเองในส่วนที่รับผิดชอบ — baseline พร้อมแล้ว flow รันได้แล้ว
 
-| ส่วน | เจ้าของ | สิ่งที่ยังว่าง |
-|------|---------|--------------|
-| `pm-prd`, `pm-plan-phase`, `pm-issue` | Product | template รายละเอียด, format output |
-| `eng-coding`, `eng-pr-review`, `eng-system-design` | Engineer | checklist, self-review criteria |
-| `eng-deploy`, `eng-hotfix` | Engineer/DevOps | deploy commands จริง, monitoring N นาที |
-| `eng-security` | Engineer | OWASP patterns เพิ่มเติม |
-| `eng-test` | QA | test case patterns ใน `test-cases/*.md` |
+**ความพร้อม:** `พร้อมใช้` = สมบูรณ์ · `baseline` = ใช้งานได้แต่ยังขาด detail · `ต้องกรอกก่อน` = ยังใช้ไม่ได้จนกว่าจะกรอกข้อมูล
+
+| Command | Skill | เจ้าของ | ความพร้อม | หมายเหตุ |
+|---------|-------|---------|-----------|---------|
+| `/flow` | `flow-guide` | Team | พร้อมใช้ | Master entry — รับงานจากผู้ใช้ ถาม intake questions แล้ว route ไปยัง skill ที่ถูกต้องตาม work type |
+| `/pm-prd` | `pm-prd` | Product | baseline | สร้าง PRD สำหรับ feature ใหม่ — ยังต้องเพิ่ม template รายละเอียดและ format output |
+| `/pm-plan` | `pm-plan-phase` | Product | baseline | วางแผน phase/milestone หลัง PRD อนุมัติ — ยังต้องเพิ่ม template รายละเอียด |
+| `/pm-issue` | `pm-issue` | Product | baseline | แตก ticket ที่ engineer รับไปทำได้เลย — ยังต้องเพิ่ม format output |
+| `/eng-design` | `eng-system-design` | Engineer | baseline | ออกแบบ system architecture สำหรับ large scope — ยังต้องเพิ่ม design checklist |
+| `/eng-code` | `eng-coding` | Engineer | baseline | เขียน/แก้โค้ดตาม ticket — ยังต้องเพิ่ม self-review criteria |
+| `/eng-review` | `eng-pr-review` | Engineer | baseline | Review PR ก่อน merge — ยังต้องเพิ่ม review checklist |
+| `/eng-test` | `eng-test` | QA | baseline | จัดการและรัน test cases — ยังต้องเพิ่ม test case patterns ใน `test-cases/*.md` |
+| `/eng-deploy` | `eng-deploy` | Engineer/DevOps | ต้องกรอกก่อน | Deploy staging → production พร้อม safety gates — ต้องกรอก deploy commands จริงและ monitoring time |
+| `/eng-hotfix` | `eng-hotfix` | Engineer/DevOps | ต้องกรอกก่อน | แก้ด่วนเมื่อ production มีปัญหา — ต้องกรอก rollback procedures ใน `ROLLBACK_TEMPLATE.md` |
+| `/eng-security` | `eng-security` | Engineer | baseline | Security review checklist ก่อน merge และก่อน deploy — ยังต้องเพิ่ม OWASP patterns เฉพาะ project |
 
 ---
 
