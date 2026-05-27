@@ -451,31 +451,68 @@ my-project/                          ← project repo
 
 ## How to Use in Your Project
 
-### Step 1 — Prepare Template Repo
+### Step 1 — Copy files into project repo
 
-Repo `team-pluton-skills` คือ template repo (ไม่มี application code) ที่เก็บ skill ทั้งหมดของทีม ตรวจสอบว่า SKILL.md แต่ละไฟล์ถูกต้องและครบตาม flow ที่ออกแบบไว้
-
-### Step 2 — Import to Real Project (First Time)
-
-e.g. NDLP, NCBS repositories, etc.
+Run once when setting up a new project (e.g. NDLP, NCBS):
 
 ```bash
-# 1. Copy .claude/ into project
-cp -r team-pluton-skills/.claude/ my-project/.claude/
+PROJECT=<path-to-your-project-repo>
 
-# 2. Fill in project's CLAUDE.md
-#    - Tech stack
-#    - Domain
-#    - Project conventions
-
-# 3. Adjust test-cases/ for this project
-#    - unit.md, integration.md, e2e.md, etc.
-
-# 4. Restart Claude Code and start using /flow
+cp -r team-pluton-skills/.claude/          "$PROJECT/.claude/"
+cp    team-pluton-skills/CLAUDE.md         "$PROJECT/CLAUDE.md"
+mkdir -p "$PROJECT/.github"
+cp    team-pluton-skills/.github/PULL_REQUEST_TEMPLATE.md \
+      "$PROJECT/.github/PULL_REQUEST_TEMPLATE.md"
 ```
 
-### Step 3 — Use in Production
+### Step 2 — Fill in CLAUDE.md
 
+Open `CLAUDE.md` in the project repo and replace every `<...>` placeholder:
+
+| Section | Required | What to fill in |
+|---------|----------|----------------|
+| Tech Stack | ✅ | Frontend, Backend, Database, Infrastructure, CI/CD |
+| Domain | ✅ | What the system does, who uses it, key glossary terms |
+| Repository Structure | ✅ | Key directories and their roles |
+| Conventions | — | Branch naming format, commit message format |
+| Environment | ✅ | Staging URL, Production URL, local dev command |
+| Key Contacts | — | Tech Lead, Product, DevOps — name + handle |
+
+> Required fields (**Tech Stack**, **Domain**, **Repository Structure**, **Environment**) must be filled before using any skill — routing depends on this context.
+
+### Step 3 — Replace sample test cases
+
+`.claude/test-cases/` contains placeholder patterns only. Replace with the project's real test cases before using `/eng-test` or `/eng-deploy`:
+
+```
+.claude/test-cases/
+├── unit.md          ← replace with project's unit test checklist
+├── integration.md   ← replace with integration test scenarios
+├── e2e.md           ← replace with E2E scenarios
+├── perf.md          ← replace with SLA targets (latency, throughput)
+├── security.md      ← replace with project-specific threat model
+└── sanity-prod.md   ← replace with post-deploy sanity checks
+```
+
+### Step 4 — Configure deploy skill
+
+Edit `.claude/skills/eng-deploy/SKILL.md` — fill in the `## TODO` section at the bottom:
+
+```
+## TODO (ปรับตาม project)
+- deploy command สำหรับ staging   → e.g. gh workflow run deploy.yml -f env=staging
+- deploy command สำหรับ production → e.g. gh workflow run deploy.yml -f env=prod
+- เวลา monitoring หลัง deploy      → e.g. 15 นาที
+```
+
+### Step 5 — Restart and use
+
+```
+# Restart Claude Code, then:
+/flow
+```
+
+Examples:
 ```
 /flow แก้บัค ABC-123
 /flow สร้าง feature ใหม่: user profile page
@@ -483,27 +520,24 @@ cp -r team-pluton-skills/.claude/ my-project/.claude/
 /flow ปรับปรุง: optimize query ใน dashboard
 ```
 
-Or call skill directly:
-
+Or call a skill directly without `/flow`:
 ```
 /eng-code fix bug per ticket ABC-123
 /eng-review PR #42
 /eng-deploy
 ```
 
-AI will follow the flow defined in SKILL.md.
+### Step 6 — Pull standard updates later
 
-### Step 4 — Update Standard Later
+When the template repo updates skills, sync to project without overwriting customized files:
 
 ```bash
-# Edit in template repo → push
-# Each project pulls the update
-
 cp -r team-pluton-skills/.claude/skills/   my-project/.claude/skills/
 cp -r team-pluton-skills/.claude/commands/ my-project/.claude/commands/
 
-# ⚠️ Do NOT overwrite test-cases/
-#    Each project has its own customized version
+# ⚠️ Do NOT copy over:
+#   test-cases/  — project has its own real test cases
+#   CLAUDE.md    — project-specific context already filled in
 ```
 
 ---
