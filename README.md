@@ -84,11 +84,11 @@ team-pluton-skills/
 
 | สิ่งที่ต้องการ | ตรวจสอบ | ถ้ายังไม่มี |
 |--------------|---------|-----------|
-| **Claude Code** — AI assistant ที่ใช้รัน `/flow` และ skill ทั้งหมด | เปิด terminal แล้วพิมพ์ `claude --version` | ดาวน์โหลดได้ที่ [claude.ai/code](https://claude.ai/code) |
-| **Git** | พิมพ์ `git --version` | ติดตั้งผ่าน [git-scm.com](https://git-scm.com) |
+| **AI coding assistant** — ใช้รัน `/flow` และ skill ทั้งหมด ดูรายการที่รองรับใน [AI Compatibility](#ai-compatibility) | ขึ้นอยู่กับ AI ที่เลือก | ดูส่วน AI Compatibility ด้านล่าง |
+| **Git** | พิมพ์ `git --version` ใน terminal | ติดตั้งผ่าน [git-scm.com](https://git-scm.com) |
 | **Terminal** — Command Line บน Mac (Terminal.app / iTerm) หรือ Windows (WSL / Git Bash) | เปิดได้เลย | — |
 
-> **Claude Code คืออะไร?** — เป็น AI assistant ที่อยู่ใน terminal ของคุณ พิมพ์ `/flow` แล้ว AI จะถามคำถามเพื่อเข้าใจงาน จากนั้นช่วยวางแผนและเขียนโค้ดได้เลย — ไม่ใช่แค่ search หรือ chatbot ทั่วไป
+> **AI coding assistant คืออะไร?** — เป็นโปรแกรม AI ที่ทำงานใน editor หรือ terminal พิมพ์คำสั่งเช่น `/flow` แล้ว AI จะถามคำถามเพื่อเข้าใจงาน จากนั้นช่วยวางแผนและเขียนโค้ดได้เลย — ไม่ใช่แค่ search หรือ chatbot ทั่วไป
 
 ---
 
@@ -149,11 +149,17 @@ cp    .github/PULL_REQUEST_TEMPLATE.md "$PROJECT/.github/PULL_REQUEST_TEMPLATE.m
 - [ ] เวลา monitoring หลัง deploy      → <e.g. 15 นาที>
 ```
 
-### Step 5 — Restart Claude Code แล้วเริ่มใช้
+### Step 5 — Reload AI assistant แล้วเริ่มใช้
 
-**วิธี restart Claude Code:**
-- **Desktop app** (Mac/Windows): ปิดแล้วเปิด app ใหม่
-- **Terminal (CLI)**: พิมพ์ `exit` แล้วรัน `claude` ใหม่ในโฟลเดอร์ project
+หลัง copy ไฟล์เสร็จ ต้อง reload AI assistant เพื่อให้มันอ่าน skill ใหม่:
+
+| AI ที่ใช้ | วิธี reload |
+|----------|------------|
+| Claude Code (CLI) | พิมพ์ `exit` แล้วรัน `claude` ใหม่ใน folder project |
+| Claude Code (Desktop) | ปิดแล้วเปิด app ใหม่ |
+| Cursor | เปิด project folder ใน Cursor ใหม่ |
+| GitHub Copilot | reload window ใน VS Code (`Cmd+Shift+P` → Reload Window) |
+| Gemini CLI | พิมพ์ `exit` แล้วรัน `gemini` ใหม่ |
 
 จากนั้นพิมพ์:
 ```
