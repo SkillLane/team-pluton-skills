@@ -72,3 +72,11 @@ prod มีปัญหา
 - ❌ deploy โดยไม่มี rollback plan
 - ❌ แก้หลายอย่างพร้อมกันใน hotfix เดียว
 - ❌ ปิด alert แทนที่จะแก้ที่ต้นเหตุ
+
+## Next
+
+| สถานะ | Next Step |
+|-------|-----------|
+| rollback path — prod กลับ stable | → เข้า Coding Loop ปกติ (`/eng-code` → unit → review → merge → `/eng-deploy`) |
+| fix path — sanity ผ่าน + monitoring ผ่าน | → ✅ done — สร้าง post-mortem ticket ใน sprint ถัดไป |
+| fix path — sanity fail / monitoring alert | → วนกลับ `/eng-hotfix` (assess impact ใหม่) |

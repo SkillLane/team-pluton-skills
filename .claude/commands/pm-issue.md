@@ -28,5 +28,9 @@
 
 ## Next
 
-- Feature ใหญ่ → `/eng-design`
-- อื่นๆ → `/eng-code`
+หลัง approve → ตรวจ scope ของ ticket:
+
+| Scope | เกณฑ์ | Next Step |
+|-------|-------|-----------|
+| ใหญ่ | แก้ ≥ 3 ไฟล์ **หรือ** มี API endpoint ใหม่ **หรือ** เปลี่ยน schema/data model | → `/eng-design` |
+| เล็ก | แก้ < 3 ไฟล์, ไม่มี API ใหม่, ไม่เปลี่ยน schema | → `/eng-code` |
