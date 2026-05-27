@@ -66,10 +66,16 @@ git push -u origin feat/<skill-name>-enhance
 gh pr create --title "feat(skills): enhance <skill-name>" --body "..."
 ```
 
-**PR ต้องมี:**
-- สรุปสิ่งที่เปลี่ยน
-- ผ่าน checklist ไหน / ยังไม่ผ่านอะไร
-- (optional) ผล dry-run กับ AI
+**PR ต้องมีครบ 6 section ตาม [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) — ขาด section ใด section หนึ่งไม่ได้:**
+
+| Section | เนื้อหา |
+|---------|---------|
+| `## What` | อธิบายว่าทำอะไร (list หรือตารางก็ได้) |
+| `## Why` | เหตุผล / ปัญหาที่แก้ / เหตุผลที่ทำ |
+| `## Changes` | ตารางไฟล์ที่เปลี่ยนและสิ่งที่เปลี่ยน |
+| `## Type of Change` | เลือก: Bug fix / Enhancement / Breaking change / Documentation only |
+| `## Testing` | checklist สิ่งที่ต้องตรวจก่อน merge |
+| `## Checklist` | ✓ ไม่กระทบ skill/component นอก scope · ✓ ไม่มี breaking change ที่ไม่แจ้ง · ✓ ถ้าแก้ SKILL.md — body สอดคล้องกับ AI Agent Flow |
 
 ### 6. Review + Merge
 
