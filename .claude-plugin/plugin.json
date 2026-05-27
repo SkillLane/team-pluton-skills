@@ -1,0 +1,10 @@
+{
+  "name": "team-pluton-skills",
+  "description": "AI agent flow skills for the Pluton team — full product-engineering cycle: PM (PRD, plan, issue) → Engineering (code, test, review, deploy, hotfix, security).",
+  "version": "1.0.0",
+  "author": {
+    "name": "SkillLane",
+    "email": "thitichaya@skilllane.com"
+  },
+  "keywords": ["workflow", "pm", "engineering", "deployment", "testing", "skills"]
+}
