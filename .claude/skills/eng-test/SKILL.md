@@ -13,8 +13,9 @@ description: >
 
 ใช้สำหรับจัดการ test cases (สร้าง / แก้ไข / ลบ) และรัน test suite ครอบคลุมทุก test type ใน flow
 
-> **Universal Pattern:** ทุกการเรียก `eng-test` MUST ผ่าน **Plan → Confirm → Execute**
+> **Universal Pattern:** ทุกการเรียก `eng-test` MUST ผ่าน **Plan → Agent Review → Confirm → Execute**
 > - **Plan:** วิเคราะห์ code changes และเสนอ test case updates (Add/Edit/Remove)
+> - **Agent Review:** ใช้ `pr-review-toolkit:pr-test-analyzer` รีวิวและปรับ test cases ให้ดีที่สุดก่อนส่ง user — NEVER ข้ามขั้นนี้
 > - **Confirm:** MUST รอ user approve ก่อนเสมอ — NEVER execute ก่อน confirm **เพราะ** test case ที่ไม่ผ่าน review อาจทดสอบผิด behavior
 > - **Execute:** รัน test suite หลัง approve — loop กลับ Plan ถ้า user ขอแก้
 
@@ -24,12 +25,12 @@ description: >
 
 | Context | Triggered By | Test Types | Mode |
 |---------|--------------|------------|------|
-| **Coding Loop** | หลัง `/eng-code` pass | unit only | Normal — manage + review + run |
-| **Deploy Pipeline** | หลัง deploy staging | integration → perf → e2e | Normal — manage + review + run |
-| **Hotfix** | ใน `/eng-hotfix` flow | unit only | **Expedited** — รัน unit ทันที ข้าม manage/review cycle |
-| **Post-deploy** | หลัง deploy production | sanity | Normal — manage + review + run |
+| **Coding Loop** | หลัง `/eng-code` pass | unit only | Normal — manage + agent review + confirm + run |
+| **Deploy Pipeline** | หลัง deploy staging | integration → perf → e2e | Normal — manage + agent review + confirm + run |
+| **Hotfix** | ใน `/eng-hotfix` flow | unit only | **Expedited** — รัน unit ทันที ข้าม manage/agent review/confirm cycle |
+| **Post-deploy** | หลัง deploy production | sanity | Normal — manage + agent review + confirm + run |
 
-> **Hotfix Expedited Mode:** เมื่อ context = Hotfix → ข้าม Step 0b, 0c, 1–3 ทั้งหมด รัน unit tests ทันทีโดยไม่ต้องผ่าน test case manage/review cycle เพื่อความเร็ว
+> **Hotfix Expedited Mode:** เมื่อ context = Hotfix → ข้าม Step 0b, 0c, 1–3 ทั้งหมด รัน unit tests ทันทีโดยไม่ต้องผ่าน test case manage/agent review/confirm cycle เพื่อความเร็ว
 
 ## Acceptance Criteria
 
@@ -122,7 +123,7 @@ MUST ระบุ:
 
 ถ้าหา seam ไม่ชัด → ใช้ Tradeoff Template ด้านบนก่อนถาม user
 
-> ⚡ **Hotfix context:** ข้าม Step 0b, 0c, 1–3 ไปเลย → ไป Step 4 ทันที
+> ⚡ **Hotfix context:** ข้าม Step 0b, 0c, 1–3 และ Step 2.5 ไปเลย → ไป Step 4 ทันที
 
 ---
 
