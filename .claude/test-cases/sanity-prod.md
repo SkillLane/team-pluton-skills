@@ -62,4 +62,4 @@ test cases สำหรับรันทันทีหลัง deploy product
 ## Rollback Decision
 
 ถ้า sanity test ไม่ผ่าน → rollback ทันที อย่ารอ
-ดู rollback steps ที่ `.claude/skills/eng-deploy/ROLLBACK-TEMPLATE.md`
+ดู rollback steps ที่ `.claude/skills/eng-deploy/ROLLBACK_TEMPLATE.md`
