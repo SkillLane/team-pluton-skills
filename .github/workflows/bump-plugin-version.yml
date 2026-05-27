@@ -1,0 +1,64 @@
+name: Bump Plugin Version
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.claude/skills/**'
+      - '.claude/commands/**'
+
+jobs:
+  bump-version:
+    if: ${{ !contains(github.event.head_commit.message, '[version bump]') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bump version
+        id: bump
+        run: |
+          FILE=".claude-plugin/plugin.json"
+
+          CURRENT=$(grep -oP '(?<="version": ")[0-9]+\.[0-9]+\.[0-9]+' "$FILE" | head -1)
+          if [ -z "$CURRENT" ]; then
+            echo "::error::No semver found in $FILE"
+            exit 1
+          fi
+
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
+
+          # Read commit message via git (safe — not from GH expression)
+          MSG=$(git log -1 --pretty=%B)
+          if echo "$MSG" | grep -qiE '\[major\]'; then
+            MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0
+          elif echo "$MSG" | grep -qiE '\[minor\]'; then
+            MINOR=$((MINOR + 1)); PATCH=0
+          else
+            PATCH=$((PATCH + 1))
+          fi
+
+          NEW="${MAJOR}.${MINOR}.${PATCH}"
+
+          sed -i "s/\"version\": \"${CURRENT}\"/\"version\": \"${NEW}\"/g" "$FILE"
+          sed -i "s/\"version\": \"${CURRENT}\"/\"version\": \"${NEW}\"/g" ".claude-plugin/marketplace.json"
+
+          echo "version=${NEW}" >> "$GITHUB_OUTPUT"
+          echo "prev=${CURRENT}" >> "$GITHUB_OUTPUT"
+          echo "✅ ${CURRENT} → ${NEW}"
+
+      - name: Commit version bump
+        env:
+          PREV: ${{ steps.bump.outputs.prev }}
+          NEXT: ${{ steps.bump.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .claude-plugin/plugin.json .claude-plugin/marketplace.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "chore(plugin): bump version ${PREV} → ${NEXT} [version bump]"
+          git push
