@@ -11,6 +11,8 @@ description: >
 
 # eng-test — Test Case Management & Execution
 
+> **Self-contained skill:** ทุก pattern ที่จำเป็น (TDD workflow, verification, debugging trace) มีอยู่ใน skill นี้แล้ว — **MUST NOT** invoke external skills ระหว่างใช้ skill นี้ (ห้าม invoke superpowers:test-driven-development, superpowers:verification-before-completion, superpowers:systematic-debugging หรือ skill อื่นใดจาก plugin ภายนอก) ทำตาม Steps ใน skill นี้โดยตรง
+
 ใช้สำหรับจัดการ test cases (สร้าง / แก้ไข / ลบ) และรัน test suite ครอบคลุมทุก test type ใน flow
 
 ## สกิลนี้ทำอะไรบ้าง
