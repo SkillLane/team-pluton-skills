@@ -10,16 +10,13 @@
 
 ## สรุปสำหรับ Lead (อัปเดต 28 Sep 2026)
 
-**ภาพรวม:** Phase 1 เหลือ Step 3–4 ที่เป็นงานของ Product/Engineer · Phase 2–3 ยังไม่เริ่ม · plugin v1.1.0
+**ภาพรวม:** Phase 1 เหลือ Step 3–4 ที่เป็นงานของ Product/Engineer · Phase 2–3 ยังไม่เริ่ม · plugin v1.1.1
 
 **เสร็จแล้ว**
-- ทุกสกิลเรียกใช้ได้ **26 คำสั่ง** (pm-eng 11 · QA 12 · Manual 3) — e2e ผ่าน 26/26 (รันบน #28 · main เต็มเมื่อ merge)
+- ทุกสกิลเรียกใช้ได้ **26 คำสั่ง** (pm-eng 11 · QA 12 · Manual 3) — e2e บน main ผ่าน 26/26 (#28)
+- ทุกสกิลมี owner และระบุว่าต่อยอดที่ไหน · validator fail ถ้ามีสกิลไม่มี owner (#29)
 - นำเข้า QA pack (helix + ols-qa) และ Manual pack พร้อม installer ติดตั้งลง project ทีละ pack (#27)
 - มี validator รันใน CI ทุก PR ที่แตะ `.claude/` หรือ `scripts/` และเอกสาร onboarding + แผนที่เอกสาร ([ONBOARDING](../ONBOARDING.md))
-
-**รอ merge**
-- [#28](https://github.com/SkillLane/team-pluton-skills/pull/28) รวม 6 command ที่ถูกสกิลชื่อเดียวกันบัง เข้า SKILL.md + e2e ครบ 26 คำสั่ง
-- [#29](https://github.com/SkillLane/team-pluton-skills/pull/29) ทุกสกิลมี owner และระบุว่าต่อยอดที่ไหน + validator บังคับ
 
 **ต้องการจาก Lead**
 1. Product / Engineer เติมสกิลตาม Owner Backlog ด้านล่าง — ยังไม่มีการแก้ตั้งแต่ 27 May 2026
@@ -203,11 +200,11 @@ GEMINI.md         ← Gemini CLI
 
 | ส่วน | สถานะ | หมายเหตุ |
 |------|-------|---------|
-| คำสั่ง (26) | ✅ | เรียกใช้ได้ทั้งหมด · e2e 26/26 (#28) |
+| คำสั่ง (26) | ✅ | เรียกใช้ได้ทั้งหมด · e2e บน main 26/26 |
 | สกิล pm/eng (9) | 🟡 baseline | รอ owner เติมตาม Owner Backlog |
 | สกิล QA + Manual (16 รวม `eng-test`) | ✅ | QA/Manual นำเข้าใน #27 · `eng-test` + `test-cases/` 126 cases เสร็จใน Step 5 |
 | Installer + validator | ✅ | ติดตั้งทีละ pack · validator รันใน CI เมื่อ PR แตะ `.claude/` หรือ `scripts/` |
-| `CONTRIBUTING.md` | ✅ | ownership table · รายสกิลครบ 26 แถวใน #29 |
+| `CONTRIBUTING.md` | ✅ | ownership table รายสกิลครบ 26 แถว + ต่อยอดที่ไหน |
 | `CLAUDE.md` | ⚠️ placeholder | กรอกต่อ project ตอน pilot |
 | Pilot / Rollout | ⬜ | ยังไม่มี `docs/pilot-notes.md` และ `docs/rollout-checklist.md` |
 
