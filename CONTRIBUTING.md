@@ -21,6 +21,8 @@
 | `eng-hotfix/SKILL.md` | `/eng-hotfix` | Software Engineer | Hotfix pipeline |
 | `eng-security/SKILL.md` | `/eng-security` | Software Engineer | Security checklist |
 | `flow-guide/SKILL.md` | `/flow` | **Team consensus** | Meta flow — ห้ามแก้คนเดียว |
+| QA pack: `helix/`, `*-workflow/`, `deprecated/`, `references/` | `/eng-qa`, `/eng-qa-*` | QA | Imported จาก helix + ols-qa — แก้ผ่าน `scripts/import/` ตาม [skill-sources](docs/skill-sources.md) |
+| Manual pack: `manual-maker/`, `screen-record/`, `confluence-docs/` | `/manual-maker`, `/screen-record`, `/confluence-docs` | QA | Imported จาก manual-maker |
 
 **test-cases/*.md** — เป็น sample pattern ใน template repo ทุกคนแก้ได้ แต่ห้ามใส่ project-specific content
 
@@ -72,7 +74,7 @@ cd team-pluton-skills
 |------------|-----------------|
 | PO / BA | `.claude/skills/pm-prd/SKILL.md`, `.claude/skills/pm-issue/SKILL.md` |
 | Software Engineer | `.claude/skills/eng-coding/SKILL.md`, `.claude/skills/eng-deploy/SKILL.md` |
-| QA | `.claude/skills/eng-test/SKILL.md` |
+| QA | `.claude/skills/eng-test/SKILL.md`, `.claude/skills/tc-fe-prep-workflow/SKILL.md` |
 
 > **สร้าง skill ใหม่?** Copy [`docs/SKILL_TEMPLATE.md`](docs/SKILL_TEMPLATE.md) ไปเป็น `.claude/skills/<skill-name>/SKILL.md` แล้วแทนที่ `<...>` ทุกตัว — ห้ามเปิด blank file เริ่มเอง
 

@@ -1,0 +1,24 @@
+# PM + Engineering pack — the original AI Agent Flow (/flow, pm-*, eng-*).
+.claude/skills/flow-guide/
+.claude/skills/pm-prd/
+.claude/skills/pm-plan-phase/
+.claude/skills/pm-issue/
+.claude/skills/eng-system-design/
+.claude/skills/eng-coding/
+.claude/skills/eng-test/
+.claude/skills/eng-pr-review/
+.claude/skills/eng-security/
+.claude/skills/eng-hotfix/
+.claude/skills/eng-deploy/
+.claude/commands/flow.md
+.claude/commands/pm-prd.md
+.claude/commands/pm-plan.md
+.claude/commands/pm-issue.md
+.claude/commands/eng-design.md
+.claude/commands/eng-code.md
+.claude/commands/eng-test.md
+.claude/commands/eng-review.md
+.claude/commands/eng-deploy.md
+.claude/commands/eng-hotfix.md
+.claude/commands/eng-security.md
+.claude/test-cases/

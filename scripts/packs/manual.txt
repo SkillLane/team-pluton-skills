@@ -1,0 +1,6 @@
+# Manual pack — manual-maker, screen-record, confluence-docs skills, invoked directly as /manual-maker, /screen-record, /confluence-docs (separate from the QA menu).
+.claude/skills/manual-maker/
+.claude/skills/screen-record/
+.claude/skills/confluence-docs/
+.claude/agents/manual-section-writer.md
+.claude/agents/manual-section-reviewer.md

@@ -38,9 +38,12 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
-          git fetch origin "$BASE_REF" --depth=1
-          CHANGED=$(git diff --name-only "origin/$BASE_REF"...HEAD \
-            | grep -E '^\.claude/skills/[^/]+/SKILL\.md$' || true)
+          # Full fetch: a --depth=1 base becomes a shallow root with no merge base once the base branch
+          # moves ahead, and the three-dot diff then fails ("no merge base").
+          git fetch origin "$BASE_REF"
+          # A failing diff must fail the job; only "no matching files" may be empty.
+          ALL_CHANGED=$(git diff --name-only "origin/$BASE_REF"...HEAD)
+          CHANGED=$(printf '%s\n' "$ALL_CHANGED" | grep -E '^\.claude/skills/[^/]+/SKILL\.md$' || true)
           printf '%s' "$CHANGED" > /tmp/changed_skills.txt
           echo "=== Changed SKILL.md files ==="
           cat /tmp/changed_skills.txt || echo "(none)"
@@ -181,6 +184,7 @@ jobs:
       - name: Commit changelog updates
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -190,4 +194,5 @@ jobs:
             exit 0
           fi
           git commit -m "chore(changelog): auto-update for PR #${PR_NUMBER} [auto-changelog]"
-          git push
+          # The branch was created locally from a SHA checkout (no upstream), so push with an explicit refspec.
+          git push origin "HEAD:refs/heads/${HEAD_REF}"

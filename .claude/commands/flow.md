@@ -66,6 +66,11 @@
 | `/eng-deploy` | Deploy pipeline (staging → prod) |
 | `/eng-hotfix` | Hotfix pipeline |
 | `/eng-security` | Security review checklist |
+| `/eng-qa` | เมนู QA (QA pack) — TC FE/API prep, TC review, testing ticket, retest bug, create bug, catch-ai, smoke test, test data prep, review result, content takedown (`/eng-qa-<workflow>`) |
+
+**Manual pack (แยกจาก QA):** `/manual-maker` ทำคู่มือผู้ใช้ · `/screen-record` อัดวิดีโอหน้าจอ · `/confluence-docs` แทน mock ใน Confluence ด้วยข้อมูลจริง
+
+ติดตั้ง pack ลงโปรเจ็กต์: `scripts/install-to-project.sh <project-dir> --pack qa|manual|pm-eng|all` (จาก repo team-pluton-skills)
 
 ## Full Flow Reference
 
