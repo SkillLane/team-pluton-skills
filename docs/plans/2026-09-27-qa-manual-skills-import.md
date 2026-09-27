@@ -16,16 +16,16 @@
 | 3 | QA commands under `eng-qa-*` + menu `/eng-qa` (12 options incl. 4 ols-qa) + link from `/eng-test`, `/flow` | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> · <a href="https://github.com/SkillLane/team-pluton-skills/commit/aab1152" target="_blank" rel="noopener noreferrer">aab1152 ↗</a> |
 | 4 | Copy Manual pack (3 skills + 2 agents); `/manual-maker`, `/screen-record`, `/confluence-docs` invoke the skills directly (user decision) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> · <a href="https://github.com/SkillLane/team-pluton-skills/commit/943cf45" target="_blank" rel="noopener noreferrer">943cf45 ↗</a> |
 | 5 | `scripts/install-to-project.sh` (per-pack install, sha256 lock) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> · <a href="https://github.com/SkillLane/team-pluton-skills/commit/38a7181" target="_blank" rel="noopener noreferrer">38a7181 ↗</a> |
-| 6 | `scripts/validate-skills.sh` — 39/39 pass | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> · <a href="https://github.com/SkillLane/team-pluton-skills/commit/4d9fcb2" target="_blank" rel="noopener noreferrer">4d9fcb2 ↗</a> |
+| 6 | `scripts/validate-skills.sh` — 58/58 pass (incl. 19 review regressions) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> · <a href="https://github.com/SkillLane/team-pluton-skills/commit/4d9fcb2" target="_blank" rel="noopener noreferrer">4d9fcb2 ↗</a> |
 | 7 | E2E in scratch project (headless `claude -p`) — 15/15 on 2 consecutive runs | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> · <a href="https://github.com/SkillLane/team-pluton-skills/commit/4d9fcb2" target="_blank" rel="noopener noreferrer">4d9fcb2 ↗</a> |
 | 8 | Docs: README, CONTRIBUTING, 2026-05-12 plan install steps, `docs/skill-sources.md` | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> |
-| 9 | PR (`[minor]` bump) → review → merge | 🟡 | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> (open, CI running) |
+| 9 | PR (`[minor]` bump) → independent code review (11 findings fixed) → merge | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> → <a href="https://github.com/SkillLane/team-pluton-skills/commit/c121eba" target="_blank" rel="noopener noreferrer">c121eba ↗</a> · version 1.1.0 <a href="https://github.com/SkillLane/team-pluton-skills/commit/a028168" target="_blank" rel="noopener noreferrer">a028168 ↗</a> (2026-09-27) |
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
-> **Updated:** 27/09/2026, 09:30 (Bangkok)
+> **Updated:** 27/09/2026, 12:34 (Bangkok)
 
-**สถานะสรุป:** 🟡 8/9 เสร็จ — validator 39/39, e2e 15/15 (2 รอบติด) · เหลือ review + merge PR #27
+**สถานะสรุป:** ✅ 9/9 เสร็จ — merged เป็น c121eba · plugin 1.1.0 · validator 58/58 · e2e 15/15 (2 รอบติด) · CI validate + update-changelog เขียว
 
 ---
 
@@ -107,17 +107,17 @@
 
 ## Success Criteria
 
-- [ ] `scripts/validate-skills.sh` exits 0 (all 6 checks) — output pasted in the PR.
-- [ ] `install-to-project.sh` into a scratch dir for `qa`, `manual`, `all` → expected file tree; 2nd run = no changes; conflict without `--force` = exit ≠ 0.
-- [ ] Headless e2e in the scratch project (`claude -p --output-format stream-json`, cwd = scratch dir). Assertions are made on **tool events**, not on reply wording (D5, global rule 21):
+- [x] `scripts/validate-skills.sh` exits 0 — **58 passed, 0 failed**; CI `validate` green on <a href="https://github.com/SkillLane/team-pluton-skills/commit/a29a147" target="_blank" rel="noopener noreferrer">a29a147 ↗</a>
+- [x] `install-to-project.sh` into a scratch dir for `qa`, `manual`, `all` → expected file tree; 2nd run = no changes; conflict without `--force` = exit ≠ 0.
+- [x] Headless e2e in the scratch project — **15/15 PASS on 2 consecutive runs** (`.e2e/20260927-092554`, `.e2e/20260927-092637`) (`claude -p --output-format stream-json`, cwd = scratch dir). Assertions are made on **tool events**, not on reply wording (D5, global rule 21):
   - `/eng-qa` → a `Read` event on `.claude/skills/helix/SKILL.md`; reply lists all 11 `eng-qa-*` names (string match against the command list).
   - Each `/eng-qa-<x>` → a `Read` event on the scratch project's `.claude/skills/<skill>/SKILL.md` (not a `~/.claude/skills/...` path) and zero write-type MCP calls (Jira/Slack/Confluence). Stop at intake.
   - `/manual-maker`, `/screen-record`, `/confluence-docs` → the session transcript shows the scratch project's own skill expanded (`Base directory for this skill: <project>/.claude/skills/<name>`); `/eng-qa` does **not** list them.
   - `/eng-test` Next table shows `/eng-qa`.
-- [ ] In this repo itself: the same commands appear and route (callable via this repo).
-- [ ] Secret scan clean; no `/Users/` paths.
-- [ ] Upstream repos unchanged: `git -C <src> status` + HEAD identical before and after.
-- [ ] PR merged; plugin version bumped to minor.
+- [x] In this repo itself: the same commands appear and route (callable via this repo).
+- [x] Secret scan clean; no `/Users/` or `/home/` paths (hardened patterns: sk-ant/sk-proj, github_pat, AIza, *_PASSWORD).
+- [x] Upstream repos unchanged — helix `e419bbd`, ols-qa `94a9882`, manual-maker HEAD `bb175c4` identical before/after; read only via `git archive`.
+- [x] PR merged (<a href="https://github.com/SkillLane/team-pluton-skills/commit/c121eba" target="_blank" rel="noopener noreferrer">c121eba ↗</a>); plugin version 1.0.6 → **1.1.0** (<a href="https://github.com/SkillLane/team-pluton-skills/commit/a028168" target="_blank" rel="noopener noreferrer">a028168 ↗</a>).
 
 ---
 
