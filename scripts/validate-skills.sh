@@ -167,7 +167,8 @@ fresh; "$INSTALL" "$d" --pack qa >/dev/null; "$INSTALL" "$d" --pack manual >/dev
 head -1 "$d/.claude/team-pluton-skills.lock" | grep -q 'packs=manual,qa' && ok "lock header lists every installed pack" || bad "lock header lost a pack" "$(head -1 "$d/.claude/team-pluton-skills.lock")"
 
 echo "11. auto-changelog adds one entry per PR, however many times the PR is pushed"
-fresh; git -C "$d" init -q; mkdir -p "$d/docs/changelog"; git -C "$d" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
+fresh; case $d in ""|"$ROOT"|"$ROOT"/*) echo "refusing to run git in $d" >&2; exit 2;; esac   # never commit into this repo
+git -C "$d" init -q; mkdir -p "$d/docs/changelog"; git -C "$d" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
 sed -n "/python3 - << 'PYEOF'/,/^ *PYEOF$/p" "$ROOT/.github/workflows/auto-changelog.yml" | sed '1d;$d' | sed 's/^          //' > "$d/changelog.py"
 printf '.claude/skills/pm-prd/SKILL.md\n' > "$d/changed.txt"
 runcl() { (cd "$d" && CHANGED_FILE="$d/changed.txt" PR_TITLE="fix(x): demo" PR_NUMBER=7 PR_AUTHOR=a PR_URL=u python3 changelog.py >/dev/null 2>&1); }
