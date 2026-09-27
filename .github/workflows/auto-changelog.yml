@@ -59,7 +59,7 @@ jobs:
           import os, re, glob, subprocess
           from datetime import datetime, timezone
 
-          changed_raw = open('/tmp/changed_skills.txt').read().strip()
+          changed_raw = open(os.environ.get('CHANGED_FILE', '/tmp/changed_skills.txt')).read().strip()
           if not changed_raw:
               print("No SKILL.md changes detected — skipping")
               exit(0)
@@ -119,6 +119,12 @@ jobs:
                   if os.path.basename(m) != f'{today_file}_{skill_key}.md'
               ]
               existing = existing_list[0] if existing_list else None
+
+              # every push to the PR re-runs this job; one entry per PR, never one per push
+              current = existing or (new_file if os.path.exists(new_file) else None)
+              if current and f'PR: [#{pr_number}](' in open(current).read():
+                  print(f'SKIPPED (PR #{pr_number} already logged): {current}')
+                  continue
 
               if existing:
                   # วันที่เปลี่ยน → rename + prepend entry

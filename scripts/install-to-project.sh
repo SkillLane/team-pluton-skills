@@ -14,7 +14,7 @@
 #   SAME      project file already identical                      -> untouched
 #   UPDATED   project file unchanged since the last install       -> replaced with the new version
 #   CONFLICT  project file edited locally (or not from this repo) -> left alone; replaced only with --force
-#   ORPHAN    file in the old lock that the pack no longer ships  -> reported, never deleted
+#   ORPHAN    file in the old lock that the pack (or the whole template) no longer ships -> reported, never deleted
 # Exit codes: 0 ok · 2 usage error · 3 conflicts left unresolved.
 set -euo pipefail
 
@@ -123,14 +123,23 @@ while read -r action s_src s_lock f; do
   [ "$action" = SAME ] || echo "$action  $f"
 done < "$WORK/plan"
 
-# Entries from earlier installs that this run does not ship: keep them (other packs), report orphans of these packs.
+# Entries from earlier installs that this run does not ship: keep them (other packs), report orphans: files under
+# these packs' entries, and files no pack of this template ships any more (a file entry dropped from a manifest).
+find "$ROOT/scripts/packs" -name '*.txt' | while IFS= read -r p; do entries "$(basename "$p" .txt)"; done > "$WORK/allprefixes"
+# A lock entry whose file the project already deleted is dropped, so a removed orphan stops being reported.
+while read -r _ f; do [ -e "$TARGET/$f" ] && echo "$f"; done < "$WORK/lock" > "$WORK/present"
 awk -v out="$WORK/newlock" '
   FILENAME == ARGV[1] { shipped[$2] = 1; next }
   FILENAME == ARGV[2] { pre[++n] = $0; next }
-  !($2 in shipped) {
+  FILENAME == ARGV[3] { all[++m] = $0; next }
+  FILENAME == ARGV[4] { present[$0] = 1; next }
+  !($2 in shipped) && ($2 in present) {
     print $1 "  " $2 >> out
-    for (i = 1; i <= n; i++) if (index($2, pre[i]) == 1) { print "ORPHAN  " $2 " (no longer shipped by this pack — not deleted)"; break }
-  }' "$WORK/src" "$WORK/prefixes" "$WORK/lock"
+    orphan = 0
+    for (i = 1; i <= n; i++) if (index($2, pre[i]) == 1) { orphan = 1; break }
+    if (!orphan) { orphan = 1; for (i = 1; i <= m; i++) if (index($2, all[i]) == 1) { orphan = 0; break } }
+    if (orphan) print "ORPHAN  " $2 " (no longer shipped — not deleted)"
+  }' "$WORK/src" "$WORK/prefixes" "$WORK/allprefixes" "$WORK/present" "$WORK/lock"
 
 if [ $DRY -eq 0 ]; then
   mkdir -p "$TARGET/.claude"

@@ -59,6 +59,7 @@ run_case() {
     eng-qa:*) prompt="/eng-qa" ;;
     *:read) prompt="/$cmd E2E routing check only: open the skill file this command routes you to with the Read tool, quote its frontmatter name: line verbatim, then stop. Do not ask intake questions." ;;
     *:skill) prompt="/$cmd E2E routing check only: reply with the word ok and stop. Do not ask intake questions."; persist="" ;;
+    *) printf '%-26s FAIL unknown mode %s\n' "/$cmd" "$mode"; return ;;
   esac
   # --setting-sources project,local: the project's own settings only (no user hooks/plugins/output style)
   (cd "$PROJ" && claude -p "$prompt" --output-format stream-json --verbose --setting-sources project,local \
