@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Static checks for a .claude/ skill tree (this repo, or a project it was installed into).
+
+Usage: validate_skills.py <root-containing-.claude> [--only-installed]
+Exit 0 when every check passes; otherwise prints one line per finding and exits 1.
+
+Checks
+  1 frontmatter   every skills/<dir>/SKILL.md has `name: <dir>` and a non-empty description
+  2 links         every relative markdown link in .claude/**/*.md resolves to an existing path
+  3 routing       every command names at least one skills/<x>/SKILL.md, and each one exists
+  4 renames       no upstream slash-command names or `manual-maker:` prefixes survive the import
+  5 secrets       no credential-looking strings, no /Users/ paths, no *_TC_draft* files
+"""
+import os
+import re
+import sys
+
+OLD_COMMANDS = ("helix|tc-fe-prep|tc-api-prep|tc-review|testing-ticket|retest-bug|create-bug|catch-ai|"
+                "smoke-test|test-data-prep|review-result|content-takedown")
+OLD_CMD_RX = re.compile(r"(?<![\w./~-])/(" + OLD_COMMANDS + r")(?![\w/-])(?!\.\w)")
+PREFIX_RX = re.compile(r"manual-maker:(manual-section-writer|manual-section-reviewer|manual-maker|screen-record|confluence-docs)\b")
+LINK_RX = re.compile(r"(?<!!)\[[^\]\n]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+SKILL_REF_RX = re.compile(r"skills/([a-z0-9-]+)/SKILL\.md")
+SECRET_RXS = [
+    ("aws-key", re.compile(r"AKIA[0-9A-Z]{16}")),
+    ("private-key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
+    ("github-token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}")),
+    ("slack-token", re.compile(r"\bxox[abpr]-[A-Za-z0-9-]{10,}")),
+    ("api-key", re.compile(r"\bsk-[A-Za-z0-9]{32,}")),
+    ("jwt", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
+    ("password-literal", re.compile(r"(?i)\b(password|passwd|pwd)\s*[:=]\s*[\"']?(?![<{$*`])[^\s\"'`|]{6,}")),
+    ("user-home-path", re.compile(r"/Users/[a-z][\w.-]*/")),
+]
+# Imported packs only: lines that match a secret pattern but are documented placeholders.
+SECRET_ALLOW = re.compile(r"(?i)(example|placeholder|redact|\*\*\*|xxxx|<[^>]+>|\$\{?[A-Z_]+)")
+
+
+def md_files(base):
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = [d for d in dirnames if not d.startswith(".") and d != "node_modules"]
+        for f in filenames:
+            yield os.path.join(dirpath, f)
+
+
+def strip_code(text):
+    """Blank out fenced code blocks and inline code so example links inside them are ignored."""
+    text = re.sub(r"```.*?```", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+    return re.sub(r"`[^`\n]*`", "``", text)
+
+
+def frontmatter(text):
+    m = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    return m.group(1) if m else None
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    root = os.path.abspath(sys.argv[1])
+    claude = os.path.join(root, ".claude")
+    if not os.path.isdir(claude):
+        sys.exit(f"no .claude/ under {root}")
+    findings = []
+
+    def add(check, path, msg):
+        findings.append(f"[{check}] {os.path.relpath(path, root)}: {msg}")
+
+    files = list(md_files(claude))
+    texts = {}
+    for f in files:
+        if f.endswith(".md"):
+            with open(f, encoding="utf-8") as fh:
+                texts[f] = fh.read()
+
+    # 1 frontmatter
+    skills_dir = os.path.join(claude, "skills")
+    for d in sorted(os.listdir(skills_dir)) if os.path.isdir(skills_dir) else []:
+        p = os.path.join(skills_dir, d, "SKILL.md")
+        if not os.path.isfile(p):
+            continue
+        fm = frontmatter(texts.get(p, ""))
+        if fm is None:
+            add("frontmatter", p, "missing --- frontmatter ---")
+            continue
+        name = re.search(r"^name:\s*(\S+)\s*$", fm, re.M)
+        if not name or name.group(1).strip("\"'") != d:
+            add("frontmatter", p, f"name must equal directory '{d}' (got {name.group(1) if name else 'none'})")
+        desc = re.search(r"^description:\s*(.*)$", fm, re.M)
+        if not desc or not (desc.group(1).strip(" >|") or re.search(r"^description:.*\n\s+\S", fm, re.M)):
+            add("frontmatter", p, "empty description")
+
+    # 2 links
+    for f, text in texts.items():
+        for m in LINK_RX.finditer(strip_code(text)):
+            target = m.group(1).split("#", 1)[0]
+            if not target or re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I) or target.startswith(("/", "~", "$")):
+                continue
+            if re.search(r"[<>{}*]", target):
+                continue
+            if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(f), target))):
+                add("links", f, f"broken link -> {m.group(1)}")
+
+    # 3 routing
+    cmd_dir = os.path.join(claude, "commands")
+    for c in sorted(os.listdir(cmd_dir)) if os.path.isdir(cmd_dir) else []:
+        p = os.path.join(cmd_dir, c)
+        if not c.endswith(".md"):
+            continue
+        refs = set(SKILL_REF_RX.findall(texts[p]))
+        if not refs:
+            add("routing", p, "command does not name any skills/<x>/SKILL.md")
+        for s in sorted(refs):
+            if not os.path.isfile(os.path.join(skills_dir, s, "SKILL.md")):
+                add("routing", p, f"points to missing skill '{s}'")
+
+    # 4 renames
+    for f, text in texts.items():
+        for n, line in enumerate(text.splitlines(), 1):
+            for rx, what in ((OLD_CMD_RX, "upstream command name"), (PREFIX_RX, "plugin prefix")):
+                m = rx.search(line)
+                if m:
+                    add("renames", f, f"L{n}: {what} '{m.group(0)}' left after import")
+
+    # 5 secrets
+    for f in files:
+        if "_TC_draft" in os.path.basename(f):
+            add("secrets", f, "ticket draft file must not be in the template")
+        text = texts.get(f)
+        if text is None:
+            try:
+                with open(f, encoding="utf-8") as fh:
+                    text = fh.read()
+            except (UnicodeDecodeError, OSError):
+                continue
+        for n, line in enumerate(text.splitlines(), 1):
+            for label, rx in SECRET_RXS:
+                m = rx.search(line)
+                if m and not SECRET_ALLOW.search(m.group(0)):
+                    add("secrets", f, f"L{n}: {label} '{m.group(0)[:40]}'")
+
+    for line in findings:
+        print(line)
+    print(f"validate_skills: {len(findings)} finding(s) in {os.path.relpath(claude, os.getcwd()) or '.claude'}")
+    sys.exit(1 if findings else 0)
+
+
+if __name__ == "__main__":
+    main()

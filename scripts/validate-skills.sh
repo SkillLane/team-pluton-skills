@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# Validate this template repo: static checks on .claude/ plus behaviour tests of install-to-project.sh.
+# Usage: scripts/validate-skills.sh        (exit 0 = every check passed)
+# Needs only bash, python3 and shasum. Every test runs in its own temp dir, removed on exit.
+set -uo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+INSTALL="$ROOT/scripts/install-to-project.sh"
+VALIDATE="python3 $ROOT/scripts/lib/validate_skills.py"
+TMPS=()
+cleanup() { for d in "${TMPS[@]:-}"; do [ -n "$d" ] && rm -rf "$d"; done; }
+trap cleanup EXIT
+fresh() { local d; d=$(mktemp -d); TMPS+=("$d"); echo "$d"; }
+
+pass=0 fail=0
+ok()  { pass=$((pass+1)); echo "  ok   $1"; }
+bad() { fail=$((fail+1)); echo "  FAIL $1"; [ -z "${2:-}" ] || echo "$2" | sed 's/^/       /' | head -20; }
+check() { # name, command... (pass when command exits 0)
+  local name=$1; shift; local out
+  if out=$("$@" 2>&1); then ok "$name"; else bad "$name" "$out"; fi
+}
+expect_exit() { # name, expected-code, command...
+  local name=$1 want=$2; shift 2; local out code
+  out=$("$@" 2>&1); code=$?
+  if [ "$code" -eq "$want" ]; then ok "$name"; else bad "$name (exit $code, want $want)" "$out"; fi
+}
+
+echo "1. static checks on this repo"
+check "frontmatter, links, routing, renames, secrets" $VALIDATE "$ROOT"
+
+echo "2. pack manifests cover every file under .claude/"
+uncovered=$(cd "$ROOT" && find .claude -type f ! -name '.DS_Store' ! -name 'settings.local.json' | sort | while read -r f; do
+  hit=0
+  for m in scripts/packs/*.txt; do
+    while read -r e; do case $e in (\#*|"") continue;; esac; [ "${f#"$e"}" = "$f" ] || { hit=1; break; }; done < "$m"
+    [ $hit -eq 1 ] && break
+  done
+  [ $hit -eq 1 ] || echo "$f"
+done)
+if [ -z "$uncovered" ]; then ok "every .claude/ file belongs to a pack"; else bad "files in no pack" "$uncovered"; fi
+
+echo "3. install each pack into an empty project, then validate the project"
+for pack in qa manual pm-eng all; do
+  d=$(fresh)
+  check "install --pack $pack" "$INSTALL" "$d" --pack "$pack"
+  check "validate project after --pack $pack" $VALIDATE "$d"
+  out=$("$INSTALL" "$d" --pack "$pack" 2>&1 | tail -1)
+  case $out in *"new=0 updated=0"*"forced=0 conflict=0"*) ok "re-run of --pack $pack is a no-op";; *) bad "re-run of --pack $pack changed files" "$out";; esac
+done
+
+echo "4. QA and Manual stay separate"
+d=$(fresh); "$INSTALL" "$d" --pack manual >/dev/null
+if ls "$d/.claude/commands" | grep -q '^eng-qa'; then bad "manual pack ships eng-qa commands"; else ok "manual pack has no eng-qa commands"; fi
+if grep -qE 'manual-maker|screen-record|confluence-docs' "$ROOT/.claude/commands/eng-qa.md"; then bad "/eng-qa menu lists Manual commands"; else ok "/eng-qa menu does not list Manual commands"; fi
+
+echo "5. safety: never overwrite local edits"
+d=$(fresh); "$INSTALL" "$d" --pack qa >/dev/null
+f="$d/.claude/commands/eng-qa.md"; echo "local edit" >> "$f"; edited=$(shasum -a 256 "$f")
+expect_exit "locally edited file -> CONFLICT, exit 3" 3 "$INSTALL" "$d" --pack qa
+[ "$(shasum -a 256 "$f")" = "$edited" ] && ok "conflicting file left untouched" || bad "conflicting file was modified"
+check "--force takes the template version" "$INSTALL" "$d" --pack qa --force
+cmp -s "$f" "$ROOT/.claude/commands/eng-qa.md" && ok "--force restored the file" || bad "--force did not restore the file"
+
+echo "6. upgrade: file unchanged since the last install gets the new version"
+d=$(fresh); "$INSTALL" "$d" --pack manual >/dev/null
+f=.claude/commands/confluence-docs.md; echo "older template version" > "$d/$f"
+old=$(shasum -a 256 "$d/$f" | cut -d' ' -f1)
+python3 - "$d/.claude/team-pluton-skills.lock" "$f" "$old" <<'EOF'
+import sys
+lock, path, h = sys.argv[1:]
+lines = [l if not l.endswith("  " + path) else f"{h}  {path}" for l in open(lock).read().splitlines()]
+open(lock, "w").write("\n".join(lines) + "\n")
+EOF
+out=$("$INSTALL" "$d" --pack manual 2>&1)
+case $out in *"UPDATED  $f"*) ok "unchanged-since-install file reported UPDATED";; *) bad "expected UPDATED" "$out";; esac
+cmp -s "$d/$f" "$ROOT/$f" && ok "UPDATED file now matches the template" || bad "UPDATED file does not match"
+
+echo "7. packs accumulate; orphans are reported, never deleted"
+d=$(fresh); "$INSTALL" "$d" --pack qa >/dev/null; "$INSTALL" "$d" --pack manual >/dev/null
+grep -q 'eng-qa.md$' "$d/.claude/team-pluton-skills.lock" && grep -q 'manual-maker.md$' "$d/.claude/team-pluton-skills.lock" \
+  && ok "lock keeps both packs" || bad "lock lost a pack's entries"
+mkdir -p "$d/.claude/references"; echo gone > "$d/.claude/references/retired.md"
+echo "$(shasum -a 256 "$d/.claude/references/retired.md" | cut -d' ' -f1)  .claude/references/retired.md" >> "$d/.claude/team-pluton-skills.lock"
+out=$("$INSTALL" "$d" --pack qa 2>&1)
+case $out in *"ORPHAN  .claude/references/retired.md"*) ok "retired file reported ORPHAN";; *) bad "ORPHAN not reported" "$out";; esac
+[ -f "$d/.claude/references/retired.md" ] && ok "orphan not deleted" || bad "orphan was deleted"
+
+echo "8. dry-run and bad input"
+d=$(fresh)
+check "dry-run exits 0" "$INSTALL" "$d" --pack all --dry-run
+[ -z "$(ls -A "$d")" ] && ok "dry-run wrote nothing" || bad "dry-run wrote files"
+expect_exit "unknown pack -> exit 2" 2 "$INSTALL" "$d" --pack nope
+expect_exit "missing project dir -> exit 2" 2 "$INSTALL" "$d/missing" --pack qa
+expect_exit "target = template repo -> exit 2" 2 "$INSTALL" "$ROOT" --pack qa
+
+echo "9. the static checks catch each defect class (injected into a scratch install)"
+inject() { # name, grep-for-finding, shell snippet run inside the project dir
+  local d out; d=$(fresh); "$INSTALL" "$d" --pack all >/dev/null
+  (cd "$d" && eval "$3")
+  out=$($VALIDATE "$d" 2>&1) && { bad "$1 not caught" "$out"; return; }
+  echo "$out" | grep -q "$2" && ok "$1 caught" || bad "$1 caught under the wrong check" "$out"
+}
+inject "broken link"          '\[links\]'       'echo "[x](../nowhere.md)" >> .claude/references/menu-text.md'
+inject "command to no skill"  '\[routing\]'     'echo "Read [s](../skills/ghost/SKILL.md)" >> .claude/commands/eng-qa-tc-review.md; mkdir -p .claude/skills/ghost'
+inject "old command name"     '\[renames\]'     'echo "run /tc-fe-prep now" >> .claude/references/menu-text.md'
+inject "plugin prefix"        '\[renames\]'     'echo "use manual-maker:manual-section-writer" >> .claude/agents/manual-section-writer.md'
+inject "skill name mismatch"  '\[frontmatter\]' 'sed -i.bak "s/^name: helix$/name: helixx/" .claude/skills/helix/SKILL.md && rm .claude/skills/helix/SKILL.md.bak'
+inject "github token"         '\[secrets\]'     'echo "ghp_0123456789abcdefghijABCDEFGHIJ012345" >> .claude/references/menu-text.md'
+inject "home path"            '\[secrets\]'     'echo "see /Users/someone/secret.md" >> .claude/references/menu-text.md'
+inject "ticket draft file"    '\[secrets\]'     'touch .claude/references/OLS-1_FE_TC_draft.html'
+
+echo
+echo "validate-skills: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]

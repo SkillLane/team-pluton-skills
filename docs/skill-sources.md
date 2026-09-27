@@ -1,0 +1,68 @@
+# Skill Sources (provenance)
+
+> Updated: 2026-09-27 · Plan: [2026-09-27 QA + Manual skills import](plans/2026-09-27-qa-manual-skills-import.md)
+
+The QA and Manual packs were **copied** (not moved) from the upstream repos below. From this import on,
+**this repo is the master**: edit the skills here. The upstream repos were read with `git archive <sha>`
+and were not changed.
+
+## Pinned upstream commits
+
+| Upstream | Commit | Version | Imported into |
+| :--- | :--- | :--- | :--- |
+| <a href="https://github.com/Thitic9203/helix" target="_blank" rel="noopener noreferrer">Thitic9203/helix ↗</a> | `e419bbd` (main) | 1.5.93 | 8 shared QA skills, `references/`, 8 commands → `eng-qa*` |
+| <a href="https://github.com/Thitic9203/ols-qa" target="_blank" rel="noopener noreferrer">Thitic9203/ols-qa ↗</a> | `94a9882` (main) | 1.46.33 | 4 OLS skills, `references/ols-project-guide.md`, 4 commands → `eng-qa-*` |
+| <a href="https://github.com/Thitic9203/manual-maker" target="_blank" rel="noopener noreferrer">Thitic9203/manual-maker ↗</a> | `ed9f311` (main) | 0.35.x | 3 skills, 2 agents, 2 commands |
+
+The 8 shared skills and `references/` are byte-identical in helix and ols-qa at these commits
+(`diff -rq` → 0 differences). They were taken from helix.
+
+## What went where
+
+| Pack | Items | Target |
+| :--- | :--- | :--- |
+| QA | `helix`, `tc-fe-prep-workflow`, `tc-api-prep-workflow`, `tc-review-workflow`, `testing-ticket-workflow`, `retest-bug-workflow`, `create-bug-workflow`, `catch-ai-workflow` | `.claude/skills/<name>/` |
+| QA | `smoke-test-workflow`, `test-data-prep-workflow`, `review-result-workflow`, `content-takedown-workflow` | `.claude/skills/<name>/` |
+| QA | Full procedures (`WORKFLOW.md` + per-skill refs). Each `SKILL.md` is a thin entry that links here | `.claude/skills/deprecated/<name>/` |
+| QA | Shared references + linked docs and export scripts | `.claude/references/`, `.claude/docs/`, `.claude/scripts/` |
+| QA | Commands `helix` → `eng-qa`; `<x>` → `eng-qa-<x>` | `.claude/commands/` |
+| Manual | `manual-maker`, `screen-record`, `confluence-docs` (with `references/`, `scripts/`) | `.claude/skills/<name>/` |
+| Manual | `manual-section-writer`, `manual-section-reviewer` | `.claude/agents/` |
+| Manual | `manual-maker`, `screen-record` commands. `confluence-docs` command is written in this repo because upstream ships only a plugin shim | `.claude/commands/` |
+
+## Changes made to the copies
+
+All changes are scripted in [`scripts/import/`](../scripts/import/). The rules live in `rewrite-map.tsv`.
+
+- Upstream slash commands renamed to the `eng-qa` names (`/helix` → `/eng-qa`, `/tc-fe-prep` → `/eng-qa-tc-fe-prep`, …), and links to the renamed command files updated.
+- Plugin-namespaced names dropped: `manual-maker:manual-section-writer` → `manual-section-writer`.
+- The manual-maker script resolver looks in the project's `.claude/skills/<skill>/scripts` first, then the plugin cache. Without this, a machine that also has the plugin would run the plugin's scripts.
+- The manual-maker commands route by path (`../skills/<x>/SKILL.md`, repo convention) instead of by Skill-tool name.
+- Links to upstream files that must not live inside `.claude/` point to the pinned upstream GitHub URL instead. These are `CLAUDE.md` (it would become project memory), `AGENTS.md`, `README.md`, `hooks/`, repo tooling and maintainer docs.
+- The upstream link `../../../commands` in `screen-record/SKILL.md` pointed outside the repo. It is fixed to `../../commands`.
+
+## Deliberately not imported
+
+| Item | Reason |
+| :--- | :--- |
+| `ols-qa/references/OLS-*_FE_TC_draft.html` | Real ticket drafts, not template content. The validator fails if a `*_TC_draft*` file appears |
+| ols-qa guard hooks (`.claude/hooks/*`) and `tools/` guard modules | Project-level guards for the OLS workspace. Candidate opt-in pack later |
+| `helix-check`, `helix-release`, `sync-tc-result` commands | helix/ols-qa maintainer tooling |
+| manual-maker hooks (`self-update.sh`, SessionStart, progress tick) | A persistent change on the user's machine (global rule 23) |
+
+## Runtime dependencies (per user machine, not in git)
+
+- **OLS skills:** `~/.ols-qa-secrets/ols-secrets.md` holds OLS accounts. Each user creates it locally. Never commit it.
+- **manual-maker / screen-record:** `~/.manual-maker/runtime/` holds Playwright, Chromium and TTS, installed by the skill's own `preflight.sh --install` after the user confirms. Profiles are kept in `~/.manual-maker/profiles/`.
+- **Jira, Confluence and Figma steps:** these need the Atlassian and Figma MCP connectors to be authorized.
+- `skills/manual-maker/references/glossary-ndlp.md` links a real NDLP glossary Google Sheet (access-controlled by Google). It is kept as it is upstream.
+
+## Re-sync from upstream
+
+```bash
+scripts/import/import-upstream.sh <helix-sha> <ols-qa-sha> <manual-maker-sha>
+scripts/validate-skills.sh
+git diff --stat .claude/     # review every change before committing
+```
+
+Update the pinned commits table above in the same PR.

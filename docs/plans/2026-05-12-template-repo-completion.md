@@ -419,7 +419,7 @@ git push
 - [ ] **Step 2: Copy template เข้า project**
 
 ```bash
-cp -r team-pluton-skills/.claude/ <project>/.claude/
+team-pluton-skills/scripts/install-to-project.sh <project> --pack all   # หรือ --pack qa|manual|pm-eng
 cp team-pluton-skills/CLAUDE.md   <project>/CLAUDE.md
 ```
 
@@ -526,7 +526,7 @@ Template พร้อม rollout เมื่อ:
 - [ ] อ่าน CHANGELOG หรือ git log ดูว่ามี breaking change ไหม
 
 ## Copy และ Setup
-- [ ] cp .claude/ เข้า project ✓
+- [ ] ติดตั้ง pack ด้วย `scripts/install-to-project.sh <project> --pack ...` ✓ (ดู [2026-09-27 plan](2026-09-27-qa-manual-skills-import.md))
 - [ ] กรอก CLAUDE.md ครบทุก section ✓
 - [ ] กรอก test-cases/ อย่างน้อย 3 cases ต่อประเภท ✓
 - [ ] กรอก eng-deploy/SKILL.md: deploy commands จริง ✓

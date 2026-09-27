@@ -1,0 +1,27 @@
+# Rewrites applied to every imported file (python `re`, MULTILINE). Columns: <scope>\t<pattern>\t<replacement>
+# scope: qa | manual | all. Lines starting with # are comments. Order matters: specific patterns first.
+#
+# --- QA: upstream slash commands -> eng-qa-* (only real slash commands; never paths like skills/helix/ or ~/.helix)
+qa	(?<![\w./~-])/tc-fe-prep(?![\w/-])(?!\.\w)	/eng-qa-tc-fe-prep
+qa	(?<![\w./~-])/tc-api-prep(?![\w/-])(?!\.\w)	/eng-qa-tc-api-prep
+qa	(?<![\w./~-])/tc-review(?![\w/-])(?!\.\w)	/eng-qa-tc-review
+qa	(?<![\w./~-])/testing-ticket(?![\w/-])(?!\.\w)	/eng-qa-testing-ticket
+qa	(?<![\w./~-])/retest-bug(?![\w/-])(?!\.\w)	/eng-qa-retest-bug
+qa	(?<![\w./~-])/create-bug(?![\w/-])(?!\.\w)	/eng-qa-create-bug
+qa	(?<![\w./~-])/catch-ai(?![\w/-])(?!\.\w)	/eng-qa-catch-ai
+qa	(?<![\w./~-])/smoke-test(?![\w/-])(?!\.\w)	/eng-qa-smoke-test
+qa	(?<![\w./~-])/test-data-prep(?![\w/-])(?!\.\w)	/eng-qa-test-data-prep
+qa	(?<![\w./~-])/review-result(?![\w/-])(?!\.\w)	/eng-qa-review-result
+qa	(?<![\w./~-])/content-takedown(?![\w/-])(?!\.\w)	/eng-qa-content-takedown
+qa	(?<![\w./~-])/helix(?![\w/-])(?!\.\w)	/eng-qa
+# Links to renamed command files
+qa	\bcommands/helix\.md\b	commands/eng-qa.md
+qa	\bcommands/(tc-fe-prep|tc-api-prep|tc-review|testing-ticket|retest-bug|create-bug|catch-ai|smoke-test|test-data-prep|review-result|content-takedown)\.md\b	commands/eng-qa-\1.md
+#
+# --- Manual: plugin-namespaced agent/skill names -> project-level names
+manual	manual-maker:(manual-section-writer|manual-section-reviewer|manual-maker|screen-record|confluence-docs)\b	\1
+# Script resolver: prefer this project's copy, then the plugin cache, then the personal-skill install
+manual	\$\(ls -d ~/\.claude/plugins/cache/\*/manual-maker/\*/skills/([a-z-]+) 2>/dev/null \| sort -V \| tail -1\)	$( [ -d .claude/skills/\1/scripts ] && echo "$PWD/.claude/skills/\1" || ls -d ~/.claude/plugins/cache/*/manual-maker/*/skills/\1 2>/dev/null | sort -V | tail -1)
+# Commands: route by path (repo convention, eng-test.md:3), not by Skill-tool name (avoids clashes with the plugin)
+manual	\*\*Load the `([a-z-]+)` skill using the Skill\s+tool\*\* — invoke it by name, do not depend on a filesystem path\.	**Read and follow [the `\1` skill](../skills/\1/SKILL.md)** — this project's copy under `.claude/skills/\1/`.
+manual	\]\(\.\./\.\./\.\./commands\)	](../../commands)
