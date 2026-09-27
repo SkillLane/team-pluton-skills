@@ -19,7 +19,7 @@
 - มี validator รันใน CI ทุก PR ที่แตะ `.claude/` หรือ `scripts/` และเอกสาร onboarding + แผนที่เอกสาร ([ONBOARDING](../ONBOARDING.md))
 
 **ต้องการจาก Lead**
-1. Product / Engineer เติมสกิลตาม Owner Backlog ด้านล่าง — ยังไม่มีการแก้ตั้งแต่ 27 May 2026
+1. Product / Engineer เติมสกิลตาม Owner Backlog ด้านล่าง — owner ยังไม่ได้เติมเนื้อหาตั้งแต่ 27 May 2026 (#28 แค่ย้าย Usage จากไฟล์ command เข้า SKILL.md)
 2. เลือก pilot project สำหรับ Phase 2
 
 ## Owner Backlog
