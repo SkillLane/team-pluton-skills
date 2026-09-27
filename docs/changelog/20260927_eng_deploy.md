@@ -16,7 +16,7 @@
 รายละเอียดสิ่งที่เปลี่ยน:
 
 **`.claude/skills/eng-deploy/SKILL.md`**
-- (ดูรายละเอียดใน PR)
+- เพิ่ม `## Usage` (ย้ายจาก `.claude/commands/eng-deploy.md`)
 
 **เหตุผล:** fix(pm-eng): merge 6 shadowed commands into their skills, cover every command in e2e
 

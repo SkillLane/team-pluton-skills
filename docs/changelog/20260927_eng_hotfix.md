@@ -16,7 +16,7 @@
 รายละเอียดสิ่งที่เปลี่ยน:
 
 **`.claude/skills/eng-hotfix/SKILL.md`**
-- (ดูรายละเอียดใน PR)
+- เพิ่ม `## Usage` + ตัวอย่าง (ย้ายจาก `.claude/commands/eng-hotfix.md`)
 
 **เหตุผล:** fix(pm-eng): merge 6 shadowed commands into their skills, cover every command in e2e
 

@@ -9,6 +9,7 @@ on:
       - '.claude/**'
       - 'scripts/**'
       - '.github/workflows/validate-skills.yml'
+      - '.github/workflows/auto-changelog.yml'
 
 permissions:
   contents: read
