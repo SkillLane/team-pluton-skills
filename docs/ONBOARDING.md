@@ -1,0 +1,131 @@
+# Onboarding — team-pluton-skills
+
+> สำหรับสมาชิกใหม่ของทีม Pluton (PM · Software Engineer · QA) ที่จะใช้หรือดูแล skill ของทีม · Updated: 2026-09-27
+
+## What is this?
+
+repo นี้คือ**ต้นแบบ (master) ของ AI agent skill ทั้งหมดของทีม** ไม่มี source code ของระบบใดๆ มีแค่ skill, slash command และ agent ที่อยู่ใต้ `.claude/` ใช้ได้ 2 แบบ:
+
+1. **เปิด Claude Code ในเครื่องนี้** แล้วคำสั่งทั้งหมดใช้ได้ทันที
+2. **ติดตั้งลง project จริง** ทีละ pack ด้วย `scripts/install-to-project.sh`
+
+แก้ skill ที่ repo นี้เท่านั้น ห้ามแก้ใน project ปลายทาง (แก้ที่นี่แล้ว install ซ้ำ)
+
+---
+
+## Quick Start (5 นาที)
+
+### Prerequisites
+
+| Tool | ใช้ทำอะไร | เช็ค |
+|------|-----------|------|
+| git | clone / PR | `git --version` |
+| Claude Code | ใช้งาน skill | `claude --version` |
+| bash, python3, shasum, patch | installer + validator (มีใน macOS) | `command -v python3 shasum patch` |
+| gh (optional) | เปิด PR / ดู CI | `gh auth status` |
+
+### Setup
+
+```bash
+git clone https://github.com/SkillLane/team-pluton-skills.git
+cd team-pluton-skills
+scripts/validate-skills.sh          # ต้องจบด้วย "0 failed"
+```
+
+### ติดตั้งลง project จริง
+
+```bash
+scripts/install-to-project.sh /path/to/your-project --pack qa           # เฉพาะ QA
+scripts/install-to-project.sh /path/to/your-project --pack pm-eng,qa    # หลาย pack
+scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ดูก่อนว่าจะเขียนอะไร
+```
+
+### Verify it works
+
+- [ ] `scripts/validate-skills.sh` → `0 failed`
+- [ ] เปิด `claude` ใน project ปลายทาง → พิมพ์ `/eng-qa` เห็นเมนู 12 ข้อ
+- [ ] มีไฟล์ `<project>/.claude/team-pluton-skills.lock`
+
+---
+
+## Architecture
+
+```
+ upstream (อ่านอย่างเดียว)           team-pluton-skills (ต้นแบบ)                   project ปลายทาง
+ helix · ols-qa · manual-maker  ──import──▶  .claude/skills|commands|agents|references  ──install──▶  <project>/.claude/
+      (pin ด้วย commit SHA)        scripts/import/                                  scripts/install-to-project.sh
+                                               │                                    + team-pluton-skills.lock (sha256)
+                                               └── scripts/validate-skills.sh (CI ทุก PR)
+```
+
+### Packs
+
+| Pack | คำสั่ง | Owner | ที่มา |
+|------|--------|-------|-------|
+| `pm-eng` | `/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` `/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security` | PM / SE / QA | repo นี้ |
+| `qa` | `/eng-qa` (เมนู 12 ข้อ) · `/eng-qa-tc-fe-prep` `-tc-api-prep` `-tc-review` `-testing-ticket` `-retest-bug` `-create-bug` `-catch-ai` `-smoke-test` `-test-data-prep` `-review-result` `-content-takedown` | QA | helix + ols-qa |
+| `manual` | `/manual-maker` · `/screen-record` · `/confluence-docs` (เรียก skill ตรง ไม่มีไฟล์ command) | QA | manual-maker |
+
+ไม่รู้จะเริ่มตรงไหน: `/flow` (งาน PM/Eng) หรือ `/eng-qa` (งาน QA)
+
+### Key files
+
+| Path | คืออะไร |
+|------|---------|
+| `.claude/skills/<name>/SKILL.md` | ตัว skill · QA skill เป็น entry สั้นๆ ที่ลิงก์ไป `skills/deprecated/<name>/WORKFLOW.md` (ขั้นตอนเต็ม) |
+| `.claude/commands/*.md` | slash command — route ไป skill ด้วย path |
+| `.claude/references/`, `.claude/docs/`, `.claude/scripts/` | ของที่ QA skill ใช้ร่วม |
+| `scripts/packs/<pack>.txt` | รายการไฟล์ของแต่ละ pack |
+| `scripts/import/` | import จาก upstream แบบทำซ้ำได้ + `rewrite-map.tsv` + `overlays/*.patch` |
+| `docs/skill-sources.md` | ที่มา, commit SHA, สิ่งที่แก้/ไม่นำมา, runtime dependency |
+| `CONTRIBUTING.md` | Ownership table, branch/commit/PR convention, version policy |
+
+---
+
+## Common tasks
+
+| งาน | ทำยังไง |
+|-----|---------|
+| อัปเดต pack ใน project ที่ติดตั้งไว้แล้ว | รัน `install-to-project.sh` ซ้ำ → ไฟล์ที่ project ไม่ได้แก้ = `UPDATED`, ไฟล์ที่ project แก้เอง = `CONFLICT` (ไม่เขียนทับ, exit 3) · ตรวจแล้วค่อย `--force` |
+| แก้ skill ของ pm-eng | แก้ใน `.claude/skills/<name>/SKILL.md` ตาม [skill-writing-guide](skill-writing-guide.md) → PR |
+| แก้ skill ที่ import มา (qa / manual) | ไฟล์เหล่านี้ถูกเขียนทับทุกครั้งที่ import · แก้ด้วย `scripts/import/rewrite-map.tsv` (แทนข้อความ) หรือ `scripts/import/overlays/NN-*.patch` (แก้เนื้อหา) แล้วรัน import ซ้ำ |
+| ดึงของใหม่จาก upstream | `scripts/import/import-upstream.sh <helix-sha> <ols-qa-sha> <manual-maker-sha>` → `scripts/validate-skills.sh` → review `git diff .claude/` → อัปเดตตาราง SHA ใน `docs/skill-sources.md` |
+| สร้าง skill ใหม่ | copy [SKILL_TEMPLATE](SKILL_TEMPLATE.md) → `.claude/skills/<name>/SKILL.md` (`name:` = ชื่อโฟลเดอร์) → เพิ่ม path ใน `scripts/packs/<pack>.txt` (validator จะ fail ถ้าลืม) |
+| ทดสอบ e2e (ก่อน merge งานที่แตะ routing) | `scripts/e2e/run-e2e.sh` — ต้อง `claude auth login` แล้ว · รัน 15 คำสั่งจริงใน temp project ด้วย tool อ่านอย่างเดียว ไม่มี MCP |
+| Version | merge แล้ว CI bump ให้เอง · skill ใหม่ใส่ `[minor]` ใน commit title (ดู CONTRIBUTING) |
+
+---
+
+## Runtime dependencies (ต่อเครื่อง ไม่อยู่ใน git)
+
+| ใช้กับ | ต้องมี |
+|--------|--------|
+| QA workflow ที่แตะ Jira / Confluence / Figma | เชื่อม Atlassian + Figma MCP connector |
+| `/eng-qa-smoke-test`, `-test-data-prep`, `-content-takedown` (OLS) | `~/.ols-qa-secrets/ols-secrets.md` (สร้างเองในเครื่อง ห้าม commit) |
+| `/manual-maker`, `/screen-record` | Playwright/Chromium/TTS ใน `~/.manual-maker/runtime/` — skill ติดตั้งเองหลังคุณยืนยัน |
+
+---
+
+## Troubleshooting
+
+| อาการ | สาเหตุ → ทางแก้ |
+|-------|-----------------|
+| `CONFLICT ... exit 3` ตอน install | ไฟล์ใน project ถูกแก้เอง → ดู diff กับ template แล้วเลือก: ย้ายการแก้มาไว้ที่ repo นี้ หรือ `--force` |
+| `UNABLE_TO_GET_ISSUER_CERT_LOCALLY` (claude login / e2e) | endpoint security (เช่น Bitdefender) ดัก TLS → ส่ง CA เฉพาะคำสั่งนั้น: `NODE_EXTRA_CA_CERTS=/path/to/ca.pem claude auth login` · ห้ามปิด TLS verification |
+| `OAuth session expired and could not be refreshed` | CLI login หมดอายุ → `claude auth login` |
+| พิมพ์ `/manual-maker` แล้วได้ skill ไม่ใช่ command | ปกติ — skill กับ command ชื่อเดียวกัน skill ชนะเสมอ จึงไม่มีไฟล์ command สำหรับ pack นี้ |
+| validator `[links] broken link` | ลิงก์ relative ชี้ไฟล์ที่ไม่มี → ถ้าเป็นไฟล์ import ให้แก้ผ่าน rewrite-map/overlay ไม่แก้ไฟล์ตรง |
+| validator `[secrets]` | ห้าม commit credential, path `/Users/...`, หรือไฟล์ `*_TC_draft*` (ข้อมูล ticket จริง) |
+
+---
+
+## Guardrails
+
+- **ห้าม** commit secret, บัญชี, ไฟล์ร่าง TC ของ ticket จริง
+- **ห้าม** แก้ skill ใน project ปลายทาง — แก้ที่นี่แล้ว install ซ้ำ
+- **ห้าม** แก้ไฟล์ import ตรงๆ — ใช้ rewrite-map / overlay ไม่งั้นหายตอน re-sync
+- ทุก PR ใช้ template 6 หัวข้อ (`.github/PULL_REQUEST_TEMPLATE.md`) และต้องผ่าน `Validate Skills`
+
+## Contacts
+
+owner ตาม role อยู่ใน [Ownership Table ของ CONTRIBUTING](../CONTRIBUTING.md#ownership-table) · แก้ skill ของ role อื่น → tag owner เป็น reviewer

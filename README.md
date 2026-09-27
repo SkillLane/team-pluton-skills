@@ -6,6 +6,10 @@ Template repo สำหรับ Pluton team — ประกอบด้วย 
 
 > **หมายเหตุ:** repo นี้ไม่มี source code ของระบบใดๆ มีแต่ skill structure สำหรับ copy เข้า project จริง
 
+## เริ่มต้นใช้งาน
+
+คนใหม่เริ่มที่ [docs/ONBOARDING.md](docs/ONBOARDING.md) — setup 5 นาที, pack/คำสั่ง, งานที่ทำบ่อย, troubleshooting
+
 ## Roadmap
 
 ดูแผนการพัฒนา template repo นี้ได้ที่ [2026-05-12 Template Repo Completion Plan](https://github.com/SkillLane/team-pluton-skills/blob/main/docs/plans/2026-05-12-template-repo-completion.md)
