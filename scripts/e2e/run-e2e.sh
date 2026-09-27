@@ -42,6 +42,7 @@ run_case() {
   (cd "$PROJ" && claude -p "$prompt" --output-format stream-json --verbose \
       --tools Read,Glob,Grep --strict-mcp-config --mcp-config "$OUT/no-mcp.json" \
       --no-session-persistence < /dev/null > "$OUT/$cmd.jsonl" 2> "$OUT/$cmd.err")
+  [ "$texts" = - ] && texts=""   # "-" = no required text (BSD xargs drops empty arguments)
   local IFS=,; set -- $texts; unset IFS
   printf '%-26s ' "/$cmd"
   python3 "$ROOT/scripts/e2e/check_stream.py" "$OUT/$cmd.jsonl" "$PROJ" "$expect" "$@"
@@ -49,7 +50,7 @@ run_case() {
 export -f run_case; export PROJ OUT ROOT
 
 echo "project: $PROJ"; echo "evidence: $OUT"
-echo "$CASES" | while IFS='|' read -r c e t; do printf '%s\0%s\0%s\0' "$c" "$e" "$t"; done \
+echo "$CASES" | while IFS='|' read -r c e t; do printf '%s\0%s\0%s\0' "$c" "$e" "${t:--}"; done \
   | xargs -0 -n 3 -P 4 bash -c 'run_case "$0" "$1" "$2"' | tee "$OUT/summary.txt"
 pass=$(grep -c '^/.* PASS' "$OUT/summary.txt"); total=$(echo "$CASES" | wc -l | tr -d ' ')
 echo "e2e: $pass/$total PASS"
