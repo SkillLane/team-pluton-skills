@@ -2,7 +2,7 @@
 
 > Owner: @thitichaya · Updated: 2026-09-27 · Scope: **copy** (not move) skills from `helix`, `ols-qa`, `manual-maker` into `SkillLane/team-pluton-skills` as the master template; callable from this repo; installable per-pack into any project folder. Local/dev only — no deploy target.
 
-> **File destination:** on approval, this plan is saved as `docs/plans/2026-09-27-qa-manual-skills-import.md` (format: skilllane-merit `docs/md_template.md`) and merged to `main` right away (global rule 4). Code goes through a PR.
+> Format: skilllane-merit `docs/md_template.md`. Doc changes merge to `main` directly (global rule 4); code goes through a PR. Design review applied — see **System Design Review** below.
 
 ---
 
@@ -10,7 +10,8 @@
 
 | No. | Topic | Status | PR/Commit |
 | :---: | :--- | :---: | :--- |
-| 1 | Plan doc → `docs/plans/` on main | ⬜ | — |
+| 1 | Plan doc → `docs/plans/` on main | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/commit/34f2a81" target="_blank" rel="noopener noreferrer">34f2a81 ↗</a> (2026-09-27) |
+| 1a | System design review → decisions D1–D7 folded into plan | ✅ | this commit (2026-09-27) |
 | 2 | Copy QA pack (12 skills + shared references) | ⬜ | — |
 | 3 | QA commands under `eng-qa-*` + menu `/eng-qa` + link from `/eng-test`, `/flow` | ⬜ | — |
 | 4 | Copy Manual pack (3 skills + 2 agents) + `/manual-maker`, `/screen-record`, `/confluence-docs` | ⬜ | — |
@@ -24,7 +25,7 @@
 >
 > **Updated:** 27/09/2026 (Bangkok)
 
-**สถานะสรุป:** ⬜ ยังไม่เริ่ม — รอ approve แพลน
+**สถานะสรุป:** 🟡 แพลน + design review เสร็จ — รอ approve ก่อนเริ่มขั้น 2 (ยังไม่ได้คัดลอกสกิลใดๆ)
 
 ---
 
@@ -50,7 +51,7 @@
 | `~/GitHub/helix` @ `main` (v1.5.93) | skills: `helix`, `tc-fe-prep-workflow`, `tc-api-prep-workflow`, `retest-bug-workflow`, `testing-ticket-workflow`, `create-bug-workflow`, `catch-ai-workflow`, `tc-review-workflow` | `.claude/skills/<same-name>/` |
 | `~/GitHub/helix/references/` | 53 shared refs | `.claude/references/` |
 | `~/GitHub/ols-qa` @ `main` (v1.46.33) | skills: `smoke-test-workflow`, `test-data-prep-workflow`, `review-result-workflow`, `content-takedown-workflow` | `.claude/skills/<same-name>/` |
-| `~/GitHub/ols-qa/references/` | only files the 4 OLS skills reference (e.g. `ols-data-prep.md`) | `.claude/references/` |
+| `~/GitHub/ols-qa/references/` | superset of helix refs (+5 files). Copy only `ols-project-guide.md`, `qa-capture-tooling.md` if referenced. **Never** copy `OLS-*_FE_TC_draft.html` (real ticket data, D2) | `.claude/references/` |
 | `~/GitHub/manual-maker` @ `main` (not the current `docs/slim-claude-md` branch) | skills `manual-maker`, `screen-record`, `confluence-docs` (incl. `references/`, `scripts/`) | `.claude/skills/<same-name>/` |
 | `~/GitHub/manual-maker/agents/` | `manual-section-writer`, `manual-section-reviewer` | `.claude/agents/` |
 
@@ -70,7 +71,9 @@
 **Install script — `scripts/install-to-project.sh <target> --pack qa[,manual,pm-eng]|all [--dry-run] [--force]`:**
 - Copies only the pack's files into `<target>/.claude/`.
 - Refuses to overwrite a differing existing file unless `--force` (global rule 5). Never touches files outside `.claude/`.
-- Writes `<target>/.claude/team-pluton-skills.lock` (version from `.claude-plugin/plugin.json` + pack + file list) so re-runs are idempotent.
+- Writes `<target>/.claude/team-pluton-skills.lock` (version from `.claude-plugin/plugin.json` + pack + per-file sha256) so re-runs are idempotent.
+- Upgrade semantics (D4): on re-install, a target file whose hash still equals the lock hash is untouched by the project, so it is overwritten with the new version; a file that differs from the lock was edited locally, so it is reported as a conflict and left alone (unless `--force`); a file removed from the pack is reported, never auto-deleted.
+- Portable: bash 3.2 + `shasum` (macOS default) — no GNU-only flags.
 - Pack manifest: `scripts/packs/<pack>.txt` (path list). The validator checks that each manifest covers every file of its pack.
 
 **Validator — `scripts/validate-skills.sh` (bash + python3, no new deps):**
@@ -94,7 +97,7 @@
 1. `git checkout main && git pull origin main` (local is 1 behind) → branch `feat/import-qa-manual-skills`.
 2. Save this plan to `docs/plans/2026-09-27-qa-manual-skills-import.md` → commit to main directly (rule 4).
 3. Verify upstream heads (`git -C <src> rev-parse main`), then copy with `rsync` from `main` of each source (manual-maker via `git archive main` because its checkout is on another branch — no checkout switch in the user's repo).
-4. Apply the rewrites (step script `scripts/import/rewrite-refs.py`, kept for the audit trail) → resolve each OLS dangling ref one by one.
+4. Run the import as **one reproducible script** `scripts/import/import-upstream.sh <helix-sha> <ols-qa-sha> <manual-maker-sha>` (copy + rewrite mapping in `scripts/import/rewrite-map.tsv`), so a future re-sync = re-run with new SHAs, then diff (D3). Resolve each OLS dangling ref one by one.
 5. Write the commands, install script, pack manifests, validator.
 6. Run the validator until green; each failure goes to its own subagent for root cause (rule 13).
 7. E2E dry-run (below) → update README tables (`README.md:73-87`), `CONTRIBUTING.md` ownership, `README.md:93-100` Quick Start, 2026-05-12 plan rollout section (lines 421-424, 528-533) to use the install script.
@@ -106,9 +109,9 @@
 
 - [ ] `scripts/validate-skills.sh` exits 0 (all 6 checks) — output pasted in the PR.
 - [ ] `install-to-project.sh` into a scratch dir for `qa`, `manual`, `all` → expected file tree; 2nd run = no changes; conflict without `--force` = exit ≠ 0.
-- [ ] Headless e2e in the scratch project (`claude -p` with cwd = scratch dir, answers captured):
-  - `/eng-qa` → shows the menu listing all 11 QA workflows by their `eng-qa-*` names.
-  - Each `/eng-qa-<x>` → the first reply states it loaded `.claude/skills/<skill>/SKILL.md` and starts intake (stop at intake; no Jira/Slack writes).
+- [ ] Headless e2e in the scratch project (`claude -p --output-format stream-json`, cwd = scratch dir). Assertions are made on **tool events**, not on reply wording (D5, global rule 21):
+  - `/eng-qa` → a `Read` event on `.claude/skills/helix/SKILL.md`; reply lists all 11 `eng-qa-*` names (string match against the command list).
+  - Each `/eng-qa-<x>` → a `Read` event on the scratch project's `.claude/skills/<skill>/SKILL.md` (not a `~/.claude/skills/...` path) and zero write-type MCP calls (Jira/Slack/Confluence). Stop at intake.
   - `/manual-maker`, `/screen-record`, `/confluence-docs` → intake starts; `/eng-qa` does **not** list them.
   - `/eng-test` Next table shows `/eng-qa`.
 - [ ] In this repo itself: the same commands appear and route (callable via this repo).
@@ -126,6 +129,61 @@
 | `/manual-maker` project command vs existing user-level shim `~/.claude/commands/manual-maker.md` | e2e checks which one runs; if the user-level one wins, record it and ask the user (no silent rename) |
 | OLS skills depend on excluded guard hooks or `tools/` | Listed per skill in `docs/skill-sources.md`; the skill still runs, the guard is absent |
 | Copied references contain OLS-specific URLs or accounts | Secret scan + manual review of the `.claude/references/` diff |
+
+---
+
+## System Design Review
+
+> Reviewed 2026-09-27 with the system-design framework (requirements → components → data flow → reliability → trade-offs). Facts were measured on the machine; the command behind each is listed.
+
+### Requirements
+
+| Type | Requirement |
+| :--- | :--- |
+| Functional | F1 copy 15 skills + 2 agents + shared refs · F2 callable from this repo · F3 install chosen pack into any project · F4 QA commands under `eng-` and linked from `/eng-test`, `/flow` · F5 Manual commands separate from the QA menu |
+| Non-functional | Upstreams untouched · re-install never destroys local project edits · no secrets or real ticket data in the template · deterministic tests · zero new cost |
+| Constraints | macOS bash 3.2 · no new dependencies · CI in the free tier · helix skills rely on relative `../references` paths |
+
+### Components and data flow
+
+```
+ upstream (read-only)                 team-pluton-skills (master)                 target project
+ ┌──────────────┐  import-upstream.sh  ┌──────────────────────────┐  install-to-project.sh  ┌─────────────────┐
+ │ helix  @sha  │ ───copy+rewrite────▶ │ .claude/skills/*         │ ──pack manifest───────▶ │ .claude/skills/*│
+ │ ols-qa @sha  │                      │ .claude/references/*     │   + lock (sha256)       │ .claude/refs/*  │
+ │ manual-maker │                      │ .claude/commands/eng-qa* │                         │ .claude/commands│
+ └──────────────┘                      │ .claude/agents/*         │                         │ .lock           │
+                                       │ docs/skill-sources.md    │                         └─────────────────┘
+                                       └────────────┬─────────────┘
+                                                    │ validate-skills.sh (CI, PR-only)
+```
+
+### Findings → decisions
+
+| ID | Finding (evidence) | Decision |
+| :---: | :--- | :--- |
+| D1 | `team-pluton-skills` plugin is **not installed** on this machine (`~/.claude/plugins/cache` has no entry); `plugin.json` declares no skill/command paths | "Callable via this repo" = project-level `.claude/` (verified by e2e). The plugin/marketplace route is **not** a success criterion of this work; noted as a follow-up |
+| D2 | `diff -rq helix/references ols-qa/references` → ols-qa has 5 extra files; 3 are `OLS-*_FE_TC_draft.html` (real ticket drafts) | Copy the helix set + only the referenced OLS guides; hard-exclude `OLS-*` drafts; the validator fails if a `*_TC_draft*` file exists under `.claude/` |
+| D3 | Command-name rewrites make the copies diverge from upstream, so a manual re-sync would be error-prone | Import is one script + mapping file pinned by SHA; the mapping lives in `scripts/import/rewrite-map.tsv`; `docs/skill-sources.md` records the SHAs |
+| D4 | A plain "refuse if different" install cannot upgrade a project to a newer template version | The lock stores per-file sha256, so an untouched file is upgraded and a locally edited file is flagged as a conflict (three-way check) |
+| D5 | Asserting on LLM reply text is nondeterministic, which would make the gate flaky (rule 21) | e2e asserts on `stream-json` tool events (`Read` path, no write MCP calls) |
+| D6 | The same skill names already load from `~/.claude/skills` (helix symlinks) | Commands route by explicit path; e2e checks that the Read path is inside the scratch project. Also try `--setting-sources project`; record whether it isolates user-level skills (unverified, flag exists in `claude --help`) |
+| D7 | Installing into a project that already has `.claude/references/` could clash | Covered by the D4 conflict report; no namespacing (it would break the relative links) — accepted trade-off |
+
+### Trade-offs
+
+| Choice | Gain | Cost |
+| :--- | :--- | :--- |
+| Copy + rewrite (vs symlink or git submodule) | Self-contained template, works offline, one repo to install from | Drift from upstream; mitigated by the SHA-pinned import script |
+| Shared `.claude/references/` at the root (vs per-skill copies) | Zero link rewrites for helix refs | Possible clash in target projects (D7) |
+| Bash install script (vs npm CLI or plugin) | No dependencies, no cost, runs anywhere | Less ergonomic; no auto-update |
+| Path-based command routing | Immune to name clashes | Commands must be edited if skill dirs are renamed (validator catches it) |
+
+### Revisit later
+
+- Publish QA/Manual packs through the plugin marketplace once D1 is fixed (default plugin dirs vs `.claude/`).
+- Decide the sync direction (this repo → helix/ols-qa, or the reverse) before the next upstream change.
+- Port the ols-qa guard hooks as an opt-in `--pack qa-guards` if teams need them.
 
 ---
 
