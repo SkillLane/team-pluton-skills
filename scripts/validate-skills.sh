@@ -53,6 +53,14 @@ d=$(fresh); "$INSTALL" "$d" --pack manual >/dev/null
 if ls "$d/.claude/commands" | grep -q '^eng-qa'; then bad "manual pack ships eng-qa commands"; else ok "manual pack has no eng-qa commands"; fi
 if grep -qE 'manual-maker|screen-record|confluence-docs' "$ROOT/.claude/commands/eng-qa.md"; then bad "/eng-qa menu lists Manual commands"; else ok "/eng-qa menu does not list Manual commands"; fi
 
+missing=""
+for c in "$ROOT"/.claude/commands/eng-qa-*.md; do
+  for s in $(grep -oE 'skills/[a-z0-9-]+/SKILL\.md' "$c" | sort -u); do
+    grep -q "$s" "$ROOT/.claude/commands/eng-qa.md" || missing="$missing $(basename "$c" .md)->$s"
+  done
+done
+if [ -z "$missing" ]; then ok "/eng-qa menu routes to every eng-qa-* workflow (helix + ols-qa)"; else bad "/eng-qa menu misses workflows" "$missing"; fi
+
 echo "5. safety: never overwrite local edits"
 d=$(fresh); "$INSTALL" "$d" --pack qa >/dev/null
 f="$d/.claude/commands/eng-qa.md"; echo "local edit" >> "$f"; edited=$(shasum -a 256 "$f")

@@ -93,4 +93,11 @@ for c in $MM_COMMANDS; do manual_files+=("$DEST/commands/$c.md"); done
 python3 "$ROOT/scripts/import/rewrite.py" qa "${qa_files[@]}"
 python3 "$ROOT/scripts/import/rewrite.py" manual "${manual_files[@]}"
 
+# --- overlays: this repo's own edits to imported files (applied in order; a reject aborts) ----
+for p in "$ROOT"/scripts/import/overlays/*.patch; do
+  [ -e "$p" ] || continue
+  (cd "$ROOT" && patch -p1 --forward --silent --no-backup-if-mismatch < "$p") || { echo "error: overlay $(basename "$p") no longer applies — rebase it on the new upstream" >&2; exit 1; }
+  echo "overlay: $(basename "$p")"
+done
+
 echo "imported: helix@$HELIX_SHA ols-qa@$OLS_SHA manual-maker@$MM_SHA -> $DEST"

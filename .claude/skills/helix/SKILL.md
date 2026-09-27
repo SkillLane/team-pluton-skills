@@ -73,7 +73,7 @@ Handoffs: [skill-routing.md](../../references/skill-routing.md).
 
 Follow [qa-closing-shared.md](../../references/qa-closing-shared.md) + router-specific:
 
-- [ ] User selected a workflow (1–8 or named skill).
+- [ ] User selected a workflow (1–12 or named skill).
 - [ ] Child workflow skill is loaded (not just described).
 - [ ] No Jira post or issue create happened in this router skill.
 
@@ -86,5 +86,5 @@ Shared rules: [shared-must-never.md](../../references/shared-must-never.md). Rou
 | Rule | Because |
 |------|---------|
 | MUST show English menu from commands/eng-qa.md | Consistent UX across agents |
-| MUST NOT start a workflow without user picking 1–8 or naming one | Avoid wrong scope |
+| MUST NOT start a workflow without user picking 1–12 or naming one | Avoid wrong scope |
 | MUST NOT post to Jira or create issues from this router | Side effects belong in child workflows |

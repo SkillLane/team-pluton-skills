@@ -18,7 +18,11 @@ What would you like to do?
 5. **Create Bug** — open bug(s) on Jira or GitHub (target link, format, details → confirm → file)
 6. **Catch AI** — audit finished work (your own output, a document, a report, a feature): sourced findings, questions, coverage gaps, verdict
 7. **TC Review** — check an existing test case document against a ticket's AC/EC and business rules: traceability matrix, Good vs Need Improve findings
-8. **Other** — describe what you need
+8. **Smoke Test** — post-deploy smoke test of OLS core features on a named environment; PDF summary + per-case report
+9. **Test Data Prep** — create, fix, or verify OLS test data (media, courses, learning paths, accounts) per ols-data-prep.md
+10. **Review Result** — review already-recorded results and evidence clips against the ten criteria; PASSED / FAILED / AWAITING RE-REVIEW
+11. **Content Takedown** — take a set of published content out of public view, with guest-side proof
+12. **Other** — describe what you need
 
-Reply with **1**–**8**, or the option name. You can also pass a Jira key or URL with your choice.
+Reply with **1**–**12**, or the option name. You can also pass a Jira key or URL with your choice.
 ```

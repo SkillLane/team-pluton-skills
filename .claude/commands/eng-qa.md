@@ -28,11 +28,15 @@ If the user’s message already names a workflow (including Thai phrases), map v
 | `5`, create bug, file bug, open bug, log bug | Read and follow [create-bug-workflow](../skills/create-bug-workflow/SKILL.md). Reuse bug evidence from the same chat if present. |
 | `6`, catch ai, audit, review my work | Read and follow [catch-ai-workflow](../skills/catch-ai-workflow/SKILL.md). Pass the audit target from the message. |
 | `7`, tc review, review test cases, review the tc sheet | Read and follow [tc-review-workflow](../skills/tc-review-workflow/SKILL.md). Pass the TC document and the ticket key/URL from the message. |
-| `8`, other | Ask one clarifying question, then help or suggest which Helix workflow fits. |
+| `8`, smoke test, post-deploy check | Read and follow [smoke-test-workflow](../skills/smoke-test-workflow/SKILL.md). Pass the environment/build from the message. |
+| `9`, test data, prepare data, seed data | Read and follow [test-data-prep-workflow](../skills/test-data-prep-workflow/SKILL.md). |
+| `10`, review result, review clips, check evidence | Read and follow [review-result-workflow](../skills/review-result-workflow/SKILL.md). Pass the review scope from the message. |
+| `11`, content takedown, hide content, unpublish | Read and follow [content-takedown-workflow](../skills/content-takedown-workflow/SKILL.md). Pass the batch definition from the message. |
+| `12`, other | Ask one clarifying question, then help or suggest which Helix workflow fits. |
 
 If the user invoked `/eng-qa PROJ-123` with no mode:
 
-- Ask which of the eight options applies, **or**
+- Ask which of the twelve options applies, **or**
 - Infer only if obvious (e.g. "API test cases from Swagger" → TC API prep; "retest this bug" → retest; "write FE TC" → TC FE prep). If unclear, ask.
 
 ## Rules
