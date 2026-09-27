@@ -132,12 +132,12 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 
 | งาน | ทำยังไง |
 |-----|---------|
-| อัปเดต pack ใน project ที่ติดตั้งไว้แล้ว | รัน `install-to-project.sh` ซ้ำ → ไฟล์ที่ project ไม่ได้แก้ = `UPDATED`, ไฟล์ที่ project แก้เอง = `CONFLICT` (ไม่เขียนทับ, exit 3) · ตรวจแล้วค่อย `--force` |
+| อัปเดต pack ใน project ที่ติดตั้งไว้แล้ว | รัน `install-to-project.sh` ซ้ำ → ไฟล์ที่ project ไม่ได้แก้ = `UPDATED`, ไฟล์ที่ project แก้เอง = `CONFLICT` (ไม่เขียนทับ, exit 3) · ตรวจแล้วค่อย `--force` · ไฟล์ที่ pack เลิกส่งแล้ว = `ORPHAN` (ไม่ลบให้) → ลบเอง |
 | แก้ skill ของ pm-eng | แก้ใน `.claude/skills/<name>/SKILL.md` ตาม [skill-writing-guide](skill-writing-guide.md) → PR |
 | แก้ skill ที่ import มา (qa / manual) | ไฟล์เหล่านี้ถูกเขียนทับทุกครั้งที่ import · แก้ด้วย `scripts/import/rewrite-map.tsv` (แทนข้อความ) หรือ `scripts/import/overlays/NN-*.patch` (แก้เนื้อหา) แล้วรัน import ซ้ำ |
 | ดึงของใหม่จาก upstream | `scripts/import/import-upstream.sh <helix-sha> <ols-qa-sha> <manual-maker-sha>` → `scripts/validate-skills.sh` → review `git diff .claude/` → อัปเดตตาราง SHA ใน `docs/skill-sources.md` |
 | สร้าง skill ใหม่ | copy [SKILL_TEMPLATE](SKILL_TEMPLATE.md) → `.claude/skills/<name>/SKILL.md` (`name:` = ชื่อโฟลเดอร์) → เพิ่ม path ใน `scripts/packs/<pack>.txt` (validator จะ fail ถ้าลืม) |
-| ทดสอบ e2e (ก่อน merge งานที่แตะ routing) | `scripts/e2e/run-e2e.sh` — ต้อง `claude auth login` แล้ว · รัน 15 คำสั่งจริงใน temp project ด้วย tool อ่านอย่างเดียว ไม่มี MCP |
+| ทดสอบ e2e (ก่อน merge งานที่แตะ routing) | `scripts/e2e/run-e2e.sh` — ต้อง `claude auth login` แล้ว · รันทุก 26 คำสั่งจริงใน temp project ด้วย tool อ่านอย่างเดียว ไม่มี MCP |
 | Version | merge แล้ว CI bump ให้เอง · skill ใหม่ใส่ `[minor]` ใน commit title (ดู CONTRIBUTING) |
 
 ---
@@ -159,7 +159,9 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 | `CONFLICT ... exit 3` ตอน install | ไฟล์ใน project ถูกแก้เอง → ดู diff กับ template แล้วเลือก: ย้ายการแก้มาไว้ที่ repo นี้ หรือ `--force` |
 | `UNABLE_TO_GET_ISSUER_CERT_LOCALLY` (claude login / e2e) | endpoint security (เช่น Bitdefender) ดัก TLS → ส่ง CA เฉพาะคำสั่งนั้น: `NODE_EXTRA_CA_CERTS=/path/to/ca.pem claude auth login` · ห้ามปิด TLS verification |
 | `OAuth session expired and could not be refreshed` | CLI login หมดอายุ → `claude auth login` |
-| พิมพ์ `/manual-maker` แล้วได้ skill ไม่ใช่ command | ปกติ — skill กับ command ชื่อเดียวกัน skill ชนะเสมอ จึงไม่มีไฟล์ command สำหรับ pack นี้ |
+| พิมพ์ `/manual-maker` หรือ `/eng-test` แล้วได้ skill ไม่ใช่ command | ปกติ — skill กับ command ชื่อเดียวกัน skill ชนะเสมอ จึงไม่มีไฟล์ command สำหรับคำสั่งเหล่านี้ (`/pm-prd` `/pm-issue` `/eng-test` `/eng-deploy` `/eng-hotfix` `/eng-security` และ manual pack) |
+| `ORPHAN .claude/commands/eng-test.md` (และ `pm-prd` `pm-issue` `eng-deploy` `eng-hotfix` `eng-security`) หลังอัปเดต pm-eng | 6 command นี้ย้ายเข้า SKILL.md แล้ว installer ไม่ลบไฟล์ให้ → ลบไฟล์ command ทั้ง 6 ใน project (ถ้าไม่ลบ validator จะขึ้น `command shadowed`) |
+| validator `[routing] command shadowed by same-name skill` | มีไฟล์ command ชื่อซ้ำ skill ซึ่งจะไม่ถูกโหลด → ย้ายเนื้อหาเข้า SKILL.md แล้วลบไฟล์ command |
 | validator `[links] broken link` | ลิงก์ relative ชี้ไฟล์ที่ไม่มี → ถ้าเป็นไฟล์ import ให้แก้ผ่าน rewrite-map/overlay ไม่แก้ไฟล์ตรง |
 | validator `[secrets]` | ห้าม commit credential, path `/Users/...`, หรือไฟล์ `*_TC_draft*` (ข้อมูล ticket จริง) |
 

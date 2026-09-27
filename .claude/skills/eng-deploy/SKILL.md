@@ -12,6 +12,12 @@ description: >
 
 ใช้สำหรับ deploy จาก main ไปยัง staging และ production
 
+## Usage
+
+```
+/eng-deploy
+```
+
 ## สกิลนี้ทำอะไรบ้าง
 
 - deploy ไปยัง staging

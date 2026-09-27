@@ -92,6 +92,14 @@ echo "$(shasum -a 256 "$d/.claude/references/retired.md" | cut -d' ' -f1)  .clau
 out=$("$INSTALL" "$d" --pack qa 2>&1)
 case $out in *"ORPHAN  .claude/references/retired.md"*) ok "retired file reported ORPHAN";; *) bad "ORPHAN not reported" "$out";; esac
 [ -f "$d/.claude/references/retired.md" ] && ok "orphan not deleted" || bad "orphan was deleted"
+# a file entry dropped from a manifest has no directory prefix left to match it
+fresh; "$INSTALL" "$d" --pack pm-eng >/dev/null; echo gone > "$d/.claude/commands/retired-cmd.md"
+echo "$(shasum -a 256 "$d/.claude/commands/retired-cmd.md" | cut -d' ' -f1)  .claude/commands/retired-cmd.md" >> "$d/.claude/team-pluton-skills.lock"
+out=$("$INSTALL" "$d" --pack pm-eng 2>&1)
+case $out in *"ORPHAN  .claude/commands/retired-cmd.md"*) ok "file dropped from every pack reported ORPHAN";; *) bad "dropped file not reported ORPHAN" "$out";; esac
+rm "$d/.claude/commands/retired-cmd.md"; out=$("$INSTALL" "$d" --pack pm-eng 2>&1)
+case $out in *ORPHAN*) bad "orphan the user already deleted is still reported" "$out";; *) ok "deleted orphan is no longer reported";; esac
+grep -q 'retired-cmd.md$' "$d/.claude/team-pluton-skills.lock" && bad "deleted orphan kept in the lock" || ok "deleted orphan dropped from the lock"
 
 echo "8. dry-run and bad input"
 fresh
@@ -110,7 +118,8 @@ inject() { # name, grep-for-finding, shell snippet run inside the project dir
 }
 inject "broken link"          '\[links\]'       'echo "[x](../nowhere.md)" >> .claude/references/menu-text.md'
 inject "command to no skill"  '\[routing\]'     'echo "Read [s](../skills/ghost/SKILL.md)" >> .claude/commands/eng-qa-tc-review.md; mkdir -p .claude/skills/ghost'
-inject "old command name"     '\[renames\]'     'echo "run /tc-fe-prep now" >> .claude/references/menu-text.md'
+inject "command shadowed"     '\[routing\]'     'cp .claude/commands/eng-code.md .claude/commands/eng-coding.md'
+inject "old command name"     '\[renames\]'    'echo "run /tc-fe-prep now" >> .claude/references/menu-text.md'
 inject "plugin prefix"        '\[renames\]'     'echo "use manual-maker:manual-section-writer" >> .claude/agents/manual-section-writer.md'
 inject "skill name mismatch"  '\[frontmatter\]' 'sed -i.bak "s/^name: helix$/name: helixx/" .claude/skills/helix/SKILL.md && rm .claude/skills/helix/SKILL.md.bak'
 inject "github token"         '\[secrets\]'     'echo "ghp_0123456789abcdefghijABCDEFGHIJ012345" >> .claude/references/menu-text.md'
@@ -156,6 +165,16 @@ expect_exit "symlink inside target .claude -> exit 2" 2 "$INSTALL" "$d" --pack q
 [ -z "$(ls -A "$outside")" ] && ok "nothing written through the symlink" || bad "installer wrote through a symlink"
 fresh; "$INSTALL" "$d" --pack qa >/dev/null; "$INSTALL" "$d" --pack manual >/dev/null
 head -1 "$d/.claude/team-pluton-skills.lock" | grep -q 'packs=manual,qa' && ok "lock header lists every installed pack" || bad "lock header lost a pack" "$(head -1 "$d/.claude/team-pluton-skills.lock")"
+
+echo "11. auto-changelog adds one entry per PR, however many times the PR is pushed"
+fresh; case $d in ""|"$ROOT"|"$ROOT"/*) echo "refusing to run git in $d" >&2; exit 2;; esac   # never commit into this repo
+git -C "$d" init -q; mkdir -p "$d/docs/changelog"; git -C "$d" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
+sed -n "/python3 - << 'PYEOF'/,/^ *PYEOF$/p" "$ROOT/.github/workflows/auto-changelog.yml" | sed '1d;$d' | sed 's/^          //' > "$d/changelog.py"
+printf '.claude/skills/pm-prd/SKILL.md\n' > "$d/changed.txt"
+runcl() { (cd "$d" && CHANGED_FILE="$d/changed.txt" PR_TITLE="fix(x): demo" PR_NUMBER=7 PR_AUTHOR=a PR_URL=u python3 changelog.py >/dev/null 2>&1); }
+runcl; runcl
+n=$(cat "$d"/docs/changelog/*_pm_prd.md 2>/dev/null | grep -c 'PR: \[#7\]')
+[ "$n" = 1 ] && ok "second run for the same PR adds no entry" || bad "same PR got $n changelog entries"
 
 echo
 echo "validate-skills: $pass passed, $fail failed"

@@ -11,6 +11,19 @@ description: >
 
 ใช้เมื่อต้องการสร้าง Product Requirements Document สำหรับ feature ใหม่
 
+## Usage
+
+```
+/pm-prd <feature description>
+```
+
+ตัวอย่าง:
+
+```
+/pm-prd feature: user สามารถ download ใบเสร็จย้อนหลัง 3 เดือน
+/pm-prd สร้าง notification system สำหรับแจ้ง payment status
+```
+
 ## สกิลนี้ทำอะไรบ้าง
 
 - รับ feature idea จาก user
@@ -32,6 +45,8 @@ description: >
 - feature คืออะไร?
 - user ที่ได้รับผลกระทบคือใคร?
 - ปัญหาที่ต้องแก้คืออะไร?
+
+ถามเฉพาะข้อที่ยังไม่มีคำตอบ ก่อนเริ่มร่าง PRD
 
 ### 2. ร่าง PRD
 

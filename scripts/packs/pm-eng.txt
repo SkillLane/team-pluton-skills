@@ -11,14 +11,8 @@
 .claude/skills/eng-hotfix/
 .claude/skills/eng-deploy/
 .claude/commands/flow.md
-.claude/commands/pm-prd.md
 .claude/commands/pm-plan.md
-.claude/commands/pm-issue.md
 .claude/commands/eng-design.md
 .claude/commands/eng-code.md
-.claude/commands/eng-test.md
 .claude/commands/eng-review.md
-.claude/commands/eng-deploy.md
-.claude/commands/eng-hotfix.md
-.claude/commands/eng-security.md
 .claude/test-cases/
