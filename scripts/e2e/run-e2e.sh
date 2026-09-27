@@ -51,8 +51,9 @@ run_case() {
       $persist < /dev/null > "$OUT/$cmd.jsonl" 2> "$OUT/$cmd.err")
   [ "$texts" = - ] && texts=""   # "-" = no required text (BSD xargs drops empty arguments)
   local IFS=,; set -- $texts; unset IFS
-  printf '%-26s ' "/$cmd"
-  python3 "$ROOT/scripts/e2e/check_stream.py" "$OUT/$cmd.jsonl" "$PROJ" "$mode" "$target" "$@"
+  # Build the whole line first, then write it once: parallel workers must not interleave partial lines.
+  local verdict; verdict=$(python3 "$ROOT/scripts/e2e/check_stream.py" "$OUT/$cmd.jsonl" "$PROJ" "$mode" "$target" "$@" 2>&1)
+  printf '%-26s %s\n' "/$cmd" "$verdict"
 }
 export -f run_case; export PROJ OUT ROOT
 

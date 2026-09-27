@@ -65,3 +65,15 @@ git diff --stat .claude/     # review every change before committing
 ```
 
 Update the pinned commits table above in the same PR.
+
+## Verify
+
+```bash
+scripts/validate-skills.sh     # static checks + installer behaviour (also runs in CI on PRs)
+scripts/e2e/run-e2e.sh         # local only: installs --pack all into a temp project, runs all 15 commands headlessly
+```
+
+The e2e check needs a logged-in `claude` CLI (`claude auth login`). Each run gets only Read/Glob/Grep and no MCP
+servers, so nothing can be written anywhere. If TLS fails with `UNABLE_TO_GET_ISSUER_CERT_LOCALLY` (endpoint
+security intercepting TLS, e.g. Bitdefender), pass the interceptor's CA for that command only:
+`NODE_EXTRA_CA_CERTS=/path/to/ca.pem scripts/e2e/run-e2e.sh`. Never disable TLS verification.
