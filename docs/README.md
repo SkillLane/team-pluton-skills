@@ -8,6 +8,8 @@
 
 ### All Roles — Read First
 
+0. **[Onboarding](ONBOARDING.md)** — setup 5 นาที, pack/คำสั่ง, งานที่ทำบ่อย, troubleshooting และ [แผนที่เอกสารทั้งหมด](ONBOARDING.md#documentation-map)
+
 1. **[AI Agent Flow](AI%20Agent%20Flow.md)** — ภาพรวมทั้งระบบ: flow ทำงานยังไง, command มีอะไรบ้าง, แต่ละ step เชื่อมกันอย่างไร
 
 2. **[Skill Writing Guide](skill-writing-guide.md)** — วิธีเขียน SKILL.md ที่ดี: format, checklist, ตัวอย่าง good/bad

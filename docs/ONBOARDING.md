@@ -72,13 +72,59 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 
 | Path | คืออะไร |
 |------|---------|
-| `.claude/skills/<name>/SKILL.md` | ตัว skill · QA skill เป็น entry สั้นๆ ที่ลิงก์ไป `skills/deprecated/<name>/WORKFLOW.md` (ขั้นตอนเต็ม) |
+| `.claude/skills/<name>/SKILL.md` | ตัว skill · QA skill ส่วนใหญ่เป็น entry สั้นๆ ที่ลิงก์ไป `skills/deprecated/<name>/WORKFLOW.md` (ขั้นตอนเต็ม) |
 | `.claude/commands/*.md` | slash command — route ไป skill ด้วย path |
 | `.claude/references/`, `.claude/docs/`, `.claude/scripts/` | ของที่ QA skill ใช้ร่วม |
 | `scripts/packs/<pack>.txt` | รายการไฟล์ของแต่ละ pack |
 | `scripts/import/` | import จาก upstream แบบทำซ้ำได้ + `rewrite-map.tsv` + `overlays/*.patch` |
 | `docs/skill-sources.md` | ที่มา, commit SHA, สิ่งที่แก้/ไม่นำมา, runtime dependency |
 | `CONTRIBUTING.md` | Ownership table, branch/commit/PR convention, version policy |
+
+---
+
+## Documentation map
+
+เอกสารทั้งหมดใน repo แยกตามคำถามที่คนใหม่มักถาม
+
+### เริ่มต้น / ภาพรวม
+
+| เอกสาร | อ่านเมื่อ |
+|--------|-----------|
+| [README.md](../README.md) | ดูภาพรวม, ผังโฟลเดอร์, ตารางคำสั่งทั้งหมด |
+| `docs/ONBOARDING.md` (ไฟล์นี้) | วันแรก — setup, pack, งานที่ทำบ่อย, troubleshooting |
+| [docs/README.md](README.md) | ลำดับการอ่านแยกตาม role |
+| [docs/AI Agent Flow.md](AI%20Agent%20Flow.md) | เข้าใจ flow PM → Eng ทั้งระบบ (มี `doc-version` ที่ CI bump ให้) |
+| [CLAUDE.md](../CLAUDE.md) | template context สำหรับ copy ไป project จริง (ของ repo นี้ยังเป็น placeholder) |
+
+### เขียน / แก้ skill
+
+| เอกสาร | ใช้ทำอะไร |
+|--------|-----------|
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | ownership table, ขั้นตอน Step 0–11 ตั้งแต่ setup จนถึง sync, กฎห้ามทำ |
+| [docs/skill-writing-guide.md](skill-writing-guide.md) | format + checklist ของ SKILL.md |
+| [docs/SKILL_TEMPLATE.md](SKILL_TEMPLATE.md) | template frontmatter + โครง SKILL.md สำหรับสร้าง skill ใหม่ |
+| [docs/claudeskill5rules.md](claudeskill5rules.md) | หลักการเขียน skill ระดับโปร (อ้างอิงจาก ship checklist ของ QA) |
+| [docs/test-cases-guide.md](test-cases-guide.md) | วิธีเขียนไฟล์ `.claude/test-cases/` ทั้ง 6 ประเภท |
+| [.github/PULL_REQUEST_TEMPLATE.md](../.github/PULL_REQUEST_TEMPLATE.md) | PR template 6 หัวข้อที่ทุก PR ต้องใช้ |
+
+### เอกสารของ QA pack (import มาจาก helix — แก้ผ่าน rewrite-map/overlay เท่านั้น)
+
+| เอกสาร | ใช้ทำอะไร |
+|--------|-----------|
+| [.claude/docs/DOC-MAP.md](../.claude/docs/DOC-MAP.md) | แผนที่ single source of truth ของเอกสาร QA ภายใน `.claude/` |
+| [.claude/docs/new-skill-template.md](../.claude/docs/new-skill-template.md) · [pluton-ship-checklist.md](../.claude/docs/pluton-ship-checklist.md) | template + checklist ก่อน merge QA skill ใหม่ |
+| [.claude/docs/skill-rules-authoring.md](../.claude/docs/skill-rules-authoring.md) · [tc-quality-full.md](../.claude/docs/tc-quality-full.md) | กฎเขียน QA skill · มาตรฐานคุณภาพ TC ฉบับเต็ม |
+| `.claude/references/` | rule/template ที่ QA skill โหลดตอนรัน (menu text, bug priority, CSV rules ฯลฯ) |
+| `.claude/skills/deprecated/<name>/WORKFLOW.md` | ขั้นตอนเต็มของ QA workflow 8 ตัวที่ SKILL.md เป็น entry สั้น · ตัวอื่น (`smoke-test`, `catch-ai`, `tc-review`) ขั้นตอนเต็มอยู่ใน SKILL.md เลย |
+
+### ที่มา · ประวัติ · แผน
+
+| เอกสาร | ใช้ทำอะไร |
+|--------|-----------|
+| [docs/skill-sources.md](skill-sources.md) | upstream + commit SHA ของไฟล์ที่ import, runtime dependency |
+| [docs/changelog/](changelog/) | changelog ราย skill (template: `CHANGELOG_TEMPLATE.md`) |
+| [docs/plans/](plans/) | implementation plan ของงานใหญ่ (เช่น QA + Manual import) |
+| [docs/superpowers/](superpowers/) | spec + plan ของงานจัดระเบียบเอกสาร (2026-05-27) |
 
 ---
 

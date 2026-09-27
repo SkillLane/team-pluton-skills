@@ -23,56 +23,26 @@ Template repo สำหรับ Pluton team — ประกอบด้วย 
 
 ```
 team-pluton-skills/
-├── CLAUDE.md                          ← context placeholder (กรอกตาม project)
-├── CONTRIBUTING.md                    ← วิธี contribute + ownership table
+├── README.md · CONTRIBUTING.md · CLAUDE.md   ← ภาพรวม · วิธี contribute + ownership · context placeholder
+├── .claude-plugin/                    ← plugin.json + marketplace.json (version bump โดย CI)
+├── .github/                           ← PR template 6 หัวข้อ + workflows (validate / bump / changelog)
+├── docs/                              ← เอกสารของ repo (onboarding, flow, คู่มือเขียน skill, plans, changelog)
 ├── scripts/
-│   └── sync-cache.sh                  ← helper script สำหรับ sync skills เข้า project
-├── docs/
-│   ├── AI Agent Flow.md               ← flow document หลัก
-│   ├── SKILL_TEMPLATE.md              ← template สำหรับสร้าง skill ใหม่
-│   ├── skill-writing-guide.md         ← คู่มือเขียน SKILL.md
-│   ├── test-cases-guide.md            ← คู่มือเขียน test cases
-│   ├── changelog/                     ← changelog รายละเอียดต่อ skill
-│   └── plans/                         ← implementation plans
+│   ├── install-to-project.sh          ← ติดตั้ง pack ลง project จริง (--pack, --dry-run, --force)
+│   ├── validate-skills.sh             ← validator ที่ CI รันทุก PR
+│   ├── sync-cache.sh                  ← sync เข้า local plugin cache สำหรับ dry-run
+│   ├── packs/<pack>.txt               ← รายการไฟล์ของ pack: pm-eng · qa · manual
+│   ├── import/                        ← import จาก upstream + rewrite-map + overlays
+│   └── e2e/run-e2e.sh                 ← e2e routing test 15 คำสั่ง
 └── .claude/
-    ├── commands/                      ← 1 command = 1 slash command
-    │   ├── flow.md                    → /flow          (master entry)
-    │   ├── pm-prd.md                  → /pm-prd        (สร้าง PRD)
-    │   ├── pm-plan.md                 → /pm-plan        (วางแผน phase)
-    │   ├── pm-issue.md                → /pm-issue       (สร้าง ticket)
-    │   ├── eng-design.md              → /eng-design     (system design)
-    │   ├── eng-code.md                → /eng-code       (coding)
-    │   ├── eng-test.md                → /eng-test       (test management)
-    │   ├── eng-review.md              → /eng-review     (PR review)
-    │   ├── eng-deploy.md              → /eng-deploy     (deploy pipeline)
-    │   ├── eng-hotfix.md              → /eng-hotfix     (hotfix pipeline)
-    │   └── eng-security.md            → /eng-security   (security review)
-    ├── skills/
-    │   ├── flow-guide/SKILL.md        ← meta skill อธิบาย flow ทั้งหมด
-    │   ├── pm-prd/SKILL.md
-    │   ├── pm-plan-phase/SKILL.md
-    │   ├── pm-issue/SKILL.md
-    │   ├── eng-system-design/SKILL.md
-    │   ├── eng-coding/SKILL.md
-    │   ├── eng-test/
-    │   │   ├── SKILL.md               ← test case management + execution
-    │   │   ├── REFERENCE.md           ← glossary, coverage criteria, re-run policy
-    │   │   └── scripts/               ← validate-test-cases.py, check-coverage.py, gen-report.sh
-    │   ├── eng-pr-review/SKILL.md
-    │   ├── eng-security/SKILL.md
-    │   ├── eng-hotfix/SKILL.md
-    │   └── eng-deploy/
-    │       ├── SKILL.md
-    │       ├── ROLLBACK_TEMPLATE.md
-    │       └── monitoring_checklist.md
+    ├── commands/                      ← slash command (pm-eng 11 + qa 12)
+    ├── skills/<name>/SKILL.md         ← ตัว skill · skills/deprecated/<name>/WORKFLOW.md = ขั้นตอนเต็มของ QA skill 8 ตัว
+    ├── agents/                        ← subagent ของ manual pack
+    ├── references/ · docs/ · scripts/ ← ของที่ QA skill ใช้ร่วม
     └── test-cases/                    ← ⚠️ sample patterns — แทนที่ด้วยของ project จริง
-        ├── unit.md
-        ├── integration.md
-        ├── security.md
-        ├── perf.md
-        ├── e2e.md
-        └── sanity-prod.md
 ```
+
+แผนที่เอกสารแบบเต็ม (อะไรอยู่ไหน อ่านเมื่อไหร่): [docs/ONBOARDING.md → Documentation map](docs/ONBOARDING.md#documentation-map)
 
 ## Slash Commands
 
