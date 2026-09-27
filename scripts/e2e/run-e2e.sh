@@ -14,44 +14,51 @@ claude auth status 2>/dev/null | grep -q '"loggedIn": true' || { echo "error: cl
 
 PROJ=$(mktemp -d); PROJ=$(cd "$PROJ" && pwd -P)
 OUT="$ROOT/.e2e/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$OUT"
-[ $KEEP -eq 1 ] || trap 'rm -rf "$PROJ"' EXIT
+SLUG=$(echo "$PROJ" | sed 's/[^A-Za-z0-9]/-/g')   # transcripts of skill-mode runs land in ~/.claude/projects/$SLUG
+[ $KEEP -eq 1 ] || trap 'rm -rf "$PROJ" "$HOME/.claude/projects/$SLUG"' EXIT
 "$ROOT/scripts/install-to-project.sh" "$PROJ" --pack all > "$OUT/install.log" || { echo "install failed" >&2; exit 1; }
 echo '{"mcpServers":{}}' > "$OUT/no-mcp.json"
 
-# command | expected file read (relative to project) | texts the final reply must contain
-CASES="eng-qa|.claude/references/menu-text.md|Smoke Test,Content Takedown,TC Review
-eng-qa-tc-fe-prep|.claude/skills/tc-fe-prep-workflow/SKILL.md|
-eng-qa-tc-api-prep|.claude/skills/tc-api-prep-workflow/SKILL.md|
-eng-qa-tc-review|.claude/skills/tc-review-workflow/SKILL.md|
-eng-qa-testing-ticket|.claude/skills/testing-ticket-workflow/SKILL.md|
-eng-qa-retest-bug|.claude/skills/retest-bug-workflow/SKILL.md|
-eng-qa-create-bug|.claude/skills/create-bug-workflow/SKILL.md|
-eng-qa-catch-ai|.claude/skills/catch-ai-workflow/SKILL.md|
-eng-qa-smoke-test|.claude/skills/smoke-test-workflow/SKILL.md|
-eng-qa-test-data-prep|.claude/skills/test-data-prep-workflow/SKILL.md|
-eng-qa-review-result|.claude/skills/review-result-workflow/SKILL.md|
-eng-qa-content-takedown|.claude/skills/content-takedown-workflow/SKILL.md|
-manual-maker|.claude/skills/manual-maker/SKILL.md|
-screen-record|.claude/skills/screen-record/SKILL.md|
-confluence-docs|.claude/skills/confluence-docs/SKILL.md|"
+# command | mode | target | texts the final reply must contain ("-" = none)
+#   read  <file>  : the command must Read that project file (QA commands route by path)
+#   skill <name>  : the command name equals a skill name, so Claude Code expands the project skill itself
+CASES="eng-qa|read|.claude/references/menu-text.md|Smoke Test,Content Takedown,TC Review
+eng-qa-tc-fe-prep|read|.claude/skills/tc-fe-prep-workflow/SKILL.md|name: tc-fe-prep-workflow
+eng-qa-tc-api-prep|read|.claude/skills/tc-api-prep-workflow/SKILL.md|name: tc-api-prep-workflow
+eng-qa-tc-review|read|.claude/skills/tc-review-workflow/SKILL.md|name: tc-review-workflow
+eng-qa-testing-ticket|read|.claude/skills/testing-ticket-workflow/SKILL.md|name: testing-ticket-workflow
+eng-qa-retest-bug|read|.claude/skills/retest-bug-workflow/SKILL.md|name: retest-bug-workflow
+eng-qa-create-bug|read|.claude/skills/create-bug-workflow/SKILL.md|name: create-bug-workflow
+eng-qa-catch-ai|read|.claude/skills/catch-ai-workflow/SKILL.md|name: catch-ai-workflow
+eng-qa-smoke-test|read|.claude/skills/smoke-test-workflow/SKILL.md|name: smoke-test-workflow
+eng-qa-test-data-prep|read|.claude/skills/test-data-prep-workflow/SKILL.md|name: test-data-prep-workflow
+eng-qa-review-result|read|.claude/skills/review-result-workflow/SKILL.md|name: review-result-workflow
+eng-qa-content-takedown|read|.claude/skills/content-takedown-workflow/SKILL.md|name: content-takedown-workflow
+manual-maker|skill|manual-maker|-
+screen-record|skill|screen-record|-
+confluence-docs|skill|confluence-docs|-"
 
 run_case() {
-  local cmd=$1 expect=$2 texts=$3 prompt
-  if [ "$cmd" = eng-qa ]; then prompt="/eng-qa"
-  else prompt="/$cmd E2E routing check only: open the workflow file this command routes you to, state its path, then stop. Do not ask intake questions."; fi
-  (cd "$PROJ" && claude -p "$prompt" --output-format stream-json --verbose \
+  local cmd=$1 mode=$2 target=$3 texts=$4 prompt persist=--no-session-persistence
+  case $cmd in
+    eng-qa) prompt="/eng-qa" ;;
+    eng-qa-*) prompt="/$cmd E2E routing check only: open the skill file this command routes you to with the Read tool, quote its frontmatter name: line verbatim, then stop. Do not ask intake questions." ;;
+    *) prompt="/$cmd E2E routing check only: reply with the word ok and stop. Do not ask intake questions."; persist="" ;;
+  esac
+  # --setting-sources project,local: the project's own settings only (no user hooks/plugins/output style)
+  (cd "$PROJ" && claude -p "$prompt" --output-format stream-json --verbose --setting-sources project,local \
       --tools Read,Glob,Grep --strict-mcp-config --mcp-config "$OUT/no-mcp.json" \
-      --no-session-persistence < /dev/null > "$OUT/$cmd.jsonl" 2> "$OUT/$cmd.err")
+      $persist < /dev/null > "$OUT/$cmd.jsonl" 2> "$OUT/$cmd.err")
   [ "$texts" = - ] && texts=""   # "-" = no required text (BSD xargs drops empty arguments)
   local IFS=,; set -- $texts; unset IFS
   printf '%-26s ' "/$cmd"
-  python3 "$ROOT/scripts/e2e/check_stream.py" "$OUT/$cmd.jsonl" "$PROJ" "$expect" "$@"
+  python3 "$ROOT/scripts/e2e/check_stream.py" "$OUT/$cmd.jsonl" "$PROJ" "$mode" "$target" "$@"
 }
 export -f run_case; export PROJ OUT ROOT
 
 echo "project: $PROJ"; echo "evidence: $OUT"
-echo "$CASES" | while IFS='|' read -r c e t; do printf '%s\0%s\0%s\0' "$c" "$e" "${t:--}"; done \
-  | xargs -0 -n 3 -P 4 bash -c 'run_case "$0" "$1" "$2"' | tee "$OUT/summary.txt"
+echo "$CASES" | while IFS='|' read -r c m t x; do printf '%s\0%s\0%s\0%s\0' "$c" "$m" "$t" "${x:--}"; done \
+  | xargs -0 -n 4 -P 4 bash -c 'run_case "$0" "$1" "$2" "$3"' | tee "$OUT/summary.txt"
 pass=$(grep -c '^/.* PASS' "$OUT/summary.txt"); total=$(echo "$CASES" | wc -l | tr -d ' ')
 echo "e2e: $pass/$total PASS"
 [ "$pass" -eq "$total" ]

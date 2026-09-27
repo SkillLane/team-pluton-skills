@@ -12,7 +12,7 @@ and were not changed.
 | :--- | :--- | :--- | :--- |
 | <a href="https://github.com/Thitic9203/helix" target="_blank" rel="noopener noreferrer">Thitic9203/helix ↗</a> | `e419bbd` (main) | 1.5.93 | 8 shared QA skills, `references/`, 8 commands → `eng-qa*` |
 | <a href="https://github.com/Thitic9203/ols-qa" target="_blank" rel="noopener noreferrer">Thitic9203/ols-qa ↗</a> | `94a9882` (main) | 1.46.33 | 4 OLS skills, `references/ols-project-guide.md`, 4 commands → `eng-qa-*` |
-| <a href="https://github.com/Thitic9203/manual-maker" target="_blank" rel="noopener noreferrer">Thitic9203/manual-maker ↗</a> | `ed9f311` (main) | 0.35.x | 3 skills, 2 agents, 2 commands |
+| <a href="https://github.com/Thitic9203/manual-maker" target="_blank" rel="noopener noreferrer">Thitic9203/manual-maker ↗</a> | `ed9f311` (main) | 0.35.x | 3 skills, 2 agents (no command files; see below) |
 
 The 8 shared skills and `references/` are byte-identical in helix and ols-qa at these commits
 (`diff -rq` → 0 differences). They were taken from helix.
@@ -28,7 +28,7 @@ The 8 shared skills and `references/` are byte-identical in helix and ols-qa at 
 | QA | Commands `helix` → `eng-qa`; `<x>` → `eng-qa-<x>` | `.claude/commands/` |
 | Manual | `manual-maker`, `screen-record`, `confluence-docs` (with `references/`, `scripts/`) | `.claude/skills/<name>/` |
 | Manual | `manual-section-writer`, `manual-section-reviewer` | `.claude/agents/` |
-| Manual | `manual-maker`, `screen-record` commands. `confluence-docs` command is written in this repo because upstream ships only a plugin shim | `.claude/commands/` |
+| Manual | No command files. `/manual-maker`, `/screen-record`, `/confluence-docs` invoke the skills directly: when a project skill and a command share a name, Claude Code expands the skill (measured in e2e). User decision 2026-09-27: keep the short names; the upstream command's "drive to completion" wording is not carried over | — |
 
 ## Changes made to the copies
 
@@ -37,9 +37,8 @@ All changes are scripted in [`scripts/import/`](../scripts/import/). The rules l
 - Upstream slash commands renamed to the `eng-qa` names (`/helix` → `/eng-qa`, `/tc-fe-prep` → `/eng-qa-tc-fe-prep`, …), and links to the renamed command files updated.
 - Plugin-namespaced names dropped: `manual-maker:manual-section-writer` → `manual-section-writer`.
 - The manual-maker script resolver looks in the project's `.claude/skills/<skill>/scripts` first, then the plugin cache. Without this, a machine that also has the plugin would run the plugin's scripts.
-- The manual-maker commands route by path (`../skills/<x>/SKILL.md`, repo convention) instead of by Skill-tool name.
 - Links to upstream files that must not live inside `.claude/` point to the pinned upstream GitHub URL instead. These are `CLAUDE.md` (it would become project memory), `AGENTS.md`, `README.md`, `hooks/`, repo tooling and maintainer docs.
-- The upstream link `../../../commands` in `screen-record/SKILL.md` pointed outside the repo. It is fixed to `../../commands`.
+- In `screen-record/SKILL.md`, upstream linked the name `superpowers:using-superpowers` to `../../../commands`, a path outside the repo. It is not a file, so it is now plain code text.
 
 ## Deliberately not imported
 

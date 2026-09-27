@@ -22,6 +22,5 @@ qa	\bcommands/(tc-fe-prep|tc-api-prep|tc-review|testing-ticket|retest-bug|create
 manual	manual-maker:(manual-section-writer|manual-section-reviewer|manual-maker|screen-record|confluence-docs)\b	\1
 # Script resolver: prefer this project's copy, then the plugin cache, then the personal-skill install
 manual	\$\(ls -d ~/\.claude/plugins/cache/\*/manual-maker/\*/skills/([a-z-]+) 2>/dev/null \| sort -V \| tail -1\)	$( [ -d .claude/skills/\1/scripts ] && echo "$PWD/.claude/skills/\1" || ls -d ~/.claude/plugins/cache/*/manual-maker/*/skills/\1 2>/dev/null | sort -V | tail -1)
-# Commands: route by path (repo convention, eng-test.md:3), not by Skill-tool name (avoids clashes with the plugin)
-manual	\*\*Load the `([a-z-]+)` skill using the Skill\s+tool\*\* — invoke it by name, do not depend on a filesystem path\.	**Read and follow [the `\1` skill](../skills/\1/SKILL.md)** — this project's copy under `.claude/skills/\1/`.
-manual	\]\(\.\./\.\./\.\./commands\)	](../../commands)
+# Upstream links a plugin skill name to "../../../commands" (outside the repo); it is not a file, so keep it as plain code text
+manual	\[(`superpowers:using-superpowers`)\]\(\.\./\.\./\.\./commands\)	\1

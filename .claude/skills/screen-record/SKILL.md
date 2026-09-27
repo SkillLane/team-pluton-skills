@@ -249,7 +249,7 @@ after they approve *both* the clip and a written recap of the task does the full
 
 **Announce before you build it — in one well-formed sentence, not a bare "ok".** Say a demo is
 coming, what it will show, and that the batch waits on their yes. Compose the line to fit the moment
-(the [`superpowers:using-superpowers`](../../commands) discipline: read the situation, then write
+(the `superpowers:using-superpowers` discipline: read the situation, then write
 the sentence for it) — warm, specific, never a template.
 
 > "เดี๋ยวผมอัดคลิปเดโม่สั้น ๆ ให้ดูก่อนหนึ่งไฟล์ — ขั้นตอนล็อกอิน OLS จริง เสียงบรรยายจริง — พอโอเคแล้วค่อยลงมืออัดชุดเต็มนะครับ"

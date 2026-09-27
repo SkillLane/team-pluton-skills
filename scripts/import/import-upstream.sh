@@ -32,7 +32,9 @@ OLS_COMMANDS="smoke-test:eng-qa-smoke-test test-data-prep:eng-qa-test-data-prep 
 OLS_EXTRA_REFS=$(sed -e '/^#/d' -e '/^[[:space:]]*$/d' "$ROOT/scripts/import/ols-extra-refs.txt")
 MM_SKILLS="manual-maker screen-record confluence-docs"
 MM_AGENTS="manual-section-writer manual-section-reviewer"
-MM_COMMANDS="manual-maker screen-record"   # confluence-docs command is authored in this repo (upstream ships only a plugin shim)
+# No Manual command files: a project skill and a same-named command collide and Claude Code expands the
+# skill, so /manual-maker, /screen-record, /confluence-docs run the skills directly (decision 2026-09-27).
+MM_COMMANDS=""
 
 # --- extract upstreams at the pinned SHAs -----------------------------------------------------
 TMP=$(mktemp -d)
@@ -50,7 +52,7 @@ extract "$MANUAL_MAKER_REPO" "$MM_SHA" manual-maker
 for s in $HELIX_SKILLS $OLS_SKILLS $MM_SKILLS; do rm -rf "$DEST/skills/$s"; done
 rm -rf "$DEST/references" "$DEST/skills/deprecated" "$DEST/docs" "$DEST/scripts"   # import-owned: never hand-edit
 for pair in $HELIX_COMMANDS $OLS_COMMANDS; do rm -f "$DEST/commands/${pair#*:}.md"; done
-for c in $MM_COMMANDS; do rm -f "$DEST/commands/$c.md"; done
+for c in manual-maker screen-record confluence-docs; do rm -f "$DEST/commands/$c.md"; done   # removed in 2026-09-27
 for a in $MM_AGENTS; do rm -f "$DEST/agents/$a.md"; done
 mkdir -p "$DEST/skills" "$DEST/commands" "$DEST/agents" "$DEST/references"
 

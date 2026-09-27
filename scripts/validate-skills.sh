@@ -71,7 +71,7 @@ cmp -s "$f" "$ROOT/.claude/commands/eng-qa.md" && ok "--force restored the file"
 
 echo "6. upgrade: file unchanged since the last install gets the new version"
 d=$(fresh); "$INSTALL" "$d" --pack manual >/dev/null
-f=.claude/commands/confluence-docs.md; echo "older template version" > "$d/$f"
+f=.claude/agents/manual-section-writer.md; echo "older template version" > "$d/$f"
 old=$(shasum -a 256 "$d/$f" | cut -d' ' -f1)
 python3 - "$d/.claude/team-pluton-skills.lock" "$f" "$old" <<'EOF'
 import sys
@@ -85,7 +85,7 @@ cmp -s "$d/$f" "$ROOT/$f" && ok "UPDATED file now matches the template" || bad "
 
 echo "7. packs accumulate; orphans are reported, never deleted"
 d=$(fresh); "$INSTALL" "$d" --pack qa >/dev/null; "$INSTALL" "$d" --pack manual >/dev/null
-grep -q 'eng-qa.md$' "$d/.claude/team-pluton-skills.lock" && grep -q 'manual-maker.md$' "$d/.claude/team-pluton-skills.lock" \
+grep -q 'eng-qa.md$' "$d/.claude/team-pluton-skills.lock" && grep -q 'manual-section-writer.md$' "$d/.claude/team-pluton-skills.lock" \
   && ok "lock keeps both packs" || bad "lock lost a pack's entries"
 mkdir -p "$d/.claude/references"; echo gone > "$d/.claude/references/retired.md"
 echo "$(shasum -a 256 "$d/.claude/references/retired.md" | cut -d' ' -f1)  .claude/references/retired.md" >> "$d/.claude/team-pluton-skills.lock"
