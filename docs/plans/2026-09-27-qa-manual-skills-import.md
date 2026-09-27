@@ -11,21 +11,21 @@
 | No. | Topic | Status | PR/Commit |
 | :---: | :--- | :---: | :--- |
 | 1 | Plan doc → `docs/plans/` on main | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/commit/34f2a81" target="_blank" rel="noopener noreferrer">34f2a81 ↗</a> (2026-09-27) |
-| 1a | System design review → decisions D1–D7 folded into plan | ✅ | this commit (2026-09-27) |
-| 2 | Copy QA pack (12 skills + shared references) | ⬜ | — |
-| 3 | QA commands under `eng-qa-*` + menu `/eng-qa` + link from `/eng-test`, `/flow` | ⬜ | — |
-| 4 | Copy Manual pack (3 skills + 2 agents) + `/manual-maker`, `/screen-record`, `/confluence-docs` | ⬜ | — |
-| 5 | `scripts/install-to-project.sh` (per-pack install) | ⬜ | — |
-| 6 | `scripts/validate-skills.sh` (structure + link + secret + install tests) | ⬜ | — |
-| 7 | End-to-end dry-run in scratch project (headless `claude -p`) | ⬜ | — |
-| 8 | Docs: README, CONTRIBUTING, 2026-05-12 plan rollout section, provenance | ⬜ | — |
-| 9 | PR (`[minor]` bump) → review → merge | ⬜ | — |
+| 1a | System design review → decisions D1–D7 folded into plan | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/commit/2a0245b" target="_blank" rel="noopener noreferrer">2a0245b ↗</a> (2026-09-27) |
+| 2 | Copy QA pack (12 skills + `deprecated/` full workflows + shared references) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> · <a href="https://github.com/SkillLane/team-pluton-skills/commit/38a7181" target="_blank" rel="noopener noreferrer">38a7181 ↗</a> |
+| 3 | QA commands under `eng-qa-*` + menu `/eng-qa` (12 options incl. 4 ols-qa) + link from `/eng-test`, `/flow` | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> · <a href="https://github.com/SkillLane/team-pluton-skills/commit/aab1152" target="_blank" rel="noopener noreferrer">aab1152 ↗</a> |
+| 4 | Copy Manual pack (3 skills + 2 agents); `/manual-maker`, `/screen-record`, `/confluence-docs` invoke the skills directly (user decision) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> · <a href="https://github.com/SkillLane/team-pluton-skills/commit/943cf45" target="_blank" rel="noopener noreferrer">943cf45 ↗</a> |
+| 5 | `scripts/install-to-project.sh` (per-pack install, sha256 lock) | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> · <a href="https://github.com/SkillLane/team-pluton-skills/commit/38a7181" target="_blank" rel="noopener noreferrer">38a7181 ↗</a> |
+| 6 | `scripts/validate-skills.sh` — 39/39 pass | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> · <a href="https://github.com/SkillLane/team-pluton-skills/commit/4d9fcb2" target="_blank" rel="noopener noreferrer">4d9fcb2 ↗</a> |
+| 7 | E2E in scratch project (headless `claude -p`) — 15/15 on 2 consecutive runs | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> · <a href="https://github.com/SkillLane/team-pluton-skills/commit/4d9fcb2" target="_blank" rel="noopener noreferrer">4d9fcb2 ↗</a> |
+| 8 | Docs: README, CONTRIBUTING, 2026-05-12 plan install steps, `docs/skill-sources.md` | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> |
+| 9 | PR (`[minor]` bump) → review → merge | 🟡 | <a href="https://github.com/SkillLane/team-pluton-skills/pull/27" target="_blank" rel="noopener noreferrer">#27 ↗</a> (open, CI running) |
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
-> **Updated:** 27/09/2026 (Bangkok)
+> **Updated:** 27/09/2026, 09:30 (Bangkok)
 
-**สถานะสรุป:** 🟡 แพลน + design review เสร็จ — รอ approve ก่อนเริ่มขั้น 2 (ยังไม่ได้คัดลอกสกิลใดๆ)
+**สถานะสรุป:** 🟡 8/9 เสร็จ — validator 39/39, e2e 15/15 (2 รอบติด) · เหลือ review + merge PR #27
 
 ---
 
