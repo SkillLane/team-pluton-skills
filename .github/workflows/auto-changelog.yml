@@ -181,6 +181,7 @@ jobs:
       - name: Commit changelog updates
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -190,4 +191,5 @@ jobs:
             exit 0
           fi
           git commit -m "chore(changelog): auto-update for PR #${PR_NUMBER} [auto-changelog]"
-          git push
+          # The branch was created locally from a SHA checkout (no upstream), so push with an explicit refspec.
+          git push origin "HEAD:refs/heads/${HEAD_REF}"
