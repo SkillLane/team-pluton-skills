@@ -33,9 +33,9 @@ team-pluton-skills/
 │   ├── sync-cache.sh                  ← sync เข้า local plugin cache สำหรับ dry-run
 │   ├── packs/<pack>.txt               ← รายการไฟล์ของ pack: pm-eng · qa · manual
 │   ├── import/                        ← import จาก upstream + rewrite-map + overlays
-│   └── e2e/run-e2e.sh                 ← e2e routing test 15 คำสั่ง
+│   └── e2e/run-e2e.sh                 ← e2e routing test ทุก 26 คำสั่ง
 └── .claude/
-    ├── commands/                      ← slash command (pm-eng 11 + qa 12)
+    ├── commands/                      ← slash command ที่ชื่อต่างจาก skill (pm-eng 5 + qa 12) · ชื่อซ้ำ skill = โหลด skill ตรง
     ├── skills/<name>/SKILL.md         ← ตัว skill · skills/deprecated/<name>/WORKFLOW.md = ขั้นตอนเต็มของ QA skill 8 ตัว
     ├── agents/                        ← subagent ของ manual pack
     ├── references/ · docs/ · scripts/ ← ของที่ QA skill ใช้ร่วม

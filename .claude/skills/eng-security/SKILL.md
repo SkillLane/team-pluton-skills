@@ -11,6 +11,20 @@ description: >
 
 ใช้ระหว่าง code review และก่อน deploy ทุกครั้ง — ตรวจ security issues ที่พบบ่อยใน web application
 
+## Usage
+
+```
+/eng-security [scope]
+```
+
+ตัวอย่าง:
+
+```
+/eng-security
+/eng-security ตรวจ PR #42
+/eng-security ตรวจ auth module
+```
+
 ## สกิลนี้ทำอะไรบ้าง
 
 - ตรวจ auth/authz ทุก endpoint
@@ -24,7 +38,7 @@ description: >
 
 - ตอน `/eng-review` — รัน checklist นี้ทุก PR
 - ตอน `/eng-code` — ใช้เป็น guide ขณะเขียน code
-- ก่อน `/eng-deploy` — ตรวจครั้งสุดท้ายก่อนขึ้น prod
+- ใน `/eng-deploy` — ตรวจครั้งสุดท้ายก่อนขึ้น prod (หลัง integration test)
 
 ---
 

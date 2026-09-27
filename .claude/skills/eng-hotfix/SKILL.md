@@ -12,6 +12,19 @@ description: >
 
 ใช้เมื่อ production มีปัญหาและต้องแก้ด่วน — ทำเร็ว แต่ไม่ข้ามขั้นตอนที่สำคัญ
 
+## Usage
+
+```
+/eng-hotfix <อธิบายปัญหา>
+```
+
+ตัวอย่าง:
+
+```
+/eng-hotfix prod มีปัญหา: order ไม่บันทึกหลัง payment สำเร็จ
+/eng-hotfix 500 error บน /api/users endpoint
+```
+
 ## สกิลนี้ทำอะไรบ้าง
 
 - ประเมิน impact และตัดสินใจ rollback vs fix

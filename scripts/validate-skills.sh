@@ -110,7 +110,8 @@ inject() { # name, grep-for-finding, shell snippet run inside the project dir
 }
 inject "broken link"          '\[links\]'       'echo "[x](../nowhere.md)" >> .claude/references/menu-text.md'
 inject "command to no skill"  '\[routing\]'     'echo "Read [s](../skills/ghost/SKILL.md)" >> .claude/commands/eng-qa-tc-review.md; mkdir -p .claude/skills/ghost'
-inject "old command name"     '\[renames\]'     'echo "run /tc-fe-prep now" >> .claude/references/menu-text.md'
+inject "command shadowed"     '\[routing\]'     'cp .claude/commands/eng-code.md .claude/commands/eng-coding.md'
+inject "old command name"     '\[renames\]'    'echo "run /tc-fe-prep now" >> .claude/references/menu-text.md'
 inject "plugin prefix"        '\[renames\]'     'echo "use manual-maker:manual-section-writer" >> .claude/agents/manual-section-writer.md'
 inject "skill name mismatch"  '\[frontmatter\]' 'sed -i.bak "s/^name: helix$/name: helixx/" .claude/skills/helix/SKILL.md && rm .claude/skills/helix/SKILL.md.bak'
 inject "github token"         '\[secrets\]'     'echo "ghp_0123456789abcdefghijABCDEFGHIJ012345" >> .claude/references/menu-text.md'

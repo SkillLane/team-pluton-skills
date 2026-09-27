@@ -12,6 +12,19 @@ description: >
 
 ใช้เมื่อต้องแตกงานออกเป็น ticket ที่ engineer รับไปทำได้
 
+## Usage
+
+```
+/pm-issue <งานที่ต้องแตก ticket>
+```
+
+ตัวอย่าง:
+
+```
+/pm-issue แตก ticket สำหรับ phase 1 ของ notification system
+/pm-issue สร้าง improvement ticket: optimize dashboard query
+```
+
 ## สกิลนี้ทำอะไรบ้าง
 
 - รับ scope จาก phase plan หรือ improvement request
@@ -62,3 +75,10 @@ present tickets ให้ review scope และ priority ก่อน approve
 ## Next
 
 หลัง approve → ส่งต่อให้ `/eng-code` หรือ `/eng-design` (กรณี feature ใหญ่)
+
+เกณฑ์ตัดสิน scope ต่อ ticket:
+
+| Scope | เกณฑ์ | Next Step |
+|-------|-------|-----------|
+| ใหญ่ | แก้ ≥ 3 ไฟล์ **หรือ** มี API endpoint ใหม่ **หรือ** เปลี่ยน schema/data model | → `/eng-design` |
+| เล็ก | แก้ < 3 ไฟล์, ไม่มี API ใหม่, ไม่เปลี่ยน schema | → `/eng-code` |

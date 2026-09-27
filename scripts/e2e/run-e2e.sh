@@ -24,7 +24,7 @@ SLUG=$(echo "$PROJ" | sed 's/[^A-Za-z0-9]/-/g')   # transcripts of skill-mode ru
 echo '{"mcpServers":{}}' > "$OUT/no-mcp.json"
 
 # command | mode | target | texts the final reply must contain ("-" = none)
-#   read  <file>  : the command must Read that project file (QA commands route by path)
+#   read  <file>  : the command must Read that project file (commands route by path)
 #   skill <name>  : the command name equals a skill name, so Claude Code expands the project skill itself
 CASES="eng-qa|read|.claude/references/menu-text.md|Smoke Test,Content Takedown,TC Review
 eng-qa-tc-fe-prep|read|.claude/skills/tc-fe-prep-workflow/SKILL.md|name: tc-fe-prep-workflow
@@ -40,14 +40,25 @@ eng-qa-review-result|read|.claude/skills/review-result-workflow/SKILL.md|name: r
 eng-qa-content-takedown|read|.claude/skills/content-takedown-workflow/SKILL.md|name: content-takedown-workflow
 manual-maker|skill|manual-maker|-
 screen-record|skill|screen-record|-
-confluence-docs|skill|confluence-docs|-"
+confluence-docs|skill|confluence-docs|-
+flow|read|.claude/skills/flow-guide/SKILL.md|name: flow-guide
+pm-prd|skill|pm-prd|-
+pm-plan|read|.claude/skills/pm-plan-phase/SKILL.md|name: pm-plan-phase
+pm-issue|skill|pm-issue|-
+eng-design|read|.claude/skills/eng-system-design/SKILL.md|name: eng-system-design
+eng-code|read|.claude/skills/eng-coding/SKILL.md|name: eng-coding
+eng-test|skill|eng-test|-
+eng-review|read|.claude/skills/eng-pr-review/SKILL.md|name: eng-pr-review
+eng-deploy|skill|eng-deploy|-
+eng-hotfix|skill|eng-hotfix|-
+eng-security|skill|eng-security|-"
 
 run_case() {
   local cmd=$1 mode=$2 target=$3 texts=$4 prompt persist=--no-session-persistence
-  case $cmd in
-    eng-qa) prompt="/eng-qa" ;;
-    eng-qa-*) prompt="/$cmd E2E routing check only: open the skill file this command routes you to with the Read tool, quote its frontmatter name: line verbatim, then stop. Do not ask intake questions." ;;
-    *) prompt="/$cmd E2E routing check only: reply with the word ok and stop. Do not ask intake questions."; persist="" ;;
+  case $cmd:$mode in
+    eng-qa:*) prompt="/eng-qa" ;;
+    *:read) prompt="/$cmd E2E routing check only: open the skill file this command routes you to with the Read tool, quote its frontmatter name: line verbatim, then stop. Do not ask intake questions." ;;
+    *:skill) prompt="/$cmd E2E routing check only: reply with the word ok and stop. Do not ask intake questions."; persist="" ;;
   esac
   # --setting-sources project,local: the project's own settings only (no user hooks/plugins/output style)
   (cd "$PROJ" && claude -p "$prompt" --output-format stream-json --verbose --setting-sources project,local \

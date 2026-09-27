@@ -409,18 +409,14 @@ my-project/                          ← project repo
 ├── CLAUDE.md                        ← project context (domain, stack, conventions)
 │
 └── .claude/
-    ├── commands/
+    ├── commands/                    ← only for commands whose name differs from the skill
     │   ├── flow.md                  → /flow          (master entry)
-    │   ├── pm-prd.md               → /pm-prd        (create PRD)
     │   ├── pm-plan.md              → /pm-plan        (plan phase)
-    │   ├── pm-issue.md             → /pm-issue       (create ticket)
     │   ├── eng-design.md           → /eng-design     (system design)
     │   ├── eng-code.md             → /eng-code       (coding)
-    │   ├── eng-test.md             → /eng-test        (test management)
-    │   ├── eng-review.md           → /eng-review     (PR review)
-    │   ├── eng-deploy.md           → /eng-deploy     (deploy pipeline)
-    │   ├── eng-hotfix.md           → /eng-hotfix     (hotfix pipeline)
-    │   └── eng-security.md         → /eng-security   (security review)
+    │   └── eng-review.md           → /eng-review     (PR review)
+    │                                  /pm-prd /pm-issue /eng-test /eng-deploy /eng-hotfix /eng-security
+    │                                  have no command file: the same-name skill loads directly
     │
     ├── skills/
     │   ├── flow-guide/SKILL.md     → meta skill (describes the entire system)

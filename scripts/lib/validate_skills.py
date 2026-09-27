@@ -111,6 +111,9 @@ def main():
         p = os.path.join(cmd_dir, c)
         if not c.endswith(".md"):
             continue
+        # Claude Code loads a same-name skill instead of the command, so the command body never runs.
+        if os.path.isdir(os.path.join(skills_dir, c[:-3])):
+            add("routing", p, f"command shadowed by same-name skill '{c[:-3]}' (merge it into SKILL.md)")
         refs = set(SKILL_REF_RX.findall(texts[p]))
         if not refs:
             add("routing", p, "command does not name any skills/<x>/SKILL.md")
