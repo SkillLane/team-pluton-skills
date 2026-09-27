@@ -65,7 +65,7 @@
 
 **Commands (`.claude/commands/*.md`, same pattern as `eng-test.md:3` — "MUST read `.claude/skills/<x>/SKILL.md`"):**
 - QA: `eng-qa` (menu = helix skill), `eng-qa-tc-fe-prep`, `eng-qa-tc-api-prep`, `eng-qa-tc-review`, `eng-qa-testing-ticket`, `eng-qa-retest-bug`, `eng-qa-create-bug`, `eng-qa-catch-ai`, `eng-qa-smoke-test`, `eng-qa-test-data-prep`, `eng-qa-review-result`, `eng-qa-content-takedown`.
-- Manual: `manual-maker`, `screen-record`, `confluence-docs`.
+- Manual: no command files — `/manual-maker`, `/screen-record`, `/confluence-docs` invoke the skills directly (a same-named project skill always wins over a command; measured in e2e, user decision 2026-09-27).
 - Existing: add an `/eng-qa` row to the Next table in `eng-test.md:74-83`; add a QA entry to `flow.md:38-45` routing.
 
 **Install script — `scripts/install-to-project.sh <target> --pack qa[,manual,pm-eng]|all [--dry-run] [--force]`:**
@@ -112,7 +112,7 @@
 - [ ] Headless e2e in the scratch project (`claude -p --output-format stream-json`, cwd = scratch dir). Assertions are made on **tool events**, not on reply wording (D5, global rule 21):
   - `/eng-qa` → a `Read` event on `.claude/skills/helix/SKILL.md`; reply lists all 11 `eng-qa-*` names (string match against the command list).
   - Each `/eng-qa-<x>` → a `Read` event on the scratch project's `.claude/skills/<skill>/SKILL.md` (not a `~/.claude/skills/...` path) and zero write-type MCP calls (Jira/Slack/Confluence). Stop at intake.
-  - `/manual-maker`, `/screen-record`, `/confluence-docs` → intake starts; `/eng-qa` does **not** list them.
+  - `/manual-maker`, `/screen-record`, `/confluence-docs` → the session transcript shows the scratch project's own skill expanded (`Base directory for this skill: <project>/.claude/skills/<name>`); `/eng-qa` does **not** list them.
   - `/eng-test` Next table shows `/eng-qa`.
 - [ ] In this repo itself: the same commands appear and route (callable via this repo).
 - [ ] Secret scan clean; no `/Users/` paths.
@@ -126,7 +126,7 @@
 | Risk | Mitigation |
 | :--- | :--- |
 | Same skill names already loaded from `~/.claude/skills` (helix symlinks) → ambiguous during tests | Commands route by explicit path (`.claude/skills/<x>/SKILL.md`), so name clashes do not affect routing; e2e asserts the loaded path |
-| `/manual-maker` project command vs existing user-level shim `~/.claude/commands/manual-maker.md` | e2e checks which one runs; if the user-level one wins, record it and ask the user (no silent rename) |
+| `/manual-maker` vs user-level shim `~/.claude/commands/manual-maker.md` and plugin `manual-maker@manual-maker-dev` | **Resolved:** e2e shows the project skill wins (transcript marker). Command files dropped |
 | OLS skills depend on excluded guard hooks or `tools/` | Listed per skill in `docs/skill-sources.md`; the skill still runs, the guard is absent |
 | Copied references contain OLS-specific URLs or accounts | Secret scan + manual review of the `.claude/references/` diff |
 
