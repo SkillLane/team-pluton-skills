@@ -67,7 +67,7 @@ baseline ทุกตัวเรียกใช้ได้แล้ว · owne
       <td align="center">✅</td>
     </tr>
     <tr>
-      <td rowspan="5" valign="top"><strong>Phase 1</strong><br><small>Skill File Enhancement</small></td>
+      <td rowspan="6" valign="top"><strong>Phase 1</strong><br><small>Skill File Enhancement</small></td>
       <td>2</td>
       <td>สร้าง <code>docs/skill-writing-guide.md</code> — กำหนด definition of done ของ skill file</td>
       <td>ทีมมีเกณฑ์กลางในการเขียนและ review skill</td>
@@ -96,6 +96,12 @@ baseline ทุกตัวเรียกใช้ได้แล้ว · owne
       <td>Dry-run ทุก skill กับ AI จริง และแก้ไขตามผล</td>
       <td>ทุก skill ผ่าน AI-agnostic checklist และทำงานได้จริง<br><small>routing ทุก 26 คำสั่งผ่าน e2e แล้ว · dry-run เนื้อหา pm/eng รอหลัง Step 3–4</small></td>
       <td align="center">🔄 (QA ✅ · routing ✅)</td>
+    </tr>
+    <tr>
+      <td id="step-6a">6a</td>
+      <td>ทดสอบเต็ม flow ของสกิลที่แตะระบบภายนอก (Jira / Confluence / Figma / Slack / OLS) กับ ticket ทดสอบจริง</td>
+      <td>สกิล QA + Manual ทำงานครบ flow กับระบบจริง<br><small>ไม่มี connector: 9/9 หยุดที่ gate/intake ไม่แต่งข้อมูล (28 Sep 2026) · รอ authorize connector + ticket ทดสอบ + <code>~/.ols-qa-secrets/</code></small></td>
+      <td align="center">🔄</td>
     </tr>
     <tr>
       <td rowspan="6" valign="top"><strong>Phase 2</strong><br><small>Single-Project Pilot</small></td>
