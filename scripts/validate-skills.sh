@@ -43,6 +43,7 @@ echo "2b. every skill has its own owner row in CONTRIBUTING.md (so each role kno
 unowned() { # root -> skill dirs with no \`<name>/SKILL.md\` cell in the Ownership Table
   local table; table=$(sed -n '/^## Ownership Table/,/^## /p' "$1/CONTRIBUTING.md")
   for s in "$1"/.claude/skills/*/SKILL.md; do
+    [ -f "$s" ] || continue   # no match leaves the literal glob
     n=$(basename "$(dirname "$s")"); printf '%s\n' "$table" | grep -qF "\`$n/SKILL.md\`" || echo "$n"
   done
 }
