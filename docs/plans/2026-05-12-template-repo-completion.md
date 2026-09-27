@@ -33,7 +33,7 @@
 | `/eng-qa-tc-api-prep` | `tc-api-prep-workflow` | QA | พร้อมให้เรียกใช้งาน | เตรียม API test case จาก spec/Swagger · import จาก helix |
 | `/eng-qa-tc-review` | `tc-review-workflow` | QA | พร้อมให้เรียกใช้งาน | รีวิวเอกสาร TC เทียบ AC/EC · import จาก helix |
 | `/eng-qa-testing-ticket` | `testing-ticket-workflow` | QA | พร้อมให้เรียกใช้งาน | ทดสอบ ticket ด้วย Playwright · ต้องเชื่อม Atlassian + Figma connector · import จาก helix |
-| `/eng-qa-retest-bug` | `retest-bug-workflow` | QA | พร้อมให้เรียกใช้งาน | retest bug หลัง dev แก้ · ต้องเชื่อม Atlassian connector · import จาก helix |
+| `/eng-qa-retest-bug` | `retest-bug-workflow` | QA | พร้อมให้เรียกใช้งาน | retest bug หลัง dev แก้ · ต้องเชื่อม Atlassian + Figma connector · import จาก helix |
 | `/eng-qa-create-bug` | `create-bug-workflow` | QA | พร้อมให้เรียกใช้งาน | เปิด bug บน Jira/GitHub หลังยืนยัน · import จาก helix |
 | `/eng-qa-catch-ai` | `catch-ai-workflow` | QA | พร้อมให้เรียกใช้งาน | ตรวจงานที่ส่งแล้วย้อนถึงแหล่งอ้างอิง · import จาก helix |
 | `/eng-qa-smoke-test` | `smoke-test-workflow` | QA | พร้อมให้เรียกใช้งาน | smoke test OLS หลัง deploy · ต้องมี `~/.ols-qa-secrets/` · import จาก ols-qa |
