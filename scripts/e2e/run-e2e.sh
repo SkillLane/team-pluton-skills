@@ -12,7 +12,11 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 KEEP=0; [ "${1:-}" = --keep ] && KEEP=1
 claude auth status 2>/dev/null | grep -q '"loggedIn": true' || { echo "error: claude CLI is not logged in (run: claude auth login)" >&2; exit 2; }
 
-PROJ=$(mktemp -d); PROJ=$(cd "$PROJ" && pwd -P)
+# Never let a failed mktemp turn the cleanup trap into `rm -rf` of the current directory.
+PROJ=$(mktemp -d) || exit 2
+[ -n "$PROJ" ] && [ -d "$PROJ" ] || { echo "error: could not create a temp project" >&2; exit 2; }
+PROJ=$(cd "$PROJ" && pwd -P)
+case $PROJ in "$ROOT"|"$ROOT"/*|"$HOME"|/) echo "error: refusing unsafe temp project path: $PROJ" >&2; exit 2 ;; esac
 OUT="$ROOT/.e2e/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$OUT"
 SLUG=$(echo "$PROJ" | sed 's/[^A-Za-z0-9]/-/g')   # transcripts of skill-mode runs land in ~/.claude/projects/$SLUG
 [ $KEEP -eq 1 ] || trap 'rm -rf "$PROJ" "$HOME/.claude/projects/$SLUG"' EXIT
@@ -60,6 +64,6 @@ export -f run_case; export PROJ OUT ROOT
 echo "project: $PROJ"; echo "evidence: $OUT"
 echo "$CASES" | while IFS='|' read -r c m t x; do printf '%s\0%s\0%s\0%s\0' "$c" "$m" "$t" "${x:--}"; done \
   | xargs -0 -n 4 -P 4 bash -c 'run_case "$0" "$1" "$2" "$3"' | tee "$OUT/summary.txt"
-pass=$(grep -c '^/.* PASS' "$OUT/summary.txt"); total=$(echo "$CASES" | wc -l | tr -d ' ')
+pass=$(grep -cE '^/[^ ]+ +PASS ' "$OUT/summary.txt"); total=$(echo "$CASES" | wc -l | tr -d ' ')
 echo "e2e: $pass/$total PASS"
 [ "$pass" -eq "$total" ]

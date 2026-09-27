@@ -38,19 +38,30 @@ done
 TARGET=$(cd "$TARGET" && pwd)
 [ "$TARGET" != "$ROOT" ] || { echo "error: target is this template repo itself" >&2; exit 2; }
 
+set -f   # no globbing from here on: pack paths are data, never patterns
 [ "$PACKS" = all ] && PACKS=qa,manual,pm-eng
 PACK_LIST=$(echo "$PACKS" | tr ',' ' ')
 for p in $PACK_LIST; do
+  case $p in *[!a-z0-9-]*) echo "error: invalid pack name '$p' (qa, manual, pm-eng, all)" >&2; exit 2 ;; esac
   [ -f "$ROOT/scripts/packs/$p.txt" ] || { echo "error: unknown pack '$p' (qa, manual, pm-eng, all)" >&2; exit 2; }
 done
 
 VERSION=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$ROOT/.claude-plugin/plugin.json" | head -1)
 LOCK="$TARGET/.claude/team-pluton-skills.lock"
 
-entries() { sed -e '/^#/d' -e '/^[[:space:]]*$/d' "$ROOT/scripts/packs/$1.txt"; }
+# Manifest entries; a directory entry always ends in "/" so it never claims a sibling with the same prefix.
+entries() {
+  sed -e '/^#/d' -e '/^[[:space:]]*$/d' "$ROOT/scripts/packs/$1.txt" | while IFS= read -r e; do
+    if [ -d "$ROOT/$e" ]; then echo "${e%/}/"; else echo "$e"; fi
+  done
+}
 for p in $PACK_LIST; do
   for entry in $(entries "$p"); do
-    case $entry in .claude/*) ;; *) echo "error: $p.txt entry outside .claude/: $entry" >&2; exit 2 ;; esac
+    case $entry in
+      */../*|*/..|*/./*) echo "error: $p.txt entry must not contain . or .. segments: $entry" >&2; exit 2 ;;
+      .claude/*) ;;
+      *) echo "error: $p.txt entry outside .claude/: $entry" >&2; exit 2 ;;
+    esac
     [ -e "$ROOT/$entry" ] || { echo "error: $p.txt lists a missing path: $entry" >&2; exit 2; }
   done
 done
@@ -61,6 +72,16 @@ FILES=$(for p in $PACK_LIST; do
   done
 done | sort -u)
 if echo "$FILES" | grep -q '[[:space:]]'; then echo "error: pack contains a path with whitespace" >&2; exit 2; fi
+
+# Refuse to write through symlinks: a linked .claude/ or subdirectory would put files outside the project.
+for f in $FILES; do
+  path=$TARGET
+  for part in $(echo "$f" | tr '/' ' '); do
+    path=$path/$part
+    if [ -L "$path" ]; then echo "error: $path is a symlink; refusing to write through it" >&2; exit 2; fi
+    [ -e "$path" ] || break
+  done
+done
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
@@ -113,7 +134,9 @@ awk -v out="$WORK/newlock" '
 
 if [ $DRY -eq 0 ]; then
   mkdir -p "$TARGET/.claude"
-  { echo "# team-pluton-skills install lock — do not edit. version=$VERSION packs=$(echo $PACK_LIST | tr ' ' ',')"
+  OLD_PACKS=$([ -f "$LOCK" ] && sed -n '1s/.* packs=\([a-z0-9,-]*\).*/\1/p' "$LOCK" | tr ',' ' ' || true)
+  ALL_PACKS=$(for q in $OLD_PACKS $PACK_LIST; do echo "$q"; done | sort -u | paste -sd, -)
+  { echo "# team-pluton-skills install lock — do not edit. version=$VERSION packs=$ALL_PACKS"
     sort -k2 -u "$WORK/newlock"; } > "$LOCK"
 fi
 

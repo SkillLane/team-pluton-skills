@@ -21,18 +21,20 @@ OLD_CMD_RX = re.compile(r"(?<![\w./~-])/(" + OLD_COMMANDS + r")(?![\w/-])(?!\.\w
 PREFIX_RX = re.compile(r"manual-maker:(manual-section-writer|manual-section-reviewer|manual-maker|screen-record|confluence-docs)\b")
 LINK_RX = re.compile(r"(?<!!)\[[^\]\n]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 SKILL_REF_RX = re.compile(r"skills/([a-z0-9-]+)/SKILL\.md")
-SECRET_RXS = [
+SECRET_RXS = [  # group "v" (when present) is the value checked against PLACEHOLDER
     ("aws-key", re.compile(r"AKIA[0-9A-Z]{16}")),
     ("private-key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
-    ("github-token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}")),
+    ("github-token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_[A-Za-z0-9_]{40,}")),
     ("slack-token", re.compile(r"\bxox[abpr]-[A-Za-z0-9-]{10,}")),
-    ("api-key", re.compile(r"\bsk-[A-Za-z0-9]{32,}")),
+    ("api-key", re.compile(r"\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{32,}")),
+    ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}")),
     ("jwt", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
-    ("password-literal", re.compile(r"(?i)\b(password|passwd|pwd)\s*[:=]\s*[\"']?(?![<{$*`])[^\s\"'`|]{6,}")),
-    ("user-home-path", re.compile(r"/Users/[a-z][\w.-]*/")),
+    # no leading \b: DB_PASSWORD=... must match too ("_" is a word character)
+    ("password-literal", re.compile(r"(?i)(?:password|passwd|pwd)[\"']?\s*[:=]\s*[\"']?(?P<v>[^\s\"'`|]{6,})")),
+    ("user-home-path", re.compile(r"/(?:Users|home)/(?P<v>[A-Za-z][\w.-]*)/")),
 ]
-# Imported packs only: lines that match a secret pattern but are documented placeholders.
-SECRET_ALLOW = re.compile(r"(?i)(example|placeholder|redact|\*\*\*|xxxx|<[^>]+>|\$\{?[A-Z_]+)")
+# A matched value is allowed only when it is wholly a placeholder, e.g. <password>, ${DB_PASSWORD}, ****, xxxx.
+PLACEHOLDER = re.compile(r"(?i)^(<[^>]*>?|\$\{?[A-Za-z_][A-Za-z0-9_]*\}?|\*+|x{3,}|\.{3,}|example|placeholder|redacted|changeme|username|user|name|you|me)[,.;:)]*$")
 
 
 def md_files(base):
@@ -85,8 +87,11 @@ def main():
         name = re.search(r"^name:\s*(\S+)\s*$", fm, re.M)
         if not name or name.group(1).strip("\"'") != d:
             add("frontmatter", p, f"name must equal directory '{d}' (got {name.group(1) if name else 'none'})")
-        desc = re.search(r"^description:\s*(.*)$", fm, re.M)
-        if not desc or not (desc.group(1).strip(" >|") or re.search(r"^description:.*\n\s+\S", fm, re.M)):
+        desc = re.search(r"^description:[ \t]*(.*)$", fm, re.M)
+        value = desc.group(1).strip() if desc else ""
+        if value in (">", "|", ">-", "|-", ">+", "|+"):
+            value = re.search(r"\A[ \t]+\S", fm[desc.end() + 1:]) and "block" or ""
+        if not value.strip("\"'"):
             add("frontmatter", p, "empty description")
 
     # 2 links
@@ -135,7 +140,8 @@ def main():
         for n, line in enumerate(text.splitlines(), 1):
             for label, rx in SECRET_RXS:
                 m = rx.search(line)
-                if m and not SECRET_ALLOW.search(m.group(0)):
+                value = m and (m.groupdict().get("v") or m.group(0))
+                if m and not PLACEHOLDER.match(value):
                     add("secrets", f, f"L{n}: {label} '{m.group(0)[:40]}'")
 
     for line in findings:
