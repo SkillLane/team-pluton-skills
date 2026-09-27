@@ -8,24 +8,44 @@
 
 ---
 
-## Owner Backlog (Updated 27 May 2026, 4:30 PM)
+## สรุปสำหรับ Lead (อัปเดต 28 Sep 2026)
 
-สิ่งที่แต่ละฝ่ายต้องเติมเองในส่วนที่รับผิดชอบ — baseline พร้อมแล้ว flow รันได้แล้ว
+**ภาพรวม:** Phase 1 เหลือ Step 3–4 ที่เป็นงานของ Product/Engineer · Phase 2–3 ยังไม่เริ่ม · plugin v1.1.0
 
+**เสร็จแล้ว**
+- ทุกสกิลเรียกใช้ได้ **26 คำสั่ง** (pm-eng 11 · QA 12 · Manual 3) — e2e ผ่าน 26/26 (รันบน #28 · main เต็มเมื่อ merge)
+- นำเข้า QA pack (helix + ols-qa) และ Manual pack พร้อม installer ติดตั้งลง project ทีละ pack (#27)
+- มี validator รันใน CI ทุก PR ที่แตะ `.claude/` หรือ `scripts/` และเอกสาร onboarding + แผนที่เอกสาร ([ONBOARDING](../ONBOARDING.md))
 
-| Command | Skill | Owner | Status | Remark |
-|---------|-------|-------|--------|--------|
-| `/flow` | `flow-guide` | Team | พร้อมให้เรียกใช้งาน | รับงานจากผู้ใช้ ถาม intake questions แล้ว route ไปยัง skill ตาม work type — รอ sync routing หลัง skill อื่นอัปเดต + dry-run ([Step 6](#step-6)) |
-| `/pm-prd` | `pm-prd` | Product | มี baseline แล้ว รอ Owner มาอัปเดต skill | สร้าง PRD สำหรับ feature ใหม่ — รอเพิ่ม output template สมบูรณ์ + pre-PRD questions ([Step 3](#step-3)) |
-| `/pm-plan` | `pm-plan-phase` | Product | มี baseline แล้ว รอ Owner มาอัปเดต skill | วางแผน phase/milestone หลัง PRD อนุมัติ — รอเพิ่ม phase breakdown format + milestone criteria ([Step 3](#step-3)) |
-| `/pm-issue` | `pm-issue` | Product | มี baseline แล้ว รอ Owner มาอัปเดต skill | แตก ticket ที่ engineer รับไปทำได้เลย — รอเพิ่ม ticket template + acceptance criteria guide ([Step 3](#step-3)) |
-| `/eng-design` | `eng-system-design` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | ออกแบบ system architecture สำหรับ large scope — รอเพิ่ม diagram format + decision log ([Step 4](#step-4)) |
-| `/eng-code` | `eng-coding` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | เขียน/แก้โค้ดตาม ticket — รอเพิ่ม self-review checklist ([Step 4](#step-4)) |
-| `/eng-review` | `eng-pr-review` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | Review PR ก่อน merge — รอเพิ่ม expedited review mode สำหรับ hotfix ([Step 4](#step-4)) |
-| `/eng-test` | `eng-test` | QA | พร้อมให้เรียกใช้งาน | จัดการและรัน test cases ทุก type (unit/intg/sec/perf/e2e/sanity) — รอ dry-run end-to-end กับ AI จริง ([Step 6](#step-6)) |
-| `/eng-deploy` | `eng-deploy` | Engineer / DevOps | มี baseline แล้ว รอ Owner มาอัปเดต skill | Deploy staging → production พร้อม safety gates — รอเพิ่ม deploy commands template + rollback criteria ([Step 4](#step-4)) |
-| `/eng-hotfix` | `eng-hotfix` | Engineer / DevOps | มี baseline แล้ว รอ Owner มาอัปเดต skill | แก้ด่วนเมื่อ production มีปัญหา — รอเพิ่ม hotfix pipeline + post-mortem template ([Step 4](#step-4)) |
-| `/eng-security` | `eng-security` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | Security review ก่อน merge/deploy — รอเพิ่ม OWASP checklist + remediation guide ([Step 4](#step-4)) |
+**รอ merge**
+- [#28](https://github.com/SkillLane/team-pluton-skills/pull/28) รวม 6 command ที่ถูกสกิลชื่อเดียวกันบัง เข้า SKILL.md + e2e ครบ 26 คำสั่ง
+- [#29](https://github.com/SkillLane/team-pluton-skills/pull/29) ทุกสกิลมี owner และระบุว่าต่อยอดที่ไหน + validator บังคับ
+
+**ต้องการจาก Lead**
+1. Product / Engineer เติมสกิลตาม Owner Backlog ด้านล่าง — ยังไม่มีการแก้ตั้งแต่ 27 May 2026
+2. เลือก pilot project สำหรับ Phase 2
+
+## Owner Backlog
+
+baseline ทุกตัวเรียกใช้ได้แล้ว · owner เติมความเชี่ยวชาญเองได้ในไฟล์ของตัวเอง ([วิธีต่อยอด](../../CONTRIBUTING.md#ownership-table))
+
+| Owner | Skill (คำสั่ง) | สถานะ | ที่ต้องเติม |
+|-------|---------------|-------|------------|
+| Team | `flow-guide` (`/flow`) | ✅ ใช้งานได้ | sync routing เมื่อสกิลอื่นเปลี่ยน |
+| Product | `pm-prd` (`/pm-prd`) | 🟡 baseline | ยืนยัน output template + pre-PRD questions ([Step 3](#step-3)) |
+| Product | `pm-plan-phase` (`/pm-plan`) | 🟡 baseline | phase breakdown + milestone criteria |
+| Product | `pm-issue` (`/pm-issue`) | 🟡 baseline | ticket template + AC guide |
+| Engineer | `eng-system-design` (`/eng-design`) | 🟡 baseline | **ยังไม่มี** decision log ([Step 4](#step-4)) |
+| Engineer | `eng-coding` (`/eng-code`) | 🟡 baseline | self-review checklist ฉบับเต็ม |
+| Engineer | `eng-pr-review` (`/eng-review`) | 🟡 baseline | **ยังไม่มี** expedited review สำหรับ hotfix |
+| Engineer / DevOps | `eng-deploy` (`/eng-deploy`) | 🟡 baseline | deploy commands จริง + rollback criteria |
+| Engineer / DevOps | `eng-hotfix` (`/eng-hotfix`) | 🟡 baseline | ยืนยัน post-mortem template |
+| Engineer | `eng-security` (`/eng-security`) | 🟡 baseline | **ยังไม่มี** OWASP checklist + remediation guide |
+| QA | `eng-test` (`/eng-test`) | ✅ ใช้งานได้ | — |
+| QA | QA 12 สกิล (`/eng-qa`, `/eng-qa-*`) | ✅ ใช้งานได้ | ต่อยอดที่ repo ต้นทาง (helix / ols-qa) · สกิลที่แตะ Jira/Figma ต้องเชื่อม connector |
+| QA | Manual 3 สกิล (`/manual-maker`, `/screen-record`, `/confluence-docs`) | ✅ ใช้งานได้ | ต่อยอดที่ repo ต้นทาง (manual-maker) |
+
+> ✅ ใช้งานได้ · 🟡 เรียกใช้ได้ รอ owner เติม · "ยังไม่มี" = ตรวจในไฟล์บน main แล้วไม่พบ
 
 ---
 
@@ -77,8 +97,8 @@
     <tr>
       <td id="step-6">6</td>
       <td>Dry-run ทุก skill กับ AI จริง และแก้ไขตามผล</td>
-      <td>ทุก skill ผ่าน AI-agnostic checklist และทำงานได้จริง</td>
-      <td align="center">🔄 (QA ✅)</td>
+      <td>ทุก skill ผ่าน AI-agnostic checklist และทำงานได้จริง<br><small>routing ทุก 26 คำสั่งผ่าน e2e แล้ว · dry-run เนื้อหา pm/eng รอหลัง Step 3–4</small></td>
+      <td align="center">🔄 (QA ✅ · routing ✅)</td>
     </tr>
     <tr>
       <td rowspan="6" valign="top"><strong>Phase 2</strong><br><small>Single-Project Pilot</small></td>
@@ -181,17 +201,15 @@ GEMINI.md         ← Gemini CLI
 
 ## Current Status
 
-| ไฟล์/โฟลเดอร์ | สถานะ | หมายเหตุ |
-|---------------|-------|---------|
-| `.claude/commands/` | ✅ ครบ | 11 commands แยกต่อ skill (1:1) |
-| `.claude/skills/` | ⚠️ scaffold | เนื้อหาดี แต่ยังต้องเสริมตาม Phase 1 |
-| `.claude/skills/eng-test/` | ✅ เสริมแล้ว | coverage criteria, review checklist, priority P0–P4, flaky handling, output template; `REFERENCE.md` อัปเดต priority table แล้ว |
-| `.claude/skills/eng-test/scripts/` | ✅ เสริมแล้ว | `validate-test-cases.py` รองรับ P0–P4, English vague patterns, ข้าม step table ใน e2e; `check-coverage.py` ครบ 5 หมวด |
-| `.claude/test-cases/` | ✅ เสริมแล้ว | 6 ไฟล์ครบ (unit 30, intg 28, sec 31, perf 19, e2e 5 scenarios, sanity 13 = 126 cases); ISTQB® CTFL + ISO/IEC/IEEE 29119-3 format; English content, `*-NNN` IDs, `Preconditions`/`State`/`Result` ทุกไฟล์ |
-| `CLAUDE.md` | ⚠️ placeholder | ต้องกรอกต่อ project |
-| `CONTRIBUTING.md` | ✅ ใหม่ | ownership table + contributing guide |
-| `docs/skill-writing-guide.md` | ✅ ใหม่ | definition of done สำหรับ skill file |
-| `docs/plans/` | ✅ ไฟล์นี้ | — |
+| ส่วน | สถานะ | หมายเหตุ |
+|------|-------|---------|
+| คำสั่ง (26) | ✅ | เรียกใช้ได้ทั้งหมด · e2e 26/26 (#28) |
+| สกิล pm/eng (9) | 🟡 baseline | รอ owner เติมตาม Owner Backlog |
+| สกิล QA + Manual (16 รวม `eng-test`) | ✅ | QA/Manual นำเข้าใน #27 · `eng-test` + `test-cases/` 126 cases เสร็จใน Step 5 |
+| Installer + validator | ✅ | ติดตั้งทีละ pack · validator รันใน CI เมื่อ PR แตะ `.claude/` หรือ `scripts/` |
+| `CONTRIBUTING.md` | ✅ | ownership table · รายสกิลครบ 26 แถวใน #29 |
+| `CLAUDE.md` | ⚠️ placeholder | กรอกต่อ project ตอน pilot |
+| Pilot / Rollout | ⬜ | ยังไม่มี `docs/pilot-notes.md` และ `docs/rollout-checklist.md` |
 
 ---
 
