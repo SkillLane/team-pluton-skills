@@ -39,6 +39,20 @@ uncovered=$(cd "$ROOT" && find .claude -type f ! -name '.DS_Store' ! -name 'sett
 done)
 if [ -z "$uncovered" ]; then ok "every .claude/ file belongs to a pack"; else bad "files in no pack" "$uncovered"; fi
 
+echo "2b. every skill has its own owner row in CONTRIBUTING.md (so each role knows what it may extend)"
+unowned() { # root -> skill dirs with no \`<name>/SKILL.md\` cell in the Ownership Table
+  local table; table=$(sed -n '/^## Ownership Table/,/^## /p' "$1/CONTRIBUTING.md")
+  for s in "$1"/.claude/skills/*/SKILL.md; do
+    [ -f "$s" ] || continue   # no match leaves the literal glob
+    n=$(basename "$(dirname "$s")"); printf '%s\n' "$table" | grep -qF "\`$n/SKILL.md\`" || echo "$n"
+  done
+}
+missing=$(unowned "$ROOT")
+if [ -z "$missing" ]; then ok "every skill has an owner row"; else bad "skills with no owner row in CONTRIBUTING.md" "$missing"; fi
+fresh; mkdir -p "$d/.claude/skills/zz-new"; cp "$ROOT/CONTRIBUTING.md" "$d/"; cp -R "$ROOT/.claude/skills/." "$d/.claude/skills/"
+printf -- '---\nname: zz-new\ndescription: scratch\n---\n' > "$d/.claude/skills/zz-new/SKILL.md"
+case $(unowned "$d") in *zz-new*) ok "skill with no owner row caught";; *) bad "skill with no owner row not caught";; esac
+
 echo "3. install each pack into an empty project, then validate the project"
 for pack in qa manual pm-eng all; do
   fresh
