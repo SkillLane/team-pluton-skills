@@ -8,11 +8,9 @@
 
 ---
 
-## Owner Backlog (Updated 28 Sep 2026)
+## Owner Backlog (Updated 27 May 2026, 4:30 PM)
 
 สิ่งที่แต่ละฝ่ายต้องเติมเองในส่วนที่รับผิดชอบ — baseline พร้อมแล้ว flow รันได้แล้ว
-
-**ทุก skill เรียกใช้ได้จาก repo นี้แล้ว:** `scripts/e2e/run-e2e.sh` ครอบทุก 26 คำสั่ง ผล `e2e: 26/26 PASS` (รันบน branch ของ PR #28 วันที่ 28 Sep 2026) · ทุก skill มีแถว owner และบอกว่าต่อยอดที่ไหนใน [CONTRIBUTING → Ownership Table](../../CONTRIBUTING.md#ownership-table) · validator fail ถ้ามี skill ที่ไม่มี owner
 
 
 | Command | Skill | Owner | Status | Remark |
@@ -28,21 +26,6 @@
 | `/eng-deploy` | `eng-deploy` | Engineer / DevOps | มี baseline แล้ว รอ Owner มาอัปเดต skill | Deploy staging → production พร้อม safety gates — รอเพิ่ม deploy commands template + rollback criteria ([Step 4](#step-4)) |
 | `/eng-hotfix` | `eng-hotfix` | Engineer / DevOps | มี baseline แล้ว รอ Owner มาอัปเดต skill | แก้ด่วนเมื่อ production มีปัญหา — รอเพิ่ม hotfix pipeline + post-mortem template ([Step 4](#step-4)) |
 | `/eng-security` | `eng-security` | Engineer | มี baseline แล้ว รอ Owner มาอัปเดต skill | Security review ก่อน merge/deploy — รอเพิ่ม OWASP checklist + remediation guide ([Step 4](#step-4)) |
-| `/eng-qa` · `/helix` | `helix` | QA | พร้อมให้เรียกใช้งาน | เมนู QA 12 ข้อ · import จาก helix — ต่อยอดที่ต้นทาง |
-| `/eng-qa-tc-fe-prep` | `tc-fe-prep-workflow` | QA | พร้อมให้เรียกใช้งาน | เตรียม FE test case จาก story · import จาก helix |
-| `/eng-qa-tc-api-prep` | `tc-api-prep-workflow` | QA | พร้อมให้เรียกใช้งาน | เตรียม API test case จาก spec/Swagger · import จาก helix |
-| `/eng-qa-tc-review` | `tc-review-workflow` | QA | พร้อมให้เรียกใช้งาน | รีวิวเอกสาร TC เทียบ AC/EC · import จาก helix |
-| `/eng-qa-testing-ticket` | `testing-ticket-workflow` | QA | พร้อมให้เรียกใช้งาน | ทดสอบ ticket ด้วย Playwright · ต้องเชื่อม Atlassian + Figma connector · import จาก helix |
-| `/eng-qa-retest-bug` | `retest-bug-workflow` | QA | พร้อมให้เรียกใช้งาน | retest bug หลัง dev แก้ · ต้องเชื่อม Atlassian + Figma connector · import จาก helix |
-| `/eng-qa-create-bug` | `create-bug-workflow` | QA | พร้อมให้เรียกใช้งาน | เปิด bug บน Jira/GitHub หลังยืนยัน · import จาก helix |
-| `/eng-qa-catch-ai` | `catch-ai-workflow` | QA | พร้อมให้เรียกใช้งาน | ตรวจงานที่ส่งแล้วย้อนถึงแหล่งอ้างอิง · import จาก helix |
-| `/eng-qa-smoke-test` | `smoke-test-workflow` | QA | พร้อมให้เรียกใช้งาน | smoke test OLS หลัง deploy · ต้องมี `~/.ols-qa-secrets/` · import จาก ols-qa |
-| `/eng-qa-test-data-prep` | `test-data-prep-workflow` | QA | พร้อมให้เรียกใช้งาน | เตรียมข้อมูลทดสอบ OLS · ต้องมี `~/.ols-qa-secrets/` · import จาก ols-qa |
-| `/eng-qa-review-result` | `review-result-workflow` | QA | พร้อมให้เรียกใช้งาน | รีวิวผลและคลิปหลักฐาน · import จาก ols-qa |
-| `/eng-qa-content-takedown` | `content-takedown-workflow` | QA | พร้อมให้เรียกใช้งาน | ถอด content ออกจากหน้าสาธารณะ · ต้องมี `~/.ols-qa-secrets/` · import จาก ols-qa |
-| `/manual-maker` | `manual-maker` | QA | พร้อมให้เรียกใช้งาน | ทำคู่มือผู้ใช้ · import จาก manual-maker |
-| `/screen-record` | `screen-record` | QA | พร้อมให้เรียกใช้งาน | อัดวิดีโอ MP4 ของ web flow · import จาก manual-maker |
-| `/confluence-docs` | `confluence-docs` | QA | พร้อมให้เรียกใช้งาน | แทน mock ใน Confluence ด้วยข้อมูลจริง · ต้องเชื่อม Atlassian connector · import จาก manual-maker |
 
 ---
 
@@ -94,8 +77,8 @@
     <tr>
       <td id="step-6">6</td>
       <td>Dry-run ทุก skill กับ AI จริง และแก้ไขตามผล</td>
-      <td>ทุก skill ผ่าน AI-agnostic checklist และทำงานได้จริง<br><small>28 Sep 2026: routing ทุก 26 คำสั่งผ่าน e2e (26/26) · dry-run เนื้อหาของ pm/eng รอ owner หลังเติม Step 3/4</small></td>
-      <td align="center">🔄 (QA ✅ · routing ✅)</td>
+      <td>ทุก skill ผ่าน AI-agnostic checklist และทำงานได้จริง</td>
+      <td align="center">🔄 (QA ✅)</td>
     </tr>
     <tr>
       <td rowspan="6" valign="top"><strong>Phase 2</strong><br><small>Single-Project Pilot</small></td>
@@ -200,13 +183,13 @@ GEMINI.md         ← Gemini CLI
 
 | ไฟล์/โฟลเดอร์ | สถานะ | หมายเหตุ |
 |---------------|-------|---------|
-| `.claude/commands/` | ✅ ครบ | 17 command files (pm-eng 5 + QA 12) · อีก 9 คำสั่ง (`/pm-prd` `/pm-issue` `/eng-test` `/eng-deploy` `/eng-hotfix` `/eng-security` + manual 3) เรียก skill ชื่อเดียวกันตรง · e2e 26/26 |
-| `.claude/skills/` | ⚠️ baseline | ทุก skill เรียกใช้ได้และมี owner · pm/eng รอ owner เสริมตาม Phase 1 · QA + Manual (15 skills) import แล้ว ([2026-09-27 plan](2026-09-27-qa-manual-skills-import.md)) |
+| `.claude/commands/` | ✅ ครบ | 11 commands แยกต่อ skill (1:1) |
+| `.claude/skills/` | ⚠️ scaffold | เนื้อหาดี แต่ยังต้องเสริมตาม Phase 1 |
 | `.claude/skills/eng-test/` | ✅ เสริมแล้ว | coverage criteria, review checklist, priority P0–P4, flaky handling, output template; `REFERENCE.md` อัปเดต priority table แล้ว |
 | `.claude/skills/eng-test/scripts/` | ✅ เสริมแล้ว | `validate-test-cases.py` รองรับ P0–P4, English vague patterns, ข้าม step table ใน e2e; `check-coverage.py` ครบ 5 หมวด |
 | `.claude/test-cases/` | ✅ เสริมแล้ว | 6 ไฟล์ครบ (unit 30, intg 28, sec 31, perf 19, e2e 5 scenarios, sanity 13 = 126 cases); ISTQB® CTFL + ISO/IEC/IEEE 29119-3 format; English content, `*-NNN` IDs, `Preconditions`/`State`/`Result` ทุกไฟล์ |
 | `CLAUDE.md` | ⚠️ placeholder | ต้องกรอกต่อ project |
-| `CONTRIBUTING.md` | ✅ | ownership table ครบทุก skill (26) + ต่อยอดที่ไหน · validator ข้อ 2b บังคับ |
+| `CONTRIBUTING.md` | ✅ ใหม่ | ownership table + contributing guide |
 | `docs/skill-writing-guide.md` | ✅ ใหม่ | definition of done สำหรับ skill file |
 | `docs/plans/` | ✅ ไฟล์นี้ | — |
 
