@@ -61,11 +61,11 @@ skill นี้เป็น template กลาง ไม่ผูกกับโ
 | improve ที่กระทบหลายหน้า / หลาย flow / เปลี่ยน behavior หลายจุด | **Story** |
 | ปรับเพิ่มเติมเล็กน้อยจาก behavior เดิม **และ** AC ไม่เกิน 8 ข้อ | **Task** |
 
-ถ้า ticket ใดมี AC เกิน 8 ข้อ หรือเกิน 1-2 วัน ให้แตกเป็นหลาย ticket แล้วระบุ Dependencies ระหว่างกัน
+งาน bug ใช้ `/eng-qa-create-bug` ไม่ใช่สกิลนี้ · ถ้า ticket ใดมี AC เกิน 8 ข้อ หรือเกิน 1-2 วัน ให้แตกเป็นหลาย ticket แล้วระบุ Dependencies ระหว่างกัน
 
 ## Acceptance Criteria
 
-- [ ] แต่ละ ticket ครบทุก 8 section ของ Jira card
+- [ ] แต่ละ ticket ครบทุก 8 section ของ Jira card (Layout / Integration Requirement เป็นช่องเสริม ใส่ `N/A` ได้)
 - [ ] ขนาด ticket เหมาะสม (ทำได้ใน 1-2 วัน)
 - [ ] ระบุ Type, Priority และ Dependencies
 - [ ] Requirement Description เขียนเป็น User Story **ภาษาอังกฤษ** (As a / I would like / so that)
@@ -100,7 +100,7 @@ skill นี้เป็น template กลาง ไม่ผูกกับโ
 **Output format: plain text** (รองรับ Jira New Editor — ไม่ใช้ wiki markup เช่น `{color}`, `{panel}`, `||header||`)
 
 ```
-Type: Story | Task | Bug | Improvement | Chore
+Type: Story | Task
 Priority: P0 | P1 | P2
 Estimate: <story points หรือ วัน>
 Dependencies: <ticket อื่นที่ต้องเสร็จก่อน หรือ N/A>
