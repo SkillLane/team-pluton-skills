@@ -30,7 +30,7 @@ jobs:
           IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
 
           # Read commit message via git (safe — not from GH expression)
-          MSG=$(git log -1 --pretty=%B)
+          MSG=$(git log -1 --pretty=%s)  # subject only — a marker quoted in the body must not bump
           if echo "$MSG" | grep -qiE '\[major\]'; then
             MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0
           elif echo "$MSG" | grep -qiE '\[minor\]'; then
