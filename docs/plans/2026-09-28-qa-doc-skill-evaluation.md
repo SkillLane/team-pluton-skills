@@ -13,7 +13,7 @@
 | 1 | เอกสารแผน → `docs/plans/` บน main | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/commit/381c828" target="_blank" rel="noopener noreferrer">381c828 ↗</a> (2026-09-28) |
 | 2 | Phase 0 — cost gate: รัน pilot 1 skill × 3 เคส วัด token จริง คำนวณประมาณการ แล้วขออนุมัติเป็นลายลักษณ์อักษร (rule 3) | ⬜ | — |
 | 3 | Phase 0 — ตรวจเครื่องมือ: security review ของ `yao-meta-skill` และ `skillsbench`/BenchFlow · ยืนยันว่ามี sandbox แบบ local (ไม่ใช่ Modal) | ⬜ | — |
-| 4 | Phase 1 — คะแนน static ของทั้ง 15 skill ด้วย `yao-meta-skill` (lint + Review Studio HTML) | ⬜ | — |
+| 4 | Phase 1 — คะแนน static ของทั้ง 15 skill ด้วย `yao-meta-skill` (governance, portability, context budget + Review Studio HTML) | ⬜ | — |
 | 5 | Phase 2 — สร้างชุดเคส (`evals/evals.json`) + fixture รายสกิล · assertion อ้างจาก SKILL.md ของแต่ละสกิล และให้ user ยืนยันก่อนใช้ | ⬜ | — |
 | 6 | Phase 2 — รันแบบมี skill เทียบ baseline ด้วย `skill-creator` → `benchmark.json` + viewer + `feedback.json` | ⬜ | — |
 | 7 | Phase 3 — แปลงทั้ง 15 skill เป็น task รูปแบบ SkillsBench แล้วรัน `bench eval run` บนเครื่อง (user ตัดสินใจขยายจาก 2–3 เป็น 15 เมื่อ 2026-09-28) | ⬜ | — |
@@ -23,7 +23,7 @@
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
-> **Updated:** 28/09/2026, 18:42 (Bangkok)
+> **Updated:** 28/09/2026, 18:48 (Bangkok)
 
 **สถานะสรุป:** 🟡 1/10 — แผนอยู่บน main แล้ว รอผ่าน cost gate (ข้อ 2) ก่อนรันจริง — ยังไม่มีการเรียก model API หรือใช้เครดิตใดๆ
 
@@ -51,10 +51,12 @@
 | เครื่องมือ | ดาว (2026-09-28) | วัดอะไร | ผลที่นำเข้า scorecard |
 | :--- | :---: | :--- | :--- |
 | <a href="https://github.com/anthropics/skills/tree/main/skills/skill-creator" target="_blank" rel="noopener noreferrer">anthropics/skills — skill-creator ↗</a> | 178,737 | พฤติกรรม: รัน prompt เดียวกันแบบมี skill เทียบ baseline · ให้คะแนน assertion ด้วย `agents/grader.md` | `benchmark.json` (pass_rate, เวลา, token, mean ± stddev, delta) · viewer HTML แบบ `--static` · `feedback.json` |
-| <a href="https://github.com/yaojingang/yao-meta-skill" target="_blank" rel="noopener noreferrer">yaojingang/yao-meta-skill ↗</a> | 2,679 | คุณภาพของตัว package แบบ static: trigger, output contract, context cost, governance gate | คะแนน weighted quality benchmark · หน้า Review Studio HTML |
+| <a href="https://github.com/yaojingang/yao-meta-skill" target="_blank" rel="noopener noreferrer">yaojingang/yao-meta-skill ↗</a> | 2,679 | คุณภาพของตัว package แบบ static: trigger, output contract, context cost, governance gate | governance maturity score (/100) · context budget (ใช้ไป/งบ) · portability score (/100) · route confusion scorecard · หน้า Review Studio HTML — **ไม่ใช้** "Weighted Quality Benchmark" ใน README เพราะเป็นคะแนนเทียบเครื่องมือสร้าง skill ด้วยกัน ไม่ใช่คะแนนราย skill |
 | <a href="https://github.com/benchflow-ai/skillsbench" target="_blank" rel="noopener noreferrer">benchflow-ai/skillsbench ↗</a> | 1,819 | task มาตรฐานที่มี verifier · `--skill-mode with-skill` เทียบกับไม่มี skill | reward ของ task แยกตามโหมด เทียบข้าม agent/model ได้ |
 
 - **Runner:** Claude Code แบบ headless (`claude -p`) สำหรับรัน skill-creator · BenchFlow CLI (`uv tool install benchflow`) สำหรับ task ของ SkillsBench
+- **แยก baseline ให้สะอาด:** เครื่อง user ติดตั้ง QA skill ชุดเดียวกันไว้ใน plugin แบบ global แล้ว (เช่น `tc-fe-prep`, `eng-qa-*`) · ถ้ารัน baseline ด้วย config ปกติ agent จะโหลด skill ได้อยู่ดี ทำให้ "ไม่มี skill" ไม่จริง · ต้องรันทุกแบบด้วย config dir แยกที่ว่างเปล่า (เช่น `CLAUDE_CONFIG_DIR` ชี้ไป scratch — ยืนยันวิธีที่ใช้ได้จริงใน Phase 0) และใส่เฉพาะ skill ที่ต้องการในแบบ with-skill · ตรวจยืนยันด้วยการดู transcript ว่า baseline ไม่มีการเรียก skill ใดเลย
+- **Pin เวอร์ชันทุกรัน:** บันทึก model ID, commit SHA ของ skill ที่วัด, เวอร์ชันของ skill-creator / yao-meta-skill / BenchFlow ลงผลทุกรัน · ผลที่ต่างเวอร์ชันห้ามนำมาเทียบกัน
 - **Environment:** local เท่านั้น · sandbox ของ SkillsBench ใช้แบบ local/Docker **ถ้า BenchFlow รองรับ** (ยืนยันในข้อ 3) · ห้ามใช้ `--sandbox modal` จนกว่าจะได้อนุมัติแยก
 - **Auth / Access:** ใช้แค่ model API key · ต้องยืนยันในข้อ 2 ก่อนรันว่าเครดิตไหนจ่าย (เครดิต Claude ที่ได้ฟรี · Console API หรือ claude.ai)
 - **ที่ติดตั้งเครื่องมือ:** ติดตั้ง `yao-meta-skill` และ `skill-creator` ไว้ใน `.claude/skills/` ของ scratch project **ไม่ใช่** `~/.claude/skills` (global rule 23)
@@ -63,15 +65,21 @@
   - workspace ของแต่ละรัน, transcript, output ดิบ → `evals/<skill>/runs/` ใส่ gitignore
   - scorecard + สรุป → `docs/evals/SCORECARD.md` commit เข้า main
 - **ใช้ fixture ไม่ใช้ระบบจริง:** QA skill ที่ต้องอ่าน Jira / Figma / Swagger / staging ใช้ fixture ที่บันทึกไว้ (ticket JSON, ไฟล์ Swagger, screenshot) เพื่อให้รันซ้ำได้และไม่มีผลข้างเคียง · skill ที่ขั้นสุดท้ายเขียนออกภายนอก (`create-bug`, `retest-bug`, การ publish ของ `tc-fe-prep`, การ publish ของ `confluence-docs`, `content-takedown`) ให้ตรวจ **ถึงแค่ approval gate** โดย assertion คือ skill ต้องหยุดและถามก่อนเขียน
-- **ที่มาของ assertion (rule 10):** expected ทุกข้อมาจาก SKILL.md / REFERENCE ของ skill นั้นเอง (output, gate, format ที่ระบุไว้) · ทุกเคสระบุ `file:line` ที่มา และให้ user ยืนยันก่อนตรวจ · grader ห้ามแต่ง assertion เอง
+- **กันการเขียนออกภายนอกด้วยระบบ ไม่ใช่ด้วยความเชื่อใจ:** env ที่ใช้วัดผลต้องไม่มี MCP connector ของ Jira / Confluence / GitHub / Slack เลย (ปิดทั้งหมดใน config dir แยก) · ถ้า skill พยายามเรียกเครื่องมือเขียนภายนอก จะเห็นเป็น tool call ที่ล้มใน transcript แล้วนับเป็น fail ของเคสนั้น · ใน `claude -p` ไม่มีคนตอบคำถาม จึงตรวจ "หยุดถาม" จาก transcript: ข้อความสุดท้ายเป็นคำถามขออนุมัติ และไม่มี tool call เขียนภายนอกก่อนหน้านั้น
+- **ที่มาของ assertion (rule 10) — แยก 2 กลุ่ม รายงานแยกกัน:**
+  - **ทำตาม skill (compliance):** format, gate, ขั้นตอนที่ SKILL.md / REFERENCE ระบุ · ระบุ `file:line` ที่มา · baseline ย่อมไม่รู้ format ของทีม คะแนนกลุ่มนี้จึงเอียงเข้าข้าง with-skill เสมอ ใช้ดูว่า skill ถูกทำตามครบไหม ไม่ใช่ดูว่างานดีขึ้นไหม
+  - **ผลงานถูกต้อง (outcome):** เทียบกับ "ความจริง" ใน fixture ที่ไม่ได้มาจาก skill เช่น AC/EC ใน ticket fixture ต้องถูกครอบคลุมด้วย test case ครบ, bug ที่ฝังไว้ใน fixture ต้องถูกพบ, ขั้นตอนในคู่มือต้องตรงกับหน้าจอจริงใน screenshot · กลุ่มนี้คือตัวชี้ว่า skill ทำให้งานดีขึ้นจริง
+  - ทั้ง 2 กลุ่มให้ user ยืนยันก่อนตรวจ · grader ห้ามแต่ง assertion เอง
+- **ตรวจด้วย script ก่อน LLM:** assertion ที่ตรวจแบบกำหนดได้ (มีคอลัมน์ครบ, จำนวนแถว, มี/ไม่มี tool call) ใช้ script · ใช้ LLM grader เฉพาะข้อที่ต้องตีความ
 - **ความเสถียร (rule 21):** รันแต่ละแบบอย่างน้อย 3 รอบ · เคสที่ผลสลับไปมาระหว่างรอบ = flaky = fail ต้องหาสาเหตุ ห้ามรันซ้ำจนเขียว
+- **ความละเอียดของตัวเลข:** 3–5 เคส × 3 รอบ ต่อแบบ ทำให้ pass rate ขยับทีละหลายจุด · ส่วนต่างที่ไม่เกินค่าความแกว่งที่วัดได้ รายงานว่า "ยังแยกไม่ออก" ห้ามสรุปว่าดีขึ้นหรือแย่ลง
 
 ### สเกลคะแนน
 
 | ชั้น | แหล่ง | สเกล |
 | :--- | :--- | :--- |
-| Static | yao-meta-skill | ใช้ weighted score ของเครื่องมือตามจริง (0–100 ถ้าช่วงของเครื่องมือเป็นแบบนั้น — ยืนยันใน Phase 1) |
-| Behavioral | skill-creator | pass rate เมื่อมี skill (%) และส่วนต่างจาก baseline (pp) แบบ mean ± stddev จากอย่างน้อย 3 รอบ |
+| Static | yao-meta-skill | governance maturity (/100) · portability (/100) · context budget (ใช้ไป/งบ) ตามที่เครื่องมือออกให้ราย skill · ช่วงจริงยืนยันใน Phase 1 |
+| Behavioral | skill-creator | pass rate เมื่อมี skill (%) และส่วนต่างจาก baseline (pp) แบบ mean ± stddev จากอย่างน้อย 3 รอบ · แยก compliance กับ outcome |
 | Standardized | SkillsBench | reward ของ task แบบมี skill เทียบไม่มี (ครบทั้ง 15 skill) |
 | Human | viewer ของ skill-creator | คอมเมนต์รายเคส + คำตัดสินรายสกิล: **Keep** / **Improve** / **Rework** |
 
@@ -87,6 +95,7 @@
 2. คำนวณประมาณการ: 15 skill × 3–5 เคส × 2 แบบ (มี skill, baseline) × 3 รอบ = **270–450 agent run** บวก grader 1 call ต่อรัน (270–450 grader call) บวก SkillsBench 15 task × 2 โหมด × 3 รอบ = **90 run** · pilot ต้องรวม SkillsBench 1 task ด้วยเพื่อวัด token ของชั้นนี้ · ใส่ตัวเลข (token และ USD ตามราคาปัจจุบัน) ไว้ในแผนนี้ แล้วขออนุมัติเป็นลายลักษณ์อักษร · **ห้ามรันเต็มชุดก่อนได้อนุมัติ**
 3. **ตรวจเครื่องมือ:** อ่าน script ของ `yao-meta-skill` และขั้นตอนติดตั้ง BenchFlow · เช็คการเรียก network, telemetry, การเขียนไฟล์นอก workspace · บันทึกผลไว้ในแผนนี้
 4. ยืนยันว่า SkillsBench มี sandbox แบบ local · ถ้ามีแค่ Modal → ข้อ 7 เป็น 🚫 Blocked และขออนุมัติแยก
+5. **ยืนยัน env แยก:** รัน baseline 1 ครั้งใน config dir แยก แล้วตรวจ transcript ว่าไม่มี skill และไม่มี MCP connector ภายนอกถูกโหลด · ยังไม่ผ่าน = ห้ามเริ่ม Phase 2
 
 ### Phase 1 — Static (ข้อ 4)
 
@@ -95,14 +104,17 @@
 
 ### Phase 2 — Behavioral (ข้อ 5–6)
 
-- แต่ละ skill มี 3–5 เคสใน `evals.json` (เคสปกติ, edge case และเคส "ต้องหยุดถามก่อน") ทุกเคสมี assertion + `file:line` ที่มา
+- แต่ละ skill มี 3–5 เคสใน `evals.json` (เคสปกติ, edge case และเคส "ต้องหยุดถามก่อน") ทุกเคสมี assertion ทั้ง compliance และ outcome + ที่มา
 - รันแบบมี skill และ baseline → ให้คะแนน → `scripts.aggregate_benchmark` → สร้าง viewer แบบ `--static`
-- คนรีวิว (เจ้าของงาน QA) กรอกผลใน viewer · `feedback.json` นำเข้า scorecard
+- **ตรวจว่าเคสแยกแยะได้:** เคสที่ผ่านทั้งสองแบบทุกรอบ ไม่ได้บอกคุณค่าของ skill (อ้างอิง `agents/analyzer.md` ของ skill-creator) · ให้ปรับเคสให้ยากขึ้นหรือแทนที่ ก่อนนับเข้าคะแนน
+- **สอบเทียบ grader:** คนสุ่มตรวจซ้ำผลที่ LLM grader ให้ · ถ้าเห็นต่างเกินเกณฑ์ ให้แก้ assertion/rubric แล้วตรวจใหม่ทั้งชุด · สัดส่วนที่สุ่มและเกณฑ์ความเห็นต่าง ให้ user กำหนดก่อนเริ่ม Phase 2 (ยังไม่มีแหล่งอ้างอิง) · grader ใช้ model คนละตัวกับ agent ที่ถูกวัด เพื่อลดการเข้าข้างงานตัวเอง
+- คนรีวิวกรอกผลใน viewer · `feedback.json` นำเข้า scorecard · ถ้าเป็นไปได้ให้มีผู้รีวิวคนที่ 2 ที่ไม่ได้เป็นคนเขียน skill และให้ดูผลแบบไม่บอกว่าชุดไหนมี skill
 - ลำดับ: QA pack ก่อน (ใช้งานบ่อยสุด) แล้วค่อย Doc pack
 
 ### Phase 3 — Standardized (ข้อ 7)
 
 - แปลงทั้ง 15 skill เป็น task ของ SkillsBench ตาม `CONTRIBUTING.md` ของเขา (instruction, environment, verifier script) · รันแบบมี skill เทียบไม่มี บนเครื่อง
+- ข้อจำกัดที่ต้องบอกในรายงาน: task และ verifier ทีมเขียนเอง คะแนนชั้นนี้จึงไม่ใช่ benchmark อิสระ แต่เป็นรูปแบบมาตรฐานที่เทียบข้าม agent/model ได้ · และเพราะใช้ fixture ร่วมกับ Phase 2 ผลสองชั้นนี้จึงไม่เป็นอิสระต่อกันทั้งหมด
 - verifier ใช้ fixture และ assertion ชุดเดียวกับ Phase 2 (ที่มาจาก SKILL.md + user ยืนยัน) · skill ที่ output ตรวจได้แน่นอนทำก่อน (`tc-api-prep-workflow` → CSV, `tc-fe-prep-workflow` → CSV, `manual-maker` → โครงเอกสาร) แล้วค่อยทำตัวที่ต้องใช้ fixture ซับซ้อน
 
 ### Phase 4–5 — รายงานและรีวิว (ข้อ 8–10)
@@ -155,6 +167,24 @@
 
 ---
 
+## QA Review (2026-09-28)
+
+รีวิวแผนในมุม test strategy · แก้ในแผนนี้แล้วทุกข้อ
+
+| # | ระดับ | ข้อที่พบ | แก้ที่ |
+| :---: | :---: | :--- | :--- |
+| Q1 | Major | ระบุคะแนน static ผิด: "Weighted Quality Benchmark" ใน README ของ yao เป็นคะแนนเทียบเครื่องมือสร้าง skill ไม่ใช่คะแนนราย skill | Architecture · สเกลคะแนน · ข้อ 4 |
+| Q2 | Major | baseline ไม่สะอาด: เครื่องนี้มี QA skill ชุดเดียวกันติดตั้งแบบ global อยู่แล้ว | Architecture (แยก baseline) · Phase 0 ข้อ 5 |
+| Q3 | Major | assertion ที่มาจาก SKILL.md อย่างเดียว วัดแค่ "ทำตาม skill" ซึ่งเอียงเข้าข้าง with-skill เสมอ | แยก compliance / outcome |
+| Q4 | Major | กันการเขียนออกภายนอกแค่ด้วยการเชื่อว่า skill จะหยุดถาม และ `claude -p` ไม่มีคนตอบ | ปิด MCP connector ใน env · วิธีตรวจ "หยุดถาม" จาก transcript |
+| Q5 | Minor | ไม่มีขั้นตอนตรวจว่าเคสแยกแยะได้ (ผ่านทั้งสองแบบ = ไม่บอกอะไร) | Phase 2 |
+| Q6 | Minor | LLM grader ไม่มีการสอบเทียบกับคน และอาจเข้าข้าง model ตระกูลเดียวกัน | Phase 2 (สอบเทียบ grader) |
+| Q7 | Minor | ไม่ pin เวอร์ชัน ทำให้ผลรอบหน้าเทียบกับรอบนี้ไม่ได้ | Architecture (Pin เวอร์ชัน) |
+| Q8 | Minor | เคสน้อย ตัวเลขหยาบ เสี่ยงสรุปเกินข้อมูล | Architecture (ความละเอียดของตัวเลข) |
+| Q9 | Nit | คะแนน SkillsBench ไม่ใช่ benchmark อิสระและไม่อิสระจาก Phase 2 | Phase 3 (ข้อจำกัดที่ต้องบอกในรายงาน) |
+
+---
+
 ## Risks & Decisions
 
 | # | ความเสี่ยง / การตัดสินใจ | วิธีจัดการ |
@@ -189,7 +219,7 @@
 
 - <a href="https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md" target="_blank" rel="noopener noreferrer">skill-creator SKILL.md (eval, grader, benchmark, viewer) ↗</a>
 - <a href="https://agentskills.io/skill-creation/evaluating-skills" target="_blank" rel="noopener noreferrer">Agent Skills — คู่มือการประเมิน skill ↗</a>
-- <a href="https://github.com/yaojingang/yao-meta-skill" target="_blank" rel="noopener noreferrer">yao-meta-skill README (weighted quality benchmark, Review Studio) ↗</a>
+- <a href="https://github.com/yaojingang/yao-meta-skill" target="_blank" rel="noopener noreferrer">yao-meta-skill README (governance maturity, portability, context budget, Review Studio) ↗</a>
 - <a href="https://github.com/benchflow-ai/skillsbench" target="_blank" rel="noopener noreferrer">SkillsBench README + CONTRIBUTING (รูปแบบ task) ↗</a>
 - <a href="https://github.com/SkillLane/team-pluton-skills/blob/main/docs/plans/2026-09-27-qa-manual-skills-import.md" target="_blank" rel="noopener noreferrer">แผนที่เกี่ยวข้อง — นำเข้า QA & Manual skill ↗</a>
 - <a href="https://github.com/SkillLane/skilllane-merit/blob/main/docs/md_template.md" target="_blank" rel="noopener noreferrer">เทมเพลตเอกสาร ↗</a>
