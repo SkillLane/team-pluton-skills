@@ -262,7 +262,7 @@ scripts/install-to-project.sh /path/to/project --pack pm-eng,qa   # เลือ
 ### ห้ามทำเด็ดขาด
 
 - ❌ แก้ skill โดยตรงใน project repo — แก้ที่ template repo นี้เสมอ แล้วค่อย sync
-- ❌ commit ตรงเข้า main — ทุกการแก้ต้องผ่าน PR
+- ❌ commit ตรงเข้า main — ทุกการแก้ต้องผ่าน PR **ยกเว้นเอกสาร `.md` นอก `.claude/`** (เช่น `README.md`, `CONTRIBUTING.md`, `docs/**`) ที่ push เข้า main ได้ทันทีหลังทำเสร็จ · ห้ามปนไฟล์ใน `.claude/`, `scripts/`, `.github/` หรือ manifest ใน commit เดียวกัน
 - ❌ `git add -A` หรือ `git add .` — ระบุไฟล์ที่แก้เท่านั้น
 - ❌ ใส่ project-specific content (URL, endpoint, deploy command, business logic จริง)
 - ❌ แก้ `flow-guide/SKILL.md` โดยไม่ผ่าน team consensus
@@ -277,4 +277,4 @@ scripts/install-to-project.sh /path/to/project --pack pm-eng,qa   # เลือ
 - ✅ เพิ่ม step ใน skill ของตัวเอง (ไม่ลบ)
 - ✅ เพิ่ม sample test case pattern ใน `test-cases/`
 - ✅ เพิ่ม template / checklist ใน skill ของตัวเอง
-- ✅ แก้ `docs/` (guide, template) — แต่ก็ต้อง PR
+- ✅ แก้เอกสาร `.md` นอก `.claude/` (`docs/`, README, CONTRIBUTING) แล้ว push เข้า main ตรง — ห้ามเขียน marker เวอร์ชันแบบมีวงเล็บเหลี่ยมในหัวเรื่อง commit ถ้าไม่ได้ตั้งใจ bump (แก้ `docs/AI Agent Flow.md` = CI bump `doc-version` ให้)
