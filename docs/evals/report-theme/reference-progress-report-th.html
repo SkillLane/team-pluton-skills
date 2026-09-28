@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><title>team-pluton-skills Progress Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@page { size: A4 landscape; margin: 0; }
+:root{--canvas:#E1EBE6;--surface:#F0F6F3;--sunken:#D3E3DE;--hairline:#C3D8D2;--ink-900:#1A2A27;--ink-700:#31453F;--ink-500:#465E58;--ink-400:#7C948E;--accent-500:#0D767D;--accent-600:#095C62;--accent-100:#BCE2E4;--accent-50:#E0F0F1;--accent-text:#0A666C;--app-fg:#2C6446;--app-bg:#DAE9E1;--prog:#C9A15A;
+--display:"Plus Jakarta Sans","IBM Plex Sans Thai",sans-serif;--body:"Inter","IBM Plex Sans Thai",sans-serif;--mono:"JetBrains Mono",monospace;
+--x0:34mm;--step:34.17mm;--cw:65mm;--f1:251mm;--f2:265mm}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:297mm;height:210mm;overflow:hidden}
+body{font-family:var(--body);color:var(--ink-700);font-size:7.3pt;line-height:1.42;padding:7.5mm 12mm 5.5mm;display:flex;flex-direction:column;gap:3mm;justify-content:space-between;
+background:linear-gradient(180deg,rgba(13,118,125,.08),rgba(13,118,125,0) 30%),var(--canvas)}
+header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--hairline);padding-bottom:2.6mm}
+.eyebrow{font-family:var(--display);font-size:7.4pt;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent-text)}
+h1{font-family:var(--display);font-size:20pt;font-weight:800;letter-spacing:-.6px;color:var(--ink-900);line-height:1.15;margin:.6mm 0 .4mm}
+.sub{white-space:nowrap;color:var(--ink-500);font-size:8.6pt}
+.bl{white-space:nowrap;margin-top:1.6mm;font-size:8.8pt;color:var(--ink-900)}.bl b{font-family:var(--display);font-size:7pt;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#fff;background:var(--accent-500);border-radius:1mm;padding:.4mm 1.6mm;margin-right:2mm;vertical-align:.3mm}
+.meta{text-align:right;color:var(--ink-500);font-size:8pt;line-height:1.55}
+.meta b{color:var(--ink-900);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3mm}
+.kpi{background:var(--surface);border:1px solid var(--hairline);border-radius:2.4mm;padding:3.4mm 4mm;display:flex;align-items:center;gap:3mm}
+.kpi .v{font-family:var(--display);font-size:19pt;font-weight:800;color:var(--accent-600);line-height:1;white-space:nowrap;letter-spacing:-.4px}
+.kpi .l{white-space:nowrap;color:var(--ink-500);font-size:8pt;line-height:1.35}
+.kpi .l b{color:var(--ink-900);font-weight:600}
+h2{font-family:var(--display);font-size:7.4pt;text-transform:uppercase;letter-spacing:1.4px;color:var(--accent-text);font-weight:700;margin-bottom:1.4mm}
+
+/* timeline infographic */
+.tl{position:relative;height:74mm;--mid:50%}
+.tl h2{display:none}
+.axis{position:absolute;left:calc(var(--x0) - 14mm);right:14mm;top:var(--mid);height:1.2mm;margin-top:-.6mm;border-radius:1mm;background:linear-gradient(90deg,var(--accent-100),var(--accent-500))}
+.axis:after{content:"";position:absolute;right:-2.4mm;top:50%;margin-top:-1.6mm;border-left:2.6mm solid var(--accent-500);border-top:1.6mm solid transparent;border-bottom:1.6mm solid transparent}
+.node{position:absolute;top:var(--mid);width:4.2mm;height:4.2mm;margin:-2.1mm 0 0 -2.1mm;border-radius:50%;background:var(--surface);border:1.2mm solid var(--accent-500);z-index:2}
+.node.key{background:var(--accent-500);border-color:var(--accent-600);width:5mm;height:5mm;margin:-2.5mm 0 0 -2.5mm}
+.num{position:absolute;top:50%;font-family:var(--mono);font-size:6.6pt;font-weight:600;color:var(--accent-text);transform:translateX(-50%)}
+.num.up{margin-top:3.6mm}.num.dn{margin-top:-7.2mm}
+.card{position:absolute;width:var(--cw);margin-left:calc(var(--cw) / -2);background:var(--surface);border:1px solid var(--hairline);border-radius:2.4mm;padding:2.2mm 2.8mm 2.3mm}
+.card.top{bottom:calc(100% - var(--mid) + 5mm)}
+.card.bot{top:calc(var(--mid) + 5mm)}
+.card:after{content:"";position:absolute;left:50%;width:0;border-left:1px dashed var(--accent-500);height:3.4mm}
+.card.top:after{top:100%}
+.card.bot:after{bottom:100%}
+.card.key{border-color:var(--accent-100);box-shadow:inset 0 .8mm 0 var(--accent-500)}
+.date{font-family:var(--display);font-weight:700;font-size:7.4pt;color:var(--accent-text);letter-spacing:.2px;display:flex;justify-content:space-between;align-items:center}
+.title{white-space:nowrap;font-family:var(--display);font-weight:700;font-size:9.4pt;color:var(--ink-900);line-height:1.2;margin:.3mm 0 1.1mm;letter-spacing:-.1px}
+.row{display:grid;grid-template-columns:12.5mm 1fr;gap:1.2mm;margin-top:1.1mm}
+.row dt{font-family:var(--display);font-size:6.4pt;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-400);padding-top:.25mm}
+.row dd{color:var(--ink-700);white-space:nowrap}
+.row.out dd{color:var(--ink-900);font-weight:500}
+.ver{display:inline-block;font-family:var(--mono);font-size:6.3pt;font-weight:600;color:var(--app-fg);background:var(--app-bg);border-radius:1mm;padding:0 1.2mm;margin-left:1mm;vertical-align:.2mm}
+
+.bottom{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr) minmax(0,1.3fr);gap:3mm}
+.panel{background:var(--surface);border:1px solid var(--hairline);border-radius:2.4mm;padding:3.2mm 4mm}
+.panel.ask{background:var(--accent-50);border-color:var(--accent-100)}
+.phase{display:grid;grid-template-columns:31mm 1fr 10mm;align-items:center;gap:2mm;margin-bottom:1.6mm}
+.phase .n{white-space:nowrap;font-family:var(--display);font-weight:600;color:var(--ink-900);line-height:1.2;font-size:7.6pt}
+.phase .n small{display:block;font-family:var(--body);font-weight:400;color:var(--ink-500);font-size:7pt}
+.bar{display:flex;height:2.6mm;border-radius:1.3mm;overflow:hidden;background:var(--sunken)}
+.bar i{display:block;height:100%}
+.s-d{background:var(--accent-500)}.s-p{background:var(--prog)}
+.phase .c{text-align:right;font-family:var(--mono);color:var(--ink-500);font-size:7.2pt}
+.legend{display:flex;gap:3.5mm;color:var(--ink-500);font-size:7pt;margin-top:.4mm}
+.legend i{display:inline-block;width:2.2mm;height:2.2mm;border-radius:.6mm;margin-right:1mm;vertical-align:-.2mm}
+ol{list-style:none;counter-reset:n}
+ol li{white-space:nowrap;counter-increment:n;position:relative;padding-left:5.5mm;margin-bottom:2.2mm;font-size:8pt}
+ol li:before{content:counter(n,decimal-leading-zero);position:absolute;left:0;top:.15mm;font-family:var(--mono);font-size:6.6pt;color:var(--accent-text);font-weight:600}
+ol li:last-child{margin-bottom:0}
+.li-sub{display:block;white-space:nowrap;color:var(--ink-500);font-size:7.4pt;margin-top:.5mm}
+ol b{font-weight:600;color:var(--ink-900)}
+footer{white-space:nowrap;display:flex;justify-content:space-between;align-items:center;color:var(--ink-500);font-size:7pt;border-top:1px solid var(--hairline);padding-top:1.6mm}
+footer .brand{display:flex;align-items:center;gap:1.6mm}
+footer .logo{width:3.2mm;height:3.2mm;border-radius:.8mm;background:var(--accent-500)}
+footer .pg{font-family:var(--mono)}
+
+.axis{background:var(--accent-500)!important;right:auto!important;width:calc(6 * var(--step) + 14mm)}
+.axis:after{display:none}
+.seg{position:absolute;top:var(--mid);height:0;margin-top:-.1mm;border-top:1.1mm dashed}
+.seg.prog{left:calc(var(--x0) + 6 * var(--step));width:calc(var(--f1) - var(--x0) - 6 * var(--step));border-color:var(--prog)}
+.seg.todo{left:var(--f1);width:calc(var(--f2) - var(--f1));border-color:#A9B8B3}
+.arrow{display:none;position:absolute;right:0;top:var(--mid);margin-top:-1.6mm;border-left:2.6mm solid #A9B8B3;border-top:1.6mm solid transparent;border-bottom:1.6mm solid transparent}
+.node.done{background:var(--accent-500);border-color:var(--accent-600)}
+.node.done:after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:5.4pt;font-weight:700;line-height:1}
+.node{display:block}
+.node.prog{width:4.6mm;height:4.6mm;margin:-2.3mm 0 0 -2.3mm;border:1.1mm solid var(--prog);background:linear-gradient(90deg,var(--prog) 50%,var(--surface) 50%)}
+.node.todo{width:4.4mm;height:4.4mm;margin:-2.2mm 0 0 -2.2mm;border:1px dashed var(--ink-400);background:var(--surface)}
+.flabel{position:absolute;top:calc(var(--mid) + 3.6mm);transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:1.3}
+.flabel b{display:block;font-family:var(--display);font-size:6.2pt;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.flabel span{font-size:6.6pt;color:var(--ink-500)}
+.flabel.prog b{color:#9A7433}.flabel.todo b{color:var(--ink-400)}
+.tl-legend{position:absolute;right:0;top:0;display:flex;gap:3.4mm;font-size:6.8pt;color:var(--ink-500);white-space:nowrap}
+.tl-legend i{display:inline-block;width:2.6mm;height:2.6mm;border-radius:50%;margin-right:1mm;vertical-align:-.4mm}
+.card.upc:after{display:none}
+.card.upc{padding:2.2mm 2.8mm}
+.us{white-space:nowrap}.us+.us{margin-top:1.8mm;padding-top:1.6mm;border-top:1px solid var(--hairline)}
+.us b{display:block;font-family:var(--display);font-size:6.4pt;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:.4mm}
+.us b.p{color:#9A7433}.us b.n{color:var(--ink-400)}
+.us span{display:block;font-size:7.2pt;color:var(--ink-700)}
+.node.prog{width:5mm;height:5mm;margin:-2.5mm 0 0 -2.5mm;border-width:1.2mm}
+.node.todo{width:5mm;height:5mm;margin:-2.5mm 0 0 -2.5mm;border:1.4px dashed var(--ink-500);background:var(--surface)}
+.fstem{position:absolute;top:calc(var(--mid) + 2.5mm);height:2.5mm;border-left:1px dashed}
+.fstem.p{border-color:var(--prog)}.fstem.n{border-color:var(--ink-500)}
+.us{border-left:.9mm solid;padding-left:2mm}.us:first-child{border-color:var(--prog)}.us+.us{border-left-color:#A9B8B3;border-top:0;margin-top:2mm;padding-top:0}
+</style></head>
+<body>
+<header>
+  <div><div class="eyebrow">Pluton · AI Agent Skills · Progress Report</div>
+  <h1>team-pluton-skills</h1>
+  <div class="sub">ชุดคำสั่ง AI กลางของทีม Pluton สำหรับงาน Product, Engineering และ QA ติดตั้งใช้กับ project ไหนก็ได้</div>
+  <div class="bl"><b>Bottom line</b>skill ครบ 26 ตัวใน 3 ชุด · อยู่ระหว่างเติมความเชี่ยวชาญให้ครบทุก skill · รอการตัดสินใจจาก Lead 3 เรื่อง</div></div>
+  <div class="meta">ข้อมูล ณ <b>28 กันยายน 2026</b><br>ช่วงเวลา 12 พฤษภาคม – 28 กันยายน 2026</div>
+</header>
+
+<section class="kpis">
+  <div class="kpi"><div class="v">26</div><div class="l"><b>Commands ready</b><br>Product/Eng 11 · QA 12 · Documentation 3</div></div>
+  <div class="kpi"><div class="v">26/26</div><div class="l"><b>Skills with a named owner</b><br>ทุก skill มีผู้รับผิดชอบชัดเจน</div></div>
+</section>
+
+<section class="tl">
+  <h2>Milestones</h2>
+  <div class="axis"></div>
+  <div class="seg prog"></div><div class="seg todo"></div><div class="arrow"></div>
+  <span class="node prog" style="left:var(--f1)"></span>
+  <span class="node todo" style="left:var(--f2)"></span>
+  <div class="fstem p" style="left:var(--f1)"></div><div class="fstem n" style="left:var(--f2)"></div>
+  <div class="card bot upc" style="left:auto;right:0;margin-left:0;width:32.5mm">
+    <div class="us"><b class="p">In progress</b><span>เติมความเชี่ยวชาญ</span><span>ทดสอบกับระบบจริง</span></div>
+    <div class="us"><b class="n">Not started</b><span>นำร่อง 1 project</span><span>ขยายผลทั้งทีม</span></div>
+  </div>
+  <div class="tl-legend"><span><i style="background:var(--accent-500)"></i>Complete</span><span><i style="background:linear-gradient(90deg,var(--prog) 50%,var(--surface) 50%);border:1px solid var(--prog)"></i>In progress</span><span><i style="border:1px dashed var(--ink-400);background:var(--surface)"></i>Not started</span></div>
+
+  <!-- 1 -->
+  <span class="node done key" style="left:calc(var(--x0) + 0 * var(--step))"></span>
+  <div class="card top key" style="left:calc(var(--x0) + 0 * var(--step))">
+    <div class="date">12 May 2026</div><div class="title">Repository established</div>
+    <dl class="row"><dt>What</dt><dd>วางโครง AI Agent Flow และแผน 4 ระยะ</dd></dl>
+    <dl class="row"><dt>Why</dt><dd>สร้างมาตรฐานเดียวในการใช้ AI ของทีม</dd></dl>
+    <dl class="row out"><dt>Outcome</dt><dd>Lead อนุมัติขอบเขตและแนวทางแล้ว</dd></dl>
+  </div>
+
+  <!-- 2 -->
+  <span class="node done" style="left:calc(var(--x0) + 1 * var(--step))"></span>
+  <div class="card bot" style="left:calc(var(--x0) + 1 * var(--step))">
+    <div class="date">15 May 2026</div><div class="title">Commands and contributor guides</div>
+    <dl class="row"><dt>What</dt><dd>ทุก skill มีคำสั่งเรียกใช้ และคู่มือเขียน skill</dd></dl>
+    <dl class="row"><dt>Why</dt><dd>ให้แต่ละบทบาทใช้และพัฒนา skill ได้เอง</dd></dl>
+    <dl class="row out"><dt>Outcome</dt><dd>เขียนและตรวจ skill ด้วยมาตรฐานเดียวกัน</dd></dl>
+  </div>
+
+  <!-- 3 -->
+  <span class="node done" style="left:calc(var(--x0) + 2 * var(--step))"></span>
+  <div class="card top" style="left:calc(var(--x0) + 2 * var(--step))">
+    <div class="date">18 – 20 May 2026</div><div class="title">Guided intake and flow diagrams</div>
+    <dl class="row"><dt>What</dt><dd>AI ถามข้อมูลก่อนเริ่มงาน พร้อมผังขั้นตอน</dd></dl>
+    <dl class="row"><dt>Why</dt><dd>AI ไม่ต้องเดา และทุกคนทำงานแบบเดียวกัน</dd></dl>
+    <dl class="row out"><dt>Outcome</dt><dd>ครอบคลุมงานทั้ง 4 ประเภทของทีม</dd></dl>
+  </div>
+
+  <!-- 4 -->
+  <span class="node done" style="left:calc(var(--x0) + 3 * var(--step))"></span>
+  <div class="card bot" style="left:calc(var(--x0) + 3 * var(--step))">
+    <div class="date">23 – 26 May 2026</div><div class="title">Test skill hardened</div>
+    <dl class="row"><dt>What</dt><dd>ปรับปรุง skill ทดสอบ ผ่านการรีวิว 3 รอบ</dd></dl>
+    <dl class="row"><dt>Why</dt><dd>ให้ AI ทดสอบได้ครบ ลดภาระงานของ QA</dd></dl>
+    <dl class="row out"><dt>Outcome</dt><dd>ปรับครบทั้ง 5 ด้านตามแผน</dd></dl>
+  </div>
+
+  <!-- 5 -->
+  <span class="node done key" style="left:calc(var(--x0) + 4 * var(--step))"></span>
+  <div class="card top key" style="left:calc(var(--x0) + 4 * var(--step))">
+    <div class="date">27 May 2026</div><div class="title">Baseline complete</div>
+    <dl class="row"><dt>What</dt><dd>ทุก skill เรียกใช้ได้ และจัดระเบียบเอกสาร</dd></dl>
+    <dl class="row"><dt>Why</dt><dd>ให้ทุกบทบาทเริ่มต่อยอดจากจุดเดียวกัน</dd></dl>
+    <dl class="row out"><dt>Outcome</dt><dd>ทุก skill พร้อมใช้ในระดับพื้นฐาน</dd></dl>
+  </div>
+
+  <!-- 6 -->
+  <span class="node done key" style="left:calc(var(--x0) + 5 * var(--step))"></span>
+  <div class="card bot key" style="left:calc(var(--x0) + 5 * var(--step))">
+    <div class="date"><span>27 September 2026</span><span class="ver">v1.1.0</span></div><div class="title">QA and Documentation packs</div>
+    <dl class="row"><dt>What</dt><dd>เพิ่ม skill งาน QA 12 ตัว และเอกสาร 3 ตัว</dd></dl>
+    <dl class="row"><dt>Why</dt><dd>เก็บไว้ที่เดียว ติดตั้งลง project ไหนก็ได้</dd></dl>
+    <dl class="row out"><dt>Outcome</dt><dd>26 skill ติดตั้งได้ด้วยคำสั่งเดียว</dd></dl>
+  </div>
+
+  <!-- 7 -->
+  <span class="node done" style="left:calc(var(--x0) + 6 * var(--step))"></span>
+  <div class="card top" style="left:calc(var(--x0) + 6 * var(--step))">
+    <div class="date"><span>28 September 2026</span><span class="ver">v1.1.1</span></div><div class="title">Owners assigned and documented</div>
+    <dl class="row"><dt>What</dt><dd>กำหนดเจ้าของทุก skill และจัดทำเอกสาร</dd></dl>
+    <dl class="row"><dt>Why</dt><dd>ทุก skill มีผู้รับผิดชอบดูแลชัดเจน</dd></dl>
+    <dl class="row out"><dt>Outcome</dt><dd>ทุก skill มีเจ้าของครบทั้ง 26 ตัว</dd></dl>
+  </div>
+</section>
+
+<section class="bottom">
+  <div class="panel">
+    <h2>Delivery progress (19% complete)</h2>
+    <div class="phase"><span class="n">Phase 0<small>Proposal and alignment</small></span><span class="bar"><i class="s-d" style="width:100%"></i></span><span class="c">100%</span></div>
+    <div class="phase"><span class="n">Phase 1<small>Skill enhancement</small></span><span class="bar"><i class="s-d" style="width:33.33%"></i><i class="s-p" style="width:66.67%"></i></span><span class="c">33%</span></div>
+    <div class="phase"><span class="n">Phase 2<small>Single-project pilot</small></span><span class="bar"></span><span class="c">0%</span></div>
+    <div class="phase"><span class="n">Phase 3<small>Team-wide rollout</small></span><span class="bar"></span><span class="c">0%</span></div>
+    <div class="legend"><span><i class="s-d"></i>Complete</span><span><i class="s-p"></i>In progress</span><span><i style="background:var(--sunken)"></i>Not started</span></div>
+  </div>
+  <div class="panel">
+    <h2>Next steps</h2>
+    <ol>
+      <li><b>เติมความเชี่ยวชาญให้ครบทุก skill</b> (กำลังดำเนินการ)</li>
+      <li><b>ทดสอบกับระบบจริง</b> Jira, Confluence, Figma และ Slack</li>
+      <li><b>ทดลองใช้จริงกับ 1 project</b> แล้วสรุปผลว่าจะใช้ต่อหรือไม่</li>
+      <li><b>ขยายผลสู่ทุก project ของทีม Pluton</b> ด้วย checklist มาตรฐาน<span class="li-sub">ติดตั้ง skill · ตั้งค่า project · ใช้ test case จริง · ทดสอบกับ ticket จริง</span></li>
+    </ol>
+  </div>
+  <div class="panel ask">
+    <h2>Decisions requested</h2>
+    <ol>
+      <li><b>กำหนดกรอบเวลา</b> ปิดงานอัปเดต skill และเริ่มใช้จริงกับ project</li>
+      <li><b>เลือก project นำร่อง</b> สำหรับ Phase 2</li>
+      <li><b>อนุมัติสิทธิ์เข้าใช้</b> Jira, Confluence, Figma, Slack และ ticket ทดสอบ</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <span class="brand"><span class="logo"></span>team-pluton-skills · แหล่งข้อมูล: ประวัติ repository บน main, GitHub และแผน Template Repo Completion</span>
+  <span class="pg">01</span>
+</footer>
+</body></html>

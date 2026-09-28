@@ -1,6 +1,6 @@
 # วัดผล QA & Doc Skill (skill-creator · yao-meta-skill · SkillsBench) — Master Plan
 
-> Owner: @Thitic9203 · Updated: 2026-09-28 · Scope: วัดคุณภาพ skill ใน repo นี้ ได้แก่ **QA pack** (12 skill) และ **Doc pack** (3 skill) ให้ได้คะแนนเป็นตัวเลข มีสเกล และมี feedback เป็นข้อความรายสกิล โดยใช้เครื่องมือประเมินภายนอก 3 ตัว · รันบนเครื่อง local เท่านั้น — ไม่ใช้ Modal / cloud GPU และไม่เขียนข้อมูลลง Jira / Confluence / GitHub issue ระหว่างวัดผล
+> Owner: @Thitic9203 · Updated: 2026-09-28 · Scope: วัดคุณภาพ skill ใน repo นี้ ได้แก่ **QA pack** (12 skill) และ **Doc pack** (3 skill) ให้ได้คะแนนเป็นตัวเลข มีสเกล และมี feedback เป็นข้อความรายสกิล โดยใช้เครื่องมือประเมินภายนอก 3 ตัว · **ผลสุดท้ายเป็น PDF แนวนอน สกิลละหน้า สำหรับผู้บริหาร** (ดู Final Deliverable) · รันบนเครื่อง local เท่านั้น — ไม่ใช้ Modal / cloud GPU และไม่เขียนข้อมูลลง Jira / Confluence / GitHub issue ระหว่างวัดผล
 
 > Format: skilllane-merit `docs/md_template.md` · การแก้เอกสาร merge เข้า `main` ตรง (global rule 4) · โค้ด eval harness และ fixture ต้องผ่าน PR
 
@@ -16,23 +16,24 @@
 | 4 | Phase 1 — คะแนน static ของทั้ง 15 skill ด้วย `yao-meta-skill` (lint + Review Studio HTML) | ⬜ | — |
 | 5 | Phase 2 — สร้างชุดเคส (`evals/evals.json`) + fixture รายสกิล · assertion อ้างจาก SKILL.md ของแต่ละสกิล และให้ user ยืนยันก่อนใช้ | ⬜ | — |
 | 6 | Phase 2 — รันแบบมี skill เทียบ baseline ด้วย `skill-creator` → `benchmark.json` + viewer + `feedback.json` | ⬜ | — |
-| 7 | Phase 3 — แปลง 2–3 skill เป็น task รูปแบบ SkillsBench แล้วรัน `bench eval run` บนเครื่อง | ⬜ | — |
+| 7 | Phase 3 — แปลงทั้ง 15 skill เป็น task รูปแบบ SkillsBench แล้วรัน `bench eval run` บนเครื่อง (user ตัดสินใจขยายจาก 2–3 เป็น 15 เมื่อ 2026-09-28) | ⬜ | — |
 | 8 | Phase 4 — scorecard `docs/evals/SCORECARD.md` (คะแนน สเกล feedback รายสกิล) + รายการ improvement | ⬜ | — |
-| 9 | Phase 5 — รีวิว scorecard ด้วย `/catch-ai` แล้วปิดแผน → `docs/plans/done/` | ⬜ | — |
+| 9 | Phase 4 — รายงาน PDF แนวนอน สกิลละหน้า ธีมเดียวกับ Progress Report (ดู Final Deliverable) | ⬜ | — |
+| 10 | Phase 5 — รีวิว scorecard + PDF ด้วย `/catch-ai` แล้วปิดแผน → `docs/plans/done/` | ⬜ | — |
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
-> **Updated:** 28/09/2026, 18:33 (Bangkok)
+> **Updated:** 28/09/2026, 18:42 (Bangkok)
 
-**สถานะสรุป:** 🟡 1/9 — แผนอยู่บน main แล้ว รอผ่าน cost gate (ข้อ 2) ก่อนรันจริง — ยังไม่มีการเรียก model API หรือใช้เครดิตใดๆ
+**สถานะสรุป:** 🟡 1/10 — แผนอยู่บน main แล้ว รอผ่าน cost gate (ข้อ 2) ก่อนรันจริง — ยังไม่มีการเรียก model API หรือใช้เครดิตใดๆ
 
 ---
 
 ## Goal / Objectives
 
-- **เป้าหลัก:** ทุก skill ในขอบเขตมีแถวใน scorecard ครบ 3 อย่าง คือ (a) คะแนนคุณภาพแบบ static (b) ส่วนต่าง pass rate ระหว่างมี skill กับ baseline แบบ mean ± stddev (c) feedback เป็นข้อความจากคนรีวิว
-- **เป้ารอง:** ได้ eval harness ที่ใช้ซ้ำได้ (`evals/` รายสกิล + fixture) เมื่อแก้ QA/Doc skill ในอนาคตจะวัดผลใหม่ได้ด้วยคำสั่งเดียว
-- **Stretch:** 2–3 skill อยู่ในรูปแบบ task ของ SkillsBench เพื่อเทียบผลกับ agent/model ภายนอกได้
+- **เป้าหลัก:** ทุก skill ในขอบเขตมีคะแนนครบจาก 3 repo คือ (a) คะแนนคุณภาพแบบ static จาก yao-meta-skill (b) ส่วนต่าง pass rate ระหว่างมี skill กับ baseline แบบ mean ± stddev จาก skill-creator (c) reward ของ task แบบมี/ไม่มี skill จาก SkillsBench · พร้อม feedback จากคนรีวิว
+- **ผลสุดท้าย:** รายงาน PDF แนวนอน สกิลละหน้า ภาษาที่ผู้บริหารที่ไม่ใช่สาย tech อ่านเข้าใจได้ พร้อม feedback แบบแซนด์วิช
+- **เป้ารอง:** ได้ eval harness ที่ใช้ซ้ำได้ (`evals/` รายสกิล + fixture + task ของ SkillsBench) เมื่อแก้ QA/Doc skill ในอนาคตจะวัดผลใหม่ได้ด้วยคำสั่งเดียว
 
 **Skill ในขอบเขต (15)**
 
@@ -71,7 +72,7 @@
 | :--- | :--- | :--- |
 | Static | yao-meta-skill | ใช้ weighted score ของเครื่องมือตามจริง (0–100 ถ้าช่วงของเครื่องมือเป็นแบบนั้น — ยืนยันใน Phase 1) |
 | Behavioral | skill-creator | pass rate เมื่อมี skill (%) และส่วนต่างจาก baseline (pp) แบบ mean ± stddev จากอย่างน้อย 3 รอบ |
-| Standardized | SkillsBench | reward ของ task แบบมี skill เทียบไม่มี (เฉพาะบางสกิล) |
+| Standardized | SkillsBench | reward ของ task แบบมี skill เทียบไม่มี (ครบทั้ง 15 skill) |
 | Human | viewer ของ skill-creator | คอมเมนต์รายเคส + คำตัดสินรายสกิล: **Keep** / **Improve** / **Rework** |
 
 > ไม่เฉลี่ยคะแนนข้ามชั้นเป็นเกรดเดียว · scorecard แสดงทุกชั้นคู่กัน · คำตัดสินมาจากคนรีวิว โดยใช้ตัวเลขเป็นหลักฐาน
@@ -83,7 +84,7 @@
 ### Phase 0 — Gate (ข้อ 2–3)
 
 1. **Cost pilot:** รัน `skill-creator` กับ `tc-fe-prep-workflow` × 3 เคส × มี/ไม่มี skill × 1 รอบ · บันทึก input/output token และเวลาจริงจาก `benchmark.json`
-2. คำนวณประมาณการ: 15 skill × 3–5 เคส × 2 แบบ (มี skill, baseline) × 3 รอบ = **270–450 agent run** บวก grader 1 call ต่อรัน (270–450 grader call) · ใส่ตัวเลข (token และ USD ตามราคาปัจจุบัน) ไว้ในแผนนี้ แล้วขออนุมัติเป็นลายลักษณ์อักษร · **ห้ามรันเต็มชุดก่อนได้อนุมัติ**
+2. คำนวณประมาณการ: 15 skill × 3–5 เคส × 2 แบบ (มี skill, baseline) × 3 รอบ = **270–450 agent run** บวก grader 1 call ต่อรัน (270–450 grader call) บวก SkillsBench 15 task × 2 โหมด × 3 รอบ = **90 run** · pilot ต้องรวม SkillsBench 1 task ด้วยเพื่อวัด token ของชั้นนี้ · ใส่ตัวเลข (token และ USD ตามราคาปัจจุบัน) ไว้ในแผนนี้ แล้วขออนุมัติเป็นลายลักษณ์อักษร · **ห้ามรันเต็มชุดก่อนได้อนุมัติ**
 3. **ตรวจเครื่องมือ:** อ่าน script ของ `yao-meta-skill` และขั้นตอนติดตั้ง BenchFlow · เช็คการเรียก network, telemetry, การเขียนไฟล์นอก workspace · บันทึกผลไว้ในแผนนี้
 4. ยืนยันว่า SkillsBench มี sandbox แบบ local · ถ้ามีแค่ Modal → ข้อ 7 เป็น 🚫 Blocked และขออนุมัติแยก
 
@@ -101,14 +102,56 @@
 
 ### Phase 3 — Standardized (ข้อ 7)
 
-- เลือก 2–3 skill ที่ output ตรวจได้แน่นอน (ตัวเลือก: `tc-api-prep-workflow` → CSV, `tc-fe-prep-workflow` → CSV, `manual-maker` → โครงเอกสาร)
-- แปลงแต่ละตัวเป็น task ของ SkillsBench ตาม `CONTRIBUTING.md` ของเขา (instruction, environment, verifier script) · รันแบบมี skill เทียบไม่มี บนเครื่อง
+- แปลงทั้ง 15 skill เป็น task ของ SkillsBench ตาม `CONTRIBUTING.md` ของเขา (instruction, environment, verifier script) · รันแบบมี skill เทียบไม่มี บนเครื่อง
+- verifier ใช้ fixture และ assertion ชุดเดียวกับ Phase 2 (ที่มาจาก SKILL.md + user ยืนยัน) · skill ที่ output ตรวจได้แน่นอนทำก่อน (`tc-api-prep-workflow` → CSV, `tc-fe-prep-workflow` → CSV, `manual-maker` → โครงเอกสาร) แล้วค่อยทำตัวที่ต้องใช้ fixture ซับซ้อน
 
-### Phase 4–5 — รายงานและรีวิว (ข้อ 8–9)
+### Phase 4–5 — รายงานและรีวิว (ข้อ 8–10)
 
 - `docs/evals/SCORECARD.md`: 1 แถวต่อ 1 skill แสดงทุกชั้น + คำตัดสิน + ลิงก์ viewer/report
 - skill ที่ได้ "Improve"/"Rework" ให้ร่างรายการ `[Improvement]` แสดงในแชทก่อน · ไม่สร้างอะไรในระบบภายนอกจนกว่าจะได้อนุมัติ (rule 23, rule 24)
-- รีวิว scorecard ด้วย `/catch-ai` ก่อนปิดแผน
+- สร้าง PDF จาก scorecard ตาม Final Deliverable ด้านล่าง
+- รีวิว scorecard และ PDF ด้วย `/catch-ai` ก่อนปิดแผน
+
+---
+
+## Final Deliverable — รายงาน PDF
+
+**รูปแบบ**
+
+- A4 แนวนอน (`@page { size: A4 landscape; margin: 0; }`) · ธีมเดียวกับ Progress Report ที่ทำวันที่ 2026-09-28 (`team-pluton-skills-progress-report-th-v4.pdf`)
+- ต้นฉบับธีมเก็บไว้ที่ [`docs/evals/report-theme/reference-progress-report-th.html`](../evals/report-theme/reference-progress-report-th.html) · ใช้ token และฟอนต์ชุดเดิม ห้ามออกแบบใหม่:
+  - สี: `--canvas #E1EBE6` · `--surface #F0F6F3` · `--sunken #D3E3DE` · `--hairline #C3D8D2` · `--ink-900 #1A2A27` · `--ink-700 #31453F` · `--ink-500 #465E58` · `--ink-400 #7C948E` · `--accent-600 #095C62` · `--accent-text #0A666C` · `--prog #C9A15A` · `--app-bg #DAE9E1` · `--app-fg #2C6446`
+  - ฟอนต์: Plus Jakarta Sans (หัวข้อ) · Inter + IBM Plex Sans Thai (เนื้อหา) · JetBrains Mono (ตัวเลข/โค้ด)
+- สร้างจาก HTML → PDF ด้วย headless Chrome แบบเดียวกับต้นฉบับ · ต้องรอ `document.fonts.ready` ก่อน print (rule 21)
+
+**โครงเอกสาร**
+
+1. หน้าสรุปรวม 1 หน้า: ตารางทั้ง 15 skill กับคะแนนทุกมุมและคำตัดสิน · สรุป 3 บรรทัดสำหรับผู้บริหาร
+2. **สกิลละ 1 หน้า** (15 หน้า) · QA pack ก่อน แล้ว Doc pack
+
+**เนื้อหาในแต่ละหน้าสกิล**
+
+| ส่วน | เนื้อหา |
+| :--- | :--- |
+| หัวหน้า | ชื่อ skill · อธิบาย 1 บรรทัดว่า skill นี้ช่วยทีมทำอะไร (ภาษาคนทั่วไป) · คำตัดสิน Keep / Improve / Rework |
+| คะแนนจาก 3 repo | 1 การ์ดต่อ 1 มุมที่วัด: **คุณภาพการเขียน skill** (yao-meta-skill) · **ช่วยให้งานสำเร็จมากขึ้นแค่ไหน** (skill-creator: มี skill vs ไม่มี) · **ผลในแบบทดสอบมาตรฐาน** (SkillsBench) · แต่ละการ์ดมีตัวเลขใหญ่ + ระดับเป็นคำ + ประโยคอธิบายความหมาย 1 บรรทัด |
+| ตัวเลขประกอบ | เวลาและ token ที่ใช้ เทียบมี/ไม่มี skill (แปลงเป็นคำอธิบายเช่น "เร็วขึ้น X%") · จำนวนรอบที่รัน และค่าความแกว่ง |
+| Feedback แบบแซนด์วิช | ① **จุดแข็ง** — สิ่งที่ skill ทำได้ดี พร้อมตัวเลขยืนยัน · ② **สิ่งที่ควรพัฒนา** — ข้อที่ต้องปรับ บอกผลกระทบต่องานเป็นภาษาธุรกิจ · ③ **ภาพรวมและก้าวต่อไป** — ปิดด้วยแง่บวกและสิ่งที่จะทำต่อ |
+| หลักฐาน | footnote เล็กอ้างไฟล์ผล (`benchmark.json`, Review Studio, SkillsBench run) |
+
+**หลักการเขียนสำหรับผู้บริหาร (non-tech)**
+
+- ประโยคสั้น ภาษาสุภาพเป็นทางการ ไม่มีศัพท์เทคนิคในเนื้อหาหลัก · ศัพท์ที่จำเป็นย้ายไป footnote
+- แปลงตัวเลขเป็นความหมาย เช่น pass rate 80% → "ทำงานสำเร็จ 8 ใน 10 ครั้ง" · delta +30 pp → "ดีขึ้นจากไม่มี skill 30 จุด"
+- ทุกประโยคใน feedback ต้องอ้างตัวเลขหรือหลักฐานจริง (rule 17) · ห้ามชมหรือติโดยไม่มีข้อมูล
+- ระดับเป็นคำ (เช่น ดีมาก / ดี / ควรปรับ) ต้องมีเกณฑ์ตัวเลขชัด · **เกณฑ์ต้องให้ user ยืนยันก่อนใช้** (rule 25) ไม่กำหนดเอง
+
+**Quality gate ของ PDF (rule 16, 19)**
+
+- ตัวเลขทุกตัวในหน้า generate จากไฟล์ผลจริง ห้าม hardcode (rule 20)
+- 1 skill = 1 หน้าพอดี ไม่ล้นหน้า · ข้อความไม่ถูกตัด · element ไม่ทับกัน
+- contrast ผ่านเกณฑ์ · font-size อยู่ใน type scale ของธีมเดิม
+- เปิดดูทุกหน้าเป็นภาพจริงก่อนส่ง
 
 ---
 
@@ -116,7 +159,7 @@
 
 | # | ความเสี่ยง / การตัดสินใจ | วิธีจัดการ |
 | :---: | :--- | :--- |
-| R1 | ค่า model API จาก 270–450 agent run + grader call จำนวนเท่ากัน | pilot ใน Phase 0 + ประมาณการเป็นตัวเลข + ขออนุมัติเป็นลายลักษณ์อักษร (rule 3) · บันทึกการอนุมัติในแผนนี้และใน `RISK_REGISTER.md` |
+| R1 | ค่า model API จาก 270–450 agent run + grader call จำนวนเท่ากัน + SkillsBench 90 run | pilot ใน Phase 0 + ประมาณการเป็นตัวเลข + ขออนุมัติเป็นลายลักษณ์อักษร (rule 3) · บันทึกการอนุมัติในแผนนี้และใน `RISK_REGISTER.md` |
 | R2 | เครดิต Claude ที่ได้ฟรีอาจใช้เป็น API credit ไม่ได้ | ยืนยันในข้อ 2 · ถ้าใช้ไม่ได้ → ถามก่อนใช้ key ที่มีค่าใช้จ่าย |
 | R3 | ตัวอย่างของ SkillsBench ใช้ Modal (GPU มีค่าใช้จ่าย) | ใช้ sandbox แบบ local เท่านั้น · Modal ต้องขออนุมัติแยก |
 | R4 | โค้ดประเมินของบุคคลที่สามรันบนเครื่อง user | ตรวจในข้อ 3 · ติดตั้งใน scratch project เท่านั้น |
@@ -135,8 +178,9 @@
 - [ ] 15/15 skill มีคะแนน static (Phase 1)
 - [ ] 15/15 skill มี `benchmark.json` ที่รันอย่างน้อย 3 รอบต่อแบบ และผลคงที่ (ไม่ flaky)
 - [ ] 15/15 skill มี feedback จากคน และคำตัดสิน Keep / Improve / Rework
-- [ ] 2–3 task รูปแบบ SkillsBench รันบนเครื่องได้ทั้งแบบมี skill และไม่มี
+- [ ] 15/15 task รูปแบบ SkillsBench รันบนเครื่องได้ทั้งแบบมี skill และไม่มี
 - [ ] `docs/evals/SCORECARD.md` อยู่บน main และผ่านการรีวิวด้วย `/catch-ai`
+- [ ] PDF แนวนอน 15 หน้าสกิล (+ หน้าสรุป) ผ่านเกณฑ์ใน Final Deliverable ครบทุกข้อ
 - [ ] ไม่มีการเขียนข้อมูลลง Jira / Confluence / GitHub / Qase ระหว่างวัดผลเลย
 
 ---
