@@ -10,7 +10,7 @@
 
 | No. | Topic | Status | PR/Commit |
 | :---: | :--- | :---: | :--- |
-| 1 | Plan doc → `docs/plans/` on main | 🟡 | — |
+| 1 | Plan doc → `docs/plans/` on main | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/commit/381c828" target="_blank" rel="noopener noreferrer">381c828 ↗</a> (2026-09-28) |
 | 2 | Phase 0 — cost gate: pilot 1 skill × 3 cases, measure real tokens, extrapolate, get written approval (rule 3) | ⬜ | — |
 | 3 | Phase 0 — tool vetting: security review of `yao-meta-skill`, `skillsbench`/BenchFlow; confirm the local (non-Modal) sandbox path | ⬜ | — |
 | 4 | Phase 1 — static score for all 15 skills with `yao-meta-skill` (lint + Review Studio HTML) | ⬜ | — |
@@ -24,7 +24,7 @@
 >
 > **Updated:** 28/09/2026, 18:27 (Bangkok)
 
-**สถานะสรุป:** 🟡 แผนเขียนเสร็จ รอผ่าน cost gate (ข้อ 2) ก่อนรันจริง — ยังไม่มีการเรียก model API หรือใช้เครดิตใดๆ
+**สถานะสรุป:** 🟡 1/9 — แผนอยู่บน main แล้ว รอผ่าน cost gate (ข้อ 2) ก่อนรันจริง — ยังไม่มีการเรียก model API หรือใช้เครดิตใดๆ
 
 ---
 
