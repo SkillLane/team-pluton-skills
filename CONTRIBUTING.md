@@ -15,9 +15,9 @@
 | Skill File | Command | Owner (Role) | ต่อยอดที่ไหน | หมายเหตุ |
 |------------|---------|-------------|-------------|---------|
 | `flow-guide/SKILL.md` | `/flow` | **Team consensus** | แก้ตรง | Meta flow — ห้ามแก้คนเดียว |
-| `pm-prd/SKILL.md` | `/pm-prd` | Product | แก้ตรง | PRD template + pre-questions |
+| `pm-prd/SKILL.md` | `/pm-prd` | Product | แก้ตรง | PRD-format ของทีม (Confluence) · config อยู่ใน `CLAUDE.md` หัวข้อ PM Skill Configuration |
 | `pm-plan-phase/SKILL.md` | `/pm-plan` | Product | แก้ตรง | Phase planning |
-| `pm-issue/SKILL.md` | `/pm-issue` | Product | แก้ตรง | Ticket/issue template |
+| `pm-issue/SKILL.md` | `/pm-issue` | Product | แก้ตรง | Jira card 8 section · config อยู่ใน `CLAUDE.md` หัวข้อ PM Skill Configuration |
 | `eng-system-design/SKILL.md` | `/eng-design` | Software Engineer | แก้ตรง | Architecture design |
 | `eng-coding/SKILL.md` | `/eng-code` | Software Engineer | แก้ตรง | Coding + self-review |
 | `eng-pr-review/SKILL.md` | `/eng-review` | Software Engineer | แก้ตรง | PR review |

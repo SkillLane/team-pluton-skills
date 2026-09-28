@@ -49,9 +49,9 @@ team-pluton-skills/
 | Command | หน้าที่ | Owner |
 |---------|---------|-------|
 | `/flow` | Master entry — route ตามประเภทงาน | Team |
-| `/pm-prd` | สร้าง PRD สำหรับ feature ใหม่ | Product |
+| `/pm-prd` | สร้าง PRD สำหรับ feature ใหม่ตาม PRD-format ของทีม (Confluence) — sections 1–4 + ตาราง Use Case | Product |
 | `/pm-plan` | วางแผน phase/milestone | Product |
-| `/pm-issue` | สร้าง ticket/issue | Product |
+| `/pm-issue` | สร้าง ticket/issue เป็น Jira card ครบ 8 section (Story / Task) | Product |
 | `/eng-design` | ออกแบบ system architecture | Software Engineer |
 | `/eng-code` | เขียน/แก้โค้ด | Software Engineer |
 | `/eng-test` | จัดการ test cases + รัน test | QA |

@@ -40,9 +40,9 @@ Each skill has a separate slash command. 1 command = 1 skill — can be called d
 | Command | Skill | Purpose | When to Use |
 |---------|-------|---------|-------------|
 | `/flow` | `flow-guide` | Master entry — route by work type | Starting any new work |
-| `/pm-prd` | `pm-prd` | Create PRD for new feature | Feature path |
+| `/pm-prd` | `pm-prd` | Create PRD for new feature in the team PRD-format (sections 1–4, Use Case tables) | Feature path |
 | `/pm-plan` | `pm-plan-phase` | Plan phase/milestone | After PRD approved |
-| `/pm-issue` | `pm-issue` | Create ticket/issue | After plan approved or Improvement |
+| `/pm-issue` | `pm-issue` | Create tickets as 8-section Jira cards (Story / Task) | After plan approved or Improvement |
 | `/eng-design` | `eng-system-design` | Design system architecture | Large feature (new API, schema change, >3 files) |
 | `/eng-code` | `eng-coding` | Write/edit code | All work types |
 | `/eng-test` | `eng-test` | Manage test cases + run tests | After coding, before review |

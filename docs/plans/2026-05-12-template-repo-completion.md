@@ -10,12 +10,13 @@
 
 ## สรุปสำหรับ Lead (อัปเดต 28 Sep 2026)
 
-**ภาพรวม:** เสร็จ 3/16 ขั้น (19%) · Phase 1 อยู่ระหว่างเติมความเชี่ยวชาญให้ครบทุกสกิล (Step 3–4) และทดสอบกับระบบจริง (Step 6–6a) · Phase 2–3 ยังไม่เริ่ม · plugin v1.1.1
+**ภาพรวม:** เสร็จ 3/16 ขั้น (19%) · Phase 1 อยู่ระหว่างเติมความเชี่ยวชาญให้ครบทุกสกิล (Step 3–4) และทดสอบกับระบบจริง (Step 6–6a) · Phase 2–3 ยังไม่เริ่ม · plugin v1.1.2
 
 **เสร็จแล้ว**
 - ทุกสกิลเรียกใช้ได้ **26 คำสั่ง** (pm-eng 11 · QA 12 · Manual 3) — e2e บน main ผ่าน 26/26 (#28)
 - ทุกสกิลมี owner และระบุว่าต่อยอดที่ไหน · validator fail ถ้ามีสกิลไม่มี owner (#29)
 - นำเข้า QA pack (helix + ols-qa) และ Manual pack พร้อม installer ติดตั้งลง project ทีละ pack (#27)
+- `pm-prd` ออก PRD ตาม PRD-format ของทีม (Confluence) และ `pm-issue` ออก Jira card 8 section — config อยู่ใน `CLAUDE.md` หัวข้อ PM Skill Configuration (#31, #32)
 - มี validator รันใน CI ทุก PR ที่แตะ `.claude/` หรือ `scripts/` และเอกสาร onboarding + แผนที่เอกสาร ([ONBOARDING](../ONBOARDING.md))
 
 **ต้องการจาก Lead**
@@ -30,9 +31,9 @@ baseline ทุกตัวเรียกใช้ได้แล้ว · อ�
 | Owner | Skill (คำสั่ง) | สถานะ | ที่ต้องเติม |
 |-------|---------------|-------|------------|
 | Team | `flow-guide` (`/flow`) | ✅ ใช้งานได้ | sync routing เมื่อสกิลอื่นเปลี่ยน |
-| Product | `pm-prd` (`/pm-prd`) | 🔄 กำลังเติม | ยืนยัน output template + pre-PRD questions ([Step 3](#step-3)) |
+| Product | `pm-prd` (`/pm-prd`) | 🔄 template เสร็จ รอทดสอบ | PRD-format ของทีมใส่แล้ว (#31) · เหลือทดสอบกับ BA/PO นำร่อง 1 คน ([Step 3](#step-3)) |
 | Product | `pm-plan-phase` (`/pm-plan`) | 🔄 กำลังเติม | phase breakdown + milestone criteria |
-| Product | `pm-issue` (`/pm-issue`) | 🔄 กำลังเติม | ticket template + AC guide |
+| Product | `pm-issue` (`/pm-issue`) | 🔄 template เสร็จ รอทดสอบ | Jira card 8 section + AC/EC guide ใส่แล้ว (#31, #32) · เหลือทดสอบกับ BA/PO นำร่อง 1 คน |
 | Engineer | `eng-system-design` (`/eng-design`) | 🔄 กำลังเติม | **ยังไม่มี** decision log ([Step 4](#step-4)) |
 | Engineer | `eng-coding` (`/eng-code`) | 🔄 กำลังเติม | self-review checklist ฉบับเต็ม |
 | Engineer | `eng-pr-review` (`/eng-review`) | 🔄 กำลังเติม | **ยังไม่มี** expedited review สำหรับ hotfix |
