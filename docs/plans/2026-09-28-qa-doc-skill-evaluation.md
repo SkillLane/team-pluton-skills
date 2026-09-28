@@ -11,7 +11,7 @@
 | No. | Topic | Status | PR/Commit |
 | :---: | :--- | :---: | :--- |
 | 1 | เอกสารแผน → `docs/plans/` บน main | ✅ | <a href="https://github.com/SkillLane/team-pluton-skills/commit/381c828" target="_blank" rel="noopener noreferrer">381c828 ↗</a> (2026-09-28) |
-| 2 | Phase 0 — cost gate: รัน pilot 1 skill × 3 เคส วัด token จริง คำนวณประมาณการ แล้วขออนุมัติเป็นลายลักษณ์อักษร (rule 3) | ⬜ | — |
+| 2 | Phase 0 — free gate: ยืนยันแหล่งโควตาฟรีและว่าปิดการคิดเงินส่วนเกินแล้ว · รัน pilot 1 skill × 3 เคส วัดการใช้โควตาจริง แล้วคำนวณว่าแผนเต็มพอกับโควตาฟรีไหม | ⬜ | — |
 | 3 | Phase 0 — ตรวจเครื่องมือ: security review ของ `yao-meta-skill` และ `skillsbench`/BenchFlow · ยืนยันว่ามี sandbox แบบ local (ไม่ใช่ Modal) | ⬜ | — |
 | 4 | Phase 1 — คะแนน static ของทั้ง 15 skill ด้วย `yao-meta-skill` (governance, portability, context budget + Review Studio HTML) | ⬜ | — |
 | 5 | Phase 2 — สร้างชุดเคส (`evals/evals.json`) + fixture รายสกิล · assertion อ้างจาก SKILL.md ของแต่ละสกิล และให้ user ยืนยันก่อนใช้ | ⬜ | — |
@@ -23,9 +23,19 @@
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
-> **Updated:** 28/09/2026, 20:21 (Bangkok)
+> **Updated:** 28/09/2026, 20:23 (Bangkok)
 
-**สถานะสรุป:** 🟡 1/10 — แผนอยู่บน main แล้ว รอผ่าน cost gate (ข้อ 2) ก่อนรันจริง — ยังไม่มีการเรียก model API หรือใช้เครดิตใดๆ
+**สถานะสรุป:** 🟡 1/10 — แผนอยู่บน main แล้ว รอผ่าน free gate (ข้อ 2) ก่อนรันจริง — ยังไม่มีการเรียก model API หรือใช้เครดิตใดๆ · **งานนี้ทำแบบฟรีเท่านั้น** (user ตัดสินใจ 2026-09-28) · **ยังไม่เริ่มลงมือ** รอ user สั่งเริ่ม
+
+**ก่อนเริ่มข้อ 2 ต้องมีครบ (user เป็นคนยืนยัน)**
+
+| # | เงื่อนไข | สถานะ |
+| :---: | :--- | :---: |
+| S1 | user สั่งเริ่มงาน | ⬜ |
+| S2 | ตรวจหน้า billing แล้ว: เครดิตฟรีเหลือเท่าไหร่ และ extra usage / overage ปิดอยู่ | ⬜ |
+| S3 | สัดส่วนที่คนสุ่มตรวจผล grader และเกณฑ์ความเห็นต่าง (ใช้ใน Phase 2) | ⬜ |
+
+**ตัดสินใจแล้ว (2026-09-28):** ฟรีเท่านั้น · doc skill = Manual pack · SkillsBench ครบ 15 skill (ถ้าทำได้ฟรี) · เกณฑ์ระดับคะแนนมาจากเครื่องมือ + ค่าที่วัดจริง · ผลสุดท้ายเป็น PDF แนวนอน สกิลละหน้า
 
 ---
 
@@ -57,8 +67,12 @@
 - **Runner:** Claude Code แบบ headless (`claude -p`) สำหรับรัน skill-creator · BenchFlow CLI (`uv tool install benchflow`) สำหรับ task ของ SkillsBench
 - **แยก baseline ให้สะอาด:** เครื่อง user ติดตั้ง QA skill ชุดเดียวกันไว้ใน plugin แบบ global แล้ว (เช่น `tc-fe-prep`, `eng-qa-*`) · ถ้ารัน baseline ด้วย config ปกติ agent จะโหลด skill ได้อยู่ดี ทำให้ "ไม่มี skill" ไม่จริง · ต้องรันทุกแบบด้วย config dir แยกที่ว่างเปล่า (เช่น `CLAUDE_CONFIG_DIR` ชี้ไป scratch — ยืนยันวิธีที่ใช้ได้จริงใน Phase 0) และใส่เฉพาะ skill ที่ต้องการในแบบ with-skill · ตรวจยืนยันด้วยการดู transcript ว่า baseline ไม่มีการเรียก skill ใดเลย
 - **Pin เวอร์ชันทุกรัน:** บันทึก model ID, commit SHA ของ skill ที่วัด, เวอร์ชันของ skill-creator / yao-meta-skill / BenchFlow ลงผลทุกรัน · ผลที่ต่างเวอร์ชันห้ามนำมาเทียบกัน
-- **Environment:** local เท่านั้น · sandbox ของ SkillsBench ใช้แบบ local/Docker **ถ้า BenchFlow รองรับ** (ยืนยันในข้อ 3) · ห้ามใช้ `--sandbox modal` จนกว่าจะได้อนุมัติแยก
-- **Auth / Access:** ใช้แค่ model API key · ต้องยืนยันในข้อ 2 ก่อนรันว่าเครดิตไหนจ่าย (เครดิต Claude ที่ได้ฟรี · Console API หรือ claude.ai)
+- **Environment:** local เท่านั้น · sandbox ของ SkillsBench ใช้แบบ local/Docker **ถ้า BenchFlow รองรับ** (ยืนยันในข้อ 3) · ห้ามใช้ `--sandbox modal` (มีค่าใช้จ่าย ขัดนโยบายฟรีเท่านั้น)
+- **นโยบายค่าใช้จ่าย: ฟรีเท่านั้น (user ตัดสินใจ 2026-09-28) — ใช้เงินเพิ่ม 0 บาท ไม่มีข้อยกเว้น**
+  - แหล่งที่ใช้ได้: (1) เครดิต Claude ที่ได้ฟรี (2) โควตาของ subscription Claude ที่มีอยู่แล้ว โดยต้อง**ปิด extra usage / overage** ก่อน (3) เครื่องมือที่รันบนเครื่องล้วน (yao-meta-skill แบบ static, Docker local)
+  - ห้ามใช้: API key ที่คิดเงินตามการใช้, Modal / cloud ทุกชนิด, CI ที่เกินโควตาฟรี, ส่วนใดของ yao-meta-skill ที่เรียก LLM ภายนอกด้วย key แยก
+  - โควตาฟรีหมดระหว่างทาง = หยุดทันที ไม่ต่อด้วยการจ่ายเงิน · บันทึกว่าวัดถึงไหน แล้วถาม user ว่าจะรอรอบโควตาถัดไปหรือลดขอบเขต
+- **Auth / Access:** ยืนยันในข้อ 2 ว่าเครดิตฟรีใช้กับ `claude -p` และ BenchFlow ได้จริงไหม (เครดิต Console API หรือ claude.ai) และยืนยันว่าบัญชีไม่มีการคิดเงินส่วนเกิน
 - **ที่ติดตั้งเครื่องมือ:** ติดตั้ง `yao-meta-skill` และ `skill-creator` ไว้ใน `.claude/skills/` ของ scratch project **ไม่ใช่** `~/.claude/skills` (global rule 23)
 - **Storage / State:**
   - `evals/<skill>/evals.json` + `evals/<skill>/fixtures/` → commit (ผ่าน PR)
@@ -91,10 +105,11 @@
 
 ### Phase 0 — Gate (ข้อ 2–3)
 
-1. **Cost pilot:** รัน `skill-creator` กับ `tc-fe-prep-workflow` × 3 เคส × มี/ไม่มี skill × 1 รอบ · บันทึก input/output token และเวลาจริงจาก `benchmark.json`
-2. คำนวณประมาณการ: 15 skill × 3–5 เคส × 2 แบบ (มี skill, baseline) × 3 รอบ = **270–450 agent run** บวก grader 1 call ต่อรัน (270–450 grader call) บวก SkillsBench 15 task × 2 โหมด × 3 รอบ = **90 run** · pilot ต้องรวม SkillsBench 1 task ด้วยเพื่อวัด token ของชั้นนี้ · ใส่ตัวเลข (token และ USD ตามราคาปัจจุบัน) ไว้ในแผนนี้ แล้วขออนุมัติเป็นลายลักษณ์อักษร · **ห้ามรันเต็มชุดก่อนได้อนุมัติ**
+0. **ยืนยันว่าฟรีจริงก่อนรันอะไรทั้งนั้น:** user ตรวจหน้า billing ของบัญชีว่าเครดิตฟรีเหลือเท่าไหร่ และ extra usage / overage ปิดอยู่ · ยังไม่ยืนยัน = ห้ามรัน pilot
+1. **Pilot:** รัน `skill-creator` กับ `tc-fe-prep-workflow` × 3 เคส × มี/ไม่มี skill × 1 รอบ + SkillsBench 1 task · บันทึก input/output token และเวลาจริงจาก `benchmark.json` และการใช้โควตาที่ลดลงจริง
+2. คำนวณว่าพอไหม: แผนเต็ม = 15 skill × 3–5 เคส × 2 แบบ (มี skill, baseline) × 3 รอบ = **270–450 agent run** + grader 1 call ต่อรัน (270–450 grader call) + SkillsBench 15 task × 2 โหมด × 3 รอบ = **90 run** · เทียบกับโควตาฟรีที่เหลือ · ถ้าไม่พอ ให้ user เลือกวิธีลดขอบเขต (ลดเคส, ลดรอบ, แบ่งทำหลายรอบโควตา) ก่อนรันต่อ · **ห้ามรันเกินโควตาฟรี**
 3. **ตรวจเครื่องมือ:** อ่าน script ของ `yao-meta-skill` และขั้นตอนติดตั้ง BenchFlow · เช็คการเรียก network, telemetry, การเขียนไฟล์นอก workspace · บันทึกผลไว้ในแผนนี้
-4. ยืนยันว่า SkillsBench มี sandbox แบบ local · ถ้ามีแค่ Modal → ข้อ 7 เป็น 🚫 Blocked และขออนุมัติแยก
+4. ยืนยันว่า SkillsBench มี sandbox แบบ local · ถ้ามีแค่ Modal → ข้อ 7 เป็น 🚫 Blocked (ไม่ทำ เพราะต้องจ่ายเงิน) และหน้า PDF แสดงช่อง SkillsBench ว่า "ไม่ได้วัด — ต้องใช้ cloud ที่มีค่าใช้จ่าย"
 5. **ยืนยัน env แยก:** รัน baseline 1 ครั้งใน config dir แยก แล้วตรวจ transcript ว่าไม่มี skill และไม่มี MCP connector ภายนอกถูกโหลด · ยังไม่ผ่าน = ห้ามเริ่ม Phase 2
 
 ### Phase 1 — Static (ข้อ 4)
@@ -193,22 +208,23 @@
 
 | # | ความเสี่ยง / การตัดสินใจ | วิธีจัดการ |
 | :---: | :--- | :--- |
-| R1 | ค่า model API จาก 270–450 agent run + grader call จำนวนเท่ากัน + SkillsBench 90 run | pilot ใน Phase 0 + ประมาณการเป็นตัวเลข + ขออนุมัติเป็นลายลักษณ์อักษร (rule 3) · บันทึกการอนุมัติในแผนนี้และใน `RISK_REGISTER.md` |
-| R2 | เครดิต Claude ที่ได้ฟรีอาจใช้เป็น API credit ไม่ได้ | ยืนยันในข้อ 2 · ถ้าใช้ไม่ได้ → ถามก่อนใช้ key ที่มีค่าใช้จ่าย |
-| R3 | ตัวอย่างของ SkillsBench ใช้ Modal (GPU มีค่าใช้จ่าย) | ใช้ sandbox แบบ local เท่านั้น · Modal ต้องขออนุมัติแยก |
+| R1 | 270–450 agent run + grader call จำนวนเท่ากัน + SkillsBench 90 run อาจเกินโควตาฟรี | ฟรีเท่านั้น: pilot วัดการใช้จริง · ไม่พอ = ลดขอบเขตหรือแบ่งหลายรอบโควตา ตามที่ user เลือก · ห้ามจ่ายเงินเพิ่ม |
+| R2 | เครดิต Claude ที่ได้ฟรีอาจใช้กับ `claude -p` / BenchFlow ไม่ได้ | ยืนยันในข้อ 2 · ถ้าใช้ไม่ได้ → ใช้โควตา subscription ที่ปิด overage แล้วเท่านั้น · ถ้าไม่มีทางฟรี → ชั้นที่ต้องใช้ model เป็น 🚫 Blocked เหลือเฉพาะชั้น static |
+| R2a | บัญชีเปิด extra usage / overage ไว้ แล้วถูกคิดเงินโดยไม่รู้ตัว | Phase 0 ข้อ 0: user ยืนยันว่าปิดแล้วก่อนรัน · ตรวจยอดใช้หลัง pilot |
+| R3 | ตัวอย่างของ SkillsBench ใช้ Modal (GPU มีค่าใช้จ่าย) | ใช้ sandbox แบบ local เท่านั้น · ไม่ใช้ Modal ในทุกกรณี (ฟรีเท่านั้น) |
 | R4 | โค้ดประเมินของบุคคลที่สามรันบนเครื่อง user | ตรวจในข้อ 3 · ติดตั้งใน scratch project เท่านั้น |
 | R5 | QA skill พึ่ง Jira/Figma/staging จริง | ใช้ fixture ที่บันทึกไว้ · ตรวจถึงแค่ approval gate |
 | R6 | grader แต่ง expected เอง | assertion มาจาก SKILL.md พร้อม `file:line` + user ยืนยัน เท่านั้น (rule 10) |
 | R7 | การให้คะแนนด้วย LLM ผลต่างกันแต่ละรอบ | อย่างน้อย 3 รอบ ใช้ mean ± stddev · ผลสลับ = flaky = fail (rule 21) |
 
-**มีค่าใช้จ่ายใหม่ไหม?** YES — ค่า model API · บล็อกไว้จนกว่าข้อ 2 จะได้อนุมัติ
+**มีค่าใช้จ่ายใหม่ไหม?** NO — ฟรีเท่านั้น (เครดิตฟรี / โควตา subscription ที่ปิด overage / เครื่องมือ local) · ถ้าจุดใดต้องจ่ายเงิน จุดนั้นเป็น 🚫 Blocked ไม่ทำ
 **แตะ repo อื่นไหม?** NO — เครื่องมือภายนอกแค่อ่านหรือติดตั้งลง scratch project
 
 ---
 
 ## Success Criteria
 
-- [ ] ประมาณการค่าใช้จ่ายได้รับอนุมัติเป็นลายลักษณ์อักษรก่อนรันเต็มชุด
+- [ ] ใช้เงินเพิ่ม 0 บาท — ยืนยันจากหน้า billing ก่อนและหลังการวัดผล
 - [ ] 15/15 skill มีคะแนน static (Phase 1)
 - [ ] 15/15 skill มี `benchmark.json` ที่รันอย่างน้อย 3 รอบต่อแบบ และผลคงที่ (ไม่ flaky)
 - [ ] 15/15 skill มี feedback จากคน และคำตัดสิน Keep / Improve / Rework
