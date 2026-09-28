@@ -51,6 +51,8 @@ Each skill has a separate slash command. 1 command = 1 skill — can be called d
 | `/eng-hotfix` | `eng-hotfix` | Hotfix pipeline — urgent production fix | Production มีปัญหา |
 | `/eng-security` | `eng-security` | Security review checklist | During review / before deploy |
 
+> The table above is the `pm-eng` pack. Two more packs install separately with `scripts/install-to-project.sh --pack`: **QA** (`/eng-qa` menu + 11 `/eng-qa-*` workflows, linked from `/eng-test` and `/flow`) and **Manual** (`/manual-maker`, `/screen-record`, `/confluence-docs`). Full list: [README → Slash Commands](../README.md#slash-commands).
+
 ### Universal Pattern (Every Step)
 
 > Pattern นี้ใช้กับทุก step ในระบบ — เริ่มจากจุดเข้าใช้งาน `/flow` ไปจนถึงการส่งต่องานให้ skill ที่เหมาะสม

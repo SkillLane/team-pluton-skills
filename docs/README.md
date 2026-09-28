@@ -18,6 +18,10 @@
 
 3. **[Test Cases Guide](test-cases-guide.md)** — วิธีเขียนและดูแลไฟล์ test cases ทั้ง 6 ประเภท
 
+4. **[Skill Sources](skill-sources.md)** — QA pack + Manual pack มาจาก repo ไหน commit อะไร และวิธีแก้ (ผ่าน `scripts/import/`)
+
+5. **[QA Doc Map](../.claude/docs/DOC-MAP.md)** — แผนที่เอกสารภายใน QA pack (references, templates, checklists)
+
 ---
 
 ## Who Owns What

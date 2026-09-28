@@ -56,10 +56,10 @@
 | Path | คืออะไร | แก้เมื่อไหร่ |
 |------|---------|-------------|
 | `.claude/skills/<skill-name>/SKILL.md` | **ตัว skill จริง** — AI อ่านและทำตาม | เมื่ออยากเปลี่ยน behavior ของ skill |
-| `.claude/commands/<command>.md` | คำสั่งที่ user พิมพ์ (เช่น `/eng-code`) — ส่งต่อไป SKILL.md | เมื่อต้องเปลี่ยน trigger หรือ routing เท่านั้น |
+| `.claude/commands/<command>.md` | คำสั่งที่ user พิมพ์ (เช่น `/eng-code`) — ส่งต่อไป SKILL.md · มีเฉพาะคำสั่งที่ชื่อต่างจาก skill | เมื่อต้องเปลี่ยน trigger หรือ routing เท่านั้น |
 | `.claude/test-cases/*.md` | Sample test case pattern (ไม่ใช่ test จริงของ project) | เมื่ออยากเพิ่ม pattern ตัวอย่าง |
-| `.claude-plugin/plugin.json` | Plugin manifest — ชื่อ, คำอธิบาย, **version** ของ plugin | เมื่อ bump version ก่อน release |
-| `.claude-plugin/marketplace.json` | Marketplace manifest — source URL + version ที่ใช้ distribute | เมื่อ bump version ก่อน release (ต้องตรงกับ plugin.json) |
+| `.claude-plugin/plugin.json` | Plugin manifest — ชื่อ, คำอธิบาย, **version** ของ plugin | ห้ามแก้ version เอง — CI bump ให้ (Step 8) |
+| `.claude-plugin/marketplace.json` | Marketplace manifest — source URL + version ที่ใช้ distribute | ห้ามแก้ version เอง — CI bump คู่กับ plugin.json |
 | `scripts/sync-cache.sh` | Sync plugin ไป local Claude Code cache — ใช้ทดสอบโดยไม่ต้อง reinstall | รันหลังแก้ไขก่อน dry-run |
 | `docs/skill-writing-guide.md` | คู่มือเขียน skill — 5 ส่วนที่ต้องมี + checklist | อ่านก่อนแก้ทุกครั้ง |
 | `docs/claudeskill5rules.md` | 5 กฎหลักของ skill ที่ดี (เวอร์ชันละเอียด) | อ่านก่อนแก้ทุกครั้ง |
@@ -132,6 +132,7 @@ git checkout -b feat/<skill-name>-<what-you-change>
 - เปลี่ยน command name (กระทบทุก project ที่ใช้อยู่ → แจ้งทีมก่อน)
 - เปลี่ยน routing ว่า command นี้เรียก skill ไหน
 - กรณีปกติ (แก้ content ใน skill) → **ไม่ต้องแตะ commands/ เลย**
+- ห้ามสร้าง command ชื่อเดียวกับ skill (`commands/X.md` คู่กับ `skills/X/`) — Claude Code โหลด skill แทน command เสมอ เนื้อหาใน command จะไม่ถูกใช้ · validator `[routing]` จะ fail · ใส่ Usage ใน SKILL.md แทน (เช่น `/eng-test`, `/pm-prd`)
 
 **ไฟล์ที่ห้ามแตะถ้าไม่ได้รับมอบหมาย:**
 - `.claude/commands/flow.md` — meta command รวม flow ทั้งหมด
@@ -190,39 +191,20 @@ git checkout -b feat/<skill-name>-<what-you-change>
 
 ---
 
-### Step 8: Bump Version (ถ้า PR นี้เป็น release)
+### Step 8: Version — CI bump ให้หลัง merge (ห้ามแก้ manifest เอง)
 
-ไม่ต้อง bump version ทุก PR — bump เฉพาะเมื่อ PR นี้จะ release ออกให้ผู้ใช้จริง:
+workflow `Bump Plugin Version` bump `plugin.json`, `marketplace.json` และ badge ใน README ให้เอง เมื่อ merge PR ที่แตะ `.claude/skills/` หรือ `.claude/commands/` · PR ที่แก้แต่เอกสารไม่ bump
 
-| เหตุการณ์ | Version bump |
-|-----------|-------------|
-| แก้ typo / คำอธิบาย | ไม่ต้อง bump |
-| ปรับ content ใน skill เดิม | `patch` (1.0.4 → **1.0.5**) |
-| เพิ่ม step หรือ section ใหม่ในใน skill เดิม | `patch` |
-| เพิ่ม skill ใหม่ทั้งตัว | `minor` (1.0.4 → **1.1.0**) |
-| เปลี่ยน command name / ลบ skill / เปลี่ยน flow หลัก | `major` (1.0.4 → **2.0.0**) |
-
-**ถ้าต้อง bump — ต้องอัปเดต 2 ไฟล์ให้ตรงกันเสมอ:**
-
-`.claude-plugin/plugin.json`:
-```json
-{ "version": "1.0.5" }
-```
-
-`.claude-plugin/marketplace.json` (อัปเดต 2 จุด):
-```json
-{
-  "metadata": { "version": "1.0.5" },
-  "plugins": [{ "version": "1.0.5" }]
-}
-```
+| ใส่ใน title ของ PR (= squash commit) | ผล |
+|--------------------------------------|----|
+| ไม่ใส่ | `patch` — ปรับ content / เพิ่ม step ใน skill เดิม |
+| `[minor]` | `minor` — เพิ่ม skill ใหม่ทั้งตัว |
+| `[major]` | `major` — เปลี่ยน command name / ลบ skill / เปลี่ยน flow หลัก |
 
 ### Step 9: Push + เปิด PR
 
 ```bash
 git add .claude/skills/<skill-name>/SKILL.md   # ระบุไฟล์ให้ชัด ห้าม git add -A
-# ถ้า bump version ด้วย ให้ add ทั้ง 2 ไฟล์ manifest:
-# git add .claude-plugin/plugin.json .claude-plugin/marketplace.json
 git commit -m "feat(skills): <อธิบายสั้นๆ ว่าแก้อะไร>"
 git push -u origin feat/<skill-name>-<what-you-change>
 gh pr create --title "feat(skills): <อธิบายสั้นๆ>" --body "$(cat .github/PULL_REQUEST_TEMPLATE.md)"
@@ -243,31 +225,27 @@ gh pr create --title "feat(skills): <อธิบายสั้นๆ>" --body 
 
 ---
 
-### Step 10: Review + Merge + Tag Release
+### Step 10: Review + Merge
 
 1. **Assign reviewer: @Thitic9203 — mandatory ทุก PR ขาดไม่ได้**
 2. ถ้าแก้ skill ของคนอื่น → tag owner คนนั้นเป็น reviewer เพิ่มด้วย
 3. reviewer ตรวจ AI-agnostic checklist + quality checklist ทุก item
-4. ถ้า PR ผ่าน → squash and merge เข้า main
-5. **ถ้า PR นี้ bump version → สร้าง git tag หลัง merge ทันที:**
-   ```bash
-   git checkout main && git pull origin main
-   git tag v1.0.5
-   git push origin v1.0.5
-   ```
-6. หลัง merge → แจ้งทีมใน channel พร้อมลิงก์ PR (และ tag ถ้ามี)
+4. CI `Validate Skills` ต้องเขียว (รันเมื่อ PR แตะ `.claude/`, `scripts/` หรือ workflow ของมัน)
+5. ถ้า PR ผ่าน → squash and merge เข้า main · CI bump version ให้เอง (changelog ถูกเขียนลง branch ของ PR ตั้งแต่ก่อน merge โดย `Auto Changelog` — แก้ "(ดูรายละเอียดใน PR)" ให้เป็นสิ่งที่เปลี่ยนจริงก่อน merge)
+6. หลัง merge → แจ้งทีมใน channel พร้อมลิงก์ PR
 
 ---
 
 ### Step 11: Sync ไป Project (หลัง Merge)
 
-หลัง merge เข้า main แล้ว แต่ละ project ดึง update ด้วย:
+หลัง merge เข้า main แล้ว แต่ละ project ดึง update ด้วย installer (ห้าม `cp -r` เอง — จะไม่มี lock, ไม่เห็น CONFLICT/ORPHAN):
 
 ```bash
-# รันจาก root ของ project ที่ต้อง sync
-cp -r ../team-pluton-skills/.claude/skills/   .claude/skills/
-cp -r ../team-pluton-skills/.claude/commands/ .claude/commands/
+cd ../team-pluton-skills && git pull origin main
+scripts/install-to-project.sh /path/to/project --pack pm-eng,qa   # เลือก pack ที่ project ใช้
 ```
+
+`UPDATED` = อัปเดตแล้ว · `CONFLICT` = project แก้เอง ไม่เขียนทับ (exit 3) · `ORPHAN` = ไฟล์ที่ template เลิกส่งแล้ว ไม่ลบให้ → ลบเอง ([ONBOARDING → Troubleshooting](docs/ONBOARDING.md#troubleshooting))
 
 **ห้าม copy สิ่งเหล่านี้:**
 

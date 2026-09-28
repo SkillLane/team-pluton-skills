@@ -29,7 +29,7 @@ team-pluton-skills/
 ├── docs/                              ← เอกสารของ repo (onboarding, flow, คู่มือเขียน skill, plans, changelog)
 ├── scripts/
 │   ├── install-to-project.sh          ← ติดตั้ง pack ลง project จริง (--pack, --dry-run, --force)
-│   ├── validate-skills.sh             ← validator ที่ CI รันทุก PR
+│   ├── validate-skills.sh             ← validator ที่ CI รันเมื่อ PR แตะ .claude/ หรือ scripts/ (logic ใน lib/validate_skills.py)
 │   ├── sync-cache.sh                  ← sync เข้า local plugin cache สำหรับ dry-run
 │   ├── packs/<pack>.txt               ← รายการไฟล์ของ pack: pm-eng · qa · manual
 │   ├── import/                        ← import จาก upstream + rewrite-map + overlays

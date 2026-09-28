@@ -16,7 +16,8 @@
 รายละเอียดสิ่งที่เปลี่ยน:
 
 **`.claude/skills/tc-fe-prep-workflow/SKILL.md`**
-- (ดูรายละเอียดใน PR)
+- นำเข้าจาก `Thitic9203/helix` @ `e419bbd` ด้วย `scripts/import/import-upstream.sh` (ที่มา + สิ่งที่แก้: [skill-sources](../skill-sources.md))
+- เรียกใช้ด้วย `/eng-qa-tc-fe-prep`
 
 **เหตุผล:** feat(qa,manual): import QA (helix + ols-qa) and Manual skill packs with per-pack installer [minor]
 

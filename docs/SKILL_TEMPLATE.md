@@ -11,6 +11,14 @@ description: >
 
 ใช้สำหรับ<คำอธิบายสั้นๆ ว่าทำอะไร>
 
+## Usage
+
+```
+/<skill-name> <argument ที่รับ>
+```
+
+<!-- ชื่อ command = ชื่อโฟลเดอร์ skill → ไม่ต้องสร้าง .claude/commands/<skill-name>.md (skill โหลดตรง, validator [routing] fail ถ้าสร้าง) · ถ้าต้องการชื่อ command ต่างจาก skill จึงสร้างไฟล์ command แยก -->
+
 ## สกิลนี้ทำอะไรบ้าง
 
 - <bullet 1 — ขั้นตอนแรกที่ทำ>

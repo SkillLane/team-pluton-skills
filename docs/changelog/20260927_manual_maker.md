@@ -16,7 +16,9 @@
 รายละเอียดสิ่งที่เปลี่ยน:
 
 **`.claude/skills/manual-maker/SKILL.md`**
-- (ดูรายละเอียดใน PR)
+- นำเข้าจาก `Thitic9203/manual-maker` @ `ed9f311` ด้วย `scripts/import/import-upstream.sh` (ที่มา + สิ่งที่แก้: [skill-sources](../skill-sources.md))
+- เรียกใช้ด้วย `/manual-maker` (เรียก skill ตรง ไม่มีไฟล์ command)
+- ตัดชื่อแบบ plugin (`manual-maker:manual-section-writer` → `manual-section-writer`) · script resolver หา `.claude/skills/<skill>/scripts` ของ project ก่อน plugin cache
 
 **เหตุผล:** feat(qa,manual): import QA (helix + ols-qa) and Manual skill packs with per-pack installer [minor]
 

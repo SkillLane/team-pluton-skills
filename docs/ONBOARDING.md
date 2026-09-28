@@ -1,6 +1,6 @@
 # Onboarding — team-pluton-skills
 
-> สำหรับสมาชิกใหม่ของทีม Pluton (PM · Software Engineer · QA) ที่จะใช้หรือดูแล skill ของทีม · Updated: 2026-09-27
+> สำหรับสมาชิกใหม่ของทีม Pluton (PM · Software Engineer · QA) ที่จะใช้หรือดูแล skill ของทีม · Updated: 2026-09-28
 
 ## What is this?
 
@@ -55,7 +55,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
  helix · ols-qa · manual-maker  ──import──▶  .claude/skills|commands|agents|references  ──install──▶  <project>/.claude/
       (pin ด้วย commit SHA)        scripts/import/                                  scripts/install-to-project.sh
                                                │                                    + team-pluton-skills.lock (sha256)
-                                               └── scripts/validate-skills.sh (CI ทุก PR)
+                                               └── scripts/validate-skills.sh (CI เมื่อ PR แตะ .claude/ หรือ scripts/)
 ```
 
 ### Packs
@@ -138,7 +138,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 | ดึงของใหม่จาก upstream | `scripts/import/import-upstream.sh <helix-sha> <ols-qa-sha> <manual-maker-sha>` → `scripts/validate-skills.sh` → review `git diff .claude/` → อัปเดตตาราง SHA ใน `docs/skill-sources.md` |
 | สร้าง skill ใหม่ | copy [SKILL_TEMPLATE](SKILL_TEMPLATE.md) → `.claude/skills/<name>/SKILL.md` (`name:` = ชื่อโฟลเดอร์) → เพิ่ม path ใน `scripts/packs/<pack>.txt` (validator จะ fail ถ้าลืม) |
 | ทดสอบ e2e (ก่อน merge งานที่แตะ routing) | `scripts/e2e/run-e2e.sh` — ต้อง `claude auth login` แล้ว · รันทุก 26 คำสั่งจริงใน temp project ด้วย tool อ่านอย่างเดียว ไม่มี MCP |
-| Version | merge แล้ว CI bump ให้เอง · skill ใหม่ใส่ `[minor]` ใน commit title (ดู CONTRIBUTING) |
+| Version | merge แล้ว CI bump ให้เอง (patch) · skill ใหม่ใส่ `[minor]` ใน title ของ PR · ห้ามแก้ manifest เอง ([CONTRIBUTING → Step 8](../CONTRIBUTING.md)) |
 
 ---
 
@@ -172,7 +172,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 - **ห้าม** commit secret, บัญชี, ไฟล์ร่าง TC ของ ticket จริง
 - **ห้าม** แก้ skill ใน project ปลายทาง — แก้ที่นี่แล้ว install ซ้ำ
 - **ห้าม** แก้ไฟล์ import ตรงๆ — ใช้ rewrite-map / overlay ไม่งั้นหายตอน re-sync
-- ทุก PR ใช้ template 6 หัวข้อ (`.github/PULL_REQUEST_TEMPLATE.md`) และต้องผ่าน `Validate Skills`
+- ทุก PR ใช้ template 6 หัวข้อ (`.github/PULL_REQUEST_TEMPLATE.md`) · PR ที่แตะ `.claude/` หรือ `scripts/` ต้องผ่าน `Validate Skills`
 
 ## Contacts
 

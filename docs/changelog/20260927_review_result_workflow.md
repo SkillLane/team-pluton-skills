@@ -16,7 +16,8 @@
 รายละเอียดสิ่งที่เปลี่ยน:
 
 **`.claude/skills/review-result-workflow/SKILL.md`**
-- (ดูรายละเอียดใน PR)
+- นำเข้าจาก `Thitic9203/ols-qa` @ `94a9882` ด้วย `scripts/import/import-upstream.sh` (ที่มา + สิ่งที่แก้: [skill-sources](../skill-sources.md))
+- เรียกใช้ด้วย `/eng-qa-review-result`
 
 **เหตุผล:** feat(qa,manual): import QA (helix + ols-qa) and Manual skill packs with per-pack installer [minor]
 

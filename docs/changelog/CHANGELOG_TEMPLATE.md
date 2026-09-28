@@ -27,7 +27,7 @@ PR: [#N](https://github.com/SkillLane/team-pluton-skills/pull/N) · Commit: `abc
 
 <!--
 วิธีใช้ template นี้:
-1. copy ไฟล์นี้ → ตั้งชื่อ YYYYMMDD-<skill-name>.md (วันที่ = entry ล่าสุด)
+1. ปกติ workflow Auto Changelog สร้างให้เอง · ถ้าเขียนเอง: copy ไฟล์นี้ → ตั้งชื่อ YYYYMMDD_<skill_name>.md (วันที่ = entry ล่าสุด, `-` ในชื่อ skill เป็น `_`)
 2. แก้ชื่อ skill ที่ h1
 3. เพิ่ม entry ในตาราง สรุปการอัปเดต + ใส่ anchor link ไปยัง section
 4. เพิ่ม section ด้านล่างตามแต่ละ entry (เรียงใหม่สุดก่อน)
