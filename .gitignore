@@ -1,3 +1,4 @@
 .worktrees/
 .e2e/
 __pycache__/
+.self-eval-scores.jsonl
