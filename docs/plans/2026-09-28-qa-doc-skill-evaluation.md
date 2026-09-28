@@ -22,7 +22,7 @@
 
 > **Status legend:** ✅ Done · 🟡 In progress · ⬜ To Do · ❌ Failed · 🚫 Blocked
 >
-> **Updated:** 28/09/2026, 18:27 (Bangkok)
+> **Updated:** 28/09/2026, 18:31 (Bangkok)
 
 **สถานะสรุป:** 🟡 1/9 — แผนอยู่บน main แล้ว รอผ่าน cost gate (ข้อ 2) ก่อนรันจริง — ยังไม่มีการเรียก model API หรือใช้เครดิตใดๆ
 
@@ -41,7 +41,7 @@
 | QA (12) | `helix`, `catch-ai-workflow`, `create-bug-workflow`, `retest-bug-workflow`, `review-result-workflow`, `smoke-test-workflow`, `tc-api-prep-workflow`, `tc-fe-prep-workflow`, `tc-review-workflow`, `test-data-prep-workflow`, `testing-ticket-workflow`, `content-takedown-workflow` |
 | Doc (3) | `manual-maker`, `screen-record`, `confluence-docs` |
 
-> **Out of scope:** `eng-*` and `pm-*` skills · any cloud sandbox (Modal) or GPU · live writes to Jira / Confluence / GitHub / Qase · editing the skills themselves (improvements found here become `[Improvement]` items, fixed in separate PRs).
+> **Out of scope:** `eng-*` skills · `pm-*` skills, including the doc-producing `pm-prd` and `pm-issue` (user decision 2026-09-28: "doc skill" = Manual pack only; `pm-*` may get a separate plan later) · any cloud sandbox (Modal) or GPU · live writes to Jira / Confluence / GitHub / Qase · editing the skills themselves (improvements found here become `[Improvement]` items, fixed in separate PRs).
 
 ---
 
@@ -83,7 +83,7 @@
 ### Phase 0 — Gates (items 2–3)
 
 1. **Cost pilot:** run `skill-creator` on `tc-fe-prep-workflow` × 3 cases × with/without × 1 run. Record actual input/output tokens and wall time from `benchmark.json`.
-2. Extrapolate: 15 skills × ~5 cases × 2 configs × 3 runs + grader calls. Put the number (tokens and USD at current list price) in this plan and ask for written approval. **No full run before approval.**
+2. Extrapolate: 15 skills × 3–5 cases × 2 configs (with-skill, baseline) × 3 runs = **270–450 agent runs**, plus one grader call per run (270–450 grader calls). Put the number (tokens and USD at current list price) in this plan and ask for written approval. **No full run before approval.**
 3. **Vetting:** read `yao-meta-skill` scripts and BenchFlow install steps; check for network calls, telemetry, writes outside the workspace. Record findings here.
 4. Confirm the SkillsBench local sandbox option. If only Modal exists → item 7 🚫 Blocked and asked separately.
 
@@ -116,7 +116,7 @@
 
 | # | Risk / Decision | Handling |
 | :---: | :--- | :--- |
-| R1 | Model API cost across ~450+ runs | Phase 0 pilot + numeric estimate + written approval (rule 3); record approval here and in `RISK_REGISTER.md` |
+| R1 | Model API cost across 270–450 agent runs + the same number of grader calls | Phase 0 pilot + numeric estimate + written approval (rule 3); record approval here and in `RISK_REGISTER.md` |
 | R2 | Free Claude credit may not be usable as API credit | Confirm in item 2; if not usable → ask before any paid key |
 | R3 | SkillsBench example uses Modal (paid GPU) | Local sandbox only; Modal needs separate approval |
 | R4 | Third-party eval code runs on the user's machine | Vet in item 3; install in scratch project only |
