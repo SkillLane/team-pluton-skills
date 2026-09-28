@@ -19,8 +19,9 @@
 - มี validator รันใน CI ทุก PR ที่แตะ `.claude/` หรือ `scripts/` และเอกสาร onboarding + แผนที่เอกสาร ([ONBOARDING](../ONBOARDING.md))
 
 **ต้องการจาก Lead**
-1. เลือก pilot project สำหรับ Phase 2
-2. อนุมัติสิทธิ์ Jira, Confluence, Figma, Slack และ ticket ทดสอบ สำหรับ Step 6a
+1. กำหนดกรอบเวลา (เดือน/วัน) ปิดงานอัปเดตสกิล และเริ่มใช้จริงกับ project
+2. เลือก pilot project สำหรับ Phase 2
+3. อนุมัติสิทธิ์ Jira, Confluence, Figma, Slack และ ticket ทดสอบ สำหรับ Step 6a
 
 ## Owner Backlog
 
