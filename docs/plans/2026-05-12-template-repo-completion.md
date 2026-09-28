@@ -10,7 +10,7 @@
 
 ## สรุปสำหรับ Lead (อัปเดต 28 Sep 2026)
 
-**ภาพรวม:** Phase 1 เหลือ Step 3–4 ที่เป็นงานของ Product/Engineer · Phase 2–3 ยังไม่เริ่ม · plugin v1.1.1
+**ภาพรวม:** เสร็จ 3/16 ขั้น (19%) · Phase 1 อยู่ระหว่างเติมความเชี่ยวชาญให้ครบทุกสกิล (Step 3–4) และทดสอบกับระบบจริง (Step 6–6a) · Phase 2–3 ยังไม่เริ่ม · plugin v1.1.1
 
 **เสร็จแล้ว**
 - ทุกสกิลเรียกใช้ได้ **26 คำสั่ง** (pm-eng 11 · QA 12 · Manual 3) — e2e บน main ผ่าน 26/26 (#28)
@@ -19,30 +19,30 @@
 - มี validator รันใน CI ทุก PR ที่แตะ `.claude/` หรือ `scripts/` และเอกสาร onboarding + แผนที่เอกสาร ([ONBOARDING](../ONBOARDING.md))
 
 **ต้องการจาก Lead**
-1. Product / Engineer เติมสกิลตาม Owner Backlog ด้านล่าง — owner ยังไม่ได้เติมเนื้อหาตั้งแต่ 27 May 2026 (#28 แค่ย้าย Usage จากไฟล์ command เข้า SKILL.md)
-2. เลือก pilot project สำหรับ Phase 2
+1. เลือก pilot project สำหรับ Phase 2
+2. อนุมัติสิทธิ์ Jira, Confluence, Figma, Slack และ ticket ทดสอบ สำหรับ Step 6a
 
 ## Owner Backlog
 
-baseline ทุกตัวเรียกใช้ได้แล้ว · owner เติมความเชี่ยวชาญเองได้ในไฟล์ของตัวเอง ([วิธีต่อยอด](../../CONTRIBUTING.md#ownership-table))
+baseline ทุกตัวเรียกใช้ได้แล้ว · อยู่ระหว่างเติมความเชี่ยวชาญให้ครบทุกสกิล · owner แก้ในไฟล์ของตัวเอง ([วิธีต่อยอด](../../CONTRIBUTING.md#ownership-table))
 
 | Owner | Skill (คำสั่ง) | สถานะ | ที่ต้องเติม |
 |-------|---------------|-------|------------|
 | Team | `flow-guide` (`/flow`) | ✅ ใช้งานได้ | sync routing เมื่อสกิลอื่นเปลี่ยน |
-| Product | `pm-prd` (`/pm-prd`) | 🟡 baseline | ยืนยัน output template + pre-PRD questions ([Step 3](#step-3)) |
-| Product | `pm-plan-phase` (`/pm-plan`) | 🟡 baseline | phase breakdown + milestone criteria |
-| Product | `pm-issue` (`/pm-issue`) | 🟡 baseline | ticket template + AC guide |
-| Engineer | `eng-system-design` (`/eng-design`) | 🟡 baseline | **ยังไม่มี** decision log ([Step 4](#step-4)) |
-| Engineer | `eng-coding` (`/eng-code`) | 🟡 baseline | self-review checklist ฉบับเต็ม |
-| Engineer | `eng-pr-review` (`/eng-review`) | 🟡 baseline | **ยังไม่มี** expedited review สำหรับ hotfix |
-| Engineer / DevOps | `eng-deploy` (`/eng-deploy`) | 🟡 baseline | deploy commands จริง + rollback criteria |
-| Engineer / DevOps | `eng-hotfix` (`/eng-hotfix`) | 🟡 baseline | ยืนยัน post-mortem template |
-| Engineer | `eng-security` (`/eng-security`) | 🟡 baseline | **ยังไม่มี** OWASP checklist + remediation guide |
+| Product | `pm-prd` (`/pm-prd`) | 🔄 กำลังเติม | ยืนยัน output template + pre-PRD questions ([Step 3](#step-3)) |
+| Product | `pm-plan-phase` (`/pm-plan`) | 🔄 กำลังเติม | phase breakdown + milestone criteria |
+| Product | `pm-issue` (`/pm-issue`) | 🔄 กำลังเติม | ticket template + AC guide |
+| Engineer | `eng-system-design` (`/eng-design`) | 🔄 กำลังเติม | **ยังไม่มี** decision log ([Step 4](#step-4)) |
+| Engineer | `eng-coding` (`/eng-code`) | 🔄 กำลังเติม | self-review checklist ฉบับเต็ม |
+| Engineer | `eng-pr-review` (`/eng-review`) | 🔄 กำลังเติม | **ยังไม่มี** expedited review สำหรับ hotfix |
+| Engineer / DevOps | `eng-deploy` (`/eng-deploy`) | 🔄 กำลังเติม | deploy commands จริง + rollback criteria |
+| Engineer / DevOps | `eng-hotfix` (`/eng-hotfix`) | 🔄 กำลังเติม | ยืนยัน post-mortem template |
+| Engineer | `eng-security` (`/eng-security`) | 🔄 กำลังเติม | **ยังไม่มี** OWASP checklist + remediation guide |
 | QA | `eng-test` (`/eng-test`) | ✅ ใช้งานได้ | — |
 | QA | QA 12 สกิล (`/eng-qa`, `/eng-qa-*`) | ✅ ใช้งานได้ | ต่อยอดที่ repo ต้นทาง (helix / ols-qa) · สกิลที่แตะ Jira/Figma ต้องเชื่อม connector |
 | QA | Manual 3 สกิล (`/manual-maker`, `/screen-record`, `/confluence-docs`) | ✅ ใช้งานได้ | ต่อยอดที่ repo ต้นทาง (manual-maker) |
 
-> ✅ ใช้งานได้ · 🟡 เรียกใช้ได้ รอ owner เติม · "ยังไม่มี" = ตรวจในไฟล์บน main แล้วไม่พบ
+> ✅ ใช้งานได้ · 🔄 กำลังเติมความเชี่ยวชาญ · "ยังไม่มี" = ตรวจในไฟล์บน main แล้วไม่พบ
 
 ---
 
@@ -77,13 +77,13 @@ baseline ทุกตัวเรียกใช้ได้แล้ว · owne
       <td id="step-3">3</td>
       <td><strong>Product (PO/BA)</strong> — เสริม skill files ในความรับผิดชอบ<ul><li><code>pm-prd/SKILL.md</code> — output template สมบูรณ์ + pre-PRD questions</li><li><code>pm-plan-phase/SKILL.md</code> — phase breakdown format + milestone criteria</li><li><code>pm-issue/SKILL.md</code> — ticket template + acceptance criteria guide</li><li><code>flow-guide/SKILL.md</code> — อัปเดตตาม skill ใหม่ที่เพิ่ม (ต้องผ่าน team consensus)</li></ul></td>
       <td>AI สร้าง PRD / ticket / แผน phase ได้ถูก format โดยไม่ต้องบอกซ้ำ</td>
-      <td align="center">⬜</td>
+      <td align="center">🔄</td>
     </tr>
     <tr>
       <td id="step-4">4</td>
       <td><strong>Software Engineer</strong> — เสริม skill files ในความรับผิดชอบ<ul><li><code>eng-system-design/SKILL.md</code> — architecture diagram + decision log format</li><li><code>eng-coding/SKILL.md</code> — self-review checklist</li><li><code>eng-pr-review/SKILL.md</code> — expedited review mode สำหรับ hotfix</li><li><code>eng-deploy/SKILL.md</code> + <code>ROLLBACK_TEMPLATE.md</code> + <code>monitoring_checklist.md</code> — deploy commands template + rollback trigger criteria</li><li><code>eng-hotfix/SKILL.md</code> — hotfix pipeline + post-mortem template</li><li><code>eng-security/SKILL.md</code> — OWASP checklist + remediation guide</li></ul></td>
       <td>AI เดิน coding / deploy / hotfix / security flow ได้โดยอัตโนมัติ ลด back-and-forth</td>
-      <td align="center">⬜</td>
+      <td align="center">🔄</td>
     </tr>
     <tr>
       <td>5</td>
@@ -99,8 +99,8 @@ baseline ทุกตัวเรียกใช้ได้แล้ว · owne
     </tr>
     <tr>
       <td id="step-6a">6a</td>
-      <td>ทดสอบเต็ม flow ของสกิลที่แตะระบบภายนอก (Jira / Confluence / Figma / Slack / OLS) กับ ticket ทดสอบจริง</td>
-      <td>สกิล QA + Manual ทำงานครบ flow กับระบบจริง<br><small>ไม่มี connector: 9/9 หยุดที่ gate/intake ไม่แต่งข้อมูล (28 Sep 2026) · รอ authorize connector + ticket ทดสอบ + <code>~/.ols-qa-secrets/</code></small></td>
+      <td>ทดสอบเต็ม flow ของสกิลที่แตะระบบภายนอก (Jira / Confluence / Figma / Slack) กับ ticket ทดสอบจริง</td>
+      <td>สกิล QA + Manual ทำงานครบ flow กับระบบจริง<br><small>ไม่มี connector: 9/9 หยุดที่ gate/intake ไม่แต่งข้อมูล (28 Sep 2026) · รอ authorize connector + ticket ทดสอบ</small></td>
       <td align="center">🔄</td>
     </tr>
     <tr>
@@ -141,7 +141,7 @@ baseline ทุกตัวเรียกใช้ได้แล้ว · owne
       <td align="center">⬜</td>
     </tr>
     <tr>
-      <td rowspan="3" valign="top"><strong>Phase 3</strong><br><small>Organization-Wide Rollout</small></td>
+      <td rowspan="3" valign="top"><strong>Phase 3</strong><br><small>Team-Wide Rollout</small></td>
       <td>13</td>
       <td>สร้าง <code>docs/rollout-checklist.md</code></td>
       <td>มี checklist มาตรฐานสำหรับทุก project ที่ adopt</td>
@@ -207,7 +207,7 @@ GEMINI.md         ← Gemini CLI
 | ส่วน | สถานะ | หมายเหตุ |
 |------|-------|---------|
 | คำสั่ง (26) | ✅ | เรียกใช้ได้ทั้งหมด · e2e บน main 26/26 |
-| สกิล pm/eng (9) | 🟡 baseline | รอ owner เติมตาม Owner Backlog |
+| สกิล pm/eng (9) | 🔄 | กำลังเติมความเชี่ยวชาญตาม Owner Backlog |
 | สกิล QA + Manual (16 รวม `eng-test`) | ✅ | QA/Manual นำเข้าใน #27 · `eng-test` + `test-cases/` 126 cases เสร็จใน Step 5 |
 | Installer + validator | ✅ | ติดตั้งทีละ pack · validator รันใน CI เมื่อ PR แตะ `.claude/` หรือ `scripts/` |
 | `CONTRIBUTING.md` | ✅ | ownership table รายสกิลครบ 26 แถว + ต่อยอดที่ไหน |
