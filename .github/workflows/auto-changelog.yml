@@ -1,48 +1,41 @@
 name: Auto Changelog
 
-# สร้าง/อัปเดต changelog อัตโนมัติเมื่อมีการแก้ไข SKILL.md ใน PR
+# สร้าง/อัปเดต changelog อัตโนมัติหลัง merge PR ที่แก้ไข SKILL.md เข้า main
 # - 1 skill = 1 ไฟล์ changelog (YYYYMMDD_skillname.md)
 # - วันที่ในชื่อไฟล์ = วันที่ update ล่าสุด → rename เมื่อวันเปลี่ยน
 # - prepend entry ใหม่ไว้ด้านบนของไฟล์ที่มีอยู่เสมอ
+# - commit ลง main หลัง merge เท่านั้น ไม่ push เข้า branch ของ PR — commit ของ bot ที่กลายเป็น
+#   head ของ PR ถูก GitHub พักรอ approve ทำให้ PR ไม่มี check (PR #31, #32)
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [closed]
+    branches: [main]
     paths:
       - '.claude/skills/**/SKILL.md'
 
 jobs:
   update-changelog:
-    # ป้องกัน infinite loop เมื่อ bot commit กลับมาที่ branch
-    if: github.actor != 'github-actions[bot]'
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     permissions:
       contents: write
 
     steps:
-      # checkout ด้วย SHA (immutable) เพื่อป้องกัน ref injection จาก head_ref
+      # checkout main ล่าสุด (ไม่ใช่ code ของ PR) เพราะ commit จะลง main
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: main
           fetch-depth: 0
-
-      # ตั้ง local branch ให้ตรงกับ PR branch เพื่อ push กลับ
-      # ใช้ env var แทนการ inline ${{ }} ใน run: ป้องกัน shell injection
-      - name: Set up branch for push
-        env:
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
-        run: git checkout -B "$HEAD_REF"
 
       - name: Detect changed SKILL.md files
         id: detect
         env:
-          BASE_REF: ${{ github.base_ref }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
         run: |
-          # Full fetch: a --depth=1 base becomes a shallow root with no merge base once the base branch
-          # moves ahead, and the three-dot diff then fails ("no merge base").
-          git fetch origin "$BASE_REF"
+          # merge_commit_sha = squash/merge commit บน main · parent แรก = main ก่อน merge
           # A failing diff must fail the job; only "no matching files" may be empty.
-          ALL_CHANGED=$(git diff --name-only "origin/$BASE_REF"...HEAD)
+          ALL_CHANGED=$(git diff --name-only "$MERGE_SHA^1" "$MERGE_SHA")
           CHANGED=$(printf '%s\n' "$ALL_CHANGED" | grep -E '^\.claude/skills/[^/]+/SKILL\.md$' || true)
           printf '%s' "$CHANGED" > /tmp/changed_skills.txt
           echo "=== Changed SKILL.md files ==="
@@ -54,6 +47,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           PR_URL: ${{ github.event.pull_request.html_url }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
         run: |
           python3 - << 'PYEOF'
           import os, re, glob, subprocess
@@ -81,7 +75,7 @@ jobs:
           elif re.match(r'^fix', pr_title, re.I):  change_type = 'fixed'
           elif re.match(r'^(remove|revert|drop)', pr_title, re.I): change_type = 'removed'
 
-          commit = subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD']).decode().strip()
+          commit = subprocess.check_output(['git', 'rev-parse', '--short', os.environ.get('MERGE_SHA') or 'HEAD']).decode().strip()
 
           # ตัด conventional commit prefix ออกจาก title สำหรับ short title
           short_title = re.sub(r'^[a-z]+(\([^)]+\))?: ', '', pr_title)
@@ -120,7 +114,7 @@ jobs:
               ]
               existing = existing_list[0] if existing_list else None
 
-              # every push to the PR re-runs this job; one entry per PR, never one per push
+              # a re-run of this job must not log the same PR twice
               current = existing or (new_file if os.path.exists(new_file) else None)
               if current and f'PR: [#{pr_number}](' in open(current).read():
                   print(f'SKIPPED (PR #{pr_number} already logged): {current}')
@@ -190,15 +184,20 @@ jobs:
       - name: Commit changelog updates
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/changelog/
+          git add -A docs/changelog/
           if git diff --cached --quiet; then
             echo "No changelog changes — nothing to commit"
             exit 0
           fi
           git commit -m "chore(changelog): auto-update for PR #${PR_NUMBER} [auto-changelog]"
-          # The branch was created locally from a SHA checkout (no upstream), so push with an explicit refspec.
-          git push origin "HEAD:refs/heads/${HEAD_REF}"
+          # bump-doc-version / bump-plugin-version push to main on the same merge; rebase onto
+          # whichever landed first. Only a non-fast-forward rejection loops — a rebase conflict fails.
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          echo "push to main rejected 3 times" >&2
+          exit 1
