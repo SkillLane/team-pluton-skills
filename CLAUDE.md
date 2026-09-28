@@ -79,6 +79,21 @@ NEVER open a PR missing any of the 6 sections above.
 - Production: `<URL or identifier>`
 - Local dev: `<e.g. http://localhost:3000 — run: npm run dev>`
 
+## PM Skill Configuration
+
+Used by `/pm-prd` and `/pm-issue`. Leave a value blank if the project has none — the skill asks before guessing.
+
+| Placeholder | Value |
+|-------------|-------|
+| `<JIRA_BASE_URL>` | `<e.g. https://<org>.atlassian.net>` |
+| `<EPIC_PREFIX>` | `<e.g. ABC — Epic keys look like ABC-12>` |
+| `<CONFLUENCE_SPACE>` | `<space that holds PRDs>` |
+| `<PRD_TEMPLATE_PAGE>` | `<page id or URL of the PRD template page>` |
+| `<PRD_OUTPUT_DIR>` | `<e.g. prd/>` |
+| `<TARGET_SYSTEMS>` | `<systems this project builds>` |
+| `<CARD_OUTPUT_DIR>` | `<e.g. jira-cards/>` |
+| `<STATUS_REFERENCE>` | `<doc that defines entity statuses, button labels, transitions — or none>` |
+
 ## Key Contacts
 
 | Role | Name | Contact |

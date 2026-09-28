@@ -3,80 +3,463 @@ name: pm-prd
 description: >
   Use when creating a Product Requirements Document (PRD) for a new feature.
   Triggered by /pm-prd or when routed from /flow with work type = Feature.
-  Covers: problem statement, user stories, acceptance criteria, success metrics, user approval.
-  Do NOT use for bug fixes, improvements, or planning phases.
+  Takes raw source material (feature idea, AS-IS flow, wireframe, meeting note, Figma) and
+  produces a full PRD in the team's Confluence PRD-format: Page Properties, sections 1–4,
+  4.1 Epic-level requirements, 4.2 UC summary, one detail table per Use Case, user approval.
+  Do NOT use for bug fixes, improvements, planning phases, reviewing an existing PRD,
+  or writing back to Confluence.
 ---
 
 # pm-prd — สร้าง PRD
 
-ใช้เมื่อต้องการสร้าง Product Requirements Document สำหรับ feature ใหม่
+สร้าง Product Requirements Document ฉบับเต็มสำหรับ feature ใหม่จาก source ดิบ โดย output มีโครงตรงกับ
+PRD-format ของทีมทุกหัวข้อ พร้อมส่งต่อให้ skill ที่เขียนขึ้น Confluence ได้ทันที
 
 ## Usage
 
 ```
-/pm-prd <feature description>
+/pm-prd <feature description หรือ source ที่แนบ>
 ```
 
 ตัวอย่าง:
 
 ```
 /pm-prd feature: user สามารถ download ใบเสร็จย้อนหลัง 3 เดือน
-/pm-prd สร้าง notification system สำหรับแจ้ง payment status
+/pm-prd สร้าง PRD จาก wireframe ที่แนบ + meeting note วันนี้
 ```
 
 ## สกิลนี้ทำอะไรบ้าง
 
-- รับ feature idea จาก user
-- เขียน problem statement + user stories
-- เขียน acceptance criteria + success metrics
+- รับ feature idea / source ดิบจาก user แล้วอ่านให้ครบก่อนเขียน
+- แตก Use Case และเขียน PRD ครบทุกหัวข้อตาม PRD-format
+- ตรวจด้วย PRD Quality Gate แล้วสรุปจุด TBC + คำถามที่กระทบ scope แยกนอกตัว PRD
 - ขอ user approve ก่อนส่งต่อ `/pm-plan`
 
+---
+
+## Project Configuration — กรอกก่อนใช้งานครั้งแรก
+
+skill นี้เป็น template กลาง ไม่ผูกกับโปรเจกต์ใด แต่ละโปรเจกต์ต้องกำหนดค่าเหล่านี้
+ใน `CLAUDE.md` ของโปรเจกต์ตัวเอง (หัวข้อ "PM Skill Configuration") แล้ว skill จะอ้างถึงด้วยชื่อ placeholder
+
+| Placeholder | ความหมาย | ตัวอย่าง |
+|-------------|---------|---------|
+| `<JIRA_BASE_URL>` | base URL ของ Jira | `https://<org>.atlassian.net` |
+| `<EPIC_PREFIX>` | prefix ของ issue key | `ABC` (ทำให้ Epic เป็น `ABC-12`) |
+| `<CONFLUENCE_SPACE>` | space ที่เก็บ PRD | `TEAM` |
+| `<PRD_TEMPLATE_PAGE>` | หน้าต้นแบบ PRD ของโปรเจกต์ | page id หรือ URL |
+| `<PRD_OUTPUT_DIR>` | โฟลเดอร์เก็บ PRD ที่ generate | `prd/` |
+| `<TARGET_SYSTEMS>` | ชื่อระบบที่โปรเจกต์นี้ทำ | ใช้ถามผู้ใช้ตอนรับ input |
+
+> ถ้าโปรเจกต์ยังไม่กำหนดค่าใด ให้ถามผู้ใช้ก่อนเริ่มเขียน อย่าเดา
+
+**Skill ที่ควรมีคู่กัน (optional):** skill นี้ส่งต่องานให้ skill ที่ทำหน้าที่
+(ก) เขียน PRD ขึ้น Confluence และ (ข) review PRD ที่มีอยู่แล้ว
+ถ้าโปรเจกต์ยังไม่มี ให้ข้ามแถวใน Next ที่อ้างถึง
+
 ## Acceptance Criteria
 
-- [ ] มี problem statement ที่ชัดเจน
-- [ ] มี user stories หรือ acceptance criteria ครบ
-- [ ] ระบุ scope ว่า in / out of scope
-- [ ] มี success metrics
+- [ ] มีครบทุกหัวข้อตาม PRD-format (Page Properties, 1.1–1.3, 2, 3.1–3.2, 4.1, 4.2, UC detail ทุกตัว)
+- [ ] ทุก UC มีครบ 8 row เรียงตามลำดับที่กำหนด
+- [ ] ผ่าน Field Ownership — ไม่มีข้อเท็จจริงเดียวเขียนซ้ำข้าม row
+- [ ] ผ่าน PRD Quality Gate ทุกข้อ
+- [ ] ข้อมูลที่ไม่มีใน source ถูกทำเครื่องหมาย `TBC` ไม่ใช่แต่งขึ้นมา
 - [ ] ผู้ใช้ approve แล้ว
 
-## Steps
+---
 
-### 1. รับ input
-- feature คืออะไร?
-- user ที่ได้รับผลกระทบคือใคร?
-- ปัญหาที่ต้องแก้คืออะไร?
+## Inputs needed
 
-ถามเฉพาะข้อที่ยังไม่มีคำตอบ ก่อนเริ่มร่าง PRD
+| Input | จำเป็น | ถ้าไม่มี |
+|-------|--------|---------|
+| Source material (flow / wireframe / idea / note) | ✅ | ถามผู้ใช้ |
+| Epic ID | ❌ | ใส่ `TBC` ใน Page Properties |
+| Theme name | ❌ | derive จากชื่อ feature |
+| Jira ticket ต่อ UC | ❌ | ใส่ `TBC` |
+| ระบบที่ทำ (ดู `<TARGET_SYSTEMS>`) | ✅ | ถามผู้ใช้ |
 
-### 2. ร่าง PRD
+**ถ้า source เป็นไฟล์ HTML ขนาดใหญ่ (wireframe ที่ bundle มา):** สกัดโครงสร้างก่อนอ่าน —
+strip `<style>` / `@font-face`, decompress payload ที่เป็น gzip+base64, แล้วอ่านเฉพาะ template + logic
+อย่าพยายามอ่านไฟล์ดิบทั้งไฟล์
 
-```markdown
-## Problem Statement
-<อธิบายปัญหาที่ต้องแก้>
+---
 
-## Goals
-- <goal 1>
-- <goal 2>
+## PRD-format Specification
 
-## Non-Goals
-- <สิ่งที่ไม่ทำใน scope นี้>
+output เป็น markdown ที่ map 1:1 กับโครง Confluence — skill ที่เขียนขึ้น Confluence แปลงต่อเป็น HTML ได้เลย
 
-## User Stories
-- As a <user>, I want <action> so that <benefit>
+### Title
 
-## Acceptance Criteria
-- [ ] <criterion 1>
-- [ ] <criterion 2>
-
-## Success Metrics
-- <metric 1>
-- <metric 2>
+```
+# PRD - [<EPIC_PREFIX>-XX] <ชื่อ Epic>
 ```
 
-### 3. คอนเฟิร์มกับผู้ใช้
+### Page Properties / ข้อมูลเอกสาร
 
-present PRD ให้ผู้ใช้ review และ approve ก่อนส่งต่อไป `/pm-plan`
+```markdown
+**Page Properties / ข้อมูลเอกสาร**
+
+| Epic Jira Link: | <JIRA_BASE_URL>/browse/<EPIC_PREFIX>-XX |
+| --- | --- |
+| Theme: | <Theme Name> |
+| Status: | TO DO |
+| Last Updated: | YYYY-MM-DD |
+```
+
+- Status ต้องเป็นสถานะจริงของ Epic ใน Jira (ไม่มี Epic → `TBC`)
+- Last Updated ใช้วันที่ปัจจุบันเสมอ
+
+### หัวข้อหลัก (ห้ามเปลี่ยนชื่อ ห้ามสลับลำดับ ห้ามเพิ่มหัวข้อใหม่)
+
+```
+## 1. ภาพรวมและวัตถุประสงค์ (Overview & Objectives)
+### 1.1 ภาพรวม (Overview)
+### 1.2 ปัญหาหรือความท้าทาย (Problem Statement)
+### 1.3 วัตถุประสงค์ (Objectives)
+## 2. กลุ่มผู้ใช้งานเป้าหมาย (Target Personas)
+## 3. ขอบเขตการทำงาน (Scope of Work)
+### 3.1 สิ่งที่อยู่ในขอบเขต (In-Scope)
+### 3.2 สิ่งที่อยู่นอกขอบเขต (Out-of-Scope)
+## 4. ความต้องการทางฟังก์ชัน (Functional Requirements / Use Cases)
+### 4.1 ข้อกำหนดร่วมระดับ Epic
+### 4.2 Use Cases หลักของ Epic นี้
+```
+
+**ห้ามมีหัวข้อ Goals / Success Metrics / User Stories / Open Questions เป็น section หลัก** —
+PRD-format ไม่มีหัวข้อเหล่านี้ ถ้ามีข้อมูลพวกนี้ให้แปลงลงหัวข้อที่มีอยู่:
+
+| ข้อมูลที่มี | ไปอยู่ที่ไหน |
+|------------|-------------|
+| Goals / Objectives | 1.3 วัตถุประสงค์ |
+| Pain point / problem | 1.2 ปัญหาหรือความท้าทาย |
+| User story | แตกเป็น UC ใน 4.2 |
+| Acceptance criteria | Business Rules ของ UC ที่เกี่ยวข้อง |
+| Non-goals | 3.2 Out-of-Scope |
+| Success metrics | **ไม่ใส่ใน PRD** — เก็บไว้เสนอแยก |
+| Open question / blocker | **ไม่ใส่ใน PRD** — สรุปให้ผู้ใช้ตอนจบแทน (ดู Step 5) |
+
+### 1.1 ภาพรวม (Overview)
+
+prose 1–2 ย่อหน้า: feature นี้ครอบคลุมอะไร ตั้งแต่จุดไหนถึงจุดไหน ใครใช้
+
+ถ้า feature มี **สถานะ (status lifecycle)** ให้ตามด้วยตารางสถานะ:
+
+```markdown
+| **ชื่อสถานะ (TH)** | **ชื่อสถานะ (EN)** | **หมายเหตุ** |
+| --- | --- | --- |
+| แบบร่าง | DRAFT | |
+```
+
+ถ้า feature ไม่มี status lifecycle — **ไม่ต้องใส่ตารางนี้** อย่าแต่งสถานะขึ้นมา
+
+### 1.2 ปัญหาหรือความท้าทาย (Problem Statement)
+
+bullet list — แต่ละข้อเขียนจากมุม **ผู้ใช้ต้องการอะไร / ติดอะไร** ไม่ใช่มุมระบบ
+
+- ✅ "ผู้ดูแลไม่ทราบลำดับการตั้งค่า ทำให้กรอกข้อมูลครบแล้วแต่ยังใช้งานต่อไม่ได้"
+- ❌ "ระบบไม่มี dependency graph"
+
+ห้ามใส่ตารางวิเคราะห์ pain แบบมีรหัส P1/P2 — PRD-format ใช้ bullet เปล่า
+
+### 1.3 วัตถุประสงค์ (Objectives)
+
+bullet list ขึ้นต้นด้วยคำกริยา "รองรับ..." / "ลด..." / "ทำให้..."
+1 objective = 1 bullet ตอบกลับไปที่ปัญหาใน 1.2 ได้
+
+### 2. กลุ่มผู้ใช้งานเป้าหมาย (Target Personas)
+
+```markdown
+| **กลุ่มผู้ใช้งาน** | **บทบาทและสิทธิ์ตามที่ระบุใน Story** |
+| --- | --- |
+| **<Persona>** | <ทำอะไรได้ ทำอะไรไม่ได้ ขอบเขตสิทธิ์> |
+```
+
+ต้องมีทั้งผู้ที่ **ลงมือทำ** และผู้ที่ **ได้รับผลกระทบ**
+
+### 3.1 / 3.2 Scope
+
+numbered list เท่านั้น — **ห้ามใช้ตาราง**
+
+**สรุปเป็นหัวข้อ ไม่ใช่ไล่รายการ** — 3.1 ควรอยู่ที่ราว 6–10 ข้อ 3.2 ที่ราว 5–8 ข้อ
+แต่ละข้อเป็น "ธีม" ไม่ใช่ requirement รายข้อ ขึ้นต้นด้วยวลีตัวหนาแล้วตามด้วยคำอธิบายสั้น
+
+รายละเอียดของแต่ละธีม **ไม่เขียนซ้ำใน 3.1** แต่ไปอยู่ใน Business Rules ของ UC ที่เกี่ยวข้อง
+หรือในตาราง 4.1 แล้วปิดท้ายข้อนั้นด้วยตัวชี้ว่าเงื่อนไขอยู่ที่ไหน เช่น
+`— เงื่อนไขอยู่ใน UC-5` หรือ `— เงื่อนไขอยู่ในตาราง 4.1`
+
+ก่อนยุบ ต้องไล่เช็คก่อนว่ารายละเอียดทุกข้อที่ตัดออกจาก 3.1 **มีอยู่แล้วจริง** ใน BR ของ UC ใด UC หนึ่ง
+ถ้ายังไม่มี ต้องย้ายลงไปก่อน ห้ามตัดทิ้งเฉย ๆ
+
+กฎเนื้อหา:
+- ห้ามอ้าง Jira ticket ใน list item
+- ห้ามใส่ requirement ที่ยกเลิกแล้ว — ตัดออกทั้งข้อ
+- ฟีเจอร์ที่ไม่มี UI (email, notification, background job, seed data, log) ต้องมีใน 3.1 ด้วย
+- ชื่อสถานะเขียนภาษาไทยในเครื่องหมายคำพูด: "เผยแพร่" ไม่ใช่ PUBLISHED
+- 3.2 ควรระบุเหตุผลหรือชี้ไป Epic อื่นเมื่อทำได้ เช่น "— มีรายละเอียดที่ Epic <อื่น>"
+
+### 4.1 ข้อกำหนดร่วมระดับ Epic (บังคับ)
+
+ตาราง 2 คอลัมน์ ของกฎที่ใช้ร่วมกันหลาย UC — ต้องมาก่อน UC detail ทุกตัว
+
+```markdown
+| **ข้อกำหนด** | **รายละเอียด** |
+| --- | --- |
+| **Precondition** | • <เงื่อนไขก่อนเริ่มใช้งาน><br>• <เงื่อนไขถัดไป> |
+```
+
+**ช่องรายละเอียดเป็น bullet เสมอ** — 1 ข้อเท็จจริง / 1 bullet คั่นด้วย `<br>` ขึ้นต้นด้วย `•`
+ห้ามเขียนต่อกันเป็นย่อหน้าหรือคั่นด้วย `·` เพราะอ่านยากและซ่อนข้อเท็จจริงที่ควรตรวจทีละข้อ
+ประโยคที่มี 2 ข้อเท็จจริงขึ้นไปให้แยกเป็นคนละ bullet
+
+**เอาเฉพาะที่สำคัญ** — 4.1 ควรอยู่ที่ราว 8–12 แถว ไม่ใช่ที่เก็บทุกกฎที่ใช้ซ้ำ
+ถ้าเกิน ให้ยุบหัวข้อที่พูดเรื่องเดียวกันเข้าด้วยกัน เช่น โครงสร้าง wizard + การเดินขั้นตอน +
+ค่าสถานะความคืบหน้า = แถวเดียว · required field + ข้อความแจ้งเตือน = แถวเดียว
+หัวข้อที่ยังไม่สรุปทั้งแถว ใส่ `(TBC)` ต่อท้ายชื่อหัวข้อ ไม่ใช่ใส่ TBC ทุก bullet
+
+เรียงแถวตามลำดับที่ผู้อ่านต้องรู้: เข้าใช้งาน → โครงกระบวนการ → ขอบเขตข้อมูล →
+ความสัมพันธ์ของข้อมูล → นิยามศัพท์ → สิทธิ์ → ผลกระทบต่อผู้ใช้ปลายทาง → การล็อก → การตรวจสอบ
+
+Row ที่พบบ่อย (ไม่คงที่ ปรับตาม Epic): Precondition · Access Control / สิทธิ์ · ค่าที่เป็นไปได้ของสถานะ ·
+ขอบเขตผลกระทบของ action · การยืนยันก่อนทำ action · read-only fields · ความสัมพันธ์ของ master data ·
+File spec ที่ใช้ร่วม · การแจ้งเตือน
+
+**เกณฑ์ตัดสินว่าอะไรควรอยู่ 4.1:** กฎข้อนั้นถูกอ้างถึงใน **≥ 2 UC** → ไปอยู่ 4.1
+ถ้าใช้ UC เดียว → อยู่ใน BR ของ UC นั้น
+
+### 4.2 ตารางสรุป Use Cases
+
+```markdown
+| **UC** | **ชื่อการใช้งาน** | **Actor** |
+| --- | --- | --- |
+| UC-1 | <ชื่อ> | <Actor> |
+```
+
+ตารางนี้คือ **single source of truth** ของเลขและชื่อ UC — หัวตาราง UC detail และการอ้างอิงข้าม UC
+ต้องตรงกับตารางนี้เป๊ะ
+
+**วิธีแตก UC จาก source:** 1 UC = 1 flow ที่ผู้ใช้ทำได้ **ครบจบในตัวเอง** ไม่ใช่ 1 หน้าจอ ไม่ใช่ 1 ปุ่ม
+wizard 7 ขั้นที่เดินจบเป็นเส้นเดียว = 1 UC ไม่ใช่ 7 UC — แต่ถ้าแต่ละขั้นมี business rule หนักและ
+ทำแยกกันได้จริง ค่อยแตก
+
+### UC Detail Table — 1 ตารางต่อ 1 UC
+
+```markdown
+| **Use Case No. UC-X  \|  <ชื่อ UC>** |
+| --- |
+| **ชื่อการใช้งาน (Use Case)** | <ชื่อ UC> |
+| **ผู้ใช้งาน (Actor)** | <Actor> |
+| **รายละเอียดการทำงาน (Description)** | <summary 1–3 ประโยค> |
+| **Business Rules / เงื่อนไข** | <bullet list> |
+| **Error Messages & Handling** | <bullet list> |
+| **ภาพอ้างอิงหน้าจอ (Reference Wireframe)** | ![UC-X](img/ucX.png) |
+| **Jira Ticket Link** | <JIRA_BASE_URL>/browse/<EPIC_PREFIX>-XX |
+| **Business Flow** | <numbered list> |
+```
+
+**ลำดับ row ห้ามสลับ — Business Flow ต้องเป็น row สุดท้ายเสมอ**
+
+**Row `ภาพอ้างอิงหน้าจอ (Reference Wireframe)`** — แคปหน้าจอจาก prototype/wireframe ที่ตรงกับ UC นั้น
+เก็บที่ `<PRD_OUTPUT_DIR>/img/ucX.png` แล้วอ้างด้วย `![UC-X](img/ucX.png)` · ถ้ายังไม่มีต้นแบบ ใส่ `TBC`
+
+แคปด้วย headless browser (MCP browser tool เปิด `file://` ไม่ได้) ตัวอย่างบน macOS:
+
+```
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
+  --hide-scrollbars --force-device-scale-factor=2 --window-size=1400,1100 \
+  --virtual-time-budget=4000 --screenshot=img/ucX.png file://<path>.html
+```
+
+> path ของ browser ต่างกันตาม OS — ปรับตามเครื่องที่ใช้
+
+ถ้าต้องแคปสถานะที่ไม่ใช่หน้าแรก ให้ copy ไฟล์ HTML แล้วแทรก `<script>` ก่อน `</body>`
+เรียกฟังก์ชันของ prototype เอง · **เช็คว่าไฟล์ที่ได้ขนาดไม่เท่ากัน** ถ้าเท่ากันแปลว่า
+routing ไม่ทำงานและแคปหน้าเดิมซ้ำ
+
+**ไม่มี row `Edge Case`** — boundary case ที่ยัง success ให้ยุบเข้าไปเป็น Business Rule ข้อหนึ่งแทน
+
+**ไม่มี row `SRS Functional Requirement ID` และ `TOR`**
+
+| Row | Format | กฎ |
+|-----|--------|-----|
+| Description | ย่อหน้าเดียว | 1–3 ประโยค — ห้ามเป็น bullet, ห้ามไล่ feature, ห้ามใส่ลำดับขั้นตอน, ห้ามใช้ลูกศร → · ปิดท้ายด้วย `· **ผลลัพธ์** คือ...` เสมอ |
+| Business Rules | bullet | 1 rule / 1 bullet เขียนแบบ What/Why ไม่ใช่ลำดับขั้นตอน · **เรียง bullet ตามลำดับ step ใน Business Flow ของ UC เดียวกัน** |
+| Reference Wireframe | image | `![UC-X](img/ucX.png)` หรือ `TBC` |
+| Business Flow | numbered | ห้ามมี item "Entry Point: ..." · ละเอียดพอให้ UX/UI ออกแบบหน้าจอต่อได้ ดูกฎด้านล่าง |
+
+**Description ต้องบอกผลลัพธ์** — ไม่ใช่บอกแค่ว่าทำอะไร แต่ต้องบอกว่าทำแล้วผู้ใช้ได้อะไรกลับมา
+
+**Business Rules เรียงตาม step** — อ่าน BR คู่กับ Business Flow แล้วต้องไล่ลงมาตรงกัน
+ปกติเรียงเป็น สิทธิ์เข้าถึง → โครงหน้าจอ → แหล่งข้อมูลที่เลือกได้ → กฎตอนกรอก →
+กฎตอนตรวจ/ชน → กฎตอนบันทึก → กฎตอนแก้/ลบ → กฎปิดท้าย → `TBC` ไว้ท้ายสุด
+
+**Business Flow ต้องละเอียดพอให้ UX/UI ออกแบบต่อได้** — ราว 9–15 step ต่อ UC
+แต่ละ step บอก 1 การกระทำหรือ 1 การตอบสนองของระบบ ต้องครอบคลุม:
+
+| ต้องมี | ตัวอย่าง |
+|--------|---------|
+| สถานะตอนเข้าหน้า | "ระบบแสดงแถบขั้นตอนทั้ง 4 ขั้นโดยขั้นที่ 1 เป็นขั้นปัจจุบัน" |
+| ฟิลด์ที่ต้องมีในหน้านั้น | "ระบบแสดงฟอร์ม 4 ช่อง ได้แก่..." |
+| ค่าที่ระบบเติมให้และแก้ได้หรือไม่ | "ระบบเติมวันเริ่มต้นให้อัตโนมัติ และเปิดให้ผู้ใช้แก้ไขได้" |
+| จังหวะที่ระบบตรวจข้อมูล | "ระบบตรวจทันทีว่า... และแสดงข้อความใต้ช่องที่ผิด" |
+| ทางเลือกตอนเจอ conflict | "ระบบแสดงคำเตือนพร้อมระบุว่าชนกับใคร และให้ผู้ใช้เลือกว่าจะ..." |
+| คำยืนยันก่อน action ที่ย้อนยาก | "ระบบแสดงคำเตือนว่า... ผู้ใช้ยืนยันแล้วระบบจึงบันทึก" |
+| ผลลัพธ์ของ step สุดท้าย | "ระบบบันทึก เปลี่ยนสถานะขั้นที่ 1 เป็นทำแล้ว และพาไปยังขั้นที่ 2" |
+
+ชื่อปุ่มใส่ได้ใน Business Flow (ต่างจาก BR ที่ห้าม)
+
+**Error Messages & Handling — ต้องแจกแจงเคส ห้ามใส่ `TBC` ทั้ง row**
+
+หน้าที่ของ row นี้คือบอกว่า UC นี้ *ควรมี error case อะไรบ้าง* และ *ระบบตอบสนองอย่างไร*
+ส่วนตัว copy จริงเป็นงานของ BA
+
+- เขียนทุกเคสให้ครบ แล้วปิดท้ายด้วย bullet `ข้อความจริงของทุกเคส TBC`
+- ถ้ายังไม่รู้ว่าจะเตือนหรือบล็อก ให้ default เป็น **แจ้งเตือนแล้วผู้ใช้ยืนยันทำต่อได้** ไม่ใช่บล็อก —
+  บล็อกเฉพาะตอนที่ทำต่อแล้วข้อมูลจะเสียหายหรือไม่สมบูรณ์จริง ๆ
+- ทุกเคสต้องระบุด้วยว่า **ข้อมูลที่ผู้ใช้กรอกไว้หายหรือไม่** เมื่อเกิด error
+
+เคสที่ควรไล่ให้ครบในแต่ละ UC:
+
+| กลุ่ม | ตัวอย่าง |
+|-------|---------|
+| Validation | ข้อมูลบังคับไม่ครบ · ชนิด/ช่วงค่าผิด · ค่าซ้ำกับที่มีอยู่ · ความสัมพันธ์ระหว่างฟิลด์ผิด เช่น วันสิ้นสุดก่อนวันเริ่ม |
+| Dependency | ขั้นตอนก่อนหน้ายังไม่มีข้อมูล ทำให้ตัวเลือกว่าง → แจ้งพร้อมทางลัดกลับไปขั้นนั้น |
+| Conflict | ทรัพยากรถูกใช้ซ้อนกัน · ของใหม่ทับของเดิม → แจ้งเตือนพร้อมระบุว่าชนกับอะไร |
+| Destructive | ลบ / ล้าง / แทนที่ → ยืนยันก่อน และบอกผลกระทบ |
+| System | บันทึกไม่สำเร็จ · สำเร็จบางส่วน → บอกว่าส่วนใดสำเร็จ และสั่งซ้ำเฉพาะส่วนที่ล้มเหลวได้ |
+| Permission | ไม่มีสิทธิ์เข้าถึง |
+
+**ค่าว่าง:** row ที่ไม่มีจริง ใส่ `N/A` · ส่วนที่รอ BA ยืนยัน ใส่ `TBC` — ห้ามปล่อยว่าง ห้ามแต่งขึ้นมา
+
+### ตาราง reference 4.3 / 4.4 (ใส่เมื่อจำเป็น)
+
+ถ้ามีรายการยาวที่ทำให้ Description หรือ BR บวม (mapping table, รายการ field ทั้งหมด, เมนูต่อบทบาท)
+แยกออกมาเป็น `### 4.3 <ชื่อ>` ต่อจาก UC ทั้งหมด แล้วให้ UC เขียนแค่ "เป็นไปตามตาราง 4.3"
+
+**เหตุผลทางเทคนิค:** ADF ใส่ตารางซ้อนในเซลล์ไม่ได้ — รายการที่เป็นตารางอยู่ใน UC table ไม่ได้เลย
+
+---
+
+## Field Ownership — กันเนื้อหาซ้ำข้าม row
+
+สาเหตุอันดับ 1 ที่ PRD "ดูซับซ้อน" คือข้อเท็จจริงเดียวถูกเขียนซ้ำ 3–4 ที่ เวลาแก้ต้องตามแก้ทุกจุด
+และมักแก้ไม่ครบจนขัดกันเอง
+
+**กฎ: 1 ข้อเท็จจริง = 1 บ้าน** เขียนที่เดียว ที่อื่นอ้างถึงได้แต่ห้ามเขียนซ้ำ
+
+| เนื้อหา | บ้านที่ถูกต้อง |
+|---------|---------------|
+| ใคร ทำอะไร เพื่ออะไร (ภาพรวม) | Description |
+| Precondition, สิทธิ์, ข้อกำหนดที่ใช้ร่วม ≥ 2 UC | ตาราง 4.1 เท่านั้น — ห้ามซ้ำใน BR |
+| ตัวเลือก / ค่า / limit / field list | Business Rules |
+| เงื่อนไขว่าอะไรแสดง/ไม่แสดง เมื่อไหร่ | Business Rules |
+| ลำดับการกดของ user และ response ของระบบ | Business Flow เท่านั้น |
+| boundary case ที่ยัง success | Business Rules |
+| กรณี fail + ข้อความ error | Error Messages & Handling |
+| รายการยาวที่ enumerate ได้ | ตาราง reference 4.3 / 4.4 |
+
+**ชื่อปุ่ม:** BR ห้ามผูกกับชื่อปุ่ม — เขียนเป็น component/behavior เช่น
+"ระบบแสดงตัวเลือกยืนยันเมื่อสถานะเป็น..." ชื่อปุ่มจริงอยู่ได้ที่ Business Flow เท่านั้น
+(เหตุผล: ชื่อปุ่มเปลี่ยนตาม design ถ้าใส่ใน BR ต้องตามแก้หลายที่)
+
+---
+
+## Workflow
+
+### Step 1: อ่าน source ให้ครบก่อน
+
+- source ทุกไฟล์ที่ผู้ใช้แนบ ต้องอ่านจริง ไม่เดาจากชื่อไฟล์
+- ไฟล์ใหญ่ → สกัดโครงสร้างก่อน (ดู Inputs needed)
+- ถ้ามีทั้ง AS-IS และ TO-BE → ทำตาราง mapping ในหัวก่อน ว่าของใหม่ยุบของเก่าตัวไหนบ้าง
+  (ตารางนี้ใช้คิด ไม่ต้องใส่ลง PRD)
+
+### Step 2: แตก UC
+
+1. ไล่ source หา flow ที่ผู้ใช้ทำได้ครบจบในตัวเอง
+2. ตั้งชื่อ UC เป็นวลีที่ขึ้นต้นด้วยคำกริยา
+3. ระบุ Actor ของแต่ละ UC ให้ตรงกับ Persona ใน section 2
+4. เขียนตาราง 4.2 ก่อน แล้วค่อยขยายเป็น detail table
+
+### Step 3: หาอะไรควรอยู่ 4.1
+
+ไล่ดูว่ากฎไหนถูกใช้ ≥ 2 UC → ยกขึ้น 4.1 แล้วลบออกจาก BR ของ UC ทั้งหมด
+
+### Step 4: เขียนฉบับเต็ม + self-check
+
+เขียนตาม PRD-format แล้วรัน **PRD Quality Gate** ด้านล่างทุกข้อก่อนแสดงผล
+
+### Step 5: Present + สรุปสิ่งที่ยังไม่ชัด
+
+แสดง PRD ฉบับเต็ม แล้วปิดท้ายด้วยรายการเหล่านี้ **แยกออกมานอกตัว PRD** และขอ user approve:
+
+1. **จุดที่ใส่ TBC ไว้** — list ว่าแต่ละจุดต้องได้ข้อมูลจากใคร
+2. **คำถามที่กระทบ scope** — เรียงตามผลกระทบมากไปน้อย ไม่เกิน 5 ข้อ
+3. **Success metrics** (ถ้า source มี) — PRD-format ไม่มีหัวข้อนี้ จึงเสนอแยก
+
+ห้ามใส่รายการเหล่านี้เป็นหัวข้อใน PRD
+
+### Step 6: บันทึกไฟล์
+
+save เป็น `<PRD_OUTPUT_DIR>/PRD_<Epic-ID>_<ชื่อสั้น>_v<N>.md`
+
+**ห้ามสั่ง pandoc กับไฟล์ PRD ตรง ๆ** — หัวตาราง UC ประกาศเป็น 1 คอลัมน์ตาม format ทีม
+pandoc จะตัดคอลัมน์เนื้อหาทิ้งทั้งหมด เหลือแต่ชื่อแถว
+
+---
+
+## PRD Quality Gate — ตรวจก่อน present ทุกครั้ง
+
+**โครงสร้าง**
+- [ ] หัวข้อครบและเรียงตรงตาม PRD-format ไม่มีหัวข้อแปลกปลอม
+- [ ] 3.1 / 3.2 เป็น numbered list ไม่ใช่ตาราง
+- [ ] มี 4.1 และมาก่อน UC detail ทุกตัว
+- [ ] UC ทุกตัวมี 8 row ครบ เรียงถูก Business Flow อยู่ท้ายสุด · ไม่มี row Edge Case
+- [ ] เลข + ชื่อ UC ใน 4.2 ตรงกับหัวตาราง UC detail ทุกตัว
+
+**เนื้อหา**
+- [ ] Description ทุก UC เป็นย่อหน้า 1–3 ประโยค ไม่ใช่ bullet และปิดท้ายด้วย **ผลลัพธ์**
+- [ ] BR ของทุก UC เรียงตามลำดับ step ใน Business Flow ของ UC เดียวกัน
+- [ ] Business Flow ทุก UC ละเอียดระดับที่ UX/UI ออกแบบต่อได้ (ราว 9–15 step)
+- [ ] 3.1 / 3.2 เป็นหัวข้อสรุป ไม่ใช่ไล่รายการ และแต่ละข้อชี้ว่าเงื่อนไขอยู่ที่ไหน
+- [ ] 4.1 มีเฉพาะหัวข้อสำคัญ (ราว 8–12 แถว) และช่องรายละเอียดเป็น bullet ทุกแถว
+- [ ] ทุก UC มี row ภาพอ้างอิงหน้าจอ และไฟล์ภาพมีอยู่จริงที่ `img/`
+- [ ] Error Messages แจกแจงเคสครบทุกกลุ่มที่เกี่ยวข้อง ไม่ใช่ `TBC` ทั้ง row
+- [ ] Error Messages ทุกเคสระบุชัดว่าระบบทำอะไรต่อ และข้อมูลที่กรอกไว้หายหรือไม่
+- [ ] เคสที่ยังไม่ชัดถูก default เป็นแจ้งเตือนให้ทำต่อได้ ไม่ใช่บล็อก
+- [ ] Business Flow ไม่มี item "Entry Point"
+- [ ] BR ไม่มีชื่อปุ่ม
+- [ ] ชื่อสถานะเป็นภาษาไทยในเครื่องหมายคำพูดทุกจุด
+- [ ] ไม่มี Jira ticket reference ใน 3.1 / 3.2 / 4.1
+- [ ] ไม่มี field ปล่อยว่าง — ใช้ N/A หรือ TBC
+
+**Field Ownership**
+- [ ] ไม่มีข้อเท็จจริงเดียวปรากฏใน 2 row ขึ้นไป
+- [ ] Precondition ระดับ Epic อยู่แค่ 4.1
+- [ ] ลำดับขั้นตอนอยู่แค่ Business Flow
+- [ ] ไม่มีตารางซ้อนในเซลล์ของ UC table
+
+**ความซื่อสัตย์ต่อ source**
+- [ ] ทุกข้อความใน PRD ย้อนกลับไปหา source ได้ — ที่เดาเองต้องเป็น TBC
+- [ ] ไม่มีสถานะ / ฟิลด์ / error message ที่แต่งขึ้นเองโดยไม่มีใน source
+
+---
+
+## Do Not
+
+- ❌ อย่าใส่หัวข้อ Success Metrics / Open Questions / User Stories เป็น section ใน PRD
+- ❌ อย่าใช้ Jira wiki markup `||header||` — ใช้ markdown table เสมอ
+- ❌ อย่าแต่ง error message, สถานะ, หรือ file spec ขึ้นมาเองเมื่อ source ไม่มี — ใส่ TBC
+- ❌ อย่าใส่ชื่อปุ่มใน Business Rules
+- ❌ อย่าเขียน UC 1 ตัวต่อ 1 หน้าจอ — UC = flow ที่จบในตัว
+- ❌ อย่าอ่าน source แบบข้าม ๆ แล้วเดาเนื้อหาที่เหลือ
+- ❌ อย่าเขียนขึ้น Confluence เอง — เป็นหน้าที่ของ skill ที่ทำ Confluence update
+
+---
 
 ## Next
 
-หลัง approve → `/pm-plan`
+| ขั้นตอนถัดไป | เมื่อไหร่ |
+|-------------|----------|
+| `/pm-plan` | หลัง approve — แบ่ง phase / milestone (เส้นทาง Feature ปกติ) |
+| `/pm-issue` | แตก UC เป็น Jira card ให้ engineer |
+| skill ที่เขียนขึ้น Confluence | PRD approve แล้ว ต้องเขียนขึ้นหน้า Confluence จริง |
+| skill ที่ review PRD | ต้องให้ตรวจ inconsistency อีกรอบก่อนส่ง |
