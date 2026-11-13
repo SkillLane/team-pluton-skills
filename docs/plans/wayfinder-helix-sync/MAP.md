@@ -34,12 +34,13 @@ Scope: **Helix only** (owner, 2026-11-13). ols-qa and manual-maker stay on the e
 
 <!-- one line per closed ticket -->
 
+- [Dry-run the current import against the latest Helix release](tickets/01-dry-run-import-latest-helix.md): import at v1.5.196 fails at the menu overlay and silently drops procedures (moved to `skills/procedures/`); 3 Helix skills missing, 2 overlap ols-qa; stale-doc list recorded.
+- [Trigger options, Actions cost and auth](tickets/02-trigger-options-cost-auth.md): GITHUB_TOKEN PRs don't run Validate; pull with no secret is cheapest (daily ≈ 30 min/mo); push needs a write token in public Helix (highest risk); org quota unmeasured.
+
 ## Not yet specified
 
 - Implementation tickets (workflow file, import script changes, doc generator/drift check, tests) —
   graduate once trigger, ownership, new-skill and doc-update decisions close.
-- How the existing `overlays/01-eng-qa-menu-ols.patch` survives automated runs (re-diff, regenerate,
-  or fail the PR) — depends on ticket 01 findings.
 - Rollback: what happens when a synced release is bad (revert PR, pin previous tag).
 - Owner-facing notice to the team that sync is automatic now.
 
