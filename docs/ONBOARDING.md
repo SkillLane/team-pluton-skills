@@ -60,11 +60,13 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 
 ### Packs
 
+<!-- gen:packs -->
 | Pack | คำสั่ง | Owner | ที่มา |
-|------|--------|-------|-------|
+|---|---|---|---|
 | `pm-eng` | `/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` `/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security` | PM / SE / QA | repo นี้ |
 | `qa` | `/eng-qa` (เมนู 12 ข้อ) · `/eng-qa-tc-fe-prep` `-tc-api-prep` `-tc-review` `-testing-ticket` `-retest-bug` `-create-bug` `-catch-ai` `-smoke-test` `-test-data-prep` `-review-result` `-content-takedown` | QA | helix + ols-qa |
 | `manual` | `/manual-maker` · `/screen-record` · `/confluence-docs` (เรียก skill ตรง ไม่มีไฟล์ command) | QA | manual-maker |
+<!-- /gen:packs -->
 
 ไม่รู้จะเริ่มตรงไหน: `/flow` (งาน PM/Eng) หรือ `/eng-qa` (งาน QA)
 

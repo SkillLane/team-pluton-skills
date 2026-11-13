@@ -8,11 +8,13 @@ and were not changed.
 
 ## Pinned upstream commits
 
+<!-- gen:pins -->
 | Upstream | Commit | Version | Imported into |
 | :--- | :--- | :--- | :--- |
-| <a href="https://github.com/Thitic9203/helix" target="_blank" rel="noopener noreferrer">Thitic9203/helix ↗</a> | `e419bbd` (main) | 1.5.93 | 8 shared QA skills, `references/`, 8 commands → `eng-qa*` |
-| <a href="https://github.com/Thitic9203/ols-qa" target="_blank" rel="noopener noreferrer">Thitic9203/ols-qa ↗</a> | `94a9882` (main) | 1.46.33 | 4 OLS skills, `references/ols-project-guide.md`, 4 commands → `eng-qa-*` |
-| <a href="https://github.com/Thitic9203/manual-maker" target="_blank" rel="noopener noreferrer">Thitic9203/manual-maker ↗</a> | `ed9f311` (main) | 0.35.x | 3 skills, 2 agents (no command files; see below) |
+| <a href="https://github.com/Thitic9203/helix" target="_blank" rel="noopener noreferrer">Thitic9203/helix ↗</a> | `e419bbd` (tag v1.5.93) | 1.5.93 | 8 shared QA skills, `references/`, 8 commands → `eng-qa*` |
+| <a href="https://github.com/Thitic9203/ols-qa" target="_blank" rel="noopener noreferrer">Thitic9203/ols-qa ↗</a> | `94a9882` (main) | — | 4 OLS skills, `references/ols-project-guide.md`, 4 commands → `eng-qa-*` |
+| <a href="https://github.com/Thitic9203/manual-maker" target="_blank" rel="noopener noreferrer">Thitic9203/manual-maker ↗</a> | `ed9f311` (main) | — | 3 skills, 2 agents (no command files; see below) |
+<!-- /gen:pins -->
 
 The 8 shared skills and `references/` are byte-identical in helix and ols-qa at these commits
 (`diff -rq` → 0 differences). They were taken from helix.

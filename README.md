@@ -46,8 +46,9 @@ team-pluton-skills/
 
 ## Slash Commands
 
+<!-- gen:slash-commands -->
 | Command | หน้าที่ | Owner |
-|---------|---------|-------|
+|---|---|---|
 | `/flow` | Master entry — route ตามประเภทงาน | Team |
 | `/pm-prd` | สร้าง PRD สำหรับ feature ใหม่ตาม PRD-format ของทีม (Confluence) — sections 1–4 + ตาราง Use Case | Product |
 | `/pm-plan` | วางแผน phase/milestone | Product |
@@ -74,14 +75,17 @@ team-pluton-skills/
 | `/manual-maker` | ทำคู่มือผู้ใช้ end to end (Manual pack) | QA |
 | `/screen-record` | อัดวิดีโอหน้าจอ MP4 ของ web flow (Manual pack) | QA |
 | `/confluence-docs` | แทน mock ใน Confluence ด้วยข้อมูลจริง (Manual pack) | QA |
+<!-- /gen:slash-commands -->
 
 ## Skill Packs
 
+<!-- gen:packs -->
 | Pack | มีอะไร | มาจาก |
-|------|--------|-------|
+|---|---|---|
 | `pm-eng` | `/flow`, `pm-*`, `eng-*` + `test-cases/` | repo นี้ |
 | `qa` | `/eng-qa` + 11 `eng-qa-*` · 12 skills · `references/`, `docs/`, `scripts/`, `skills/deprecated/` (ขั้นตอนเต็มของแต่ละ skill) | helix + ols-qa |
 | `manual` | `/manual-maker`, `/screen-record`, `/confluence-docs` · 3 skills · 2 agents | manual-maker |
+<!-- /gen:packs -->
 
 ที่มาและ commit ต้นทางของแต่ละไฟล์: [docs/skill-sources.md](docs/skill-sources.md) · repo นี้คือต้นแบบ — แก้ skill ที่นี่เท่านั้น
 
