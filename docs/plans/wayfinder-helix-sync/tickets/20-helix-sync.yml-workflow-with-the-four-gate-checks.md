@@ -1,6 +1,6 @@
 # helix-sync.yml workflow with the four gate checks
 
-Type: `wayfinder:task` (AFK, PR + review before merge) · Status: open · Assignee: — · Blocked by: ticket(s) 16, 17, 18, 19
+Type: `wayfinder:task` (AFK, PR + review before merge) · Status: closed 2026-11-13 · Assignee: Claude (owner session) · Blocked by: ticket(s) 16, 17, 18, 19
 
 ## Question
 

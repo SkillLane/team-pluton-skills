@@ -1,6 +1,6 @@
 # Changelog entry and version bumps written by the sync
 
-Type: `wayfinder:task` (AFK, PR + review before merge) · Status: open · Assignee: — · Blocked by: ticket(s) 15
+Type: `wayfinder:task` (AFK, PR + review before merge) · Status: closed 2026-11-13 · Assignee: Claude (owner session) · Blocked by: ticket(s) 15
 
 ## Question
 

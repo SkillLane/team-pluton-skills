@@ -1,6 +1,6 @@
 # Import builds in a temp dir and swaps in only on success
 
-Type: `wayfinder:task` (AFK, PR + review before merge) · Status: open · Assignee: — · Blocked by: ticket(s) 13
+Type: `wayfinder:task` (AFK, PR + review before merge) · Status: closed 2026-11-13 · Assignee: Claude (owner session) · Blocked by: ticket(s) 13
 
 ## Question
 

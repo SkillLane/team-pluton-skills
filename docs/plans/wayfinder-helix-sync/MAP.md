@@ -44,10 +44,10 @@ Scope: **Helix only** (owner, 2026-11-13). ols-qa and manual-maker stay on the e
 - [Which checks gate a sync PR](tickets/08-sync-gate-checks.md): clean import + validate-skills.sh + procedures-vendored check + doc drift, all in the sync job; no e2e (metered).
 - [Write the SDD spec, plan and tasks for the Helix sync](tickets/11-sdd-docs.md): `docs/sdd/helix-sync/` written — R1–R19, T1–T9; sync must write its own changelog + version bumps (R13).
 - [Owner approves the Helix sync plan (ADLC gate 3)](tickets/12-plan-approval.md): approved as written (fd754c8); implementation tickets 13–21 = T1–T9.
+- Implementation tickets 13–21 (T1–T9): merged [#34](https://github.com/SkillLane/team-pluton-skills/pull/34) (8dccc48, import T1–T5) and [#35](https://github.com/SkillLane/team-pluton-skills/pull/35) (f0af7ac, docs/drift/changelog/workflow T6–T8 + first sync to Helix v1.5.196). Manual run 43373853184 of `helix-sync.yml`: pinned = latest, no PR (R1). Owner shortcut: 2 PRs instead of 9, merged without a separate owner diff review (owner, 2026-11-13).
 
 ## Not yet specified
 
-- Unblock the skill-quality session's step 18 once a sync path works (it asked to be messaged).
 - Rollback: what happens when a synced release is bad (revert PR, pin previous tag).
 - Owner-facing notice to the team that sync is automatic now.
 
