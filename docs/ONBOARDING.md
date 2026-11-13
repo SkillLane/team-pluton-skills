@@ -154,6 +154,18 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 
 ---
 
+## Helix sync (อัตโนมัติ)
+
+`.github/workflows/helix-sync.yml` เช็ค release ล่าสุดของ helix ทุกวัน (กดรันเองได้: `gh workflow run helix-sync.yml -f tag=<tag>`) → import เฉพาะ helix → รัน 4 gate (import สะอาด · `validate-skills.sh` · `check-procedures.py` · `check-drift.py`) → เปิด PR จาก branch `bot/helix-sync` แล้ว merge เองเมื่อผ่านครบ · gate ไม่ผ่าน = PR ค้างไว้ ไม่ merge พร้อมเหตุผลในเนื้อ PR · ไม่รัน e2e (มีค่าใช้จ่าย) · สเปก: [docs/sdd/helix-sync/](sdd/helix-sync/spec.md)
+
+**Rollback เมื่อ release ที่ซิงก์เข้ามามีปัญหา**
+
+1. หยุดซิงก์รายวันก่อน ไม่งั้นรอบถัดไปดึง release เดิมกลับมา: `gh workflow disable helix-sync.yml`
+2. revert PR ซิงก์นั้น (squash merge 1 commit): `git revert <merge-sha>` บน branch ใหม่ → เปิด PR → `Validate Skills` ต้องผ่าน → merge · `manifest.json` จะกลับเป็น tag เดิม
+3. แจ้งปัญหาที่ helix ต้นทาง · เมื่อมี release ที่แก้แล้ว: `gh workflow enable helix-sync.yml` แล้ว `gh workflow run helix-sync.yml -f tag=<tag ที่แก้แล้ว>`
+
+---
+
 ## Troubleshooting
 
 | อาการ | สาเหตุ → ทางแก้ |
@@ -165,6 +177,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 | `ORPHAN .claude/commands/eng-test.md` (และ `pm-prd` `pm-issue` `eng-deploy` `eng-hotfix` `eng-security`) หลังอัปเดต pm-eng | 6 command นี้ย้ายเข้า SKILL.md แล้ว installer ไม่ลบไฟล์ให้ → ลบไฟล์ command ทั้ง 6 ใน project (ถ้าไม่ลบ validator จะขึ้น `command shadowed`) |
 | validator `[routing] command shadowed by same-name skill` | มีไฟล์ command ชื่อซ้ำ skill ซึ่งจะไม่ถูกโหลด → ย้ายเนื้อหาเข้า SKILL.md แล้วลบไฟล์ command |
 | validator `[links] broken link` | ลิงก์ relative ชี้ไฟล์ที่ไม่มี → ถ้าเป็นไฟล์ import ให้แก้ผ่าน rewrite-map หรือที่ต้นทาง ไม่แก้ไฟล์ตรง |
+| PR `bot/helix-sync` ค้างไม่ merge | gate ข้อใดข้อหนึ่งไม่ผ่าน → อ่านชื่อ gate และ log ในเนื้อ PR · แก้ที่ helix ต้นทางหรือ `rewrite-map.tsv` แล้วกดรัน workflow ซ้ำ (PR เดิมจะถูกอัปเดต) |
 | validator `[secrets]` | ห้าม commit credential, path `/Users/...`, หรือไฟล์ `*_TC_draft*` (ข้อมูล ticket จริง) |
 
 ---
