@@ -42,6 +42,7 @@ Scope: **Helix only** (owner, 2026-11-13). ols-qa and manual-maker stay on the e
 - [How related docs are kept current](tickets/06-doc-update-method.md): generate tables/lists from one manifest + CI drift check + changelog entry per sync.
 - [How the eng-qa menu customisation survives each sync](tickets/07-menu-overlay-strategy.md): generate the menu from this repo's manifest; retire the overlay patch.
 - [Which checks gate a sync PR](tickets/08-sync-gate-checks.md): clean import + validate-skills.sh + procedures-vendored check + doc drift, all in the sync job; no e2e (metered).
+- [Write the SDD spec, plan and tasks for the Helix sync](tickets/11-sdd-docs.md): `docs/sdd/helix-sync/` written — R1–R19, T1–T9; sync must write its own changelog + version bumps (R13).
 
 ## Not yet specified
 
