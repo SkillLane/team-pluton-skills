@@ -1,6 +1,6 @@
 # Which checks gate a sync PR
 
-Type: `wayfinder:grilling` (HITL) · Status: open · Assignee: — · Blocked by: [Trigger and merge policy](03-trigger-and-merge-policy.md)
+Type: `wayfinder:grilling` (HITL) · Status: open · Assignee: — · Blocked by: none (03 closed)
 
 ## Question
 
