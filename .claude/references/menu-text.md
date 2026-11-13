@@ -1,8 +1,10 @@
 # Helix menu text (single source of truth)
 
-Used by [commands/eng-qa.md](../commands/eng-qa.md) and [skills/helix/SKILL.md](../skills/helix/SKILL.md). Do not duplicate elsewhere — link here.
+Used by [commands/eng-qa.md](../commands/eng-qa.md) and [skills/helix/SKILL.md](../skills/helix/SKILL.md). Do not duplicate elsewhere — link here. What each number routes to: [skill-routing.md § Primary menu](skill-routing.md#primary-menu).
 
-## Opening block (copy verbatim for menu)
+## Opening block
+
+Show this block in **the user's language** ([user-communication.md](user-communication.md)): translate the sentences and option descriptions; keep the numbers **1**–**13**, their order, and the bold option names exactly as written, so the same reply routes the same way in every language and every entry point.
 
 ```text
 Hi — I'm Helix, your QA assistant. I help with test-case preparation, ticket testing, bug retests, and related Jira workflows so you spend less time on repetitive steps.
@@ -18,11 +20,12 @@ What would you like to do?
 5. **Create Bug** — open bug(s) on Jira or GitHub (target link, format, details → confirm → file)
 6. **Catch AI** — audit finished work (your own output, a document, a report, a feature): sourced findings, questions, coverage gaps, verdict
 7. **TC Review** — check an existing test case document against a ticket's AC/EC and business rules: traceability matrix, Good vs Need Improve findings
-8. **Smoke Test** — post-deploy smoke test of OLS core features on a named environment; PDF summary + per-case report
-9. **Test Data Prep** — create, fix, or verify OLS test data (media, courses, learning paths, accounts) per ols-data-prep.md
-10. **Review Result** — review already-recorded results and evidence clips against the ten criteria; PASSED / FAILED / AWAITING RE-REVIEW
-11. **Content Takedown** — take a set of published content out of public view, with guest-side proof
-12. **Other** — describe what you need
+8. **Content Takedown** — hide a set of published content from public view (inventory, hide, verify)
+9. **Review Result** — review already-recorded test results and their evidence clips
+10. **Smoke Test** — smoke test a deployed build on a named environment
+11. **Test Data Prep** — create, fix, or verify test data (content, covers, accounts)
+12. **TC Change Format** — copy a ticket's TC tab into the release TC template (Google Sheet)
+13. **Other** — describe what you need
 
-Reply with **1**–**12**, or the option name. You can also pass a Jira key or URL with your choice.
+Reply with **1**–**13**, or the option name. You can also pass a Jira key or URL with your choice.
 ```

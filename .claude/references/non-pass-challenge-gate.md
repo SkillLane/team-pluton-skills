@@ -1,9 +1,18 @@
 # Challenge a non-PASS before you record it — the "wait, really?" gate
 
+## Contents
+
+- [1. Pause and name the discrepancy — do not write "FAILED" yet](#1-pause-and-name-the-discrepancy--do-not-write-failed-yet)
+- [2. Re-verify the EXPECTED side against an authoritative source — including related tickets' AC/EC](#2-re-verify-the-expected-side-against-an-authoritative-source--including-related-tickets-acec)
+- [3. Rule out a test-side cause](#3-rule-out-a-test-side-cause)
+- [4. Surface it to the user and let them steer — before the verdict is committed or a bug is filed](#4-surface-it-to-the-user-and-let-them-steer--before-the-verdict-is-committed-or-a-bug-is-filed)
+- [MUST / NEVER](#must--never)
+
 Applies to **every** QA result that is not a clean PASSED — any test case, any ticket, in
-[testing-ticket-workflow](../skills/deprecated/testing-ticket-workflow/WORKFLOW.md),
-[retest-bug-workflow](../skills/deprecated/retest-bug-workflow/WORKFLOW.md), and any per-case verdict
-written to a sheet, comment, or notify.
+[testing-ticket-workflow](../skills/testing-ticket-workflow/SKILL.md),
+[retest-bug-workflow](../skills/retest-bug-workflow/SKILL.md), any per-case verdict
+written to a sheet, comment, or notify, and any finding [catch-ai-workflow](../skills/catch-ai-workflow/SKILL.md)
+is about to classify as a Defect — §2's supersession check is that workflow's Iron Law, by name.
 
 A non-PASS is a **hypothesis about the product, not yet a verdict.** Before it becomes
 FAILED / PASSED-WITH-MINOR-ISSUE / BLOCKED — or a filed bug — it must survive a deliberate challenge.
@@ -59,7 +68,7 @@ them verbatim:
    - the ticket the **test case was derived from**.
    A related ticket can (a) **supersede** the expected value you are holding — a later ticket changed the
    intended behavior and the app now follows the newer one, or (b) **clarify** an AC/EC that reads
-   ambiguously on this ticket alone. Either way, the app may be correct and the test-case expected stale.
+   ambiguously on this ticket alone. Either way, the app can be correct and the test-case expected stale.
 3. **The design / spec the ticket points to** — Figma / PRD / AC document. Read the real frame, not a
    transliteration of it.
 
@@ -76,8 +85,8 @@ Figma/PO", "น่าจะ", "TBD", or any unconfirmed-spec marker, the spec is
 
 | Finding | This is… | Next |
 |---|---|---|
-| Expected was **wrong / misread / stale**; the app matches the authoritative source | **not a defect** | §4 — recommend adjusting the test case / expected |
-| Expected is **superseded** by a related ticket; the app follows the newer behavior | **not a defect** | §4 — recommend adjusting the TC, cite the superseding ticket |
+| Expected was **wrong / misread / stale**; the app matches the authoritative source | **not a confirmed defect** (spec conflict) | **BLOCKED** + remark until the owner picks A; §4 — recommend adjusting the test case / expected |
+| Expected is **superseded** by a related ticket; the app follows the newer behavior | **not a confirmed defect** (spec conflict) | **BLOCKED** + remark until the owner picks A; §4 — recommend adjusting the TC, cite the superseding ticket |
 | Expected is **genuinely unclear / conflicting** across related tickets, or carries a hedge | a **question**, not a bug | **BLOCKED** for that case + an actionable remark naming the discrepancy, the related ticket, and **who to ask** (spec owner / PO) — never a bug ticket |
 | Expected is **confirmed authoritative** and the app still differs | possibly a real defect | §3 |
 
@@ -119,14 +128,15 @@ The recommendation is exactly one of:
   [defect-report-completeness.md](defect-report-completeness.md)).
 - **(B) Re-test** — a test-side cause was fixed, or the fixture/steps/entry-point need correcting;
   re-run and re-observe before any verdict.
-- **(C) Confirm the defect** — the expected is authoritative, the app genuinely differs, cause is on
-  the product side. You may proceed to the verdict / bug, but still state the finding so the user sees
+- **(C) Confirm the defect** — not offered when the expected was superseded (only A or B then). Also not offered while a newer source that may supersede the expected is unresolved (an `unclear` AC/EC check with a competing newer source): C is offered only when the AC/EC check is confirmed authoritative. The expected is authoritative, the app genuinely differs, cause is on
+  the product side. Proceed to the verdict / bug, and still state the finding so the user sees
   the reasoning, and file it with its full write-up (repro matrix + expected-verbatim + labelled root
   cause + resolution options).
 
 For A and B, **wait for the user's decision** — the whole point is that adjusting a spec or re-testing
-is the user's call, not QA's. For a clearly-confirmed C you may continue, but never silently: the flag
-still goes to chat.
+is the user's call, not QA's. For a clearly-confirmed C, continue — never silently: the flag
+still goes to chat. **Exception — attended retest / testing-ticket / smoke rounds:** do not wait
+mid-run; see "Attended rounds" below.
 
 ### Unattended / bot mode — resolve the gate, never halt, never phantom-file
 
@@ -141,6 +151,22 @@ A headless bot has no user to ask and must not stall the run. It resolves §4 de
 This is the same rule the bots already follow for a failed login preflight or an unclear spec: record
 and continue, never a phantom bug and never a stalled queue.
 
+### Attended rounds of retest / testing ticket / smoke — default now, ask at the end
+
+Even with a user present, these rounds never wait mid-run
+([round-time-contract.md §2](round-time-contract.md#2-no-mid-run-waits)):
+
+1. Apply the **unattended default** from the table above (BLOCKED + remark, re-run a test-side cause,
+   or record a confirmed defect) and continue the run.
+2. **Queue the A/B/C question** — the same flag block as §4 — for the **end decisions popup**
+   ([round-time-contract.md §3](round-time-contract.md#3-end-of-round-fixed-order)), not a mid-run
+   chat wait.
+3. Apply the answer before the approval popup: **A** updates the case per the spec owner, **C**
+   commits the verdict / bug write-up, and **B re-test** starts a **new round** with its own time
+   budget ([round-time-contract.md §1](round-time-contract.md#1-time-budget-and-the-round-report)).
+
+The verdict for that case is not posted before the user answers in the decisions popup.
+
 ---
 
 ## MUST / NEVER
@@ -148,11 +174,11 @@ and continue, never a phantom bug and never a stalled queue.
 | Rule | Because |
 |------|---------|
 | MUST treat every non-PASS as a hypothesis and re-verify the **expected** side against an authoritative source before recording a verdict, filing a bug, or sending a notify | The expected side is the one that turns a real defect into a phantom one (PM-006) |
-| MUST read the AC/EC of **related / linked tickets** (parent story, linked issues, sibling tickets on the same surface, the TC's source), not only the ticket under test | A later ticket can supersede or clarify the expected value; the app may be following the newer behavior |
+| MUST read the AC/EC of **related / linked tickets** (parent story, linked issues, sibling tickets on the same surface, the TC's source), not only the ticket under test | A later ticket can supersede or clarify the expected value; the app can be following the newer behavior |
 | MUST read the expected value **character-exact from the source**, on both what it says and what it does not | A paraphrase or recollection is how the wrong expected gets tested against |
 | MUST NOT treat a transliteration, an English feature/button name, prose/verb usage, or your own assumption as "the spec" | `Bookmark` ≠ label "บุ๊กมาร์ก"; the design said "บันทึก" (PM-006, phantom bug) |
 | MUST treat a hedge in the expected value ("confirm with PO/Figma", "น่าจะ", "TBD") as an **unverified spec** → a question, not a defect | An unconfirmed expected is not a contract to fail the app against |
 | MUST set the case **BLOCKED with an actionable remark naming who to ask** when the spec is genuinely unclear or conflicting — never a bug ticket | Unclear spec is a question for the spec owner, not a product defect |
-| MUST surface a non-PASS to the user in chat (expected vs observed + AC/EC finding + a recommendation) **before** committing the verdict or filing, in interactive sessions | Adjusting a spec or re-testing is the user's decision; QA flags, the user steers |
+| MUST surface a non-PASS to the user in chat (expected vs observed + AC/EC finding + a recommendation) **before** committing the verdict or filing, in interactive sessions — in attended retest / testing / smoke rounds, via the end decisions popup after applying the unattended default | Adjusting a spec or re-testing is the user's decision; QA flags, the user steers |
 | MUST NOT rewrite the ticket's expected/AC text to match the app on QA's own initiative | The spec owner decides; QA reports the conflict and names them |
 | MUST, in unattended/bot mode, resolve the gate (BLOCKED+remark / re-run / record) and continue — never halt the run and never file a phantom bug | Bots cannot ask; stalling or phantom-filing are both failures |

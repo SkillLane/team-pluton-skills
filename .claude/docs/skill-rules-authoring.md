@@ -14,27 +14,27 @@ Rules for **writing and shipping** Helix skills. Runtime rules → [references/s
 
 - **Verb + scenario + edge cases** in `description`.
 - **Negative case** in the same field: `Do NOT use when …`
-- **`proactive_triggers`**: short phrases in frontmatter (array).
+- **`proactive_triggers`**: short phrases (array) under `metadata:` in frontmatter. Top-level keys stay within the Agent Skills set (`name`, `description`, `license`, `allowed-tools`, `metadata`, `compatibility`) so skill-creator `quick_validate.py` passes.
 
 ## Rule 2 — Ship registration
 
 A skill is **shipped** only when all are true:
 
 - [ ] `skills/<name>/SKILL.md` exists and passes portable-content rules
-- [ ] Listed in [README.md](https://github.com/Thitic9203/helix/blob/e419bbd/README.md)
-- [ ] Registered in [.claude-plugin/plugin.json](https://github.com/Thitic9203/helix/blob/e419bbd/.claude-plugin/plugin.json) `skills` array
+- [ ] Listed in [README.md](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/README.md)
+- [ ] Registered in [.claude-plugin/plugin.json](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/.claude-plugin/plugin.json) `skills` array
 - [ ] Has a `commands/<workflow>.md` entry (except router-only `helix.md`)
-- [ ] `scripts/link-skills.sh` will link it (not under `in-progress/` or `deprecated/`)
+- [ ] `scripts/link-skills.sh` will link it (not under `in-progress/` or `procedures/`)
 
 ## File layout
 
 | Path | Purpose |
 |------|---------|
 | `skills/<name>/SKILL.md` | Discovery stub (linked by `link-skills.sh`) or full skill for router |
-| `skills/deprecated/<name>/WORKFLOW.md` | Canonical workflow procedure (loaded by stub) |
-| `skills/deprecated/<name>/references/` | Templates, gotchas, worked examples |
+| `skills/procedures/<name>/WORKFLOW.md` | Canonical workflow procedure (loaded by stub) |
+| `skills/procedures/<name>/references/` | Templates, gotchas, worked examples |
 | `skills/in-progress/` | WIP — excluded from `link-skills.sh` |
 
-**Workflow pattern:** Ship a thin stub at `skills/{name}-workflow/SKILL.md` that points to `skills/deprecated/{name}-workflow/WORKFLOW.md`. Register both stub path in `plugin.json`.
+**Workflow pattern:** Ship a thin stub at `skills/{name}-workflow/SKILL.md` that points to `skills/procedures/{name}-workflow/WORKFLOW.md`. Register both stub path in `plugin.json`.
 
 New skills: start from [docs/new-skill-template.md](new-skill-template.md).

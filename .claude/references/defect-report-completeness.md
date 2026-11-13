@@ -9,9 +9,20 @@ and the defect list / external result write (testing-ticket-workflow Phase F3, P
 
 ---
 
+## Contents
+
+- [1. The report answers five questions before they are asked](#1-the-report-answers-five-questions-before-they-are-asked)
+- [2. Repro matrix — REQUIRED for every non-PASSED item](#2-repro-matrix--required-for-every-non-passed-item)
+- [3. Two gates that must pass before you draft](#3-two-gates-that-must-pass-before-you-draft)
+- [4. Resolution options — REQUIRED when actual ≠ expected but the reported symptom is gone](#4-resolution-options--required-when-actual--expected-but-the-reported-symptom-is-gone)
+- [5. Pre-post dev-question gate (mandatory, before the FIRST post)](#5-pre-post-dev-question-gate-mandatory-before-the-first-post)
+- [6. If a question still arrives after you posted](#6-if-a-question-still-arrives-after-you-posted)
+- [7. Answer shape in chat during the workflow](#7-answer-shape-in-chat-during-the-workflow)
+- [MUST / NEVER](#must--never)
+
 ## 1. The report answers five questions before they are asked
 
-Write these five, in this order. A FAILED or BLOCKED report missing any one of them is **not ready to
+Write these five, in this order. A FAILED, PWMI or BLOCKED report missing any one of them is **not ready to
 post** — fix the report, do not plan to answer it in chat later.
 
 | # | The question the reader will ask | Section that must already answer it |
@@ -23,6 +34,20 @@ post** — fix the report, do not plan to answer it in chat later.
 | 5 | What must change, and who decides? | **Resolution options** (§4) — each option with a named owner |
 
 Questions 2, 4 and 5 are the ones that get skipped. They are also the first three a dev asks.
+
+**Retest-bug comment format.** The retest comment forbids a separate Repro-matrix or Why-failed block
+(`retest-bug-workflow/comment-and-post.md` § Step 6a),
+so it answers them in its fixed fields: **Q2** — the `Fixture` line names every entry point exercised, each
+backed by its own evidence file in the `Evidence` cell of the row it proves — and every entry point is
+exercised before drafting (`retest-bug-workflow/execute-and-evidence.md` § 4g), so no unexercised path is claimed; **Q4** — the verdict-table row itself, whose `Expected Result` cell quotes the
+expected-result line verbatim and whose `Actual Result` cell names the exact deviation. The §2 rules and
+the §5 checks apply to those lines and rows unchanged.
+
+**Create-bug draft format.** The Helix default draft (`create-bug-workflow/references/bug-draft-template.md`)
+carries one block per question: What happens / What should happen (Q1, Q3), Repro matrix (Q2), Why failed
+(Q4), Resolution options with a Decided by owner per row (Q5). A new bug has no delivered fix, so its
+`Fix status` line answers the §5 "originally reported symptom" check. Every row of this contract applies to
+that draft unchanged.
 
 ---
 
@@ -42,7 +67,7 @@ Every way a user can reach the broken surface gets its own row. No row = no clai
 - **One row per entry point you actually exercised.** An entry point you did not exercise is written
   as `not tested` — never inferred from another row, never omitted.
 - **"Happens everywhere" / "happens both ways" is a claim about N paths and needs N rows**, each with
-  its own evidence file. If you have one screenshot, you may state one path.
+  its own evidence file. If you have one screenshot, state that one path.
 - A scope word in the verdict (`always`, `any entry point`, `only when …`) must be traceable to the
   matrix. If the matrix does not support the word, the word comes out.
 - The matrix goes **in the report**, not only in the local result file.
@@ -82,7 +107,7 @@ this run vs. an earlier run — you **MUST NOT draft the report yet**.
 ## 4. Resolution options — REQUIRED when actual ≠ expected but the reported symptom is gone
 
 This is its own failure class: **the fix works but deviates from the written expected result** (blocks
-harder, blocks differently, renders a different screen). It is still FAILED — but the report must
+harder, blocks differently, renders a different screen). It is still not PASSED — PWMI or FAILED per [bug-priority-matrix.md](bug-priority-matrix.md) — but the report must
 hand the reader a decision, not a complaint. There are exactly two resolutions and QA picks neither.
 
 ```text
@@ -153,7 +178,7 @@ Any "no" → **fix the report**. Do not post and plan to explain in chat.
 | Rule | Because |
 |------|---------|
 | MUST include a repro matrix row for **every** entry point exercised, and mark untried paths `not tested` | A scope claim with no row behind it is a guess published as a finding |
-| MUST NOT state that a defect occurs via a path that has no evidence row | Learned OLS-108: "happens via both entry points" was published from one run, then had to be retracted to the dev in-ticket |
+| MUST NOT state that a defect occurs via a path that has no evidence row | Learned on a past retest: "happens via both entry points" was published from one run, then had to be retracted to the dev in-ticket |
 | MUST hard-reload every surface after a state-changing fixture step before observing it | A stale client view is a test artifact; reporting it as product behavior misleads the dev |
 | MUST resolve any contradiction between your own observations with a clean re-run before drafting | Picking the observation that fits the verdict is how a wrong repro path ships |
 | MUST include Expected vs Actual as implementable facts + a verbatim quote of the failing expected-result line | "Doesn't match the spec" is not actionable; the dev asks which line |

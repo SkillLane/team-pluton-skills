@@ -8,6 +8,8 @@ on:
     paths:
       - '.claude/**'
       - 'scripts/**'
+      - 'README.md'
+      - 'docs/**'
       - '.github/workflows/validate-skills.yml'
       - '.github/workflows/auto-changelog.yml'
 
@@ -24,3 +26,5 @@ jobs:
         run: bash scripts/validate-skills.sh
       - name: Import tooling tests (fixture upstreams)
         run: bash scripts/tests/run.sh
+      - name: Doc drift check (generated tables vs manifest)
+        run: python3 scripts/check-drift.py

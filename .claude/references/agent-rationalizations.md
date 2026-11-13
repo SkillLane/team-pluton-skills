@@ -16,9 +16,9 @@ When you notice these thoughts, **stop** and follow the linked reference or skil
 | Rationalization | Correct action |
 |-----------------|----------------|
 | “One scenario failed but overall pass” | Report per-scenario PASSED/FAILED; no aggregate pass |
-| “VPN usually works” | Run [playwright-preflight.md](playwright-preflight.md) |
 | “Trace is too big, skip” | Use [qa-debug-discipline.md](qa-debug-discipline.md) — sample failing request |
 | “I'll increase timeout until green” | Find root cause — do not mask flake |
+| “VPN usually works” | Run the Playwright preflight (see also [playwright-preflight.md](playwright-preflight.md), linked from every test-running skill's SKILL.md) |
 
 ## Cause statements ([root-cause-investigation.md](root-cause-investigation.md))
 
@@ -36,9 +36,9 @@ When you notice these thoughts, **stop** and follow the linked reference or skil
 
 | Rationalization | Correct action |
 |-----------------|----------------|
-| “Row count = AC count, good enough” | Run AC/EC traceability — [ac-ec-coverage-review.md](../skills/deprecated/tc-fe-prep-workflow/references/ac-ec-coverage-review.md) |
+| “Row count = AC count, good enough” | Run the AC/EC traceability step of [tc-fe-prep-workflow](../skills/tc-fe-prep-workflow/SKILL.md) |
 | “Extra TCs are helpful” | Orphan TCs violate scope — remove or get user sign-off |
-| “Swagger is enough, skip API spec” | Refuse Phase D until spec + Swagger per skill |
+| “Swagger is enough, skip API spec” | Refuse Phase D until spec + Swagger per skill — unless the user says the spec exists only in Swagger; then Swagger is both (tc-api-prep Phase A) |
 
 ## Session and skills
 
@@ -46,12 +46,12 @@ When you notice these thoughts, **stop** and follow the linked reference or skil
 |-----------------|----------------|
 | “I remember Helix from last chat” | Load workflow via command again; load workspace `*-guide.md` |
 | “Menu is overhead” | Skip menu only when intent is explicit — [skill-invocation-discipline.md](skill-invocation-discipline.md) |
-| “English is hard for user, use Thai in menu” | English only in chat — [user-communication.md](user-communication.md) |
+| “The skill is written in English, so I reply in English” | Chat follows the user's language; only skill files stay English — [user-communication.md](user-communication.md) |
 
 ## Completion pressure
 
 | Rationalization | Correct action |
 |-----------------|----------------|
 | “Close ticket for user” | Only after user approves transition + evidence |
-| “Partial post is good enough” | [qa-evidence-gates.md](qa-evidence-gates.md) — fix-verify max 2 rounds |
+| “Partial post is good enough” | [qa-evidence-gates.md](qa-evidence-gates.md) — fix-verify max 2 rounds unless the workflow step states its own cap (`skill-rules-style.md` Rule 5) |
 | “Handoff not needed” | Write [handoff-file-template.md](handoff-file-template.md) if long or blocked |

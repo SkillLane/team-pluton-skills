@@ -3,7 +3,7 @@
 Applies to **every** QA result that is not a clean PASSED, and to **every sentence anywhere that
 states or implies a cause** — chat, Jira comment, sheet cell, notify message, session record.
 
-A verdict says *what* happened. This document governs *why*, and it is not optional: the reader of a
+A verdict says *what* happened. This document governs *why*, and it is mandatory: the reader of a
 QA report acts on the cause, so an unverified cause is more expensive than no cause at all.
 
 ```
@@ -16,6 +16,17 @@ Related: [qa-debug-discipline.md](qa-debug-discipline.md) (flaky/environment tri
 [agent-rationalizations.md](agent-rationalizations.md).
 
 ---
+
+## Contents
+
+- [0. Invoke the best available debugging skill FIRST — do not improvise](#0-invoke-the-best-available-debugging-skill-first--do-not-improvise)
+- [1. Phase 1 — Evidence sweep across every boundary (complete it; do not stop at the first hit)](#1-phase-1--evidence-sweep-across-every-boundary-complete-it-do-not-stop-at-the-first-hit)
+- [2. Phase 2 — Compare against something that works](#2-phase-2--compare-against-something-that-works)
+- [3. Phase 3 — One falsifiable hypothesis at a time](#3-phase-3--one-falsifiable-hypothesis-at-a-time)
+- [4. Confidence labels — the anti-fabrication rule](#4-confidence-labels--the-anti-fabrication-rule)
+- [5. Output — the investigation block (goes **in the report**, not only in chat)](#5-output--the-investigation-block-goes-in-the-report-not-only-in-chat)
+- [6. When to stop](#6-when-to-stop)
+- [MUST / NEVER](#must--never)
 
 ## 0. Invoke the best available debugging skill FIRST — do not improvise
 
@@ -61,7 +72,7 @@ after one looks wrong — the first anomaly is often downstream of the real one.
 - Every row is either an artifact or the word `not checked` — never a guess and never blank.
 - Capture the artifact **at the moment of failure**, not reconstructed afterwards.
 - Timing first: after any state-changing step, hard-reload before you record a boundary
-  ([defect-report-completeness.md](defect-report-completeness.md) §3a). A stale client makes rows 1–3
+  (defect-report completeness §3a — see also [defect-report-completeness.md](defect-report-completeness.md), linked from every defect-writing skill's SKILL.md). A stale client makes rows 1–3
   lie.
 - One boundary changed at a time. Never change two things and read one result.
 
@@ -111,10 +122,11 @@ Every cause statement carries exactly one label. This is the whole point of the 
 **Never** publish a `Suspected` cause with `Confirmed` wording. Never drop the label when the text is
 copied into a Jira comment, sheet cell, or notify message — the label travels with the sentence.
 
+<a id="hedges"></a>
 ### Banned unless a label + artifact is attached
 
-`น่าจะ` · `คาดว่า` · `เข้าใจว่า` · `probably` · `likely` · `seems to` · `appears to be caused by` ·
-`must be` · `just a cache issue` · `environment issue` · `flaky` · `intermittent` · `race condition`
+`น่าจะ` · `คาดว่า` · `เข้าใจว่า` · `probably` · `likely` · `seems` · `appears to be caused by` ·
+`must be` · `cache issue` · `environment issue` · `flaky` · `intermittent` · `race condition`
 · `it works on my side`.
 
 Each of these is a cause claim wearing a hedge. Either it has an artifact and a label, or it is not
@@ -179,7 +191,7 @@ cause does not change anything" — the cause is what the reader acts on.
 | MUST label every cause `Confirmed` / `Suspected` / `Unknown — not investigated`, and carry the label into every place the sentence is copied | `Suspected` read as `Confirmed` sends a developer to the wrong layer |
 | MUST name the exact check that would confirm a `Suspected` cause, and why it was not run | Otherwise the reader cannot finish the investigation either |
 | MUST keep falsified hypotheses in the record with their artifacts | The next reader needs what was already ruled out |
-| MUST NOT use a hedge word (`probably`, `น่าจะ`, `flaky`, `cache issue`, …) as a cause | Hedged guessing is still guessing, and it is published as QA's finding |
+| MUST NOT use a hedge word from the [§4 banned list](#hedges) as a cause | Hedged guessing is still guessing, and it is published as QA's finding |
 | MUST NOT infer a cause from a different record, role, run, entry point, or from a pre-state-change view | Learned repeatedly: the transferred observation is the artifact, not the product's behaviour |
 | MUST NOT restate the symptom as the cause | It reads as an answer and stops anyone else from investigating |
 | MUST NOT patch product code — QA diagnoses and hands off the isolated boundary + evidence | Fixing the product is dev's decision, not QA's |

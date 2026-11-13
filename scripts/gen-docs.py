@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Generate the skill/command tables and lists from the import manifest (spec helix-sync R12).
+
+Usage: scripts/gen-docs.py [--root DIR] [--manifest FILE]
+  Rewrites every <!-- gen:NAME --> ... <!-- /gen:NAME --> section in README.md, docs/ONBOARDING.md,
+  docs/skill-sources.md and scripts/e2e/run-e2e.sh, and writes scripts/packs/qa.txt in full.
+  --root defaults to the repo root; --manifest defaults to <root>/scripts/import/manifest.json.
+Manifest schema (written by scripts/import/import-upstream.sh):
+  {"helix":{"tag","sha"},"ols_qa":{"sha"},"manual_maker":{"sha"},
+   "skills":[{"name","source":"helix|ols-qa|manual-maker","pack":"qa|manual|pm-eng","command","eng_qa_command"}]}
+Stdlib only. Exit 0 = written (or already up to date), 2 = bad manifest, marker missing or file missing.
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROUTER = "eng-qa"
+# Rows that do not come from an upstream (pm-eng pack, owned by this repo).
+STATIC_SLASH = [
+    ("/flow", "Master entry — route ตามประเภทงาน", "Team"),
+    ("/pm-prd", "สร้าง PRD สำหรับ feature ใหม่ตาม PRD-format ของทีม (Confluence) — sections 1–4 + ตาราง Use Case", "Product"),
+    ("/pm-plan", "วางแผน phase/milestone", "Product"),
+    ("/pm-issue", "สร้าง ticket/issue เป็น Jira card ครบ 8 section (Story / Task)", "Product"),
+    ("/eng-design", "ออกแบบ system architecture", "Software Engineer"),
+    ("/eng-code", "เขียน/แก้โค้ด", "Software Engineer"),
+    ("/eng-test", "จัดการ test cases + รัน test", "QA"),
+    ("/eng-review", "Review PR ก่อน merge", "Software Engineer"),
+    ("/eng-deploy", "Deploy pipeline (staging → prod)", "Software Engineer"),
+    ("/eng-hotfix", "Hotfix pipeline", "Software Engineer"),
+    ("/eng-security", "Security review checklist", "Software Engineer"),
+]
+PM_ENG_README = "`/flow`, `pm-*`, `eng-*` + `test-cases/`"
+PM_ENG_ONBOARD = ("`/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` "
+                  "`/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security`")
+LINK = '<a href="https://github.com/Thitic9203/{r}" target="_blank" rel="noopener noreferrer">Thitic9203/{r} ↗</a>'
+
+
+class GenError(Exception):
+    pass
+
+
+def load_manifest(path):
+    try:
+        m = json.loads(Path(path).read_text(encoding="utf-8"))
+        for k in ("helix", "ols_qa", "manual_maker"):
+            if not isinstance(m[k], dict) or not m[k].get("sha"):
+                raise KeyError(k)
+        if not isinstance(m["helix"].get("tag"), str):
+            raise KeyError("helix.tag")
+        for s in m["skills"]:
+            for k in ("name", "source", "pack"):
+                if not isinstance(s[k], str):
+                    raise KeyError(k)
+            if s["source"] not in ("helix", "ols-qa", "manual-maker") or s["pack"] not in ("qa", "manual", "pm-eng"):
+                raise KeyError("source/pack of " + s["name"])
+            s.setdefault("command", None)
+            s.setdefault("eng_qa_command", None)
+        return m
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise GenError("bad manifest %s: %r" % (path, e))
+
+
+def frontmatter_desc(root, name):
+    p = root / ".claude" / "skills" / name / "SKILL.md"
+    try:
+        m = re.search(r"^description:\s*(.+)$", p.read_text(encoding="utf-8"), re.M)
+    except OSError:
+        return name
+    d = (m.group(1) if m else name).strip().strip("\"'").replace("|", "/")
+    return d if len(d) <= 100 else d[:97].rstrip() + "..."
+
+
+class Ctx:
+    def __init__(self, root, manifest, claude_dir=None):
+        self.root = Path(root)
+        self.claude = Path(claude_dir) if claude_dir else self.root / ".claude"
+        self.m = manifest
+        try:
+            self.desc = json.loads((self.root / "scripts" / "gen-docs-descriptions.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            self.desc = {}
+        sk = manifest["skills"]
+        self.qa = [s for s in sk if s["pack"] == "qa"]
+        self.manual = [s for s in sk if s["pack"] == "manual"]
+        self.eng = [s for s in sk if s.get("eng_qa_command")]
+        self.sub = [s["eng_qa_command"] for s in self.eng if s["eng_qa_command"] != ROUTER]
+
+    def describe(self, key, skill):
+        return self.desc.get(key) or frontmatter_desc(self.root, skill)
+
+    def has_dir(self, rel):
+        return (self.claude / rel[len(".claude/"):]).is_dir()
+
+    def agents(self):
+        d = self.claude / "agents"
+        return len(list(d.glob("*.md"))) if d.is_dir() else 0
+
+    def proc_dirs(self):
+        return [d for d in ("procedures", "deprecated") if self.has_dir(".claude/skills/" + d)]
+
+
+def table(header, rows):
+    out = ["| " + " | ".join(header) + " |", "|" + "|".join("---" for _ in header) + "|"]
+    out += ["| " + " | ".join(r) + " |" for r in rows]
+    return "\n".join(out) + "\n"
+
+
+def sec_slash(c):
+    rows = [("`%s`" % a, b, o) for a, b, o in STATIC_SLASH]
+    for s in c.eng:
+        n = s["eng_qa_command"]
+        d = c.describe(n, s["name"])
+        rows.append(("`/%s`" % n, d, "QA"))
+    for s in c.manual:
+        rows.append(("`/%s`" % s["name"], c.describe(s["name"], s["name"]), "QA"))
+    return table(["Command", "หน้าที่", "Owner"], rows)
+
+
+def sec_packs_readme(c):
+    dirs = ", ".join("`skills/%s/`" % d for d in c.proc_dirs())
+    extra = ", `references/`, `docs/`, `scripts/`" + (", " + dirs if dirs else "")
+    qa = "`/%s` + %d `eng-qa-*` · %d skills · %s (ขั้นตอนเต็มของแต่ละ skill)" % (
+        ROUTER, len(c.sub), len(c.qa), extra[2:])
+    mm = ", ".join("`/%s`" % s["name"] for s in c.manual)
+    ag = c.agents()
+    man = "%s · %d skills%s" % (mm, len(c.manual), " · %d agents" % ag if ag else "")
+    return table(["Pack", "มีอะไร", "มาจาก"],
+                 [("`pm-eng`", PM_ENG_README, "repo นี้"), ("`qa`", qa, "helix + ols-qa"), ("`manual`", man, "manual-maker")])
+
+
+def sec_packs_onboard(c):
+    subs = ("`/%s`" % c.sub[0] + "".join(" `-%s`" % n[len("eng-qa-"):] for n in c.sub[1:])) if c.sub else ""
+    qa = "`/%s` (เมนู %d ข้อ) · %s" % (ROUTER, len(c.qa), subs)
+    mm = " · ".join("`/%s`" % s["name"] for s in c.manual) + " (เรียก skill ตรง ไม่มีไฟล์ command)"
+    return table(["Pack", "คำสั่ง", "Owner", "ที่มา"],
+                 [("`pm-eng`", PM_ENG_ONBOARD, "PM / SE / QA", "repo นี้"), ("`qa`", qa, "QA", "helix + ols-qa"),
+                  ("`manual`", mm, "QA", "manual-maker")])
+
+
+def sec_pins(c):
+    m = c.m
+    def n(src):
+        return [s for s in c.qa if s["source"] == src]
+    hx, ols = n("helix"), n("ols-qa")
+    hcmd = sum(1 for s in hx if s.get("eng_qa_command"))
+    ocmd = sum(1 for s in ols if s.get("eng_qa_command"))
+    ver = m["helix"]["tag"].lstrip("v")
+    rows = [
+        (LINK.format(r="helix"), "`%s` (tag %s)" % (m["helix"]["sha"][:7], m["helix"]["tag"]), ver,
+         "%d shared QA skills, `references/`, %d commands → `eng-qa*`" % (len(hx), hcmd)),
+        (LINK.format(r="ols-qa"), "`%s` (main)" % m["ols_qa"]["sha"][:7], "—",
+         "%d OLS skills, `references/ols-project-guide.md`, %d commands → `eng-qa-*`" % (len(ols), ocmd)),
+        (LINK.format(r="manual-maker"), "`%s` (main)" % m["manual_maker"]["sha"][:7], "—",
+         "%d skills%s (no command files; see below)" % (len(c.manual), ", %d agents" % c.agents() if c.agents() else "")),
+    ]
+    return table(["Upstream", "Commit", "Version", "Imported into"], rows).replace("|---|---|---|---|", "| :--- | :--- | :--- | :--- |")
+
+
+def sec_e2e(c):
+    lines = []
+    for s in c.eng:
+        n = s["eng_qa_command"]
+        if n == ROUTER:
+            lines.append("%s|read|.claude/references/menu-text.md|Smoke Test,Content Takedown,TC Review" % n)
+        else:
+            lines.append("%s|read|.claude/skills/%s/SKILL.md|name: %s" % (n, s["name"], s["name"]))
+    return 'CASES_QA="' + "\n".join(lines) + '"\n'
+
+
+def qa_txt(c):
+    out = ["# QA pack — helix + ols-qa workflows under the eng-qa-* commands. One path per line, relative to the repo root.",
+           "# A trailing slash means the whole directory.", "# Generated by scripts/gen-docs.py from scripts/import/manifest.json — do not edit by hand."]
+    out += [".claude/skills/%s/" % s["name"] for s in c.qa]
+    out += [".claude/skills/%s/" % d for d in c.proc_dirs()]
+    out += [".claude/references/"] + [".claude/%s/" % d for d in ("docs", "scripts") if c.has_dir(".claude/" + d)]
+    out += [".claude/commands/%s.md" % s["eng_qa_command"] for s in c.eng]
+    return "\n".join(out) + "\n"
+
+
+# file -> {section name: renderer}
+SECTIONS = {
+    "README.md": {"slash-commands": sec_slash, "packs": sec_packs_readme},
+    "docs/ONBOARDING.md": {"packs": sec_packs_onboard},
+    "docs/skill-sources.md": {"pins": sec_pins},
+    "scripts/e2e/run-e2e.sh": {"e2e-cases": sec_e2e},
+}
+WHOLE = {"scripts/packs/qa.txt": qa_txt}
+
+
+def replace_section(text, name, body, label):
+    pat = re.compile(r"(^[^\n]*<!-- gen:%s -->[^\n]*\n)(.*?)(^[^\n]*<!-- /gen:%s -->)" % (re.escape(name), re.escape(name)),
+                     re.S | re.M)
+    m = pat.search(text)
+    if not m:
+        raise GenError("%s: marker <!-- gen:%s --> ... <!-- /gen:%s --> not found" % (label, name, name))
+    return text[:m.start(2)] + body + text[m.end(2):]
+
+
+def render_all(root, manifest_path=None):
+    """Return {relative path: new full text} for every generated file. Raises GenError."""
+    root = Path(root)
+    c = Ctx(root, load_manifest(manifest_path or root / "scripts" / "import" / "manifest.json"))
+    out = {}
+    for rel, secs in SECTIONS.items():
+        try:
+            text = (root / rel).read_text(encoding="utf-8")
+        except OSError as e:
+            raise GenError("cannot read %s: %s" % (rel, e))
+        for name, fn in secs.items():
+            text = replace_section(text, name, fn(c), rel)
+        out[rel] = text
+    for rel, fn in WHOLE.items():
+        out[rel] = fn(c)
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
+    ap.add_argument("--manifest")
+    ap.add_argument("--qa-txt", help="write only the qa pack list to this file (used by import-upstream.sh)")
+    ap.add_argument("--claude-dir", help="the .claude/ tree to inspect for pack directories (default <root>/.claude)")
+    a = ap.parse_args(argv)
+    if a.qa_txt:
+        try:
+            c = Ctx(a.root, load_manifest(a.manifest or Path(a.root) / "scripts" / "import" / "manifest.json"), a.claude_dir)
+            Path(a.qa_txt).write_text(qa_txt(c), encoding="utf-8")
+        except GenError as e:
+            print("gen-docs: %s" % e, file=sys.stderr)
+            return 2
+        return 0
+    try:
+        new = render_all(a.root, a.manifest)
+    except GenError as e:
+        print("gen-docs: %s" % e, file=sys.stderr)
+        return 2
+    for rel, text in new.items():
+        p = Path(a.root) / rel
+        old = p.read_text(encoding="utf-8") if p.exists() else None
+        if old != text:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+            print("gen-docs: wrote %s" % rel)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

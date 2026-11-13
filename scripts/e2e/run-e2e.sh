@@ -26,18 +26,22 @@ echo '{"mcpServers":{}}' > "$OUT/no-mcp.json"
 # command | mode | target | texts the final reply must contain ("-" = none)
 #   read  <file>  : the command must Read that project file (commands route by path)
 #   skill <name>  : the command name equals a skill name, so Claude Code expands the project skill itself
-CASES="eng-qa|read|.claude/references/menu-text.md|Smoke Test,Content Takedown,TC Review
-eng-qa-tc-fe-prep|read|.claude/skills/tc-fe-prep-workflow/SKILL.md|name: tc-fe-prep-workflow
-eng-qa-tc-api-prep|read|.claude/skills/tc-api-prep-workflow/SKILL.md|name: tc-api-prep-workflow
-eng-qa-tc-review|read|.claude/skills/tc-review-workflow/SKILL.md|name: tc-review-workflow
-eng-qa-testing-ticket|read|.claude/skills/testing-ticket-workflow/SKILL.md|name: testing-ticket-workflow
-eng-qa-retest-bug|read|.claude/skills/retest-bug-workflow/SKILL.md|name: retest-bug-workflow
-eng-qa-create-bug|read|.claude/skills/create-bug-workflow/SKILL.md|name: create-bug-workflow
-eng-qa-catch-ai|read|.claude/skills/catch-ai-workflow/SKILL.md|name: catch-ai-workflow
-eng-qa-smoke-test|read|.claude/skills/smoke-test-workflow/SKILL.md|name: smoke-test-workflow
-eng-qa-test-data-prep|read|.claude/skills/test-data-prep-workflow/SKILL.md|name: test-data-prep-workflow
-eng-qa-review-result|read|.claude/skills/review-result-workflow/SKILL.md|name: review-result-workflow
+# <!-- gen:e2e-cases -->
+CASES_QA="eng-qa-catch-ai|read|.claude/skills/catch-ai-workflow/SKILL.md|name: catch-ai-workflow
 eng-qa-content-takedown|read|.claude/skills/content-takedown-workflow/SKILL.md|name: content-takedown-workflow
+eng-qa-create-bug|read|.claude/skills/create-bug-workflow/SKILL.md|name: create-bug-workflow
+eng-qa|read|.claude/references/menu-text.md|Smoke Test,Content Takedown,TC Review
+eng-qa-retest-bug|read|.claude/skills/retest-bug-workflow/SKILL.md|name: retest-bug-workflow
+eng-qa-review-result|read|.claude/skills/review-result-workflow/SKILL.md|name: review-result-workflow
+eng-qa-smoke-test|read|.claude/skills/smoke-test-workflow/SKILL.md|name: smoke-test-workflow
+eng-qa-tc-api-prep|read|.claude/skills/tc-api-prep-workflow/SKILL.md|name: tc-api-prep-workflow
+eng-qa-tc-change-format|read|.claude/skills/tc-change-format-workflow/SKILL.md|name: tc-change-format-workflow
+eng-qa-tc-fe-prep|read|.claude/skills/tc-fe-prep-workflow/SKILL.md|name: tc-fe-prep-workflow
+eng-qa-tc-review|read|.claude/skills/tc-review-workflow/SKILL.md|name: tc-review-workflow
+eng-qa-test-data-prep|read|.claude/skills/test-data-prep-workflow/SKILL.md|name: test-data-prep-workflow
+eng-qa-testing-ticket|read|.claude/skills/testing-ticket-workflow/SKILL.md|name: testing-ticket-workflow"
+# <!-- /gen:e2e-cases -->
+CASES="$CASES_QA
 manual-maker|skill|manual-maker|-
 screen-record|skill|screen-record|-
 confluence-docs|skill|confluence-docs|-
