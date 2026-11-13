@@ -1,6 +1,6 @@
 # Credential for the Helix → this-repo dispatch and sync PR
 
-Type: `wayfinder:grilling` (HITL) · Status: open · Assignee: — · Blocked by: none
+Type: `wayfinder:grilling` (HITL) · Status: in progress · Assignee: Claude (owner session) · Blocked by: none
 
 ## Question
 
