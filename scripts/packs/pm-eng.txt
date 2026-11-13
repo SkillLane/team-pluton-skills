@@ -10,6 +10,12 @@
 .claude/skills/eng-security/
 .claude/skills/eng-hotfix/
 .claude/skills/eng-deploy/
+.claude/skills/eng-remote-infra/
+.claude/skills/eng-bug-family-hunter/
+.claude/skills/eng-business-rule-drift-mapper/
+.claude/skills/eng-upgrade-behavior-diff/
+.claude/skills/eng-permission-delta-witness/
+.claude/skills/eng-pr-slicer/
 .claude/commands/flow.md
 .claude/commands/pm-plan.md
 .claude/commands/eng-design.md

@@ -60,6 +60,12 @@ team-pluton-skills/
 | `/eng-deploy` | Deploy pipeline (staging → prod) | Software Engineer |
 | `/eng-hotfix` | Hotfix pipeline | Software Engineer |
 | `/eng-security` | Security review checklist | Software Engineer |
+| `/eng-remote-infra` | ทำงานบน Linux server ผ่าน SSH — login ด้วยรหัสผ่าน, อนุมัติทุกคำสั่ง, แก้ทีละขั้น | Software Engineer |
+| `/eng-bug-family-hunter` | หาบั๊กตระกูลเดียวกันจาก bugfix ที่รู้แล้ว — invariant, witness, negative control | Software Engineer |
+| `/eng-business-rule-drift-mapper` | เทียบกฎธุรกิจข้าม UI / API / job — rule matrix, boundary witness, คำถามให้เจ้าของกฎตัดสิน | Software Engineer |
+| `/eng-upgrade-behavior-diff` | เทียบพฤติกรรมจริงก่อน/หลัง upgrade dependency หรือ runtime ด้วย input เดียวกัน | Software Engineer |
+| `/eng-permission-delta-witness` | หาสิทธิ์ที่เพิ่ม/ลด/ไม่เปลี่ยนหลังแก้ policy หรือ authorization code พร้อม minimal witness | Software Engineer |
+| `/eng-pr-slicer` | แบ่ง diff ใหญ่เป็นชุด PR ตาม dependency ตรวจทุก prefix และ final tree ในสำเนาชั่วคราว | Software Engineer |
 | `/eng-qa-catch-ai` | ตรวจงานที่ส่งแล้วย้อนกลับถึงแหล่งอ้างอิง | QA |
 | `/eng-qa-content-takedown` | นำเนื้อหาที่เผยแพร่ออกจากการมองเห็นสาธารณะ (OLS) | QA |
 | `/eng-qa-create-bug` | เปิด bug บน Jira/GitHub หลังยืนยัน | QA |

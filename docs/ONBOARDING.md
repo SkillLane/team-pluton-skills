@@ -63,7 +63,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 <!-- gen:packs -->
 | Pack | คำสั่ง | Owner | ที่มา |
 |---|---|---|---|
-| `pm-eng` | `/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` `/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security` | PM / SE / QA | repo นี้ |
+| `pm-eng` | `/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` `/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security` `/eng-remote-infra` · `/eng-bug-family-hunter` `/eng-business-rule-drift-mapper` `/eng-upgrade-behavior-diff` `/eng-permission-delta-witness` `/eng-pr-slicer` | PM / SE / QA | repo นี้ |
 | `qa` | `/eng-qa` (เมนู 13 ข้อ) · `/eng-qa-catch-ai` `-content-takedown` `-create-bug` `-retest-bug` `-review-result` `-smoke-test` `-tc-api-prep` `-tc-change-format` `-tc-fe-prep` `-tc-review` `-test-data-prep` `-testing-ticket` | QA | helix + ols-qa |
 | `manual` | `/confluence-docs` · `/manual-maker` · `/screen-record` (เรียก skill ตรง ไม่มีไฟล์ command) | QA | manual-maker |
 <!-- /gen:packs -->
