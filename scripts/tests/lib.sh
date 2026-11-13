@@ -101,6 +101,7 @@ EOF
   for s in smoke-test test-data-prep review-result content-takedown; do
     _w "$d/commands/$s.md" <<< "fixture ols command $s OLS-CMD"
   done
+  _w "$d/skills/deprecated/content-takedown-workflow/WORKFLOW.md" <<< "# ols procedure (still under deprecated/)"
   _w "$d/references/ols-project-guide.md" <<< "# ols guide"
   _commit "$d"
 }

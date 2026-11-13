@@ -5,6 +5,7 @@
 qa	(?<![\w./~-])/tc-fe-prep(?![\w/-])(?!\.\w)	/eng-qa-tc-fe-prep
 qa	(?<![\w./~-])/tc-api-prep(?![\w/-])(?!\.\w)	/eng-qa-tc-api-prep
 qa	(?<![\w./~-])/tc-review(?![\w/-])(?!\.\w)	/eng-qa-tc-review
+qa	(?<![\w./~-])/tc-change-format(?![\w/-])(?!\.\w)	/eng-qa-tc-change-format
 qa	(?<![\w./~-])/testing-ticket(?![\w/-])(?!\.\w)	/eng-qa-testing-ticket
 qa	(?<![\w./~-])/retest-bug(?![\w/-])(?!\.\w)	/eng-qa-retest-bug
 qa	(?<![\w./~-])/create-bug(?![\w/-])(?!\.\w)	/eng-qa-create-bug
@@ -16,7 +17,7 @@ qa	(?<![\w./~-])/content-takedown(?![\w/-])(?!\.\w)	/eng-qa-content-takedown
 qa	(?<![\w./~-])/helix(?![\w/-])(?!\.\w)	/eng-qa
 # Links to renamed command files
 qa	\bcommands/helix\.md\b	commands/eng-qa.md
-qa	\bcommands/(tc-fe-prep|tc-api-prep|tc-review|testing-ticket|retest-bug|create-bug|catch-ai|smoke-test|test-data-prep|review-result|content-takedown)\.md\b	commands/eng-qa-\1.md
+qa	\bcommands/(tc-fe-prep|tc-api-prep|tc-review|tc-change-format|testing-ticket|retest-bug|create-bug|catch-ai|smoke-test|test-data-prep|review-result|content-takedown)\.md\b	commands/eng-qa-\1.md
 #
 # --- Manual: plugin-namespaced agent/skill names -> project-level names
 manual	manual-maker:(manual-section-writer|manual-section-reviewer|manual-maker|screen-record|confluence-docs)\b	\1

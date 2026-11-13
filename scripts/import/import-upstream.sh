@@ -1,7 +1,17 @@
 #!/usr/bin/env bash
 # Copy (never move) the QA and Manual skill packs from their upstream repos into this repo's .claude/.
 #
-# Usage: scripts/import/import-upstream.sh <helix-sha> <ols-qa-sha> <manual-maker-sha>
+# Usage: scripts/import/import-upstream.sh <helix-sha> [<ols-qa-sha> <manual-maker-sha>]
+#
+# Helix-only run (one argument): the ols-qa and manual-maker commits are read from the pinned-commits table in
+# docs/skill-sources.md (the first `<sha>` in backticks on the line naming Thitic9203/ols-qa and
+# Thitic9203/manual-maker), so those two upstreams stay exactly as recorded (helix-sync R8).
+#
+# Helix skills and commands are derived from the Helix release itself (helix-sync R5): skills = every
+# skills/*-workflow dir plus skills/helix; commands = every commands/*.md except the maintainer tools
+# helix-check and helix-release. Command `helix` becomes eng-qa, `<name>` becomes eng-qa-<name> (R6). Each skill's
+# procedure skills/procedures/<skill>/ is copied too (R4). Where ols-qa has the same skill, Helix wins (R7).
+# The qa pack list scripts/packs/qa.txt is regenerated from what was imported.
 #
 # Reads each upstream with `git archive <sha>`, so the upstream working trees, branches and
 # untracked files are never touched. Re-running with the same SHAs gives the same result; re-running
@@ -14,24 +24,32 @@
 # Upstream locations default to sibling checkouts; override with HELIX_REPO, OLS_QA_REPO, MANUAL_MAKER_REPO.
 set -euo pipefail
 
-if [ $# -ne 3 ]; then
-  sed -n '2,9p' "$0" >&2
+if [ $# -ne 1 ] && [ $# -ne 3 ]; then
+  sed -n '2,10p' "$0" >&2
   exit 2
 fi
-HELIX_SHA=$1 OLS_SHA=$2 MM_SHA=$3
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+pin_from_sources() { # upstream repo name -> sha recorded in docs/skill-sources.md
+  local sha
+  sha=$(grep -m1 "Thitic9203/$1" "$ROOT/docs/skill-sources.md" 2>/dev/null | grep -o '`[0-9a-f]\{7,40\}`' | head -1 | tr -d '`') || true
+  [ -n "$sha" ] || { echo "error: no pinned commit for $1 in docs/skill-sources.md (pass all three SHAs instead)" >&2; exit 1; }
+  echo "$sha"
+}
+HELIX_SHA=$1
+if [ $# -eq 3 ]; then OLS_SHA=$2 MM_SHA=$3; else OLS_SHA=$(pin_from_sources ols-qa) MM_SHA=$(pin_from_sources manual-maker); fi
 HELIX_REPO=${HELIX_REPO:-$ROOT/../helix}
 OLS_QA_REPO=${OLS_QA_REPO:-$ROOT/../ols-qa}
 MANUAL_MAKER_REPO=${MANUAL_MAKER_REPO:-$ROOT/../manual-maker}
 LIVE=$ROOT/.claude
 
 # --- what to import ---------------------------------------------------------------------------
-HELIX_SKILLS="helix tc-fe-prep-workflow tc-api-prep-workflow retest-bug-workflow testing-ticket-workflow create-bug-workflow catch-ai-workflow tc-review-workflow"
-OLS_SKILLS="smoke-test-workflow test-data-prep-workflow review-result-workflow content-takedown-workflow"
+# Helix skills/commands are derived after extraction (see below). Only ols-qa-only items are listed by hand:
+# test-data-prep and review-result are in Helix now, so Helix wins (R7) and they are not listed here.
+OLS_SKILLS="smoke-test-workflow content-takedown-workflow"
 # upstream command file -> eng-qa command name
-HELIX_COMMANDS="helix:eng-qa tc-fe-prep:eng-qa-tc-fe-prep tc-api-prep:eng-qa-tc-api-prep tc-review:eng-qa-tc-review testing-ticket:eng-qa-testing-ticket retest-bug:eng-qa-retest-bug create-bug:eng-qa-create-bug catch-ai:eng-qa-catch-ai"
-OLS_COMMANDS="smoke-test:eng-qa-smoke-test test-data-prep:eng-qa-test-data-prep review-result:eng-qa-review-result content-takedown:eng-qa-content-takedown"
+OLS_COMMANDS="smoke-test:eng-qa-smoke-test content-takedown:eng-qa-content-takedown"
+MAINTAINER_COMMANDS="helix-check helix-release"
 # ols-qa references beyond the helix set: only the guides the OLS skills link to. Never *_TC_draft* (real ticket data).
 OLS_EXTRA_REFS=$(sed -e '/^#/d' -e '/^[[:space:]]*$/d' "$ROOT/scripts/import/ols-extra-refs.txt")
 MM_SKILLS="manual-maker screen-record confluence-docs"
@@ -54,11 +72,36 @@ extract "$HELIX_REPO" "$HELIX_SHA" helix
 extract "$OLS_QA_REPO" "$OLS_SHA" ols-qa
 extract "$MANUAL_MAKER_REPO" "$MM_SHA" manual-maker
 
+# --- derive the Helix skill and command lists from the release (R5, R6, R7) -------------------
+[ -d "$TMP/helix/skills/helix" ] || { echo "error: helix release has no skills/helix (layout changed?)" >&2; exit 1; }
+HELIX_SKILLS="helix"
+for d in "$TMP"/helix/skills/*-workflow; do [ -d "$d" ] && HELIX_SKILLS="$HELIX_SKILLS $(basename "$d")"; done
+[ "$HELIX_SKILLS" != "helix" ] || { echo "error: helix release has no skills/*-workflow dirs (layout changed?)" >&2; exit 1; }
+HELIX_COMMANDS=""
+for f in "$TMP"/helix/commands/*.md; do
+  [ -e "$f" ] || continue
+  n=$(basename "$f" .md)
+  case " $MAINTAINER_COMMANDS " in *" $n "*) continue ;; esac
+  if [ "$n" = helix ]; then HELIX_COMMANDS="$HELIX_COMMANDS helix:eng-qa"; else HELIX_COMMANDS="$HELIX_COMMANDS $n:eng-qa-$n"; fi
+done
+[ -n "$HELIX_COMMANDS" ] || { echo "error: helix release has no commands/*.md (layout changed?)" >&2; exit 1; }
+# Helix wins any skill/command ols-qa also has (R7), even if Helix adds one later
+keep_ols_skills="" keep_ols_commands=""
+for s in $OLS_SKILLS; do case " $HELIX_SKILLS " in *" $s "*) ;; *) keep_ols_skills="$keep_ols_skills $s" ;; esac; done
+for pair in $OLS_COMMANDS; do case " $HELIX_COMMANDS " in *" ${pair%%:*}:"*) ;; *) keep_ols_commands="$keep_ols_commands $pair" ;; esac; done
+OLS_SKILLS=$keep_ols_skills OLS_COMMANDS=$keep_ols_commands
+
 if [ -d "$LIVE" ]; then cp -Rp "$LIVE" "$DEST"; else mkdir -p "$DEST"; fi
 
 # --- clean previous import (only paths this script owns) --------------------------------------
 for s in $HELIX_SKILLS $OLS_SKILLS $MM_SKILLS; do rm -rf "$DEST/skills/$s"; done
-rm -rf "$DEST/references" "$DEST/skills/deprecated" "$DEST/docs" "$DEST/scripts"   # import-owned: never hand-edit
+# whatever the previous import put in the qa pack (so a skill Helix dropped disappears here too)
+if [ -f "$ROOT/scripts/packs/qa.txt" ]; then
+  while IFS= read -r e; do
+    case $e in *..*) continue ;; .claude/skills/*|.claude/commands/*) rm -rf "$DEST/${e#.claude/}" ;; esac
+  done < <(sed -e '/^#/d' -e '/^[[:space:]]*$/d' "$ROOT/scripts/packs/qa.txt")
+fi
+rm -rf "$DEST/references" "$DEST/skills/deprecated" "$DEST/skills/procedures" "$DEST/docs" "$DEST/scripts"   # import-owned: never hand-edit
 for pair in $HELIX_COMMANDS $OLS_COMMANDS; do rm -f "$DEST/commands/${pair#*:}.md"; done
 for c in manual-maker screen-record confluence-docs; do rm -f "$DEST/commands/$c.md"; done   # removed in 2026-09-27
 for a in $MM_AGENTS; do rm -f "$DEST/agents/$a.md"; done
@@ -67,11 +110,14 @@ mkdir -p "$DEST/skills" "$DEST/commands" "$DEST/agents" "$DEST/references"
 # --- copy QA pack -----------------------------------------------------------------------------
 for s in $HELIX_SKILLS; do cp -R "$TMP/helix/skills/$s" "$DEST/skills/$s"; done
 for s in $OLS_SKILLS; do cp -R "$TMP/ols-qa/skills/$s" "$DEST/skills/$s"; done
-# Each SKILL.md is a thin entry; the full procedure lives in upstream skills/deprecated/<skill>/ (no SKILL.md there,
-# so Claude Code does not discover it as a second skill).
-for s in $HELIX_SKILLS; do [ -d "$TMP/helix/skills/deprecated/$s" ] && mkdir -p "$DEST/skills/deprecated" && cp -R "$TMP/helix/skills/deprecated/$s" "$DEST/skills/deprecated/$s"; done
-for s in $OLS_SKILLS; do [ -d "$TMP/ols-qa/skills/deprecated/$s" ] && mkdir -p "$DEST/skills/deprecated" && cp -R "$TMP/ols-qa/skills/deprecated/$s" "$DEST/skills/deprecated/$s"; done
-if find "$DEST/skills/deprecated" -name SKILL.md 2>/dev/null | grep -q .; then echo "error: SKILL.md under skills/deprecated would register a duplicate skill" >&2; exit 1; fi
+# Each Helix SKILL.md is a thin entry; the full procedure lives in upstream skills/procedures/<skill>/ (R4). Skills
+# that keep their procedure in SKILL.md have no such dir. ols-qa still keeps its procedures in skills/deprecated/.
+# Neither dir holds a SKILL.md, so Claude Code does not discover a second skill.
+for s in $HELIX_SKILLS; do if [ -d "$TMP/helix/skills/procedures/$s" ]; then mkdir -p "$DEST/skills/procedures"; cp -R "$TMP/helix/skills/procedures/$s" "$DEST/skills/procedures/$s"; fi; done
+for s in $OLS_SKILLS; do if [ -d "$TMP/ols-qa/skills/deprecated/$s" ]; then mkdir -p "$DEST/skills/deprecated"; cp -R "$TMP/ols-qa/skills/deprecated/$s" "$DEST/skills/deprecated/$s"; fi; done
+for d in procedures deprecated; do
+  if find "$DEST/skills/$d" -name SKILL.md 2>/dev/null | grep -q .; then echo "error: SKILL.md under skills/$d would register a duplicate skill" >&2; exit 1; fi
+done
 cp -R "$TMP/helix/references/." "$DEST/references/"
 for r in $OLS_EXTRA_REFS; do
   case $r in *_TC_draft*) echo "error: refusing to import ticket draft $r" >&2; exit 1 ;; esac
@@ -93,7 +139,7 @@ python3 "$ROOT/scripts/import/resolve_links.py" "$DEST" \
 
 # --- rewrite ----------------------------------------------------------------------------------
 qa_files=() manual_files=()
-for d in skills/deprecated docs scripts; do [ -d "$DEST/$d" ] && while IFS= read -r f; do qa_files+=("$f"); done < <(find "$DEST/$d" -type f -name '*.md'); done
+for d in skills/deprecated skills/procedures docs scripts; do [ -d "$DEST/$d" ] && while IFS= read -r f; do qa_files+=("$f"); done < <(find "$DEST/$d" -type f -name '*.md'); done
 for s in $HELIX_SKILLS $OLS_SKILLS; do while IFS= read -r f; do qa_files+=("$f"); done < <(find "$DEST/skills/$s" -type f -name '*.md'); done
 while IFS= read -r f; do qa_files+=("$f"); done < <(find "$DEST/references" -type f -name '*.md')
 for pair in $HELIX_COMMANDS $OLS_COMMANDS; do qa_files+=("$DEST/commands/${pair#*:}.md"); done
@@ -102,6 +148,17 @@ for a in $MM_AGENTS; do manual_files+=("$DEST/agents/$a.md"); done
 for c in $MM_COMMANDS; do manual_files+=("$DEST/commands/$c.md"); done
 python3 "$ROOT/scripts/import/rewrite.py" qa "${qa_files[@]}"
 python3 "$ROOT/scripts/import/rewrite.py" manual "${manual_files[@]}"
+
+# --- qa pack list, generated from what was imported (written only after the swap succeeds) ------
+{
+  echo "# QA pack — generated by scripts/import/import-upstream.sh (helix + ols-qa workflows under the eng-qa-* commands)."
+  echo "# One path per line, relative to the repo root. A trailing slash means the whole directory. Do not hand-edit."
+  for s in $HELIX_SKILLS $OLS_SKILLS; do echo ".claude/skills/$s/"; done
+  for d in procedures deprecated; do [ -d "$DEST/skills/$d" ] && echo ".claude/skills/$d/"; done
+  echo ".claude/references/"
+  for d in docs scripts; do [ -d "$DEST/$d" ] && echo ".claude/$d/"; done
+  for pair in $HELIX_COMMANDS $OLS_COMMANDS; do echo ".claude/commands/${pair#*:}.md"; done
+} > "$STAGE/qa.txt"
 
 # --- overlays: this repo's own edits to imported files (applied in order; a reject aborts) ----
 for p in "$ROOT"/scripts/import/overlays/*.patch; do
@@ -117,5 +174,7 @@ if ! mv "$DEST" "$LIVE"; then
   echo "error: could not swap the staged import into $LIVE (previous .claude/ restored)" >&2
   exit 1
 fi
+
+mkdir -p "$ROOT/scripts/packs" && mv "$STAGE/qa.txt" "$ROOT/scripts/packs/qa.txt"
 
 echo "imported: helix@$HELIX_SHA ols-qa@$OLS_SHA manual-maker@$MM_SHA -> $LIVE"
