@@ -55,7 +55,13 @@ eng-test|skill|eng-test|-
 eng-review|read|.claude/skills/eng-pr-review/SKILL.md|name: eng-pr-review
 eng-deploy|skill|eng-deploy|-
 eng-hotfix|skill|eng-hotfix|-
-eng-security|skill|eng-security|-"
+eng-security|skill|eng-security|-
+eng-remote-infra|skill|eng-remote-infra|-
+eng-bug-family-hunter|skill|eng-bug-family-hunter|-
+eng-business-rule-drift-mapper|skill|eng-business-rule-drift-mapper|-
+eng-upgrade-behavior-diff|skill|eng-upgrade-behavior-diff|-
+eng-permission-delta-witness|skill|eng-permission-delta-witness|-
+eng-pr-slicer|skill|eng-pr-slicer|-"
 
 run_case() {
   local cmd=$1 mode=$2 target=$3 texts=$4 prompt persist=--no-session-persistence

@@ -24,6 +24,12 @@
 | `eng-deploy/SKILL.md` | `/eng-deploy` | Software Engineer | แก้ตรง (+ `ROLLBACK_TEMPLATE.md`, `monitoring_checklist.md`) | Deploy pipeline |
 | `eng-hotfix/SKILL.md` | `/eng-hotfix` | Software Engineer | แก้ตรง | Hotfix pipeline |
 | `eng-security/SKILL.md` | `/eng-security` | Software Engineer | แก้ตรง | Security checklist |
+| `eng-remote-infra/SKILL.md` | `/eng-remote-infra` | Software Engineer | แก้ตรง (+ `scripts/master-age.sh`) | งานบน server ผ่าน SSH · ต้องตั้งกฎให้ AI ขออนุมัติทุกคำสั่ง ssh/scp/rsync ก่อนใช้ |
+| `eng-bug-family-hunter/SKILL.md` | `/eng-bug-family-hunter` | Software Engineer | แก้ตรง | หาบั๊กตระกูลเดียวกันจาก bugfix ที่รู้แล้ว — invariant, witness, negative control · รายงานก่อน ไม่แก้ source โดยไม่ได้รับอนุญาต |
+| `eng-business-rule-drift-mapper/SKILL.md` | `/eng-business-rule-drift-mapper` | Software Engineer | แก้ตรง | เทียบกฎธุรกิจข้าม UI / API / job — rule matrix, boundary witness, คำถามให้เจ้าของกฎตัดสิน · รายงานก่อน ไม่แก้ source โดยไม่ได้รับอนุญาต |
+| `eng-upgrade-behavior-diff/SKILL.md` | `/eng-upgrade-behavior-diff` | Software Engineer | แก้ตรง | เทียบพฤติกรรมจริงก่อน/หลัง upgrade dependency หรือ runtime ด้วย input เดียวกัน · รายงานก่อน ไม่แก้ source โดยไม่ได้รับอนุญาต |
+| `eng-permission-delta-witness/SKILL.md` | `/eng-permission-delta-witness` | Software Engineer | แก้ตรง | หาสิทธิ์ที่เพิ่ม/ลด/ไม่เปลี่ยนหลังแก้ policy หรือ authorization code พร้อม minimal witness · รายงานก่อน ไม่แก้ source โดยไม่ได้รับอนุญาต |
+| `eng-pr-slicer/SKILL.md` | `/eng-pr-slicer` | Software Engineer | แก้ตรง | แบ่ง diff ใหญ่เป็นชุด PR ตาม dependency ตรวจทุก prefix และ final tree ในสำเนาชั่วคราว · รายงานก่อน ไม่แก้ source โดยไม่ได้รับอนุญาต |
 | `eng-test/SKILL.md` | `/eng-test` | QA | แก้ตรง (+ `REFERENCE.md`, `scripts/`) | Test case management |
 | `helix/SKILL.md` | `/helix` · เมนู `/eng-qa` | QA | แก้ที่ต้นทาง (helix) | QA router |
 | `tc-fe-prep-workflow/SKILL.md` | `/eng-qa-tc-fe-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `deprecated/tc-fe-prep-workflow/WORKFLOW.md` |

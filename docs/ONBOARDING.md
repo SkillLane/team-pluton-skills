@@ -63,7 +63,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 <!-- gen:packs -->
 | Pack | คำสั่ง | Owner | ที่มา |
 |---|---|---|---|
-| `pm-eng` | `/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` `/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security` | PM / SE / QA | repo นี้ |
+| `pm-eng` | `/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` `/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security` `/eng-remote-infra` · `/eng-bug-family-hunter` `/eng-business-rule-drift-mapper` `/eng-upgrade-behavior-diff` `/eng-permission-delta-witness` `/eng-pr-slicer` | PM / SE / QA | repo นี้ |
 | `qa` | `/eng-qa` (เมนู 13 ข้อ) · `/eng-qa-catch-ai` `-content-takedown` `-create-bug` `-retest-bug` `-review-result` `-smoke-test` `-tc-api-prep` `-tc-change-format` `-tc-fe-prep` `-tc-review` `-test-data-prep` `-testing-ticket` | QA | helix + ols-qa |
 | `manual` | `/confluence-docs` · `/manual-maker` · `/screen-record` (เรียก skill ตรง ไม่มีไฟล์ command) | QA | manual-maker |
 <!-- /gen:packs -->
@@ -139,7 +139,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 | แก้ skill ที่ import มา (qa / manual) | ไฟล์เหล่านี้ถูกเขียนทับทุกครั้งที่ import · แก้ด้วย `scripts/import/rewrite-map.tsv` (แทนข้อความ) แล้วรัน import ซ้ำ · แก้เนื้อหาให้แก้ที่ต้นทาง (helix) แล้วรอซิงก์ · ตาราง skill ในเอกสารแก้ด้วย `python3 scripts/gen-docs.py` ไม่แก้มือ (CI `check-drift.py` จะ fail) |
 | ดึงของใหม่จาก upstream | `scripts/import/import-upstream.sh <helix-sha> <ols-qa-sha> <manual-maker-sha>` → `scripts/validate-skills.sh` → review `git diff .claude/` → อัปเดตตาราง SHA ใน `docs/skill-sources.md` |
 | สร้าง skill ใหม่ | copy [SKILL_TEMPLATE](SKILL_TEMPLATE.md) → `.claude/skills/<name>/SKILL.md` (`name:` = ชื่อโฟลเดอร์) → เพิ่ม path ใน `scripts/packs/<pack>.txt` (validator จะ fail ถ้าลืม) |
-| ทดสอบ e2e (ก่อน merge งานที่แตะ routing) | `scripts/e2e/run-e2e.sh` — ต้อง `claude auth login` แล้ว · รันทุก 26 คำสั่งจริงใน temp project ด้วย tool อ่านอย่างเดียว ไม่มี MCP |
+| ทดสอบ e2e (ก่อน merge งานที่แตะ routing) | `scripts/e2e/run-e2e.sh` — ต้อง `claude auth login` แล้ว · รันทุก 33 คำสั่งจริงใน temp project ด้วย tool อ่านอย่างเดียว ไม่มี MCP |
 | Version | merge แล้ว CI bump ให้เอง (patch) · skill ใหม่ใส่ `[minor]` ใน title ของ PR · ห้ามแก้ manifest เอง ([CONTRIBUTING → Step 8](../CONTRIBUTING.md)) |
 
 ---
