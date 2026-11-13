@@ -10,7 +10,7 @@
 
 **ต่อยอดที่ไหน** มี 2 แบบ:
 - **แก้ตรง** — skill ที่เขียนใน repo นี้: เพิ่มเนื้อหาใน `SKILL.md` (หรือไฟล์ข้างๆ เช่น `REFERENCE.md`) ตาม [skill-writing-guide](docs/skill-writing-guide.md) แล้วเปิด PR
-- **แก้ที่ต้นทาง** — skill ที่ import มา: ไฟล์ถูกเขียนทับทุกครั้งที่ import · เพิ่มที่ repo ต้นทางแล้ว import ใหม่ หรือแก้เฉพาะ repo นี้ด้วย `scripts/import/rewrite-map.tsv` / `scripts/import/overlays/*.patch` ([skill-sources](docs/skill-sources.md))
+- **แก้ที่ต้นทาง** — skill ที่ import มา: ไฟล์ถูกเขียนทับทุกครั้งที่ import · เพิ่มที่ repo ต้นทางแล้ว import ใหม่ หรือแก้เฉพาะ repo นี้ด้วย `scripts/import/rewrite-map.tsv` · helix ซิงก์อัตโนมัติทุกวัน (`helix-sync.yml`) ([skill-sources](docs/skill-sources.md))
 
 | Skill File | Command | Owner (Role) | ต่อยอดที่ไหน | หมายเหตุ |
 |------------|---------|-------------|-------------|---------|
@@ -32,23 +32,23 @@
 | `eng-pr-slicer/SKILL.md` | `/eng-pr-slicer` | Software Engineer | แก้ตรง | แบ่ง diff ใหญ่เป็นชุด PR ตาม dependency ตรวจทุก prefix และ final tree ในสำเนาชั่วคราว · รายงานก่อน ไม่แก้ source โดยไม่ได้รับอนุญาต |
 | `eng-test/SKILL.md` | `/eng-test` | QA | แก้ตรง (+ `REFERENCE.md`, `scripts/`) | Test case management |
 | `helix/SKILL.md` | `/helix` · เมนู `/eng-qa` | QA | แก้ที่ต้นทาง (helix) | QA router |
-| `tc-fe-prep-workflow/SKILL.md` | `/eng-qa-tc-fe-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `deprecated/tc-fe-prep-workflow/WORKFLOW.md` |
-| `tc-api-prep-workflow/SKILL.md` | `/eng-qa-tc-api-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `deprecated/tc-api-prep-workflow/WORKFLOW.md` |
+| `tc-fe-prep-workflow/SKILL.md` | `/eng-qa-tc-fe-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/tc-fe-prep-workflow/WORKFLOW.md` |
+| `tc-api-prep-workflow/SKILL.md` | `/eng-qa-tc-api-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/tc-api-prep-workflow/WORKFLOW.md` |
 | `tc-review-workflow/SKILL.md` | `/eng-qa-tc-review` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มอยู่ใน SKILL.md |
 | `tc-change-format-workflow/SKILL.md` | `/eng-qa-tc-change-format` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มอยู่ใน SKILL.md |
-| `testing-ticket-workflow/SKILL.md` | `/eng-qa-testing-ticket` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `deprecated/testing-ticket-workflow/WORKFLOW.md` |
-| `retest-bug-workflow/SKILL.md` | `/eng-qa-retest-bug` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `deprecated/retest-bug-workflow/WORKFLOW.md` |
-| `create-bug-workflow/SKILL.md` | `/eng-qa-create-bug` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `deprecated/create-bug-workflow/WORKFLOW.md` |
+| `testing-ticket-workflow/SKILL.md` | `/eng-qa-testing-ticket` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/testing-ticket-workflow/WORKFLOW.md` |
+| `retest-bug-workflow/SKILL.md` | `/eng-qa-retest-bug` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/retest-bug-workflow/WORKFLOW.md` |
+| `create-bug-workflow/SKILL.md` | `/eng-qa-create-bug` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/create-bug-workflow/WORKFLOW.md` |
 | `catch-ai-workflow/SKILL.md` | `/eng-qa-catch-ai` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มอยู่ใน SKILL.md |
 | `smoke-test-workflow/SKILL.md` | `/eng-qa-smoke-test` | QA | แก้ที่ต้นทาง (ols-qa) | ขั้นตอนเต็มอยู่ใน SKILL.md · ต้องมี `~/.ols-qa-secrets/` |
-| `test-data-prep-workflow/SKILL.md` | `/eng-qa-test-data-prep` | QA | แก้ที่ต้นทาง (ols-qa) | ขั้นตอนเต็มใน `deprecated/test-data-prep-workflow/WORKFLOW.md` |
-| `review-result-workflow/SKILL.md` | `/eng-qa-review-result` | QA | แก้ที่ต้นทาง (ols-qa) | ขั้นตอนเต็มใน `deprecated/review-result-workflow/WORKFLOW.md` |
+| `test-data-prep-workflow/SKILL.md` | `/eng-qa-test-data-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/test-data-prep-workflow/WORKFLOW.md` |
+| `review-result-workflow/SKILL.md` | `/eng-qa-review-result` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/review-result-workflow/WORKFLOW.md` |
 | `content-takedown-workflow/SKILL.md` | `/eng-qa-content-takedown` | QA | แก้ที่ต้นทาง (ols-qa) | ขั้นตอนเต็มใน `deprecated/content-takedown-workflow/WORKFLOW.md` |
 | `manual-maker/SKILL.md` | `/manual-maker` | QA | แก้ที่ต้นทาง (manual-maker) | ใช้ agent `manual-section-writer` / `-reviewer` |
 | `screen-record/SKILL.md` | `/screen-record` | QA | แก้ที่ต้นทาง (manual-maker) | อัดวิดีโอ MP4 ของ web flow |
 | `confluence-docs/SKILL.md` | `/confluence-docs` | QA | แก้ที่ต้นทาง (manual-maker) | ต้องเชื่อม Atlassian connector |
 
-ของที่ QA skill ใช้ร่วม (`.claude/references/`, `.claude/docs/`, `.claude/scripts/`, `skills/deprecated/`) — owner QA · แก้ที่ต้นทางเหมือนกัน
+ของที่ QA skill ใช้ร่วม (`.claude/references/`, `.claude/docs/`, `.claude/scripts/`, `skills/procedures/`, `skills/deprecated/`) — owner QA · แก้ที่ต้นทางเหมือนกัน
 
 **test-cases/*.md** — เป็น sample pattern ใน template repo ทุกคนแก้ได้ แต่ห้ามใส่ project-specific content
 

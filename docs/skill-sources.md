@@ -23,9 +23,10 @@ Skills and `references/` that exist in both helix and ols-qa are taken from heli
 
 | Pack | Items | Target |
 | :--- | :--- | :--- |
-| QA | `helix`, `tc-fe-prep-workflow`, `tc-api-prep-workflow`, `tc-review-workflow`, `testing-ticket-workflow`, `retest-bug-workflow`, `create-bug-workflow`, `catch-ai-workflow` | `.claude/skills/<name>/` |
-| QA | `smoke-test-workflow`, `test-data-prep-workflow`, `review-result-workflow`, `content-takedown-workflow` | `.claude/skills/<name>/` |
-| QA | Full procedures (`WORKFLOW.md` + per-skill refs) for 8 skills, whose `SKILL.md` is a thin entry that links here. `smoke-test`, `catch-ai`, `tc-review` and `helix` keep the full procedure in `SKILL.md` | `.claude/skills/deprecated/<name>/` |
+| QA (helix) | `helix`, `tc-fe-prep-workflow`, `tc-api-prep-workflow`, `tc-review-workflow`, `tc-change-format-workflow`, `testing-ticket-workflow`, `retest-bug-workflow`, `create-bug-workflow`, `catch-ai-workflow`, `test-data-prep-workflow`, `review-result-workflow` | `.claude/skills/<name>/` |
+| QA (ols-qa) | `smoke-test-workflow`, `content-takedown-workflow` | `.claude/skills/<name>/` |
+| QA | Full procedures (`WORKFLOW.md` + per-skill refs) for 7 helix skills, whose `SKILL.md` is a thin entry that links here. `smoke-test`, `catch-ai`, `tc-review`, `tc-change-format` and `helix` keep the full procedure in `SKILL.md` | `.claude/skills/procedures/<name>/` |
+| QA | Full procedure of `content-takedown-workflow` (ols-qa) | `.claude/skills/deprecated/<name>/` |
 | QA | Shared references + linked docs and export scripts | `.claude/references/`, `.claude/docs/`, `.claude/scripts/` |
 | QA | Commands `helix` → `eng-qa`; `<x>` → `eng-qa-<x>` | `.claude/commands/` |
 | Manual | `manual-maker`, `screen-record`, `confluence-docs` (with `references/`, `scripts/`) | `.claude/skills/<name>/` |

@@ -35,7 +35,7 @@ team-pluton-skills/
 │   ├── import/                        ← import จาก upstream (helix ซิงก์อัตโนมัติด้วย `.github/workflows/helix-sync.yml`) + rewrite-map + manifest
 │   └── e2e/run-e2e.sh                 ← e2e routing test ทุกคำสั่ง (รายการ QA generate จาก manifest)
 └── .claude/
-    ├── commands/                      ← slash command ที่ชื่อต่างจาก skill (pm-eng 5 + qa 12) · ชื่อซ้ำ skill = โหลด skill ตรง
+    ├── commands/                      ← slash command ที่ชื่อต่างจาก skill (pm-eng 5 + qa 13 = `eng-qa` + 12 `eng-qa-*`) · ชื่อซ้ำ skill = โหลด skill ตรง
     ├── skills/<name>/SKILL.md         ← ตัว skill · skills/procedures/<name>/WORKFLOW.md = ขั้นตอนเต็มของ QA skill จาก helix (content-takedown จาก ols-qa อยู่ที่ skills/deprecated/)
     ├── agents/                        ← subagent ของ manual pack
     ├── references/ · docs/ · scripts/ ← ของที่ QA skill ใช้ร่วม
