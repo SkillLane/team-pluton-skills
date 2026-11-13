@@ -1,6 +1,6 @@
 # team-pluton-skills
 
-![Version](https://img.shields.io/badge/version-1.1.3-blue)
+![Version](https://img.shields.io/badge/version-1.1.4-blue)
 
 Template repo สำหรับ Pluton team — ประกอบด้วย AI agent flow, skill files, และ test case sample patterns
 
@@ -60,21 +60,22 @@ team-pluton-skills/
 | `/eng-deploy` | Deploy pipeline (staging → prod) | Software Engineer |
 | `/eng-hotfix` | Hotfix pipeline | Software Engineer |
 | `/eng-security` | Security review checklist | Software Engineer |
-| `/eng-qa` | เมนู QA — เลือก workflow ด้านล่าง (QA pack) | QA |
-| `/eng-qa-tc-fe-prep` | เตรียม FE test case จาก story (AC/EC) | QA |
-| `/eng-qa-tc-api-prep` | เตรียม API test case จาก spec/Swagger | QA |
-| `/eng-qa-tc-review` | รีวิวเอกสาร TC ที่มีอยู่เทียบ AC/EC | QA |
-| `/eng-qa-testing-ticket` | ทดสอบ ticket ด้วย Playwright + เทียบ design | QA |
-| `/eng-qa-retest-bug` | Retest bug หลัง dev แก้ | QA |
-| `/eng-qa-create-bug` | เปิด bug บน Jira/GitHub หลังยืนยัน | QA |
 | `/eng-qa-catch-ai` | ตรวจงานที่ส่งแล้วย้อนกลับถึงแหล่งอ้างอิง | QA |
-| `/eng-qa-smoke-test` | Smoke test หลัง deploy (OLS) | QA |
-| `/eng-qa-test-data-prep` | เตรียม/แก้ test data (OLS) | QA |
-| `/eng-qa-review-result` | รีวิวผลทดสอบ + คลิปหลักฐานที่อัดไว้ | QA |
 | `/eng-qa-content-takedown` | นำเนื้อหาที่เผยแพร่ออกจากการมองเห็นสาธารณะ (OLS) | QA |
+| `/eng-qa-create-bug` | เปิด bug บน Jira/GitHub หลังยืนยัน | QA |
+| `/eng-qa` | เมนู QA — เลือก workflow ด้านล่าง (QA pack) | QA |
+| `/eng-qa-retest-bug` | Retest bug หลัง dev แก้ | QA |
+| `/eng-qa-review-result` | รีวิวผลทดสอบ + คลิปหลักฐานที่อัดไว้ | QA |
+| `/eng-qa-smoke-test` | Smoke test หลัง deploy (OLS) | QA |
+| `/eng-qa-tc-api-prep` | เตรียม API test case จาก spec/Swagger | QA |
+| `/eng-qa-tc-change-format` | /- | QA |
+| `/eng-qa-tc-fe-prep` | เตรียม FE test case จาก story (AC/EC) | QA |
+| `/eng-qa-tc-review` | รีวิวเอกสาร TC ที่มีอยู่เทียบ AC/EC | QA |
+| `/eng-qa-test-data-prep` | เตรียม/แก้ test data (OLS) | QA |
+| `/eng-qa-testing-ticket` | ทดสอบ ticket ด้วย Playwright + เทียบ design | QA |
+| `/confluence-docs` | แทน mock ใน Confluence ด้วยข้อมูลจริง (Manual pack) | QA |
 | `/manual-maker` | ทำคู่มือผู้ใช้ end to end (Manual pack) | QA |
 | `/screen-record` | อัดวิดีโอหน้าจอ MP4 ของ web flow (Manual pack) | QA |
-| `/confluence-docs` | แทน mock ใน Confluence ด้วยข้อมูลจริง (Manual pack) | QA |
 <!-- /gen:slash-commands -->
 
 ## Skill Packs
@@ -83,8 +84,8 @@ team-pluton-skills/
 | Pack | มีอะไร | มาจาก |
 |---|---|---|
 | `pm-eng` | `/flow`, `pm-*`, `eng-*` + `test-cases/` | repo นี้ |
-| `qa` | `/eng-qa` + 11 `eng-qa-*` · 12 skills · `references/`, `docs/`, `scripts/`, `skills/deprecated/` (ขั้นตอนเต็มของแต่ละ skill) | helix + ols-qa |
-| `manual` | `/manual-maker`, `/screen-record`, `/confluence-docs` · 3 skills · 2 agents | manual-maker |
+| `qa` | `/eng-qa` + 12 `eng-qa-*` · 13 skills · `references/`, `docs/`, `scripts/`, `skills/procedures/`, `skills/deprecated/` (ขั้นตอนเต็มของแต่ละ skill) | helix + ols-qa |
+| `manual` | `/confluence-docs`, `/manual-maker`, `/screen-record` · 3 skills · 2 agents | manual-maker |
 <!-- /gen:packs -->
 
 ที่มาและ commit ต้นทางของแต่ละไฟล์: [docs/skill-sources.md](docs/skill-sources.md) · repo นี้คือต้นแบบ — แก้ skill ที่นี่เท่านั้น

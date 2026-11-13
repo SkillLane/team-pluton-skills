@@ -1,6 +1,6 @@
 # Workspace guide discovery (every workflow)
 
-Run **once** at the start of a workflow (after reciting session constraints, before detailed intake). Search the **user’s open workspace** — never the Helix install repo.
+Run **once** at the start of a workflow (after reciting session constraints, before detailed intake). Search the **user’s open workspace**.
 
 ## Works best with
 
@@ -28,7 +28,7 @@ Also read any file the user names explicitly.
 ## When a guide is found
 
 1. Read the full file.
-2. Post a **Config loaded** block (English only):
+2. Post a **Config loaded** block (in the user's language):
 
 ```text
 ━━━ Project config loaded ━━━
@@ -42,17 +42,25 @@ Skipped questions: {list fields you will not re-ask}
 ```
 
 3. Use guide values for URLs, Jira format (v2/v3), transitions, default columns, VPN notes.
+4. A value the guide lacks (env, account pool, Jira post format v2/v3, transition names, notify
+   recipient field, results destination, auth dir) → ask **once**, then save it to the guide
+   immediately (see below).
 
 ## When no guide is found
 
 1. Say no workspace guide was found for this workflow.
-2. Use the workflow’s `references/project-config-template.md` (or Phase A intake) — **one question at a time**.
-3. Offer to save answers to `references/{PROJECT}-{workflow}-guide.md` in the user’s repo.
+2. Ask by the workflow's own intake rule: retest-bug and tc-fe-prep — its `references/project-config-template.md`, **one question at a time**; testing-ticket — Phase A with `references/workspace-guide-template.md`, and create-bug — Phase A (no template): every missing field in **one grouped message**.
+3. **Save each answer immediately** to `references/{PROJECT}-{workflow}-guide.md` (retest-bug: `{PROJECT}-retest-guide.md`) in the
+   user’s repo (create it if missing) — no second "save this?" question; the answer is the consent
+   ([round-time-contract.md §2](round-time-contract.md#2-no-mid-run-waits)). Never write production
+   passwords or other secrets into the guide — store only where the credential lives (env var name,
+   vault entry).
 
 ## MUST / NEVER
 
 | Rule | Because |
 |------|---------|
 | MUST search workspace `references/` first | Repeatable team defaults |
-| MUST NOT read `~/.helix` or Helix repo guides as project config | Wrong project |
+| MUST NOT read the Helix install directory or Helix repo guides as project config | Wrong project |
+| MUST save an answered value to the guide immediately, without a second "save this?" question | One question per value, ever ([round-time-contract.md §2](round-time-contract.md#2-no-mid-run-waits)) |
 | MUST NOT store production passwords in committed guides | Security |

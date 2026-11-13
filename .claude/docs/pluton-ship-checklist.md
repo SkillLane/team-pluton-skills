@@ -6,12 +6,12 @@ Use before merging a **new or materially changed** workflow skill. Based on [cla
 
 - [ ] `description` is a **trigger** (verb + scenario + edge cases)
 - [ ] `description` includes **Do NOT use when** (negative cases / other Helix skills)
-- [ ] `proactive_triggers` lists realistic user phrases
+- [ ] `metadata.proactive_triggers` lists realistic user phrases (not a top-level key)
 
 ## Structure
 
 - [ ] `SKILL.md` under 500 lines (split detail into `references/`)
-- [ ] At least one [worked-example.md](../skills/deprecated/tc-fe-prep-workflow/references/worked-example.md) under `references/` for non-trivial workflows
+- [ ] At least one [worked-example.md](../skills/procedures/tc-fe-prep-workflow/references/worked-example.md) under `references/` for non-trivial workflows
 - [ ] `scripts/README.md` if the workflow mentions CSV export
 
 ## Content
@@ -25,12 +25,12 @@ Use before merging a **new or materially changed** workflow skill. Based on [cla
 
 ## Repo registration (Helix Rule 2 — ship)
 
-- [ ] Row in [README.md](https://github.com/Thitic9203/helix/blob/e419bbd/README.md) skills table
-- [ ] Entry in [.claude-plugin/plugin.json](https://github.com/Thitic9203/helix/blob/e419bbd/.claude-plugin/plugin.json) `skills` array
+- [ ] Row in [README.md](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/README.md) skills table
+- [ ] Entry in [.claude-plugin/plugin.json](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/.claude-plugin/plugin.json) `skills` array
 - [ ] `commands/<workflow>.md` with multiline `description` + negative case
 - [ ] Row in [skill-routing.md](../references/skill-routing.md)
 - [ ] [DOC-MAP.md](DOC-MAP.md) updated
-- [ ] Skill path **not** under `skills/in-progress/` or `skills/deprecated/` until ready
+- [ ] Skill path **not** under `skills/in-progress/` or `skills/procedures/` until ready
 
 ## Local / CI checks
 

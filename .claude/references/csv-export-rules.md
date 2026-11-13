@@ -4,6 +4,15 @@ Use when `tc-fe-prep-workflow` or `tc-api-prep-workflow` writes an export file n
 
 > **TC FE CSV types:** Three template formats exist (Unit Test / Integration Test / System Test), each with different columns and row structure. See [csv-template-types.md](csv-template-types.md) before generating a TC FE CSV.
 
+## Contents
+
+- [Format detection (decide before exporting)](#format-detection-decide-before-exporting)
+- [Cell text cleaning (apply to EVERY cell, both formats)](#cell-text-cleaning-apply-to-every-cell-both-formats)
+- [CSV export (default)](#csv-export-default)
+- [Excel / xlsx export (when user explicitly requests Excel)](#excel--xlsx-export-when-user-explicitly-requests-excel)
+- [Typed TC FE export (Unit / Integration / System)](#typed-tc-fe-export-unit--integration--system)
+- [Sibling format — Test.md (agent-native)](#sibling-format--testmd-agent-native)
+
 ## Format detection (decide before exporting)
 
 | User’s request contains… | Output format | File extension |
@@ -24,12 +33,19 @@ Run these steps on every cell value **before** writing to any file:
    pattern: <br\s*/?>   (matches <br>, <br/>, <BR>, <BR/>, <br >, <BR />, etc.)
    replace with: \n
    ```
-2. Strip all remaining HTML tags — use a greedy strip:
+2. Strip the remaining **real HTML tags only** — a whitelist of tag names, case-insensitive, with or without a closing slash and attributes:
    ```
-   pattern: <[^>]+>
+   pattern: </?(?:a|b|br|code|div|em|h[1-6]|hr|i|li|ol|p|pre|span|strong|sub|sup|table|tbody|td|th|thead|tr|u|ul)(?=[\s/>])[^>]*>
    replace with: (empty string)
    ```
-   This removes `<b>`, `<strong>`, `<em>`, `<p>`, `<li>`, `<ul>`, etc.
+   This removes `<b>`, `<strong>`, `<em>`, `<p>`, `<li>`, `<ul>`, `<a href="...">`, etc. A bare `<[^>]+>` must not be used: it also deletes placeholders such as `<SUITE_PATH>` or `<ORG>`, which are not HTML and must survive into the cell.
+
+   Example (steps 1–3 together):
+   ```
+   input:  Run <b>suite</b> at <SUITE_PATH><br>then **check**
+   output: Run suite at <SUITE_PATH>
+           then check
+   ```
 3. Strip `**` markdown bold markers (replace `**` with empty string).
 4. **Do NOT alter, escape, or transliterate any Thai or non-ASCII characters** — preserve them exactly.
 
@@ -49,7 +65,7 @@ MUST use this path unless the user explicitly requested Excel **or** gave an exp
 
 ### In-agent CSV export (inline script)
 
-Generate and run this Python script inline:
+Generate and run this Python script inline. `{OUT}` is the file the calling workflow names (tc-fe Step 6: `references/Draft_Jira_{ISSUE_KEY}` and `references/Import_Qase_{ISSUE_KEY}`, one run each; tc-api G1: `references/{SCOPE}_API_TC`):
 
 ```python
 import csv
@@ -58,7 +74,7 @@ import re
 def clean_cell(text):
     text = str(text) if text is not None else ""
     text = re.sub(r"<br\s*/?>", "\n", text, flags=re.IGNORECASE)  # <br> variants → newline
-    text = re.sub(r"<[^>]+>", "", text)                            # strip remaining HTML tags
+    text = re.sub(r"</?(?:a|b|br|code|div|em|h[1-6]|hr|i|li|ol|p|pre|span|strong|sub|sup|table|tbody|td|th|thead|tr|u|ul)(?=[\s/>])[^>]*>", "", text, flags=re.IGNORECASE)  # strip real HTML tags only; keeps <PLACEHOLDER>
     text = text.replace("**", "")                                  # strip markdown bold
     return text.strip()
 
@@ -67,18 +83,18 @@ rows = [
     ["{val}", ...],  # one list per TC row — Thai strings passed as-is
 ]
 
-with open("{ISSUE_KEY}_FE_TC.csv", "w", newline="", encoding="utf-8-sig") as f:
+with open("{OUT}.csv", "w", newline="", encoding="utf-8-sig") as f:
     writer = csv.writer(f)
     writer.writerow([clean_cell(h) for h in headers])
     for row in rows:
         writer.writerow([clean_cell(v) for v in row])
 
-print(f"Saved {len(rows)} rows to {ISSUE_KEY}_FE_TC.csv")
+print(f"Saved {len(rows)} rows to {OUT}.csv")
 ```
 
 ### Optional CSV script (user-provided install root only)
 
-If and only if the user states where Helix is installed (e.g. they paste a directory path), you MAY run:
+If and only if the user states where Helix is installed (e.g. they paste a directory path), run:
 
 ```bash
 python3 "{HELIX_INSTALL_ROOT}/scripts/export-markdown-table-to-csv.py" \
@@ -87,7 +103,7 @@ python3 "{HELIX_INSTALL_ROOT}/scripts/export-markdown-table-to-csv.py" \
 ```
 
 - `{HELIX_INSTALL_ROOT}` = path **the user provided** in this session.
-- NEVER assume `~/.helix`, the agent home directory, or `scripts/` relative to the project under test.
+- NEVER assume the Helix install directory, the agent home directory, or `scripts/` relative to the project under test.
 
 If the script is missing or fails, fall back to in-agent CSV export — do not block delivery.
 
@@ -100,23 +116,13 @@ Use this path when format detection resolves to `.xlsx`.
 ### In-agent xlsx export
 
 1. Apply **Cell text cleaning** (see above) to every cell — `<br>` variants → `\n`, strip HTML tags, strip `**`.
-2. Ensure `openpyxl` is available — if not, install it first:
-   ```bash
-   pip install openpyxl
-   ```
-3. Generate and run a Python script inline — include the cleaning function:
+2. Check `openpyxl` per [dependencies.md](dependencies.md). Missing → never install it yourself; the calling
+   workflow's gate decides (tc-fe-prep: WORKFLOW Step 6 🔴 GATE).
+3. Generate and run a Python script inline — paste `clean_cell` (and `import re`) from the CSV script above:
 
 ```python
-import re
 import openpyxl
 from openpyxl.styles import Alignment, Font
-
-def clean_cell(text):
-    text = str(text) if text is not None else ""
-    text = re.sub(r"<br\s*/?>", "\n", text, flags=re.IGNORECASE)  # <br> variants → newline
-    text = re.sub(r"<[^>]+>", "", text)                            # strip remaining HTML tags
-    text = text.replace("**", "")                                  # strip markdown bold
-    return text.strip()
 
 wb = openpyxl.Workbook()
 ws = wb.active
@@ -141,12 +147,12 @@ for row in rows:
         if "\n" in val:
             ws.cell(row=row_idx, column=col_idx).alignment = Alignment(wrap_text=True)
 
-wb.save("{ISSUE_KEY}_FE_TC.xlsx")
-print(f"Saved {len(rows)} rows to {ISSUE_KEY}_FE_TC.xlsx")
+wb.save("{OUT}.xlsx")
+print(f"Saved {len(rows)} rows to {OUT}.xlsx")
 ```
 
 4. Row count printed must match the approved markdown table (excluding header).
-5. Save to `references/{ISSUE_KEY}_FE_TC.xlsx` inside the user’s workspace.
+5. `{OUT}` is the calling workflow's name, as in the CSV script, inside the user’s workspace.
 
 ### Fallback
 
@@ -156,37 +162,32 @@ If xlsx generation fails (missing Python, permission error, etc.) → warn the u
 
 ## Typed TC FE export (Unit / Integration / System)
 
-When `{csv_type}` is set (from Step 3a of `tc-fe-prep-workflow`), generate one additional typed CSV alongside `Draft_Jira` and `Import_Qase`. Full column/row specs: [csv-template-types.md](csv-template-types.md).
+Generate one typed CSV per Type that has TCs (Unit / Integration / System), after `Draft_Jira` and `Import_Qase`. Each file holds only that Type's TCs, with content mapped per the Step 6 column-mapping tables in `tc-fe-prep-workflow` `WORKFLOW.md`; only execution-result columns stay blank. Skip the file for a Type with no TCs. Full column/row specs: [csv-template-types.md](csv-template-types.md).
 
-### Branching logic
+| Type | File | Template spec |
+|------|------|---------------|
+| Unit Test | `Unit_Test_{ISSUE_KEY}.csv` | 13 English columns, Function/Sub Function header rows, no footer, UTF-8 BOM |
+| Integration Test | `Integration_Test_{ISSUE_KEY}.csv` | 9 Thai columns, one row per TC, no footer, UTF-8 BOM |
+| System Test | `System_Test_{ISSUE_KEY}.csv` | 9 Thai columns, one row per TC, no footer, UTF-8 BOM |
 
-| `{csv_type}` | File | Template spec |
-|-------------|------|---------------|
-| `unit` | `Unit_Test_{ISSUE_KEY}.csv` | 13 English columns, Function/Sub Function header rows, no footer |
-| `integration` | `Integration_Test_{ISSUE_KEY}.csv` | 9 Thai columns, 330 blank rows, summary footer, UTF-8 BOM |
-| `system` | `System_Test_{ISSUE_KEY}.csv` | 9 Thai columns, 800 blank rows, summary footer, UTF-8 BOM |
-
-### If `unit`
+### Unit Test
 
 1. Header: `No., Sub Function, Test Scenario, Test Description, Pre-condition, Test Step, Test Data, Expected Result, Actual Result, Test status, Test Date, Test By, Comment`
-2. For each Sub Function group: insert a `Function : <name>` header row, then a `Sub Function : <name>` header row (col 1 only; cols 2–13 empty), then numbered data rows (content columns blank)
+2. One `Function : <name>` header row, then per Sub Function group a `Sub Function : <name>` header row (col 1 only; cols 2–13 empty), then that group's numbered data rows
 3. No summary footer
-4. Encoding: UTF-8 (no BOM needed for English-header files)
+4. Encoding: UTF-8 BOM (`utf-8-sig`) — headers are English but cells are Thai
 
-If the user has not provided Function/Sub Function names, ask once before generating:
-> "Unit Test CSV needs Function and Sub Function group names. Please list them (one per line: Function → Sub Function)."
-
-### If `integration` or `system`
+### Integration Test / System Test
 
 1. Header: `ลำดับ, โมดูล, รายการทดสอบ, ขั้นตอนการทดสอบ, ผลการทดสอบที่คาดหวัง, ผลการทดสอบ, วันที่ทดสอบ, ผู้ทดสอบ, หมายเหตุ`
-2. Rows 1 → N (330 for integration, 800 for system): col 1 = row number, cols 2–9 empty
-3. Append summary footer after 1 blank row (see Python snippet in [csv-template-types.md](csv-template-types.md))
+2. One numbered data row per TC of that Type
+3. No summary footer — end after the last data row
 4. Encoding: UTF-8 BOM (`utf-8-sig`) — required for Thai to open correctly in Excel
 
 ### Upload + comment link
 
 After generating the typed CSV:
-1. Upload via browser JS (Control Chrome fetch — see CLAUDE.md workaround) while on the Jira issue page
+1. Upload via [jira-fast-publish.md](jira-fast-publish.md) Pattern A→B→C while on the Jira issue page
 2. Retrieve `attachment_id` from the response JSON
 3. Append link after the `Import_Qase` footer line:
    ```

@@ -1,8 +1,8 @@
 # Figma comparison gate — every UI test is judged against the design, or it is not judged
 
 Applies to **every** UI/visual verification in
-[testing-ticket-workflow](../skills/deprecated/testing-ticket-workflow/WORKFLOW.md) and
-[retest-bug-workflow](../skills/deprecated/retest-bug-workflow/WORKFLOW.md) — a story run, a bug
+[testing-ticket-workflow](../skills/testing-ticket-workflow/SKILL.md) and
+[retest-bug-workflow](../skills/retest-bug-workflow/SKILL.md) — a story run, a bug
 retest, a task retest, a regression case, any per-case verdict written to a comment, sheet, or notify.
 
 ```
@@ -20,6 +20,17 @@ in the same ticket — a full round wasted on a bug that did not exist.
 
 ---
 
+## Contents
+
+- [1. What counts as the design source of record](#1-what-counts-as-the-design-source-of-record)
+- [2. Opening the design (both paths, in order)](#2-opening-the-design-both-paths-in-order)
+- [3. What to compare — five points, every UI case](#3-what-to-compare--five-points-every-ui-case)
+- [4. No design reference → report back to the person who assigned the run](#4-no-design-reference--report-back-to-the-person-who-assigned-the-run)
+- [5. When app and design disagree — three outcomes, never "just file it"](#5-when-app-and-design-disagree--three-outcomes-never-just-file-it)
+- [6. Accepted limitation — an AC changed to match the build must be recorded, not absorbed](#6-accepted-limitation--an-ac-changed-to-match-the-build-must-be-recorded-not-absorbed)
+- [7. Evidence](#7-evidence)
+- [MUST / NEVER](#must--never)
+
 ## 1. What counts as the design source of record
 
 In order of authority. Take the **first** one that exists and covers the screen under test:
@@ -30,8 +41,16 @@ In order of authority. Take the **first** one that exists and covers the screen 
 | 2 | Design spec / PRD / Confluence page that states the layout, order, wording | Only when there is no Figma frame for that screen. |
 | 3 | The ticket's own Expected Result / AC, when it states the visual contract in words | Weakest — it usually says "shows X", which is what this gate exists to catch. |
 
-An **assumption**, a sibling screen, a previous build, a screenshot in a chat thread, or a
-transliteration of an English feature name is **never** the design source of record.
+**Bug retest precedence:** this table ranks design sources against each other, not against a bug's own
+Expected Result. In a Bug retest the bug's Expected Result is the primary verdict source and the design is a
+supplement — no design source overrides or dilutes it. Where they conflict, test against the bug's text and
+flag the conflict to the user (`retest-bug-workflow/WORKFLOW.md` § Step 2).
+
+An **assumption**, a sibling screen, a previous build, a screenshot in a chat thread, a
+transliteration of an English feature name, or **product code and its code comments** is **never**
+the design source of record. Code shows code intent only. Never write "as designed" / "by design" /
+"not a defect" unless the design node was opened and shows it; when only code speaks for the
+expected, the outcome is a spec conflict — **Needs PO decision**, the case BLOCKED.
 
 ---
 
@@ -49,6 +68,8 @@ transliteration of an English feature name is **never** the design source of rec
 Record in the run: the **node link actually opened** and how it was opened. "Compared against Figma"
 with no node link is not evidence that a comparison happened.
 
+**Dedupe per round** — the rule is [round-time-contract.md §7](round-time-contract.md#7-figma-compare-keep-it-full-dedupe).
+
 ---
 
 ## 3. What to compare — five points, every UI case
@@ -65,7 +86,7 @@ at it:
 | 5 | **No overflow / no overlap** at the agreed widths | an element's box crosses the viewport edge or another text box (measure it — §4 of [customer-escape-prevention.md](customer-escape-prevention.md)) |
 
 A difference found here is **not automatically a defect** — it goes through the non-pass challenge
-gate ([non-pass-challenge-gate.md](non-pass-challenge-gate.md)) first, because the design may itself
+gate ([non-pass-challenge-gate.md](non-pass-challenge-gate.md)) first, because the design can itself
 be stale (§5).
 
 ---
@@ -81,8 +102,9 @@ Do this, in order:
 
 1. **Say it in the run's own channel, to the person who assigned it** — the chat when a person is
    driving, the thread/channel that triggered the run when it is unattended. State:
-   `Ticket {KEY} · screen {name} · no design reference found (searched: ticket links, parent story,
-   project guide, design file) · I cannot judge layout/wording/order without it.`
+   `Ticket {KEY} · screen {name} · no design reference found (searched: ticket links, every ticket
+   comment, every linked ticket and its comments, parent story, project guide, design file — {n}
+   sources read) · I cannot judge layout/wording/order without it.`
 2. **Ask for exactly one of three things:** the Figma node link · a written visual contract (PO/spec
    owner) · or an explicit "this screen has no design — verify function only, skip visual".
 3. **Meanwhile, do not stall the rest of the run.** Everything that does not depend on the design
@@ -109,8 +131,8 @@ Do this, in order:
 ## 6. Accepted limitation — an AC changed to match the build must be recorded, not absorbed
 
 When an acceptance criterion is edited **after** the ticket reached QA so that it matches what the
-build does (a dev-stated constraint, a PO saying "pass it as tested"), the verdict may legitimately be
-PASSED — but a silent PASSED is how the highest-severity escaped defect in the review reached the
+build does (a dev-stated constraint, a PO saying "pass it as tested"), the verdict can legitimately be
+PASSED against the revised AC — but a silent PASSED is how the highest-severity escaped defect in the review reached the
 customer.
 
 The verdict line must therefore say so, in the comment itself:

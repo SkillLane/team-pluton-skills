@@ -1,8 +1,22 @@
 # Customer-escape prevention — the gates a shipped-defect review put in writing
 
+## Contents
+
+- [1. Test the surface, not only the ticket's own AC](#1-test-the-surface-not-only-the-tickets-own-ac)
+- [2. Expected results must test "is it right", never "is it present"](#2-expected-results-must-test-is-it-right-never-is-it-present)
+- [3. "Cannot verify" is never PASSED — enforced by words, not memory](#3-cannot-verify-is-never-passed--enforced-by-words-not-memory)
+- [4. Screen sizes: measure them, and say which ones are in scope](#4-screen-sizes-measure-them-and-say-which-ones-are-in-scope)
+- [5. Fixtures must be able to fail](#5-fixtures-must-be-able-to-fail)
+- [6. A result expires when the build moves](#6-a-result-expires-when-the-build-moves)
+- [7. Every passed row carries its evidence](#7-every-passed-row-carries-its-evidence)
+- [8. No requirement ⇒ a question, never a verdict and never a bug](#8-no-requirement--a-question-never-a-verdict-and-never-a-bug)
+- [9. Preflight the session before believing any result](#9-preflight-the-session-before-believing-any-result)
+- [10. An empty field means nothing was recorded — not that nothing was done](#10-an-empty-field-means-nothing-was-recorded--not-that-nothing-was-done)
+- [MUST / NEVER](#must--never)
+
 Applies to **every** QA run in
-[testing-ticket-workflow](../skills/deprecated/testing-ticket-workflow/WORKFLOW.md) and
-[retest-bug-workflow](../skills/deprecated/retest-bug-workflow/WORKFLOW.md).
+[testing-ticket-workflow](../skills/testing-ticket-workflow/SKILL.md) and
+[retest-bug-workflow](../skills/retest-bug-workflow/SKILL.md).
 
 These are not general good practice. Each section below is a mechanism that let a real defect reach
 the customer after our own run reported the surface green, taken from the root-cause review of **25
@@ -76,7 +90,7 @@ customer's bug was exactly that ordering. (The follow-up probe confirmed the ord
 does require operator credentials — so the caveat was true, and the PASSED was indefensible.)
 
 - If the recorded actual result contains any of `caveat` · `not verifiable` · `could not verify` ·
-  `unable to confirm` · `assumed` · `ยืนยันไม่ได้` · `ตรวจไม่ได้` · `น่าจะ` — the status **may not be
+  `unable to confirm` · `assumed` · `ยืนยันไม่ได้` · `ตรวจไม่ได้` · `น่าจะ` — the status **must not be
   PASSED**. It is `BLOCKED` (unreachable — a coverage gap) or, where the point is minor and a bug is
   raised for it, `PASSED WITH MINOR ISSUE` per the [priority matrix](bug-priority-matrix.md).
 - An expected that depends on data the UI does not show (ranking score, internal ordering, a computed
@@ -89,15 +103,14 @@ does require operator credentials — so the caveat was true, and the PASSED was
 
 ## 4. Screen sizes: measure them, and say which ones are in scope
 
-`mobile`, `tablet`, `viewport` and `responsive` appeared **zero** times in the frozen test set while
-the harness captured at one desktop width. Seven escaped defects were on other widths.
+`mobile`, `tablet`, `viewport` and `responsive` appeared **zero** times in the frozen test set. Seven escaped defects were on other widths.
 
 - **Settle scope in writing before the run:** which widths are in scope this round, and which are
   explicitly not delivered yet. A width that is out of scope is stated out of scope to the customer —
   not silently untested (a "not yet delivered" scope is a change request, never our defect).
-- **In-scope widths are exercised as their own lane** (typically a mobile and a tablet width beside
-  desktop), and every in-scope page carries a result per width.
-- **Judge by measurement, not by eye** — these two checks caught the real defects and are cheap:
+- **Each in-scope width is its own row** (the mobile and tablet widths the project guide names, beside
+  desktop), run in its screen's lane (`parallel-test-lanes.md` §2), and every in-scope page carries a result per width.
+- **Judge by measurement, not by eye** — these two checks caught the real defects:
   - overflow: any element with `rect.right > window.innerWidth`, or
     `document.documentElement.scrollWidth > window.innerWidth`
   - overlap: two text boxes whose rectangles intersect by more than ~3 px
@@ -204,10 +217,12 @@ forbids guessing a spec forbids guessing an absence.
 | MUST report a wrong thing observed while checking something else, even when no expected asked for it | The badge-overflow defect was on screen and unremarked |
 | MUST NOT record PASSED when the actual result contains `caveat` / `not verifiable` / `assumed` / `ยืนยันไม่ได้` / `ตรวจไม่ได้` — it is BLOCKED (or PWMI with a bug) | We shipped a PASSED whose own text said it could not be verified |
 | MUST state the verification method (endpoint + permission) for any expected the UI does not display, at the time the case is written; no method ⇒ BLOCKED from the start | Discovering it mid-run is how the caveat-then-PASSED happened |
-| MUST settle in writing which screen widths are in scope, run every in-scope width as its own lane, and judge overflow/overlap by **measurement** | 7 escapes were on widths nobody ran; the numeric checks caught them when finally run |
+| MUST settle in writing which screen widths are in scope, run every in-scope width as its own row, and judge overflow/overlap by **measurement** | 7 escapes were on widths nobody ran; the numeric checks caught them when finally run |
 | MUST verify the standing realistic fixture set exists before the run (long titles, lists past their visible slots, populated accounts, pre-first-use account) | A one-item fixture cannot overflow, wrap, or scroll |
 | MUST bind results to a build/commit id and re-run any surface changed after the run before delivering | 122/122 passed against a build the customer never saw |
 | MUST NOT hand over a result set where passed rows outnumber evidence links | Nobody could re-examine the layouts that later produced bugs |
 | MUST turn unspecified behaviour into a written question + BLOCKED, never a PASSED and never a defect | 7 escapes had no requirement; 2 filed bugs had no supporting spec (PM-006) |
 | MUST preflight the authenticated session (see the user in the session response), the environment, and a toggle's starting state before the first case | A dead session reported "no defects" for an entire set |
 | MUST open the trace (changelog / comments / logs) before claiming an action never happened | An empty field was read as "never tested" and became a wrong number-one root cause |
+| MUST attach an evidence reference to **passed** rows too — `count(passed) == count(evidence)` before Phase G | 12 of 122 passed rows had evidence; nobody could re-examine the layouts that later produced bugs |
+| MUST report anything wrong observed during a run even when no AC asked for it | "Badges render correctly" was written while the badge-overflow defect was on screen |

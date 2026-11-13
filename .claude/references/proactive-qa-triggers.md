@@ -1,23 +1,23 @@
 # Proactive QA triggers (suggest-only)
 
-Rules for **suggesting** the right Helix workflow from context (branch, linked ticket, changed files) instead of waiting for the user to open the `/eng-qa` menu. **Suggestion only — never auto-run** (CLAUDE.md Rule #5: do not act on work the user did not ask for).
+Rules for **offering** the right Helix workflow from context (branch, linked ticket, changed files) instead of waiting for the user to open the `/eng-qa` menu. **Offer only — never auto-run** (CLAUDE.md Rule #5: do not act on work the user did not ask for).
 
 ## Hard guardrails
 
 | Rule | Because |
 |------|---------|
-| MUST only **suggest**, never start a workflow automatically | Rule #5 — no unrequested side effects |
+| MUST only **offer**, never start a workflow automatically | Rule #5 — no unrequested side effects |
 | MUST respect opt-out `HELIX_PROACTIVE=0` (env var) | User keeps manual control |
-| MUST suggest **at most one** workflow per turn, once | Avoid nagging |
+| MUST offer **at most one** workflow per turn, once | Avoid nagging |
 | MUST fall back to branch + commit when no Jira context | Works without Jira MCP |
 | NEVER call paid Managed Agents API for triggers | Free hook/router only (Rule #3) |
-| NEVER post to Jira / create issues from a suggestion | Side effects belong in the chosen workflow |
+| NEVER post to Jira / create issues from an offer | Side effects belong in the chosen workflow |
 
 ## Trigger table
 
 Match the **strongest** signal available. Ticket type wins over branch when both are known.
 
-| Signal | Suggest | Command |
+| Signal | Offer | Command |
 |--------|---------|---------|
 | Branch `feat/*` **+** linked Jira type = Story | TC FE prep | `/eng-qa-tc-fe-prep` |
 | Branch `feat/*` touching API/Swagger only | TC API prep | `/eng-qa-tc-api-prep` |
@@ -32,8 +32,8 @@ Routing source of truth: [skill-routing.md](skill-routing.md).
 
 If linked-ticket type cannot be read (no MCP, offline), infer from **branch name + last commit subject** only:
 
-- `feat/login-*`, commit "add ..." → likely Story → suggest tc-fe-prep
-- `fix/*`, commit "fix ..." → likely Bug → suggest retest-bug
+- `feat/login-*`, commit "add ..." → likely Story → offer tc-fe-prep
+- `fix/*`, commit "fix ..." → likely Bug → offer retest-bug
 
 State the inference so the user can correct it: *"Branch looks like a feature — want TC FE prep? (or pick from /eng-qa)"*.
 
@@ -49,4 +49,4 @@ Then **wait** — do not load or run the workflow until the user picks it.
 ## Where this plugs in
 
 - Router suggestion block → [skills/helix/SKILL.md](../skills/helix/SKILL.md)
-- SessionStart hint → [hooks/session-start](https://github.com/Thitic9203/helix/blob/e419bbd/hooks/session-start) — emits a one-line branch-based suggestion (feat/* → TC FE prep, fix/* → retest); read-only, never auto-runs, honors `HELIX_PROACTIVE=0`.
+- SessionStart hint → [hooks/session-start](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/hooks/session-start) — emits a one-line branch-based hint (feat/* → TC FE prep, fix/* → retest); read-only, never auto-runs, honors `HELIX_PROACTIVE=0`.

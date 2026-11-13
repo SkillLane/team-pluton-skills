@@ -29,6 +29,7 @@
 | `tc-fe-prep-workflow/SKILL.md` | `/eng-qa-tc-fe-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `deprecated/tc-fe-prep-workflow/WORKFLOW.md` |
 | `tc-api-prep-workflow/SKILL.md` | `/eng-qa-tc-api-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `deprecated/tc-api-prep-workflow/WORKFLOW.md` |
 | `tc-review-workflow/SKILL.md` | `/eng-qa-tc-review` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มอยู่ใน SKILL.md |
+| `tc-change-format-workflow/SKILL.md` | `/eng-qa-tc-change-format` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มอยู่ใน SKILL.md |
 | `testing-ticket-workflow/SKILL.md` | `/eng-qa-testing-ticket` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `deprecated/testing-ticket-workflow/WORKFLOW.md` |
 | `retest-bug-workflow/SKILL.md` | `/eng-qa-retest-bug` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `deprecated/retest-bug-workflow/WORKFLOW.md` |
 | `create-bug-workflow/SKILL.md` | `/eng-qa-create-bug` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `deprecated/create-bug-workflow/WORKFLOW.md` |

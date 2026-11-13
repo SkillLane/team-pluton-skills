@@ -5,10 +5,20 @@ this matrix — never invent a severity or priority notion, never guess ("ยึ
 When a defect's priority is unclear, cite the matching row/column below; if nothing here answers it,
 say so and ask rather than assume.
 
+## Contents
+
+- [Source of truth](#source-of-truth)
+- [How to read the matrix](#how-to-read-the-matrix)
+- [The matrix](#the-matrix)
+- [Matrix → Priority → verdict cheat-sheet](#matrix--priority--verdict-cheat-sheet)
+- [Hard rule](#hard-rule)
+- [Verdict line format](#verdict-line-format)
+- [Used by](#used-by)
+
 ## Source of truth
 
 Source of truth: Bug Priority & Severity Matrix — Confluence (space `<CONFLUENCE_SPACE>`, page id in
-`~/.ols-qa-secrets/ols-secrets.md` § Confluence). This file is a verbatim transcription of that page's
+the operator's local secrets file, § Confluence — never committed). This file is a verbatim transcription of that page's
 table. If the two ever disagree, Confluence wins — re-sync this file, don't patch around the gap.
 
 ## How to read the matrix
@@ -65,16 +75,47 @@ Rule of thumb: **workaround exists · cosmetic · optional · "several"** → �
   Priority in the write-up.
 - **FAILED** = ONLY when the case hits a **High / Highest** bug.
 - A **coverage gap is not a defect** — it is not evidence of any Priority. Re-verify; if nothing
-  reproduces, the case is PASSED, with the caveat noted in the Actual Result.
+  reproduces, the case is BLOCKED with what is missing — never PASSED with a caveat
+  ([customer-escape-prevention.md](customer-escape-prevention.md) §3).
 - **When unsure, cite the matrix row — don't guess.** Never leave a Low/Medium defect as FAILED, and
   never leave a High/Highest defect as PWMI.
 - BLOCKED and SKIPPED are unrelated to this matrix (they are not verdicts about a bug's priority) —
-  see local agent memory `feedback_verdict-rubric` for the full rubric.
+  BLOCKED needs a stated cause per [qa-evidence-gates.md](qa-evidence-gates.md) and
+  [customer-escape-prevention.md](customer-escape-prevention.md).
+
+## Verdict line format
+
+Write one line per non-PASSED ER point, in the working verdict file and in the chat report. Copy the
+shape as-is:
+
+```text
+<TC_nn · ERn> — <PWMI|FAILED|BLOCKED> — Priority <Lowest|Low|Medium|High|Highest> — matrix bug-priority-matrix.md:<LINE> "<cheat-sheet row text, verbatim>" — <one-line reason>
+```
+
+- The matrix reference is the cheat-sheet row's line number plus its text copied character for
+  character — never the file name alone.
+- BLOCKED rows: `Priority n/a (BLOCKED: <what is missing>)`. Never write a conditional priority such
+  as "if confirmed, Low".
+
+Example — input:
+
+```text
+TC_02 ER2 · button misaligned 4 px vs design node <NODE_ID> · fix build contains <SHA_FIX>
+TC_03 ER3 · fix commit not in deploy tag <TAG_OLD>
+```
+
+Output:
+
+```text
+TC_02 · ER2 — PWMI — Priority Low — matrix bug-priority-matrix.md:52 "cosmetic / typo / UI misalignment" — 4 px offset vs node <NODE_ID>
+TC_03 · ER3 — BLOCKED — Priority n/a (BLOCKED: <SHA_FIX> not in <TAG_OLD>, git tag --contains) — waiting for deploy
+```
 
 ## Used by
 
-- [CLAUDE.md](https://github.com/Thitic9203/helix/blob/e419bbd/CLAUDE.md) § Bug priority = the matrix, never invented
-- [testing-ticket-workflow/WORKFLOW.md](../skills/deprecated/testing-ticket-workflow/WORKFLOW.md) Phase F3
-- [retest-bug-workflow/WORKFLOW.md](../skills/deprecated/retest-bug-workflow/WORKFLOW.md) Step 2
+- [CLAUDE.md](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/CLAUDE.md) § Bug priority = the matrix, never invented
+- [testing-ticket-workflow/WORKFLOW.md](../skills/procedures/testing-ticket-workflow/WORKFLOW.md) Phase F3
+- [retest-bug-workflow/WORKFLOW.md](../skills/procedures/retest-bug-workflow/WORKFLOW.md) Step 2
+- [create-bug-workflow/WORKFLOW.md](../skills/procedures/create-bug-workflow/WORKFLOW.md) Phase A3 and [bug-draft-template.md](../skills/procedures/create-bug-workflow/references/bug-draft-template.md) — Priority and Severity of every drafted bug
 - [qa-evidence-gates.md](qa-evidence-gates.md) § Story-testing evidence-completeness gate, step 4
 - Local agent memory `feedback_verdict-rubric`

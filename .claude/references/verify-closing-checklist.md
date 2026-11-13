@@ -6,11 +6,11 @@ Apply [qa-evidence-gates.md](qa-evidence-gates.md) before any pass/post/done cla
 
 ## All workflows
 
-- [ ] English only in user-facing messages ([user-communication.md](user-communication.md))
-- [ ] No success claim without tool output **and** destination re-read where applicable ([qa-evidence-gates.md](qa-evidence-gates.md))
+- [ ] User-facing messages follow the user's language ([user-communication.md](user-communication.md))
+- [ ] No success claim without tool output **and** destination re-read for every external write — post, create, upload, sheet or page update ([qa-evidence-gates.md](qa-evidence-gates.md))
 - [ ] Approval gates were not skipped
 - [ ] Artifact index posted
-- [ ] One-line next-workflow suggestion offered (or “none” stated)
+- [ ] One-line next-workflow offer made (or “none” stated)
 - [ ] `Verdict:` block posted
 
 ## TC FE / TC API prep
@@ -21,7 +21,7 @@ Apply [qa-evidence-gates.md](qa-evidence-gates.md) before any pass/post/done cla
 - [ ] Jira/destination UI matches draft (not API response alone)
 - [ ] **Post-publish review passed** ([jira-comment-post-review.md](jira-comment-post-review.md)): no literal `<br>`/HTML tags, numbered items on separate lines, attachment present
 - [ ] **CSV/Excel attached to Jira issue** (not just saved in workspace) — footer link verified working
-- [ ] **Final TC review report posted** ([tc-final-review-report.md](../skills/deprecated/tc-fe-prep-workflow/references/tc-final-review-report.md)): four axes **PASS** (AC/EC alignment, spelling, numbering, scope)
+- [ ] **Final TC review report posted** ([tc-final-review-report.md](../skills/procedures/tc-fe-prep-workflow/references/tc-final-review-report.md)): four axes **PASS** (AC/EC alignment, spelling, numbering, scope)
 - [ ] Agent did NOT report "commented" / "done" / "TC prep complete" before all checks passed
 
 ## Testing ticket

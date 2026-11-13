@@ -1,6 +1,6 @@
 # Intake one-pager (long workflows)
 
-Show **once** at the start of intake (before detailed questions). English only. Adjust the checklist to the workflow.
+Show **once** at the start of intake (before detailed questions). Write it in the user's language. Adjust the checklist to the workflow.
 
 ## TC API prep
 
@@ -23,12 +23,13 @@ Optional: Jira story key for traceability only
 Required:
   • Ticket (Jira key or URL)
   • Application URL
-  • Login (user/password or "guest")
+  • Login account — username/email only, or "guest" (never a password)
   • VPN: required or not
 Optional:
   • Confluence page
   • Swagger URL
-I will post a test plan — reply **confirm** before Playwright runs.
+I will post the intake summary and a test plan, and wait —
+nothing runs in Playwright until you reply **confirm**.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
@@ -40,7 +41,7 @@ Required:
   • Where to file (Jira project URL/key or GitHub repo)
   • Format (template link, Helix default, or v2/v3 rule)
   • Bug details (title, steps, expected, severity, evidence)
-You may reference findings from a prior testing-ticket run in this chat.
+Findings from a prior testing-ticket run in this chat count as input; cite the run they came from.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
