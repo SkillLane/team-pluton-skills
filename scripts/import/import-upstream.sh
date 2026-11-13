@@ -7,6 +7,10 @@
 # untracked files are never touched. Re-running with the same SHAs gives the same result; re-running
 # with new SHAs is the re-sync path (review the diff afterwards). Rewrites come from rewrite-map.tsv.
 #
+# Atomic (helix-sync R14): the whole import is built on a copy of .claude/ inside a staging dir next to it and
+# swapped in only after every step (copy, links, rewrites, overlays) succeeded. On any failure .claude/ is not
+# touched (byte-identical) and the exit code is non-zero.
+#
 # Upstream locations default to sibling checkouts; override with HELIX_REPO, OLS_QA_REPO, MANUAL_MAKER_REPO.
 set -euo pipefail
 
@@ -20,7 +24,7 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 HELIX_REPO=${HELIX_REPO:-$ROOT/../helix}
 OLS_QA_REPO=${OLS_QA_REPO:-$ROOT/../ols-qa}
 MANUAL_MAKER_REPO=${MANUAL_MAKER_REPO:-$ROOT/../manual-maker}
-DEST=$ROOT/.claude
+LIVE=$ROOT/.claude
 
 # --- what to import ---------------------------------------------------------------------------
 HELIX_SKILLS="helix tc-fe-prep-workflow tc-api-prep-workflow retest-bug-workflow testing-ticket-workflow create-bug-workflow catch-ai-workflow tc-review-workflow"
@@ -38,7 +42,9 @@ MM_COMMANDS=""
 
 # --- extract upstreams at the pinned SHAs -----------------------------------------------------
 TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"' EXIT
+STAGE=$(mktemp -d "$ROOT/.import-stage.XXXXXX")   # same filesystem as .claude/, so the final swap is two renames
+trap 'rm -rf "$TMP" "$STAGE"' EXIT
+DEST=$STAGE/.claude                                # every step below works on this copy, never on $LIVE
 extract() { # repo sha name
   mkdir -p "$TMP/$3"
   git -C "$1" cat-file -e "$2^{commit}" || { echo "error: $2 not found in $1" >&2; exit 1; }
@@ -47,6 +53,8 @@ extract() { # repo sha name
 extract "$HELIX_REPO" "$HELIX_SHA" helix
 extract "$OLS_QA_REPO" "$OLS_SHA" ols-qa
 extract "$MANUAL_MAKER_REPO" "$MM_SHA" manual-maker
+
+if [ -d "$LIVE" ]; then cp -Rp "$LIVE" "$DEST"; else mkdir -p "$DEST"; fi
 
 # --- clean previous import (only paths this script owns) --------------------------------------
 for s in $HELIX_SKILLS $OLS_SKILLS $MM_SKILLS; do rm -rf "$DEST/skills/$s"; done
@@ -98,8 +106,16 @@ python3 "$ROOT/scripts/import/rewrite.py" manual "${manual_files[@]}"
 # --- overlays: this repo's own edits to imported files (applied in order; a reject aborts) ----
 for p in "$ROOT"/scripts/import/overlays/*.patch; do
   [ -e "$p" ] || continue
-  (cd "$ROOT" && patch -p1 --forward --silent --no-backup-if-mismatch < "$p") || { echo "error: overlay $(basename "$p") no longer applies — rebase it on the new upstream" >&2; exit 1; }
+  (cd "$STAGE" && patch -p1 --forward --silent --no-backup-if-mismatch < "$p") || { echo "error: overlay $(basename "$p") no longer applies — rebase it on the new upstream" >&2; exit 1; }
   echo "overlay: $(basename "$p")"
 done
 
-echo "imported: helix@$HELIX_SHA ols-qa@$OLS_SHA manual-maker@$MM_SHA -> $DEST"
+# --- swap in: only reached when every step above succeeded (set -e) ---------------------------
+mv "$LIVE" "$STAGE/.claude.old" 2>/dev/null || true
+if ! mv "$DEST" "$LIVE"; then
+  [ -d "$STAGE/.claude.old" ] && mv "$STAGE/.claude.old" "$LIVE"
+  echo "error: could not swap the staged import into $LIVE (previous .claude/ restored)" >&2
+  exit 1
+fi
+
+echo "imported: helix@$HELIX_SHA ols-qa@$OLS_SHA manual-maker@$MM_SHA -> $LIVE"
