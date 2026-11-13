@@ -1,0 +1,126 @@
+{
+  "helix": {
+    "sha": "d9d9a8cb3832541fd6f0e1635b26bc1a6828985d",
+    "tag": "v1.5.196"
+  },
+  "manual_maker": {
+    "sha": "ed9f3111c1d2a6590aef25df29fbdded06f4d1af"
+  },
+  "ols_qa": {
+    "sha": "94a9882d8f46cc8f5bcfa6a682ee28c250fb23e4"
+  },
+  "skills": [
+    {
+      "command": "catch-ai",
+      "eng_qa_command": "eng-qa-catch-ai",
+      "name": "catch-ai-workflow",
+      "pack": "qa",
+      "source": "helix"
+    },
+    {
+      "command": null,
+      "eng_qa_command": null,
+      "name": "confluence-docs",
+      "pack": "manual",
+      "source": "manual-maker"
+    },
+    {
+      "command": "content-takedown",
+      "eng_qa_command": "eng-qa-content-takedown",
+      "name": "content-takedown-workflow",
+      "pack": "qa",
+      "source": "ols-qa"
+    },
+    {
+      "command": "create-bug",
+      "eng_qa_command": "eng-qa-create-bug",
+      "name": "create-bug-workflow",
+      "pack": "qa",
+      "source": "helix"
+    },
+    {
+      "command": "helix",
+      "eng_qa_command": "eng-qa",
+      "name": "helix",
+      "pack": "qa",
+      "source": "helix"
+    },
+    {
+      "command": null,
+      "eng_qa_command": null,
+      "name": "manual-maker",
+      "pack": "manual",
+      "source": "manual-maker"
+    },
+    {
+      "command": "retest-bug",
+      "eng_qa_command": "eng-qa-retest-bug",
+      "name": "retest-bug-workflow",
+      "pack": "qa",
+      "source": "helix"
+    },
+    {
+      "command": "review-result",
+      "eng_qa_command": "eng-qa-review-result",
+      "name": "review-result-workflow",
+      "pack": "qa",
+      "source": "helix"
+    },
+    {
+      "command": null,
+      "eng_qa_command": null,
+      "name": "screen-record",
+      "pack": "manual",
+      "source": "manual-maker"
+    },
+    {
+      "command": "smoke-test",
+      "eng_qa_command": "eng-qa-smoke-test",
+      "name": "smoke-test-workflow",
+      "pack": "qa",
+      "source": "ols-qa"
+    },
+    {
+      "command": "tc-api-prep",
+      "eng_qa_command": "eng-qa-tc-api-prep",
+      "name": "tc-api-prep-workflow",
+      "pack": "qa",
+      "source": "helix"
+    },
+    {
+      "command": "tc-change-format",
+      "eng_qa_command": "eng-qa-tc-change-format",
+      "name": "tc-change-format-workflow",
+      "pack": "qa",
+      "source": "helix"
+    },
+    {
+      "command": "tc-fe-prep",
+      "eng_qa_command": "eng-qa-tc-fe-prep",
+      "name": "tc-fe-prep-workflow",
+      "pack": "qa",
+      "source": "helix"
+    },
+    {
+      "command": "tc-review",
+      "eng_qa_command": "eng-qa-tc-review",
+      "name": "tc-review-workflow",
+      "pack": "qa",
+      "source": "helix"
+    },
+    {
+      "command": "test-data-prep",
+      "eng_qa_command": "eng-qa-test-data-prep",
+      "name": "test-data-prep-workflow",
+      "pack": "qa",
+      "source": "helix"
+    },
+    {
+      "command": "testing-ticket",
+      "eng_qa_command": "eng-qa-testing-ticket",
+      "name": "testing-ticket-workflow",
+      "pack": "qa",
+      "source": "helix"
+    }
+  ]
+}

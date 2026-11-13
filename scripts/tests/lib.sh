@@ -172,6 +172,7 @@ make_root() {
   local r=$1 hs=$2 os=$3 ms=$4
   mkdir -p "$r/scripts" "$r/scripts/packs" "$r/docs"
   cp -R "$REPO_ROOT/scripts/import" "$r/scripts/import"
+  cp "$REPO_ROOT/scripts/gen-docs.py" "$r/scripts/gen-docs.py"   # import-upstream.sh calls it to write qa.txt (single writer)
   rm -f "$r/scripts/import/overlays/"*.patch
   mkdir -p "$r/scripts/import/overlays"
   _w "$r/.claude/skills/eng-coding/SKILL.md" <<< "hand-written, never imported"

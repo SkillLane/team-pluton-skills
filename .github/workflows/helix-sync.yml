@@ -77,10 +77,12 @@ jobs:
           git clone --quiet --depth 1 --branch "$TAG" "https://github.com/$HELIX_SLUG.git" "$RUNNER_TEMP/helix"
           SHA=$(git -C "$RUNNER_TEMP/helix" rev-parse HEAD)
           echo "Helix $TAG = $SHA"
-          # TODO(T1-T5 interface): assumes `import-upstream.sh --helix-only <helix-sha>` with HELIX_REPO=<dir>; the
-          # ols-qa and manual-maker pins are reused from scripts/import/manifest.json (R8). If the import lane ships
-          # a different interface (e.g. positional `<helix-sha>`), change only this line.
-          HELIX_REPO="$RUNNER_TEMP/helix" bash scripts/import/import-upstream.sh --helix-only "$SHA"
+          # R8: ols-qa and manual-maker stay at the pins in the manifest (both public repos; full clone so the pin resolves).
+          for r in ols-qa manual-maker; do
+            git clone --quiet "https://github.com/Thitic9203/$r.git" "$RUNNER_TEMP/$r"
+          done
+          HELIX_REPO="$RUNNER_TEMP/helix" OLS_QA_REPO="$RUNNER_TEMP/ols-qa" MANUAL_MAKER_REPO="$RUNNER_TEMP/manual-maker" \
+            bash scripts/import/import-upstream.sh --helix-only "$SHA"
           python3 scripts/gen-docs.py
           python3 scripts/sync-release-notes.py --old "$PINNED" --new "$TAG"
 

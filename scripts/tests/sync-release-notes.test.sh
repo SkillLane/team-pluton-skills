@@ -19,7 +19,7 @@ mk() { # throwaway repo: plugin files, README badge, changelog dir, manifest
   cp "$FIX/manifest.json" "$W/r/scripts/import/manifest.json"
 }
 
-mk; cp "$ROOT/docs/changelog/20260927_helix.md" "$W/r/docs/changelog/"
+mk; cp "$ROOT"/docs/changelog/*_helix.md "$W/r/docs/changelog/"
 out=$($RUN --root "$W/r" --old v9.9.8 --new v9.9.9 --date 2026-11-14 2>&1) && ok "runs against an existing helix changelog" || bad "runs" "$out"
 n=$(ls "$W/r/docs/changelog" | grep -c '_helix.md$')
 [ "$n" -eq 1 ] && [ -f "$W/r/docs/changelog/20261114_helix.md" ] && ok "exactly one helix changelog file, renamed to the entry date" || bad "one file renamed" "$(ls $W/r/docs/changelog)"
