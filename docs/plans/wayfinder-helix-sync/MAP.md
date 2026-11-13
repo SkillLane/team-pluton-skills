@@ -41,6 +41,7 @@ Scope: **Helix only** (owner, 2026-11-13). ols-qa and manual-maker stay on the e
 - [What happens when Helix adds, renames or removes a skill](tickets/05-new-and-removed-skill-policy.md): derive the list from Helix each sync, auto-add as `eng-qa-<name>` in the qa pack; maintainer commands excluded.
 - [How related docs are kept current](tickets/06-doc-update-method.md): generate tables/lists from one manifest + CI drift check + changelog entry per sync.
 - [How the eng-qa menu customisation survives each sync](tickets/07-menu-overlay-strategy.md): generate the menu from this repo's manifest; retire the overlay patch.
+- [Credential for the Helix → this-repo dispatch and sync PR](tickets/09-dispatch-credential.md): one org-owned GitHub App on this repo only (Contents + PR write) for both dispatch and PR; needs an org owner to register it.
 
 ## Not yet specified
 
