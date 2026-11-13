@@ -1,6 +1,6 @@
 # Register and install the sync GitHub App
 
-Type: `wayfinder:task` (HITL — needs an org owner) · Status: open · Assignee: — · Blocked by: none
+Type: `wayfinder:task` (HITL — needs an org owner) · Status: closed 2026-11-13 (out of scope) · Assignee: — · Blocked by: none
 
 ## Question
 

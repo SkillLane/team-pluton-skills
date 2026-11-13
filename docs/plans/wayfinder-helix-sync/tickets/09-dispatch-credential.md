@@ -1,6 +1,6 @@
 # Credential for the Helix → this-repo dispatch and sync PR
 
-Type: `wayfinder:grilling` (HITL) · Status: closed 2026-11-13 · Assignee: Claude (owner session) · Blocked by: none
+Type: `wayfinder:grilling` (HITL) · Status: closed 2026-11-13 (superseded) · Assignee: Claude (owner session) · Blocked by: none
 
 ## Question
 
@@ -33,3 +33,7 @@ Measured: the owner's org role is `member`, so an org owner must register and in
 → [Register and install the sync GitHub App](10-register-github-app.md).
 Residual risk (accepted with ticket 03): the App private key lives in public Helix's secrets; anyone who can run
 Helix workflows with secrets can push to this repo. Contents write here is effectively code-push access.
+
+## Superseded (2026-11-13)
+
+Owner switched to the pull trigger (ticket 03 amendment), which needs no credential. The GitHub App is not needed.

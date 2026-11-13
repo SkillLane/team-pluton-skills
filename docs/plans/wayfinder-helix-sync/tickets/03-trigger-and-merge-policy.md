@@ -25,3 +25,12 @@ Recorded risks (owner chose these over the recommended pull + review; global rul
    Gate content: [Which checks gate a sync PR](08-sync-gate-checks.md).
 3. Requires editing Helix's `.github/workflows/version.yml` (Helix CLAUDE.md: CI changes need the owner's go-ahead
    at implementation time) and Helix files must not name this private repo (use a secret/variable for the target).
+
+## Amendment (2026-11-13, owner: "only paths we can do ourselves")
+
+Push needs a credential only an org owner can create (ticket 09), so the owner switched the trigger to **pull**:
+a workflow in this repo checks Helix's latest release **daily** (schedule) and on `workflow_dispatch`, using
+`GITHUB_TOKEN` only. No secret anywhere, no change to Helix. Merge stays **automatic when green**: because a
+`GITHUB_TOKEN` PR runs no other workflows (ticket 02), the sync job itself runs `scripts/validate-skills.sh` and the
+doc drift check, opens the PR, and merges it only if they pass. Risks 1 and 3 above no longer apply; risk 2
+(no human gate) remains, covered by ticket 08.
