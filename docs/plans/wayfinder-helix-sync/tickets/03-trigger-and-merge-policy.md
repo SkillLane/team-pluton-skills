@@ -1,6 +1,6 @@
 # Trigger and merge policy
 
-Type: `wayfinder:grilling` (HITL) · Status: open · Assignee: — · Blocked by: [Trigger options, Actions cost and auth](02-trigger-options-cost-auth.md)
+Type: `wayfinder:grilling` (HITL) · Status: in progress · Assignee: Claude (owner session) · Blocked by: [Trigger options, Actions cost and auth](02-trigger-options-cost-auth.md)
 
 ## Question
 
