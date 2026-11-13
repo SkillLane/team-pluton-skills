@@ -37,6 +37,10 @@ Scope: **Helix only** (owner, 2026-11-13). ols-qa and manual-maker stay on the e
 - [Dry-run the current import against the latest Helix release](tickets/01-dry-run-import-latest-helix.md): import at v1.5.196 fails at the menu overlay and silently drops procedures (moved to `skills/procedures/`); 3 Helix skills missing, 2 overlap ols-qa; stale-doc list recorded.
 - [Trigger options, Actions cost and auth](tickets/02-trigger-options-cost-auth.md): GITHUB_TOKEN PRs don't run Validate; pull with no secret is cheapest (daily ≈ 30 min/mo); push needs a write token in public Helix (highest risk); org quota unmeasured.
 - [Trigger and merge policy](tickets/03-trigger-and-merge-policy.md): push from Helix (`repository_dispatch` from the release job) and auto-merge on green checks — owner's choice, 3 risks recorded; auto-merge only after checks run and are required.
+- [Source of truth for skills that exist in both Helix and ols-qa](tickets/04-skill-source-ownership.md): take test-data-prep and review-result from Helix; drop them from the OLS lists.
+- [What happens when Helix adds, renames or removes a skill](tickets/05-new-and-removed-skill-policy.md): derive the list from Helix each sync, auto-add as `eng-qa-<name>` in the qa pack; maintainer commands excluded.
+- [How related docs are kept current](tickets/06-doc-update-method.md): generate tables/lists from one manifest + CI drift check + changelog entry per sync.
+- [How the eng-qa menu customisation survives each sync](tickets/07-menu-overlay-strategy.md): generate the menu from this repo's manifest; retire the overlay patch.
 
 ## Not yet specified
 
