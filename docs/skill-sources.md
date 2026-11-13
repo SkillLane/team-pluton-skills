@@ -16,8 +16,8 @@ and were not changed.
 | <a href="https://github.com/Thitic9203/manual-maker" target="_blank" rel="noopener noreferrer">Thitic9203/manual-maker ↗</a> | `ed9f311` (main) | — | 3 skills, 2 agents (no command files; see below) |
 <!-- /gen:pins -->
 
-The 8 shared skills and `references/` are byte-identical in helix and ols-qa at these commits
-(`diff -rq` → 0 differences). They were taken from helix.
+Skills and `references/` that exist in both helix and ols-qa are taken from helix (helix wins; see
+[wayfinder ticket 04](plans/wayfinder-helix-sync/tickets/04-skill-source-ownership.md)). The helix row is updated by the daily `helix-sync.yml`.
 
 ## What went where
 
