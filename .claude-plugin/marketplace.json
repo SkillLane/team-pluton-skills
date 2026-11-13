@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "AI agent flow skills for the Pluton team — full product-engineering cycle from PRD to production.",
-    "version": "1.1.6"
+    "version": "1.1.7"
   },
   "plugins": [
     {
@@ -16,7 +16,7 @@
         "url": "https://github.com/SkillLane/team-pluton-skills.git"
       },
       "description": "Full product-engineering workflow: /flow, /pm-prd, /pm-plan, /pm-issue, /eng-code, /eng-test, /eng-review, /eng-deploy, /eng-hotfix, /eng-security.",
-      "version": "1.1.6",
+      "version": "1.1.7",
       "strict": false
     }
   ]
