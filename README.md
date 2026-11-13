@@ -32,11 +32,11 @@ team-pluton-skills/
 │   ├── validate-skills.sh             ← validator ที่ CI รันเมื่อ PR แตะ .claude/ หรือ scripts/ (logic ใน lib/validate_skills.py)
 │   ├── sync-cache.sh                  ← sync เข้า local plugin cache สำหรับ dry-run
 │   ├── packs/<pack>.txt               ← รายการไฟล์ของ pack: pm-eng · qa · manual
-│   ├── import/                        ← import จาก upstream + rewrite-map + overlays
+│   ├── import/                        ← import จาก upstream (helix ซิงก์อัตโนมัติด้วย `.github/workflows/helix-sync.yml`) + rewrite-map + manifest
 │   └── e2e/run-e2e.sh                 ← e2e routing test ทุก 26 คำสั่ง
 └── .claude/
     ├── commands/                      ← slash command ที่ชื่อต่างจาก skill (pm-eng 5 + qa 12) · ชื่อซ้ำ skill = โหลด skill ตรง
-    ├── skills/<name>/SKILL.md         ← ตัว skill · skills/deprecated/<name>/WORKFLOW.md = ขั้นตอนเต็มของ QA skill 8 ตัว
+    ├── skills/<name>/SKILL.md         ← ตัว skill · skills/procedures/<name>/WORKFLOW.md = ขั้นตอนเต็มของ QA skill จาก helix (content-takedown จาก ols-qa อยู่ที่ skills/deprecated/)
     ├── agents/                        ← subagent ของ manual pack
     ├── references/ · docs/ · scripts/ ← ของที่ QA skill ใช้ร่วม
     └── test-cases/                    ← ⚠️ sample patterns — แทนที่ด้วยของ project จริง

@@ -74,11 +74,11 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 
 | Path | คืออะไร |
 |------|---------|
-| `.claude/skills/<name>/SKILL.md` | ตัว skill · QA skill ส่วนใหญ่เป็น entry สั้นๆ ที่ลิงก์ไป `skills/deprecated/<name>/WORKFLOW.md` (ขั้นตอนเต็ม) |
+| `.claude/skills/<name>/SKILL.md` | ตัว skill · QA skill ส่วนใหญ่เป็น entry สั้นๆ ที่ลิงก์ไป `skills/procedures/<name>/WORKFLOW.md` (ขั้นตอนเต็ม จาก helix) หรือ `skills/deprecated/<name>/` (content-takedown จาก ols-qa) |
 | `.claude/commands/*.md` | slash command — route ไป skill ด้วย path |
 | `.claude/references/`, `.claude/docs/`, `.claude/scripts/` | ของที่ QA skill ใช้ร่วม |
 | `scripts/packs/<pack>.txt` | รายการไฟล์ของแต่ละ pack |
-| `scripts/import/` | import จาก upstream แบบทำซ้ำได้ + `rewrite-map.tsv` + `overlays/*.patch` |
+| `scripts/import/` | import จาก upstream แบบทำซ้ำได้ + `rewrite-map.tsv` + `manifest.json` (เมนู eng-qa และตาราง skill ในเอกสาร generate จาก manifest) · helix ซิงก์เองทุกวันด้วย `.github/workflows/helix-sync.yml` |
 | `docs/skill-sources.md` | ที่มา, commit SHA, สิ่งที่แก้/ไม่นำมา, runtime dependency |
 | `CONTRIBUTING.md` | Ownership table, branch/commit/PR convention, version policy |
 
@@ -109,7 +109,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 | [docs/test-cases-guide.md](test-cases-guide.md) | วิธีเขียนไฟล์ `.claude/test-cases/` ทั้ง 6 ประเภท |
 | [.github/PULL_REQUEST_TEMPLATE.md](../.github/PULL_REQUEST_TEMPLATE.md) | PR template 6 หัวข้อที่ทุก PR ต้องใช้ |
 
-### เอกสารของ QA pack (import มาจาก helix — แก้ผ่าน rewrite-map/overlay เท่านั้น)
+### เอกสารของ QA pack (import มาจาก helix — แก้ผ่าน rewrite-map หรือที่ต้นทาง helix เท่านั้น)
 
 | เอกสาร | ใช้ทำอะไร |
 |--------|-----------|
@@ -117,7 +117,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 | [.claude/docs/new-skill-template.md](../.claude/docs/new-skill-template.md) · [pluton-ship-checklist.md](../.claude/docs/pluton-ship-checklist.md) | template + checklist ก่อน merge QA skill ใหม่ |
 | [.claude/docs/skill-rules-authoring.md](../.claude/docs/skill-rules-authoring.md) · [tc-quality-full.md](../.claude/docs/tc-quality-full.md) | กฎเขียน QA skill · มาตรฐานคุณภาพ TC ฉบับเต็ม |
 | `.claude/references/` | rule/template ที่ QA skill โหลดตอนรัน (menu text, bug priority, CSV rules ฯลฯ) |
-| `.claude/skills/deprecated/<name>/WORKFLOW.md` | ขั้นตอนเต็มของ QA workflow 8 ตัวที่ SKILL.md เป็น entry สั้น · ตัวอื่น (`smoke-test`, `catch-ai`, `tc-review`) ขั้นตอนเต็มอยู่ใน SKILL.md เลย |
+| `.claude/skills/procedures/<name>/WORKFLOW.md` | ขั้นตอนเต็มของ QA workflow จาก helix ที่ SKILL.md เป็น entry สั้น · `content-takedown` (ols-qa) อยู่ที่ `.claude/skills/deprecated/` · ตัวอื่น (`smoke-test`, `catch-ai`, `tc-review`) ขั้นตอนเต็มอยู่ใน SKILL.md เลย |
 
 ### ที่มา · ประวัติ · แผน
 
@@ -136,7 +136,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 |-----|---------|
 | อัปเดต pack ใน project ที่ติดตั้งไว้แล้ว | รัน `install-to-project.sh` ซ้ำ → ไฟล์ที่ project ไม่ได้แก้ = `UPDATED`, ไฟล์ที่ project แก้เอง = `CONFLICT` (ไม่เขียนทับ, exit 3) · ตรวจแล้วค่อย `--force` · ไฟล์ที่ pack เลิกส่งแล้ว = `ORPHAN` (ไม่ลบให้) → ลบเอง |
 | แก้ skill ของ pm-eng | แก้ใน `.claude/skills/<name>/SKILL.md` ตาม [skill-writing-guide](skill-writing-guide.md) → PR |
-| แก้ skill ที่ import มา (qa / manual) | ไฟล์เหล่านี้ถูกเขียนทับทุกครั้งที่ import · แก้ด้วย `scripts/import/rewrite-map.tsv` (แทนข้อความ) หรือ `scripts/import/overlays/NN-*.patch` (แก้เนื้อหา) แล้วรัน import ซ้ำ |
+| แก้ skill ที่ import มา (qa / manual) | ไฟล์เหล่านี้ถูกเขียนทับทุกครั้งที่ import · แก้ด้วย `scripts/import/rewrite-map.tsv` (แทนข้อความ) แล้วรัน import ซ้ำ · แก้เนื้อหาให้แก้ที่ต้นทาง (helix) แล้วรอซิงก์ · ตาราง skill ในเอกสารแก้ด้วย `python3 scripts/gen-docs.py` ไม่แก้มือ (CI `check-drift.py` จะ fail) |
 | ดึงของใหม่จาก upstream | `scripts/import/import-upstream.sh <helix-sha> <ols-qa-sha> <manual-maker-sha>` → `scripts/validate-skills.sh` → review `git diff .claude/` → อัปเดตตาราง SHA ใน `docs/skill-sources.md` |
 | สร้าง skill ใหม่ | copy [SKILL_TEMPLATE](SKILL_TEMPLATE.md) → `.claude/skills/<name>/SKILL.md` (`name:` = ชื่อโฟลเดอร์) → เพิ่ม path ใน `scripts/packs/<pack>.txt` (validator จะ fail ถ้าลืม) |
 | ทดสอบ e2e (ก่อน merge งานที่แตะ routing) | `scripts/e2e/run-e2e.sh` — ต้อง `claude auth login` แล้ว · รันทุก 26 คำสั่งจริงใน temp project ด้วย tool อ่านอย่างเดียว ไม่มี MCP |
@@ -164,7 +164,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 | พิมพ์ `/manual-maker` หรือ `/eng-test` แล้วได้ skill ไม่ใช่ command | ปกติ — skill กับ command ชื่อเดียวกัน skill ชนะเสมอ จึงไม่มีไฟล์ command สำหรับคำสั่งเหล่านี้ (`/pm-prd` `/pm-issue` `/eng-test` `/eng-deploy` `/eng-hotfix` `/eng-security` และ manual pack) |
 | `ORPHAN .claude/commands/eng-test.md` (และ `pm-prd` `pm-issue` `eng-deploy` `eng-hotfix` `eng-security`) หลังอัปเดต pm-eng | 6 command นี้ย้ายเข้า SKILL.md แล้ว installer ไม่ลบไฟล์ให้ → ลบไฟล์ command ทั้ง 6 ใน project (ถ้าไม่ลบ validator จะขึ้น `command shadowed`) |
 | validator `[routing] command shadowed by same-name skill` | มีไฟล์ command ชื่อซ้ำ skill ซึ่งจะไม่ถูกโหลด → ย้ายเนื้อหาเข้า SKILL.md แล้วลบไฟล์ command |
-| validator `[links] broken link` | ลิงก์ relative ชี้ไฟล์ที่ไม่มี → ถ้าเป็นไฟล์ import ให้แก้ผ่าน rewrite-map/overlay ไม่แก้ไฟล์ตรง |
+| validator `[links] broken link` | ลิงก์ relative ชี้ไฟล์ที่ไม่มี → ถ้าเป็นไฟล์ import ให้แก้ผ่าน rewrite-map หรือที่ต้นทาง ไม่แก้ไฟล์ตรง |
 | validator `[secrets]` | ห้าม commit credential, path `/Users/...`, หรือไฟล์ `*_TC_draft*` (ข้อมูล ticket จริง) |
 
 ---
@@ -173,7 +173,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 
 - **ห้าม** commit secret, บัญชี, ไฟล์ร่าง TC ของ ticket จริง
 - **ห้าม** แก้ skill ใน project ปลายทาง — แก้ที่นี่แล้ว install ซ้ำ
-- **ห้าม** แก้ไฟล์ import ตรงๆ — ใช้ rewrite-map / overlay ไม่งั้นหายตอน re-sync
+- **ห้าม** แก้ไฟล์ import ตรงๆ — ใช้ rewrite-map หรือแก้ที่ต้นทาง ไม่งั้นหายตอน re-sync
 - ทุก PR ใช้ template 6 หัวข้อ (`.github/PULL_REQUEST_TEMPLATE.md`) · PR ที่แตะ `.claude/` หรือ `scripts/` ต้องผ่าน `Validate Skills`
 
 ## Contacts
