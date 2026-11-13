@@ -1,6 +1,6 @@
 # Which checks gate a sync PR
 
-Type: `wayfinder:grilling` (HITL) · Status: open · Assignee: — · Blocked by: none (03 closed)
+Type: `wayfinder:grilling` (HITL) · Status: in progress · Assignee: Claude (owner session) · Blocked by: none
 
 ## Question
 
