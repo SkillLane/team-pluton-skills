@@ -7,7 +7,8 @@ Layout contract: upstream `skills/`, `references/`, `commands/` map 1:1 onto `.c
 target relative to `.claude/` equals its path relative to the upstream repo root.
 
 For each broken relative link:
-  - target under an ALLOWED prefix and present upstream -> copy it into .claude/ (first upstream wins)
+  - target under an ALLOWED prefix (incl. skills/procedures/, never rewired: helix-sync R9) and present upstream
+    -> copy it into .claude/ (first upstream wins)
     (docs/ only when linked from a skill or reference, so upstream maintainer docs are not dragged in)
   - any other target present upstream (root files such as CLAUDE.md would become project memory
     inside .claude/, repo tooling, maintainer docs) -> rewrite the link to the pinned upstream GitHub URL
@@ -18,7 +19,7 @@ import re
 import shutil
 import sys
 
-ALLOWED = re.compile(r"^(skills/deprecated/|docs/|references/|scripts/export-)")
+ALLOWED = re.compile(r"^(skills/deprecated/|skills/procedures/|docs/|references/|scripts/export-)")
 LINK_RX = re.compile(r"(?<!!)(\[[^\]\n]*\]\()([^)\s]+)(\))")
 
 

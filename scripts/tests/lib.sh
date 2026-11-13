@@ -55,6 +55,8 @@ EOF
   done
   for s in $HELIX_WITH_PROC; do
     printf -- '\nFull procedure: [WORKFLOW.md](../procedures/%s/WORKFLOW.md).\n' "$s" >> "$d/skills/$s/SKILL.md"
+    # a link to a procedures file that is NOT inside the skill's own procedure dir (must be vendored, not rewired)
+    [ "$s" = tc-fe-prep-workflow ] && printf -- 'Index: [procedures index](../procedures/README.md).\n' >> "$d/skills/$s/SKILL.md"
     _w "$d/skills/procedures/$s/WORKFLOW.md" <<EOF
 # $s workflow
 Phase file: [phase-a.md](phase-a.md)
