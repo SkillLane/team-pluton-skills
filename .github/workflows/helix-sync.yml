@@ -1,0 +1,172 @@
+name: Helix Sync
+
+# Spec: docs/sdd/helix-sync/spec.md (R1-R3, R13-R15, R17-R19).
+# Imports the latest Helix release into .claude/, regenerates the docs, writes the changelog + plugin version bump,
+# and opens ONE PR (branch bot/helix-sync). The PR is squash-merged only when every gate check passes inside this job;
+# otherwise it stays open with the failing check and its output in the body.
+# Uses GITHUB_TOKEN only (public Helix repo, no secret). Never runs scripts/e2e/run-e2e.sh (metered claude -p, R18).
+# Repo setting needed once: Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+# A merge made by GITHUB_TOKEN starts no other workflow, so auto-changelog and bump-plugin-version never double-run (R13).
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Helix tag to sync (e.g. v1.5.200). Empty = latest release. A given tag syncs even when it equals the pin (re-sync).'
+        required: false
+        type: string
+
+concurrency:
+  group: helix-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  HELIX_SLUG: Thitic9203/helix
+  SYNC_BRANCH: bot/helix-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # R1, R3: latest v* release (or the given tag) vs the Helix pin in the manifest; equal = stop, no PR.
+      - name: Resolve Helix tag
+        id: resolve
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          PINNED=$(jq -r '.helix.tag' scripts/import/manifest.json)
+          if [ -n "${INPUT_TAG:-}" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG=$(gh release view -R "$HELIX_SLUG" --json tagName -q .tagName)
+          fi
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Helix tag '$TAG' is not a v<major>.<minor>.<patch> release tag"; exit 1
+          fi
+          echo "pinned=$PINNED latest/requested=$TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "pinned=$PINNED" >> "$GITHUB_OUTPUT"
+          if [ "$TAG" = "$PINNED" ] && [ -z "${INPUT_TAG:-}" ]; then
+            echo "Helix $TAG is already imported; nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # R14: any failure here stops the job before a branch or PR exists, so main is untouched.
+      - name: Import Helix
+        if: steps.resolve.outputs.skip != 'true'
+        env:
+          TAG: ${{ steps.resolve.outputs.tag }}
+          PINNED: ${{ steps.resolve.outputs.pinned }}
+        run: |
+          set -euo pipefail
+          git clone --quiet --depth 1 --branch "$TAG" "https://github.com/$HELIX_SLUG.git" "$RUNNER_TEMP/helix"
+          SHA=$(git -C "$RUNNER_TEMP/helix" rev-parse HEAD)
+          echo "Helix $TAG = $SHA"
+          # TODO(T1-T5 interface): assumes `import-upstream.sh --helix-only <helix-sha>` with HELIX_REPO=<dir>; the
+          # ols-qa and manual-maker pins are reused from scripts/import/manifest.json (R8). If the import lane ships
+          # a different interface (e.g. positional `<helix-sha>`), change only this line.
+          HELIX_REPO="$RUNNER_TEMP/helix" bash scripts/import/import-upstream.sh --helix-only "$SHA"
+          python3 scripts/gen-docs.py
+          python3 scripts/sync-release-notes.py --old "$PINNED" --new "$TAG"
+
+      # R15: four gates. Every check runs so the PR body can show them all; the first failure decides merge vs open.
+      - name: Gate checks
+        id: gate
+        if: steps.resolve.outputs.skip != 'true'
+        run: |
+          set -uo pipefail
+          mkdir -p "$RUNNER_TEMP/gate"; : > "$RUNNER_TEMP/gate/summary.md"
+          FAILED=""
+          gate() { # name, command...
+            local name=$1; shift
+            if "$@" > "$RUNNER_TEMP/gate/$name.log" 2>&1; then
+              echo "| $name | pass |" >> "$RUNNER_TEMP/gate/summary.md"
+            else
+              echo "| $name | **FAIL** |" >> "$RUNNER_TEMP/gate/summary.md"
+              FAILED="${FAILED:+$FAILED }$name"
+            fi
+          }
+          echo "| import | pass |" >> "$RUNNER_TEMP/gate/summary.md"   # reaching this step means the import step exited 0 (R14)
+          gate validate-skills bash scripts/validate-skills.sh
+          gate check-procedures python3 scripts/check-procedures.py
+          gate check-drift python3 scripts/check-drift.py
+          echo "failed=$FAILED" >> "$GITHUB_OUTPUT"
+
+      # R19: one branch, force-updated, so a newer release replaces the previous sync PR content.
+      - name: Commit to bot branch
+        if: steps.resolve.outputs.skip != 'true'
+        env:
+          TAG: ${{ steps.resolve.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$SYNC_BRANCH"
+          git add -A
+          if git diff --cached --quiet; then echo "::error::import produced no change"; exit 1; fi
+          git commit -q -m "chore(sync): import Helix $TAG" -m "Spec: helix-sync R1-R19"
+          git push --force origin "$SYNC_BRANCH"
+
+      # R17, R19: open or reuse the single sync PR; merge only when every gate passed.
+      - name: Open or update PR, merge if green
+        if: steps.resolve.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.resolve.outputs.tag }}
+          PINNED: ${{ steps.resolve.outputs.pinned }}
+          FAILED: ${{ steps.gate.outputs.failed }}
+        run: |
+          set -euo pipefail
+          BODY="$RUNNER_TEMP/pr-body.md"
+          {
+            echo "Automatic Helix sync: \`$PINNED\` → \`$TAG\` (spec: docs/sdd/helix-sync, R1-R19)."
+            echo
+            echo "| Gate check | Result |"
+            echo "|---|---|"
+            cat "$RUNNER_TEMP/gate/summary.md"
+            echo
+            if [ -n "$FAILED" ]; then
+              echo "**Not merged:** failed check(s): $FAILED. Fix on this branch or re-run the workflow; it stays open (R17)."
+              for c in $FAILED; do
+                echo
+                echo "<details open><summary>$c — last 40 lines</summary>"
+                echo
+                echo '```'
+                tail -n 40 "$RUNNER_TEMP/gate/$c.log"
+                echo '```'
+                echo "</details>"
+              done
+            else
+              echo "All gate checks passed; merging automatically."
+            fi
+            echo
+            echo "New cost? Actions minutes only. Touches other repos? NO (reads public Helix)."
+          } > "$BODY"
+          TITLE="chore(sync): import Helix $TAG"
+          N=$(gh pr list --head "$SYNC_BRANCH" --base main --state open --json number -q '.[0].number // empty')
+          if [ -n "$N" ]; then
+            gh pr edit "$N" --title "$TITLE" --body-file "$BODY"
+          else
+            gh pr create --base main --head "$SYNC_BRANCH" --title "$TITLE" --body-file "$BODY"
+            N=$(gh pr list --head "$SYNC_BRANCH" --base main --state open --json number -q '.[0].number')
+          fi
+          if [ -z "$FAILED" ]; then
+            gh pr merge "$N" --squash --delete-branch --subject "$TITLE (#$N)"
+          else
+            echo "::warning::PR #$N left open: $FAILED"
+          fi
