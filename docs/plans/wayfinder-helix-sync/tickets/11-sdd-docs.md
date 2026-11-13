@@ -1,6 +1,6 @@
 # Write the SDD spec, plan and tasks for the Helix sync
 
-Type: `wayfinder:task` (AFK) · Status: open · Assignee: — · Blocked by: none
+Type: `wayfinder:task` (AFK) · Status: in progress · Assignee: Claude (owner session) · Blocked by: none
 
 ## Question
 
