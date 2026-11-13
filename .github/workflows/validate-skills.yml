@@ -22,3 +22,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate skills and installer
         run: bash scripts/validate-skills.sh
+      - name: Import tooling tests (fixture upstreams)
+        run: bash scripts/tests/run.sh

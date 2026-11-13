@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# T5 (Spec: helix-sync R10, R11): the import writes one manifest (fixed schema, --helix-only interface) and the
+# eng-qa menu is generated from it; the menu overlay is retired.
+set -uo pipefail
+. "$(dirname "$0")/lib.sh"
+
+D=$(t_tmp)
+read -r H O M < <(build_upstreams "$D/good")
+read -r HR _ _ < <(build_upstreams "$D/removed" removed)
+read -r HU _ _ < <(build_upstreams "$D/unlisted" unlisted)
+export OLS_QA_REPO=$D/good/ols-qa MANUAL_MAKER_REPO=$D/good/manual-maker
+GEN=$REPO_ROOT/scripts/import/gen_menu.py
+pyj() { python3 -c "import json,sys; d=json.load(open('$1')); print($2)"; }
+
+t_check "R10: menu overlay patch is deleted" test ! -e "$REPO_ROOT/scripts/import/overlays/01-eng-qa-menu-ols.patch"
+
+# --helix-only with a tag
+R=$(t_tmp)/root; make_root "$R" "$H" "$O" "$M"
+HELIX_REPO=$D/good/helix run_import "$R" --helix-only v1.0.0 >"$D/a.out" 2>&1
+t_check "--helix-only <tag> succeeds" test $? -eq 0
+MF=$R/scripts/import/manifest.json
+t_check "R11: manifest has the fixed top-level keys, sorted, 2-space indent" bash -c "
+  python3 - <<PY
+import json
+raw=open('$MF').read(); d=json.loads(raw)
+assert list(d)==['helix','manual_maker','ols_qa','skills'], list(d)
+assert raw==json.dumps(d,indent=2,sort_keys=True)+'\n'
+assert list(d['helix'])==['sha','tag']
+PY"
+t_check "R11: helix tag and full shas recorded" bash -c "
+  [ \"\$(python3 -c \"import json;d=json.load(open('$MF'));print(d['helix']['tag'],d['helix']['sha'],d['ols_qa']['sha'],d['manual_maker']['sha'])\")\" = 'v1.0.0 $H $O $M' ]"
+t_check "R11: skill entries (source, pack, command, eng_qa_command)" bash -c "
+  python3 - <<PY
+import json
+d=json.load(open('$MF')); s={x['name']:x for x in d['skills']}
+assert s['tc-fe-prep-workflow']=={'name':'tc-fe-prep-workflow','source':'helix','pack':'qa','command':'tc-fe-prep','eng_qa_command':'eng-qa-tc-fe-prep'}
+assert s['helix']['command']=='helix' and s['helix']['eng_qa_command']=='eng-qa'
+assert s['test-data-prep-workflow']['source']=='helix'
+assert s['smoke-test-workflow']['source']=='ols-qa' and s['smoke-test-workflow']['eng_qa_command']=='eng-qa-smoke-test'
+assert s['manual-maker']=={'name':'manual-maker','source':'manual-maker','pack':'manual','command':None,'eng_qa_command':None}
+assert 'helix-check' not in s and len(s)==len(d['skills'])
+assert [x['name'] for x in d['skills']]==sorted(s)
+PY"
+
+# menu generated from the manifest
+MENU=$R/.claude/references/menu-text.md
+t_check "R10: menu lists exactly the manifest QA skills, renumbered, Other last" bash -c "
+  [ \$(grep -cE '^[0-9]+\. \*\*' '$MENU') -eq 13 ] && grep -q '^13\. \*\*Other\*\*' '$MENU' && grep -q 'Reply with \*\*1\*\*–\*\*13\*\*' '$MENU' \
+  && grep -q '^12\. \*\*TC Change Format\*\*' '$MENU' && ! grep -q 'ols-qa workspace only' '$MENU' && grep -q '^8\. \*\*Content Takedown\*\* — ' '$MENU'"
+t_check "R10: gen_menu --check passes on the import" python3 "$GEN" "$R/.claude" "$MF" --check
+t_check "R10: gen_menu --check fails after a hand edit that drops an option" bash -c "
+  cp -R '$R/.claude' '$D/edit'; grep -v 'Retest Bug' '$D/edit/references/menu-text.md' > '$D/edit/m' && mv '$D/edit/m' '$D/edit/references/menu-text.md'
+  ! python3 '$GEN' '$D/edit' '$MF' --check >'$D/c.out' 2>&1 && grep -q retest-bug-workflow '$D/c.out'"
+
+# removed skill leaves the menu; manifest follows
+R2=$(t_tmp)/root; make_root "$R2" "$HR" "$O" "$M"
+HELIX_REPO=$D/removed/helix run_import "$R2" --helix-only "$HR" >"$D/r.out" 2>&1
+t_check "removed skill: not in menu, not in manifest; sha with a tag-less commit works" bash -c "
+  ! grep -q 'TC Review' '$R2/.claude/references/menu-text.md' && grep -q 'Reply with \*\*1\*\*–\*\*12\*\*' '$R2/.claude/references/menu-text.md' \
+  && ! grep -q tc-review-workflow '$R2/scripts/import/manifest.json'"
+t_check "--helix-only <sha>: tag resolved from the commit (v1.0.0 for the good fixture's sha)" bash -c "
+  R5=\$(mktemp -d)/root; . '$LIB_DIR/lib.sh'; make_root \"\$R5\" '$H' '$O' '$M'
+  HELIX_REPO='$D/good/helix' bash \"\$R5/scripts/import/import-upstream.sh\" --helix-only '$H' >/dev/null 2>&1 \
+  && grep -q '\"tag\": \"v1.0.0\"' \"\$R5/scripts/import/manifest.json\""
+
+# skill the Helix menu does not list yet is appended
+R3=$(t_tmp)/root; make_root "$R3" "$HU" "$O" "$M"
+HELIX_REPO=$D/unlisted/helix run_import "$R3" --helix-only "$HU" >"$D/u.out" 2>&1
+t_check "unlisted skill is appended with its SKILL.md description, before Other" bash -c "
+  grep -q '^13\. \*\*Brand New\*\* — Do brand new fixture things\.\$' '$R3/.claude/references/menu-text.md' && grep -q '^14\. \*\*Other\*\*' '$R3/.claude/references/menu-text.md'
+  python3 '$GEN' '$R3/.claude' '$R3/scripts/import/manifest.json' --check"
+
+# the unlisted fixture has no tag on this sha? (it has v1.0.0 too) -> still fine; broken run leaves manifest alone
+read -r HB _ _ < <(build_upstreams "$D/broken" broken)
+R4=$(t_tmp)/root; make_root "$R4" "$HB" "$O" "$M"; echo OLDMANIFEST > "$R4/scripts/import/manifest.json"
+HELIX_REPO=$D/broken/helix run_import "$R4" --helix-only "$HB" >/dev/null 2>&1; code=$?
+t_check "failed import leaves manifest.json untouched" bash -c "[ $code -ne 0 ] && grep -q OLDMANIFEST '$R4/scripts/import/manifest.json'"
+t_check "3-SHA form still works" bash -c "R6=\$(mktemp -d)/root; . '$LIB_DIR/lib.sh'; make_root \"\$R6\" '$H' '$O' '$M'; HELIX_REPO='$D/good/helix' bash \"\$R6/scripts/import/import-upstream.sh\" '$H' '$O' '$M' >/dev/null 2>&1 && test -f \"\$R6/scripts/import/manifest.json\""
+
+# validate_skills.py [menu] check (manifest-based)
+VAL=$REPO_ROOT/scripts/lib/validate_skills.py
+python3 "$VAL" "$R" >"$D/v0.out" 2>&1; vcode=$?
+t_check "validate_skills: fixture import with a generated menu has no [menu] finding" bash -c "! grep -q '\[menu\]' '$D/v0.out'" || cat "$D/v0.out"
+cp -R "$R" "$D/vroot"; grep -v 'Smoke Test' "$D/vroot/.claude/references/menu-text.md" > "$D/vm" && mv "$D/vm" "$D/vroot/.claude/references/menu-text.md"
+t_check "validate_skills: [menu] finding when the menu drops a manifest skill" bash -c "! python3 '$VAL' '$D/vroot' >'$D/v1.out' 2>&1 && grep -q '\[menu\].*smoke-test-workflow' '$D/v1.out'"
+
+t_finish
