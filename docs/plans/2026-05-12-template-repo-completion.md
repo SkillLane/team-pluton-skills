@@ -8,12 +8,18 @@
 
 ---
 
-## สรุปสำหรับ Lead (อัปเดต 28 Sep 2026)
+## สรุปสำหรับ Lead (อัปเดต 13 Nov 2026)
 
-**ภาพรวม:** เสร็จ 3/16 ขั้น (19%) · Phase 1 อยู่ระหว่างเติมความเชี่ยวชาญให้ครบทุกสกิล (Step 3–4) และทดสอบกับระบบจริง (Step 6–6a) · Phase 2–3 ยังไม่เริ่ม · plugin v1.1.2
+**ภาพรวม:** เสร็จ 3/16 ขั้น (19%) · สกิล QA อัปเดตครบและใช้ทำงานจริงใน OLS และ Pyrite แล้ว · Phase 1 เหลือเติมความเชี่ยวชาญสกิล Product (Step 3) และ Engineer (Step 4) และทดสอบกับระบบจริง (Step 6–6a) · Phase 2–3 ยังไม่เริ่ม · plugin v1.1.7
+
+**ใหม่ตั้งแต่ 28 Sep 2026**
+- สกิล QA ซิงก์จาก helix อัตโนมัติทุกวัน (`helix-sync.yml` 02:17 UTC) พร้อมอัปเดตเอกสารในครั้งเดียว · release แรกที่ bot ซิงก์เอง helix v1.5.197 (#34, #35, #38) · ได้คำสั่งใหม่ `/eng-qa-tc-change-format`
+- สกิล QA 13 ตัวใช้ทำงานจริงใน OLS และ Pyrite (ยืนยันโดยเจ้าของงาน 13 Nov 2026)
+- เพิ่มสกิล Engineer 6 ตัว: `eng-remote-infra`, `eng-bug-family-hunter`, `eng-business-rule-drift-mapper`, `eng-upgrade-behavior-diff`, `eng-permission-delta-witness`, `eng-pr-slicer` (#41)
+- ร่างประกาศทีมเรื่อง Helix sync พร้อมแล้ว ยังไม่ส่ง ([notice-draft](wayfinder-helix-sync/notice-draft.md))
 
 **เสร็จแล้ว**
-- ทุกสกิลเรียกใช้ได้ **26 คำสั่ง** (pm-eng 11 · QA 12 · Manual 3) — e2e บน main ผ่าน 26/26 (#28)
+- ทุกสกิลเรียกใช้ได้ **33 คำสั่ง** (pm-eng 17 · QA 13 · Manual 3) — e2e บน main ผ่าน 26/26 (#28) · e2e cases เพิ่มเป็น 33 ใน #34–#41
 - ทุกสกิลมี owner และระบุว่าต่อยอดที่ไหน · validator fail ถ้ามีสกิลไม่มี owner (#29)
 - นำเข้า QA pack (helix + ols-qa) และ Manual pack พร้อม installer ติดตั้งลง project ทีละ pack (#27)
 - `pm-prd` ออก PRD ตาม PRD-format ของทีม (Confluence) และ `pm-issue` ออก Jira card 8 section — config อยู่ใน `CLAUDE.md` หัวข้อ PM Skill Configuration (#31, #32)
@@ -40,8 +46,9 @@ baseline ทุกตัวเรียกใช้ได้แล้ว · อ�
 | Engineer / DevOps | `eng-deploy` (`/eng-deploy`) | 🔄 กำลังเติม | deploy commands จริง + rollback criteria |
 | Engineer / DevOps | `eng-hotfix` (`/eng-hotfix`) | 🔄 กำลังเติม | ยืนยัน post-mortem template |
 | Engineer | `eng-security` (`/eng-security`) | 🔄 กำลังเติม | **ยังไม่มี** OWASP checklist + remediation guide |
+| Engineer | 6 สกิลใหม่ (`/eng-remote-infra`, `/eng-bug-family-hunter`, `/eng-business-rule-drift-mapper`, `/eng-upgrade-behavior-diff`, `/eng-permission-delta-witness`, `/eng-pr-slicer`) | ✅ เรียกใช้ได้ (#41) | dry-run กับงานจริงตาม [Step 6](#step-6) |
 | QA | `eng-test` (`/eng-test`) | ✅ ใช้งานได้ | — |
-| QA | QA 12 สกิล (`/eng-qa`, `/eng-qa-*`) | ✅ ใช้งานได้ | ต่อยอดที่ repo ต้นทาง (helix / ols-qa) · สกิลที่แตะ Jira/Figma ต้องเชื่อม connector |
+| QA | QA 13 สกิล (`/eng-qa`, `/eng-qa-*`) | ✅ อัปเดตครบ · ใช้ทำงานจริงใน OLS และ Pyrite | ซิงก์จาก helix อัตโนมัติทุกวัน · แก้เนื้อหาที่ helix ต้นทาง · สกิลที่แตะ Jira/Figma ต้องเชื่อม connector |
 | QA | Manual 3 สกิล (`/manual-maker`, `/screen-record`, `/confluence-docs`) | ✅ ใช้งานได้ | ต่อยอดที่ repo ต้นทาง (manual-maker) |
 
 > ✅ ใช้งานได้ · 🔄 กำลังเติมความเชี่ยวชาญ · "ยังไม่มี" = ตรวจในไฟล์บน main แล้วไม่พบ
@@ -96,7 +103,7 @@ baseline ทุกตัวเรียกใช้ได้แล้ว · อ�
     <tr>
       <td id="step-6">6</td>
       <td>Dry-run ทุก skill กับ AI จริง และแก้ไขตามผล</td>
-      <td>ทุก skill ผ่าน AI-agnostic checklist และทำงานได้จริง<br><small>routing ทุก 26 คำสั่งผ่าน e2e แล้ว · dry-run เนื้อหา pm/eng รอหลัง Step 3–4</small></td>
+      <td>ทุก skill ผ่าน AI-agnostic checklist และทำงานได้จริง<br><small>routing ทุก 26 คำสั่งผ่าน e2e แล้ว · สกิล QA ใช้ทำงานจริงใน OLS และ Pyrite (13 Nov 2026) · dry-run เนื้อหา pm/eng (รวม 6 สกิลใหม่ใน #41) รอหลัง Step 3–4</small></td>
       <td align="center">🔄 (QA ✅ · routing ✅)</td>
     </tr>
     <tr>
@@ -208,11 +215,12 @@ GEMINI.md         ← Gemini CLI
 
 | ส่วน | สถานะ | หมายเหตุ |
 |------|-------|---------|
-| คำสั่ง (26) | ✅ | เรียกใช้ได้ทั้งหมด · e2e บน main 26/26 |
+| คำสั่ง (33) | ✅ | เรียกใช้ได้ทั้งหมด · e2e บน main 26/26 (#28) · e2e cases เพิ่มเป็น 33 |
 | สกิล pm/eng (9) | 🔄 | กำลังเติมความเชี่ยวชาญตาม Owner Backlog |
-| สกิล QA + Manual (16 รวม `eng-test`) | ✅ | QA/Manual นำเข้าใน #27 · `eng-test` + `test-cases/` 126 cases เสร็จใน Step 5 |
+| สกิล eng ใหม่ (6) | ✅ | เพิ่มใน #41 · รอ dry-run กับงานจริง |
+| สกิล QA + Manual (17 รวม `eng-test`) | ✅ | QA ซิงก์จาก helix อัตโนมัติทุกวัน (#34, #35, #38) และใช้ทำงานจริงใน OLS และ Pyrite · Manual นำเข้าใน #27 · `eng-test` + `test-cases/` 126 cases เสร็จใน Step 5 |
 | Installer + validator | ✅ | ติดตั้งทีละ pack · validator รันใน CI เมื่อ PR แตะ `.claude/` หรือ `scripts/` |
-| `CONTRIBUTING.md` | ✅ | ownership table รายสกิลครบ 26 แถว + ต่อยอดที่ไหน |
+| `CONTRIBUTING.md` | ✅ | ownership table รายสกิลครบ 33 แถว + ต่อยอดที่ไหน |
 | `CLAUDE.md` | ⚠️ placeholder | กรอกต่อ project ตอน pilot |
 | Pilot / Rollout | ⬜ | ยังไม่มี `docs/pilot-notes.md` และ `docs/rollout-checklist.md` |
 
