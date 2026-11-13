@@ -43,10 +43,10 @@ Scope: **Helix only** (owner, 2026-11-13). ols-qa and manual-maker stay on the e
 - [How the eng-qa menu customisation survives each sync](tickets/07-menu-overlay-strategy.md): generate the menu from this repo's manifest; retire the overlay patch.
 - [Which checks gate a sync PR](tickets/08-sync-gate-checks.md): clean import + validate-skills.sh + procedures-vendored check + doc drift, all in the sync job; no e2e (metered).
 - [Write the SDD spec, plan and tasks for the Helix sync](tickets/11-sdd-docs.md): `docs/sdd/helix-sync/` written — R1–R19, T1–T9; sync must write its own changelog + version bumps (R13).
+- [Owner approves the Helix sync plan (ADLC gate 3)](tickets/12-plan-approval.md): approved as written (fd754c8); implementation tickets 13–21 = T1–T9.
 
 ## Not yet specified
 
-- Implementation tickets (one per task in `docs/sdd/helix-sync/tasks.md`) — graduate after plan approval (ticket 12).
 - Unblock the skill-quality session's step 18 once a sync path works (it asked to be messaged).
 - Rollback: what happens when a synced release is bad (revert PR, pin previous tag).
 - Owner-facing notice to the team that sync is automatic now.
