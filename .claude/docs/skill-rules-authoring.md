@@ -21,8 +21,8 @@ Rules for **writing and shipping** Helix skills. Runtime rules → [references/s
 A skill is **shipped** only when all are true:
 
 - [ ] `skills/<name>/SKILL.md` exists and passes portable-content rules
-- [ ] Listed in [README.md](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/README.md)
-- [ ] Registered in [.claude-plugin/plugin.json](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/.claude-plugin/plugin.json) `skills` array
+- [ ] Listed in [README.md](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/README.md)
+- [ ] Registered in [.claude-plugin/plugin.json](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/.claude-plugin/plugin.json) `skills` array
 - [ ] Has a `commands/<workflow>.md` entry (except router-only `helix.md`)
 - [ ] `scripts/link-skills.sh` will link it (not under `in-progress/` or `procedures/`)
 

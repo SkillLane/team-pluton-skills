@@ -1,28 +1,28 @@
 # Proactive QA triggers (suggest-only)
 
-Rules for **offering** the right Helix workflow from context (branch, linked ticket, changed files) instead of waiting for the user to open the `/eng-qa` menu. **Offer only — never auto-run** (CLAUDE.md Rule #5: do not act on work the user did not ask for).
+Rules for **offering** the right Helix workflow from context (branch, linked ticket, changed files) instead of waiting for the user to open the `/eng-qa` menu. **Offer only — never auto-run** (do not act on work the user did not ask for).
 
 ## Hard guardrails
 
 | Rule | Because |
 |------|---------|
-| MUST only **offer**, never start a workflow automatically | Rule #5 — no unrequested side effects |
+| MUST only **offer**, never start a workflow automatically | No unrequested side effects |
 | MUST respect opt-out `HELIX_PROACTIVE=0` (env var) | User keeps manual control |
 | MUST offer **at most one** workflow per turn, once | Avoid nagging |
 | MUST fall back to branch + commit when no Jira context | Works without Jira MCP |
-| NEVER call paid Managed Agents API for triggers | Free hook/router only (Rule #3) |
+| NEVER call paid Managed Agents API for triggers | Free hook/router only — no new cost |
 | NEVER post to Jira / create issues from an offer | Side effects belong in the chosen workflow |
 
 ## Trigger table
 
-Match the **strongest** signal available. Ticket type wins over branch when both are known.
+Match the **strongest** signal available: linked ticket type, then branch, then last commit subject. Ticket type wins over branch when both are known.
 
 | Signal | Offer | Command |
 |--------|---------|---------|
 | Branch `feat/*` **+** linked Jira type = Story | TC FE prep | `/eng-qa-tc-fe-prep` |
 | Branch `feat/*` touching API/Swagger only | TC API prep | `/eng-qa-tc-api-prep` |
 | Branch `fix/*` **+** linked Jira type = Bug | Retest bug | `/eng-qa-retest-bug` |
-| Ticket needs a Playwright run (UI/E2E scope) | Testing ticket | `/eng-qa-testing-ticket` |
+| Linked ticket or the user's message asks for a browser / Playwright / E2E run | Testing ticket | `/eng-qa-testing-ticket` |
 | Defects found in chat, no ticket filed yet | Create bug | `/eng-qa-create-bug` |
 | Signal ambiguous / none | Show `/eng-qa` menu | `/eng-qa` |
 
@@ -49,4 +49,4 @@ Then **wait** — do not load or run the workflow until the user picks it.
 ## Where this plugs in
 
 - Router suggestion block → [skills/helix/SKILL.md](../skills/helix/SKILL.md)
-- SessionStart hint → [hooks/session-start](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/hooks/session-start) — emits a one-line branch-based hint (feat/* → TC FE prep, fix/* → retest); read-only, never auto-runs, honors `HELIX_PROACTIVE=0`.
+- SessionStart hint → [hooks/session-start](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/hooks/session-start) — emits a one-line branch-based hint (feat/* → TC FE prep, fix/* → retest); read-only, never auto-runs, honors `HELIX_PROACTIVE=0`.

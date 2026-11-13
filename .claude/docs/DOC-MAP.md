@@ -6,11 +6,11 @@ Use this map to avoid duplicating content across markdown files.
 
 | Topic | Canonical file | Do not duplicate in |
 |-------|----------------|---------------------|
-| Install / update / update notice | [README.md](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/README.md) | AGENTS.md, wiki |
-| Wiki home (mirror README update topics) | [docs/wiki/Home.md](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/docs/wiki/Home.md) | Duplicate full README |
-| Supported AI agents | [docs/supported-agents.md](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/docs/supported-agents.md) | README (summary table only) |
+| Install / update / update notice | [README.md](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/README.md) | AGENTS.md, wiki |
+| Wiki home (mirror README update topics) | [docs/wiki/Home.md](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/docs/wiki/Home.md) | Duplicate full README |
+| Supported AI agents | [docs/supported-agents.md](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/docs/supported-agents.md) | README (summary table only) |
 | Per-agent start prompts | [references/agent-entry.md](../references/agent-entry.md) | — |
-| Version number | [VERSION](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/VERSION) + README line | Manual edits to plugin.json only via `sync-version.sh` |
+| Version number | [VERSION](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/VERSION) + README line | Manual edits to plugin.json only via `sync-version.sh` |
 | `/eng-qa` menu text | [commands/eng-qa.md](../commands/eng-qa.md) | AGENTS.md (link only), README (summary table OK) |
 | Menu opening block (verbatim) | [references/menu-text.md](../references/menu-text.md) | Duplicate in helix SKILL / commands |
 | Workflow discovery stub | `skills/{name}/SKILL.md` | Full procedure in stub body |
@@ -27,11 +27,11 @@ Use this map to avoid duplicating content across markdown files.
 | Playwright pre-flight | [references/playwright-preflight.md](../references/playwright-preflight.md) | Testing ticket Phase D |
 | Resilient selectors (anti-flaky) | [references/resilient-selectors.md](../references/resilient-selectors.md) | playwright-preflight, qa-debug-discipline, testing-ticket |
 | Router intent (Thai/mixed) | [references/intent-shortcuts.md](../references/intent-shortcuts.md) | helix skill + commands/helix |
-| Install health check | [scripts/helix-doctor.sh](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/scripts/helix-doctor.sh) | README install section |
-| Claude plugin (helix@helix-dev) | [scripts/claude-plugin-sync.sh](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/scripts/claude-plugin-sync.sh) | Legacy helix@local handling |
-| Update notice on session · update command | [scripts/helix-auto-update.sh](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/scripts/helix-auto-update.sh) | Manual git pull for daily use |
+| Install health check | [scripts/helix-doctor.sh](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/scripts/helix-doctor.sh) | README install section |
+| Claude plugin (helix@helix-dev) | [scripts/claude-plugin-sync.sh](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/scripts/claude-plugin-sync.sh) | Legacy helix@local handling |
+| Update notice on session · update command | [scripts/helix-auto-update.sh](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/scripts/helix-auto-update.sh) | Manual git pull for daily use |
 | Skill invocation / priority | [references/skill-invocation-discipline.md](../references/skill-invocation-discipline.md) | Full discipline in every skill |
-| Session bootstrap (hooks) | [references/helix-session-bootstrap.md](../references/helix-session-bootstrap.md), [hooks/session-start](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/hooks/session-start) | Dumping full SKILL.md in hook |
+| Session bootstrap (hooks) | [references/helix-session-bootstrap.md](../references/helix-session-bootstrap.md), [hooks/session-start](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/hooks/session-start) | Dumping full SKILL.md in hook |
 | QA evidence gates | [references/qa-evidence-gates.md](../references/qa-evidence-gates.md) | Ad-hoc “done” without proof |
 | Agent rationalizations | [references/agent-rationalizations.md](../references/agent-rationalizations.md) | Long tables in skills |
 | QA debug discipline | [references/qa-debug-discipline.md](../references/qa-debug-discipline.md) | Full debug flow in retest/ticket |
@@ -43,7 +43,7 @@ Use this map to avoid duplicating content across markdown files.
 | Round-time contract (cap, end-of-round order, fan-out) | [references/round-time-contract.md](../references/round-time-contract.md) | retest, testing-ticket, smoke WORKFLOW.md bodies |
 | Copilot / Codex tool maps | [references/copilot-tools.md](../references/copilot-tools.md), [codex-tools.md](../references/codex-tools.md) | agent-entry |
 | Long workflow todos | [references/long-workflow-todos.md](../references/long-workflow-todos.md) | — |
-| SessionStart hooks | [hooks/hooks.json](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/hooks/hooks.json), [hooks/hooks-cursor.json](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/hooks/hooks-cursor.json) | — |
+| SessionStart hooks | [hooks/hooks.json](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/hooks/hooks.json), [hooks/hooks-cursor.json](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/hooks/hooks-cursor.json) | — |
 | Skill authoring (Pluton-aligned) | [references/skill-rules-style.md](../references/skill-rules-style.md) | MUST/NEVER tables in every skill |
 | Pluton 5 rules mapping | [references/pluton-5rules-mapping.md](../references/pluton-5rules-mapping.md) | — |
 | Pre-merge ship checklist | [docs/pluton-ship-checklist.md](pluton-ship-checklist.md) | — |
@@ -58,24 +58,24 @@ Use this map to avoid duplicating content across markdown files.
 | Skill routing / handoffs | [references/skill-routing.md](../references/skill-routing.md) | Per-skill Handoff tables |
 | Proactive QA triggers (suggest-only) | [references/proactive-qa-triggers.md](../references/proactive-qa-triggers.md) | helix SKILL.md, skill-routing |
 | Session constraint recital | [references/helix-session-constraints.md](../references/helix-session-constraints.md) | Full block pasted in every skill |
-| CI portable-content guard | [scripts/ci-check-portable-skills.sh](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/scripts/ci-check-portable-skills.sh) | Ad-hoc grep in skills |
+| CI portable-content guard | [scripts/ci-check-portable-skills.sh](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/scripts/ci-check-portable-skills.sh) | Ad-hoc grep in skills |
 | New skill template | [docs/new-skill-template.md](new-skill-template.md) | `skills/procedures/retest-bug-workflow/references/new-skill-template.md` (stub only) |
 | Markdown table → CSV | [scripts/export-markdown-table-to-csv.py](../scripts/export-markdown-table-to-csv.py) | Inline CSV logic in tc-fe/tc-api skills |
 | Markdown table → Test.md | [scripts/export-test-md.py](../scripts/export-test-md.py) | Inline Test.md logic; spec lives in test-md-format.md |
-| Domain glossary | [CONTEXT.md](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/CONTEXT.md) | README, skills |
+| Domain glossary | [CONTEXT.md](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/CONTEXT.md) | README, skills |
 | Workflow steps | `skills/*/SKILL.md` | commands/*.md (read and follow) |
 
 ## Wiki (GitHub)
 
-Mirror [docs/wiki/Home.md](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/docs/wiki/Home.md) to the repo **Wiki** tab, or link users to `docs/wiki/` on `main`.
+Mirror [docs/wiki/Home.md](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/docs/wiki/Home.md) to the repo **Wiki** tab, or link users to `docs/wiki/` on `main`.
 
 ## Contributor-facing
 
 | Topic | File |
 |-------|------|
-| Version bump / hooks / CI | [CONTRIBUTING.md](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/docs/CONTRIBUTING.md) |
-| Claude Code plugin layout | [CLAUDE.md](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/CLAUDE.md) |
-| Agent entry (minimal) | [AGENTS.md](https://github.com/Thitic9203/helix/blob/d9d9a8cb3832541fd6f0e1635b26bc1a6828985d/AGENTS.md) |
+| Version bump / hooks / CI | [CONTRIBUTING.md](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/docs/CONTRIBUTING.md) |
+| Claude Code plugin layout | [CLAUDE.md](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/CLAUDE.md) |
+| Agent entry (minimal) | [AGENTS.md](https://github.com/Thitic9203/helix/blob/4bcc6180c7f196568ab91d5efb6f74170f106fca/AGENTS.md) |
 
 ## Per-skill references
 
@@ -85,7 +85,7 @@ Deep detail lives under `skills/procedures/<name>/references/` (next to the cano
 |-------|------------|
 | tc-fe-prep-workflow | ac-ec-coverage-review, gotchas, html-draft-template, html-pre-draft-review-template, jira-formatting, markdown-template, prerequisites, project-config-template, publish-options, qase-import-format, tc-final-review-report, worked-example |
 | tc-api-prep-workflow | api-tc-guidelines, default-columns, delivery-options, markdown-template, spec-coverage-review, worked-example |
-| retest-bug-workflow | debug-discipline, gotchas, handoff-template, new-skill-template, post-mortem-log, post-mortem-template, project-config-template, worked-example |
+| retest-bug-workflow | debug-discipline, gotchas, new-skill-template, post-mortem-log, post-mortem-template, project-config-template, worked-example |
 | testing-ticket-workflow | playwright-discipline, result-update-discipline, session-intake, workspace-guide-template, worked-example |
 | create-bug-workflow | bug-draft-template, posting-discipline, worked-example |
 
