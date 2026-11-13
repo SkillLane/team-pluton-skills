@@ -26,7 +26,7 @@ Full findings: [02-trigger-findings.md](https://github.com/SkillLane/team-pluton
   workflow_dispatch / repository_dispatch), so a GITHUB_TOKEN-opened sync PR does **not** run validate-skills.yml.
   Workarounds: GitHub App token or PAT, or run `scripts/validate-skills.sh` inside the sync job.
 - Measured (66 runs): Validate median 46 s; changelog/bump jobs ~10 s. Sync job itself unmeasured (~1 min est.).
-- Org plan Team: /mo included for private repos (~3,000 Linux min/mo, derived). Remaining org quota **not measured**
+- Org plan Team: $18/mo included for private repos (~3,000 Linux min/mo, derived). Remaining org quota **not measured**
   (needs admin:org); owner must confirm in Billing.
 - Options: A pull (schedule/manual, no secret; daily ≈ 30 min/mo, hourly ≈ 720) · A+ pull with App/PAT stored here
   (triggers Validate) · B push from Helix (write token in a public repo — highest risk, edits Helix CI) ·
