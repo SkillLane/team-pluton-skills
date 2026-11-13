@@ -11,6 +11,7 @@ Checks
   4 renames       no upstream slash-command names or `manual-maker:` prefixes survive the import
   5 secrets       no credential-looking strings, no /Users/ paths, no *_TC_draft* files
 """
+import json
 import os
 import re
 import sys
@@ -146,6 +147,19 @@ def main():
                 value = m and (m.groupdict().get("v") or m.group(0))
                 if m and not PLACEHOLDER.match(value):
                     add("secrets", f, f"L{n}: {label} '{m.group(0)[:40]}'")
+
+    # 6 menu: when the repo has an import manifest, the eng-qa menu must list exactly its QA skills (helix-sync R10)
+    manifest_path = os.path.join(root, "scripts", "import", "manifest.json")
+    if os.path.isfile(manifest_path):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "import"))
+        import gen_menu
+        try:
+            with open(manifest_path, encoding="utf-8") as fh:
+                manifest = json.load(fh)
+            for problem in gen_menu.menu_problems(claude, manifest):
+                add("menu", os.path.join(claude, "references", "menu-text.md"), problem)
+        except (ValueError, KeyError, OSError) as e:
+            add("menu", manifest_path, f"unreadable manifest: {e}")
 
     for line in findings:
         print(line)

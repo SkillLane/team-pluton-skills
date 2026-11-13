@@ -67,6 +67,9 @@ fresh; "$INSTALL" "$d" --pack manual >/dev/null
 if ls "$d/.claude/commands" | grep -q '^eng-qa'; then bad "manual pack ships eng-qa commands"; else ok "manual pack has no eng-qa commands"; fi
 if grep -qE 'manual-maker|screen-record|confluence-docs' "$ROOT/.claude/commands/eng-qa.md"; then bad "/eng-qa menu lists Manual commands"; else ok "/eng-qa menu does not list Manual commands"; fi
 
+# With a manifest (written by the import) the menu is checked by validate_skills.py [menu] (helix-sync R10).
+# The hand-routed menu check below stays only until the first sync writes scripts/import/manifest.json.
+if [ -f "$ROOT/scripts/import/manifest.json" ]; then ok "/eng-qa menu is checked against scripts/import/manifest.json (section 1)"; else
 missing=""
 for c in "$ROOT"/.claude/commands/eng-qa-*.md; do
   for s in $(grep -oE 'skills/[a-z0-9-]+/SKILL\.md' "$c" | sort -u); do
@@ -74,6 +77,7 @@ for c in "$ROOT"/.claude/commands/eng-qa-*.md; do
   done
 done
 if [ -z "$missing" ]; then ok "/eng-qa menu routes to every eng-qa-* workflow (helix + ols-qa)"; else bad "/eng-qa menu misses workflows" "$missing"; fi
+fi
 
 echo "5. safety: never overwrite local edits"
 fresh; "$INSTALL" "$d" --pack qa >/dev/null

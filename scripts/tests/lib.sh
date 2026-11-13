@@ -78,6 +78,17 @@ description: fixture command $c
 Read and follow [the workflow](../skills/$target/SKILL.md). Run /$c. HELIX-CMD
 EOF
   done
+  if [ "$variant" = unlisted ]; then
+    _w "$d/skills/brand-new-workflow/SKILL.md" <<'EOF2'
+---
+name: brand-new-workflow
+description: |-
+  Do brand new fixture things. Use when asked for something new.
+---
+# brand-new
+EOF2
+    _w "$d/commands/brand-new.md" <<< "fixture command brand-new HELIX-CMD"
+  fi
   if [ "$variant" = broken ]; then
     mkdir -p "$d/docs"
     _w "$d/docs/references/menu-text.md" <<< "# menu (moved)"
@@ -85,8 +96,36 @@ EOF
     _w "$d/references/menu-text.md" <<< "# menu text"
     _w "$d/references/user-communication.md" <<< "# user communication"
     _w "$d/references/session-start-context.md" <<< "# session start"
+    _fixture_menu "$d" "$variant"
   fi
-  _commit "$d"
+  local sha; sha=$(_commit "$d"); git -C "$d" tag v1.0.0 "$sha"; echo "$sha"
+}
+
+# Helix-style menu: numbered options in references/menu-text.md, option -> skill in skill-routing.md
+_fixture_menu() { # dir variant
+  local d=$1 variant=$2 n=0 name skill extra desc
+  local opts="TC FE Preparation|tc-fe-prep-workflow||FE test cases
+TC API Preparation|tc-api-prep-workflow||API test cases
+Retest Bug|retest-bug-workflow||retest a fix
+Testing Ticket|testing-ticket-workflow||test a ticket
+Create Bug|create-bug-workflow||file bugs
+Catch AI|catch-ai-workflow||audit work
+TC Review|tc-review-workflow||review test cases
+Content Takedown|content-takedown-workflow| (ols-qa workspace only)|hide content
+Review Result|review-result-workflow||review results
+Smoke Test|smoke-test-workflow| (ols-qa workspace only)|smoke test a build
+Test Data Prep|test-data-prep-workflow||test data
+TC Change Format|tc-change-format-workflow||copy TC tab"
+  { echo "# Helix menu text"; echo; echo "## Opening block"; echo; echo '```text'; echo "What would you like to do?"; echo; } > "$d/references/menu-text.md"
+  { echo "# Skill routing"; echo; echo "## Primary menu"; echo; echo "| # | Option | Route to | Command | Intent |"; echo "|---|---|---|---|---|"; } > "$d/references/skill-routing.md"
+  while IFS='|' read -r name skill extra desc; do
+    [ "$variant" = removed ] && [ "$skill" = tc-review-workflow ] && continue
+    n=$((n+1))
+    echo "$n. **$name**$extra — $desc" >> "$d/references/menu-text.md"
+    echo "| $n | $name | \`$skill\`$extra | /x | y |" >> "$d/references/skill-routing.md"
+  done <<< "$opts"
+  n=$((n+1))
+  { echo "$n. **Other** — describe what you need"; echo; echo "Reply with **1**–**$n**, or the option name."; echo '```'; } >> "$d/references/menu-text.md"
 }
 
 make_ols() { # dir
