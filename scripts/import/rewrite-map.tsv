@@ -25,3 +25,8 @@ manual	manual-maker:(manual-section-writer|manual-section-reviewer|manual-maker|
 manual	\$\(ls -d ~/\.claude/plugins/cache/\*/manual-maker/\*/skills/([a-z-]+) 2>/dev/null \| sort -V \| tail -1\)	$( [ -d .claude/skills/\1/scripts ] && echo "$PWD/.claude/skills/\1" || ls -d ~/.claude/plugins/cache/*/manual-maker/*/skills/\1 2>/dev/null | sort -V | tail -1)
 # Upstream links a plugin skill name to "../../../commands" (outside the repo); it is not a file, so keep it as plain code text
 manual	\[(`superpowers:using-superpowers`)\]\(\.\./\.\./\.\./commands\)	\1
+# skill-routing.md: smoke-test and content-takedown ship in this repo's qa pack (2026-11-13)
+qa	Rows 8 and 10 are not shipped in helix: outside the ols-qa workspace, say so and offer only the fallback named on that row\.	Rows 8 and 10 come from ols-qa and are shipped in this pack.
+qa	 \(ols-qa workspace only\)	
+qa	 Fallback outside ols-qa: none — no shipped workflow hides content; ask what the user needs\.	
+qa	 Fallback outside ols-qa: offer 4 \(`testing-ticket-workflow`\), which tests one ticket, not a whole build\.	
