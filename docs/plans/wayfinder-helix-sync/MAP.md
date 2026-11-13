@@ -41,11 +41,12 @@ Scope: **Helix only** (owner, 2026-11-13). ols-qa and manual-maker stay on the e
 - [What happens when Helix adds, renames or removes a skill](tickets/05-new-and-removed-skill-policy.md): derive the list from Helix each sync, auto-add as `eng-qa-<name>` in the qa pack; maintainer commands excluded.
 - [How related docs are kept current](tickets/06-doc-update-method.md): generate tables/lists from one manifest + CI drift check + changelog entry per sync.
 - [How the eng-qa menu customisation survives each sync](tickets/07-menu-overlay-strategy.md): generate the menu from this repo's manifest; retire the overlay patch.
+- [Which checks gate a sync PR](tickets/08-sync-gate-checks.md): clean import + validate-skills.sh + procedures-vendored check + doc drift, all in the sync job; no e2e (metered).
 
 ## Not yet specified
 
-- Implementation tickets (workflow file, import script changes, doc generator/drift check, tests) —
-  graduate once trigger, ownership, new-skill and doc-update decisions close.
+- Implementation tickets (one per task in `docs/sdd/helix-sync/tasks.md`) — graduate after plan approval (ticket 12).
+- Unblock the skill-quality session's step 18 once a sync path works (it asked to be messaged).
 - Rollback: what happens when a synced release is bad (revert PR, pin previous tag).
 - Owner-facing notice to the team that sync is automatic now.
 
