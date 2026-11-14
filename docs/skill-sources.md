@@ -11,7 +11,7 @@ and were not changed.
 <!-- gen:pins -->
 | Upstream | Commit | Version | Imported into |
 | :--- | :--- | :--- | :--- |
-| <a href="https://github.com/Thitic9203/helix" target="_blank" rel="noopener noreferrer">Thitic9203/helix ↗</a> | `47fea97` (tag v1.5.198) | 1.5.198 | 11 shared QA skills, `references/`, 11 commands → `eng-qa*` |
+| <a href="https://github.com/Thitic9203/helix" target="_blank" rel="noopener noreferrer">Thitic9203/helix ↗</a> | `feb06f8` (tag v1.5.200) | 1.5.200 | 11 shared QA skills, `references/`, 11 commands → `eng-qa*` |
 | <a href="https://github.com/Thitic9203/ols-qa" target="_blank" rel="noopener noreferrer">Thitic9203/ols-qa ↗</a> | `94a9882` (main) | — | 2 OLS skills, `references/ols-project-guide.md`, 2 commands → `eng-qa-*` |
 | <a href="https://github.com/Thitic9203/manual-maker" target="_blank" rel="noopener noreferrer">Thitic9203/manual-maker ↗</a> | `ed9f311` (main) | — | 3 skills, 2 agents (no command files; see below) |
 <!-- /gen:pins -->
