@@ -1,6 +1,6 @@
 # Proactive QA triggers (suggest-only)
 
-Rules for **offering** the right Helix workflow from context (branch, linked ticket, changed files) instead of waiting for the user to open the `/eng-qa` menu. **Offer only — never auto-run** (do not act on work the user did not ask for).
+Rules for **offering** the right Helix workflow from context (branch, linked ticket, last commit subject) instead of waiting for the user to open the `/eng-qa` menu. **Offer only — never auto-run** (do not act on work the user did not ask for).
 
 ## Hard guardrails
 
@@ -20,7 +20,7 @@ Match the **strongest** signal available: linked ticket type, then branch, then 
 | Signal | Offer | Command |
 |--------|---------|---------|
 | Branch `feat/*` **+** linked Jira type = Story | TC FE prep | `/eng-qa-tc-fe-prep` |
-| Branch `feat/*` touching API/Swagger only | TC API prep | `/eng-qa-tc-api-prep` |
+| Branch `feat/*` whose name or last commit subject names an API/endpoint/Swagger change | TC API prep | `/eng-qa-tc-api-prep` |
 | Branch `fix/*` **+** linked Jira type = Bug | Retest bug | `/eng-qa-retest-bug` |
 | Linked ticket or the user's message asks for a browser / Playwright / E2E run | Testing ticket | `/eng-qa-testing-ticket` |
 | Defects found in chat, no ticket filed yet | Create bug | `/eng-qa-create-bug` |
@@ -49,4 +49,4 @@ Then **wait** — do not load or run the workflow until the user picks it.
 ## Where this plugs in
 
 - Router suggestion block → [skills/helix/SKILL.md](../skills/helix/SKILL.md)
-- SessionStart hint → [hooks/session-start](https://github.com/Thitic9203/helix/blob/47fea974912404022361b93a5dcd729830c328f4/hooks/session-start) — emits a one-line branch-based hint (feat/* → TC FE prep, fix/* → retest); read-only, never auto-runs, honors `HELIX_PROACTIVE=0`.
+- SessionStart hint → [hooks/session-start](https://github.com/Thitic9203/helix/blob/feb06f8a7bf9f9fba44390a8618cfe07c9dbb2d0/hooks/session-start) — emits a one-line branch-based hint (feat/* → TC FE prep, fix/* → retest); read-only, never auto-runs, honors `HELIX_PROACTIVE=0`.
