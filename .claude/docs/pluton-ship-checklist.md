@@ -6,7 +6,6 @@ Use before merging a **new or materially changed** workflow skill. Based on [cla
 
 - [ ] `description` is a **trigger** (verb + scenario + edge cases)
 - [ ] `description` includes **Do NOT use when** (negative cases / other Helix skills)
-- [ ] `metadata.proactive_triggers` lists realistic user phrases (not a top-level key)
 
 ## Structure
 
@@ -25,8 +24,8 @@ Use before merging a **new or materially changed** workflow skill. Based on [cla
 
 ## Repo registration (Helix Rule 2 — ship)
 
-- [ ] Row in [README.md](https://github.com/Thitic9203/helix/blob/6d5cfdb6e20ffedcf02c5793d16dabd008561b93/README.md) skills table
-- [ ] Entry in [.claude-plugin/plugin.json](https://github.com/Thitic9203/helix/blob/6d5cfdb6e20ffedcf02c5793d16dabd008561b93/.claude-plugin/plugin.json) `skills` array
+- [ ] Row in [README.md](https://github.com/Thitic9203/helix/blob/21244a8365d7d8d69a28b48f39fab4676f022e27/README.md) skills table
+- [ ] Entry in [.claude-plugin/plugin.json](https://github.com/Thitic9203/helix/blob/21244a8365d7d8d69a28b48f39fab4676f022e27/.claude-plugin/plugin.json) `skills` array
 - [ ] `commands/<workflow>.md` with multiline `description` + negative case
 - [ ] Row in [skill-routing.md](../references/skill-routing.md)
 - [ ] [DOC-MAP.md](DOC-MAP.md) updated

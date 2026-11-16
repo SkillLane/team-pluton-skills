@@ -14,15 +14,15 @@ Rules for **writing and shipping** Helix skills. Runtime rules → [references/s
 
 - **Verb + scenario + edge cases** in `description`.
 - **Negative case** in the same field: `Do NOT use when …`
-- **`proactive_triggers`**: short phrases (array) under `metadata:` in frontmatter. Top-level keys stay within the Agent Skills set (`name`, `description`, `license`, `allowed-tools`, `metadata`, `compatibility`) so skill-creator `quick_validate.py` passes.
+- **No `proactive_triggers` key**: removed 13 Nov 2026 (routing reads `description` only; CI rejects the key). Put trigger phrases in `description` (extras: one `Also triggers on:` line under the H1). Top-level keys stay within the Agent Skills set (`name`, `description`, `license`, `allowed-tools`, `metadata`, `compatibility`) so skill-creator `quick_validate.py` passes.
 
 ## Rule 2 — Ship registration
 
 A skill is **shipped** only when all are true:
 
 - [ ] `skills/<name>/SKILL.md` exists and passes portable-content rules
-- [ ] Listed in [README.md](https://github.com/Thitic9203/helix/blob/6d5cfdb6e20ffedcf02c5793d16dabd008561b93/README.md)
-- [ ] Registered in [.claude-plugin/plugin.json](https://github.com/Thitic9203/helix/blob/6d5cfdb6e20ffedcf02c5793d16dabd008561b93/.claude-plugin/plugin.json) `skills` array
+- [ ] Listed in [README.md](https://github.com/Thitic9203/helix/blob/21244a8365d7d8d69a28b48f39fab4676f022e27/README.md)
+- [ ] Registered in [.claude-plugin/plugin.json](https://github.com/Thitic9203/helix/blob/21244a8365d7d8d69a28b48f39fab4676f022e27/.claude-plugin/plugin.json) `skills` array
 - [ ] Has a `commands/<workflow>.md` entry (except router-only `helix.md`)
 - [ ] `scripts/link-skills.sh` will link it (not under `in-progress/` or `procedures/`)
 
