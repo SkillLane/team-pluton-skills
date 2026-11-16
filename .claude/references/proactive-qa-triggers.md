@@ -49,4 +49,4 @@ Then **wait** — do not load or run the workflow until the user picks it.
 ## Where this plugs in
 
 - Router suggestion block → [skills/helix/SKILL.md](../skills/helix/SKILL.md)
-- SessionStart hint → [hooks/session-start](https://github.com/Thitic9203/helix/blob/6d5cfdb6e20ffedcf02c5793d16dabd008561b93/hooks/session-start) — emits a one-line branch-based hint (feat/* → TC FE prep, fix/* → retest); read-only, never auto-runs, honors `HELIX_PROACTIVE=0`.
+- SessionStart hint → [hooks/session-start](https://github.com/Thitic9203/helix/blob/21244a8365d7d8d69a28b48f39fab4676f022e27/hooks/session-start) — emits a one-line branch-based hint (feat/* → TC FE prep, fix/* → retest); read-only, never auto-runs, honors `HELIX_PROACTIVE=0`.
