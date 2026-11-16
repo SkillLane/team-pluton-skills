@@ -1,6 +1,6 @@
 # Helix skill routing
 
-The single routing source for the [helix router](../skills/helix/SKILL.md), [commands/eng-qa.md](../commands/eng-qa.md), and [AGENTS.md](https://github.com/Thitic9203/helix/blob/feb06f8a7bf9f9fba44390a8618cfe07c9dbb2d0/AGENTS.md). Do not duplicate this table elsewhere — link here. Menu wording lives in [menu-text.md](menu-text.md); Thai and informal phrasings map through [intent-shortcuts.md](intent-shortcuts.md).
+The single routing source for the [helix router](../skills/helix/SKILL.md), [commands/eng-qa.md](../commands/eng-qa.md), and [AGENTS.md](https://github.com/Thitic9203/helix/blob/6d5cfdb6e20ffedcf02c5793d16dabd008561b93/AGENTS.md). Do not duplicate this table elsewhere — link here. Menu wording lives in [menu-text.md](menu-text.md); Thai and informal phrasings map through [intent-shortcuts.md](intent-shortcuts.md).
 
 ## Primary menu
 
