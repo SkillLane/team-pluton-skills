@@ -8,6 +8,7 @@
 .claude/skills/retest-bug-workflow/
 .claude/skills/review-result-workflow/
 .claude/skills/smoke-test-workflow/
+.claude/skills/taskfolio-log-workflow/
 .claude/skills/tc-api-prep-workflow/
 .claude/skills/tc-change-format-workflow/
 .claude/skills/tc-fe-prep-workflow/
@@ -26,6 +27,7 @@
 .claude/commands/eng-qa-retest-bug.md
 .claude/commands/eng-qa-review-result.md
 .claude/commands/eng-qa-smoke-test.md
+.claude/commands/eng-qa-taskfolio-log.md
 .claude/commands/eng-qa-tc-api-prep.md
 .claude/commands/eng-qa-tc-change-format.md
 .claude/commands/eng-qa-tc-fe-prep.md

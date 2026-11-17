@@ -1,6 +1,6 @@
 # Helix skill routing
 
-The single routing source for the [helix router](../skills/helix/SKILL.md), [commands/eng-qa.md](../commands/eng-qa.md), and [AGENTS.md](https://github.com/Thitic9203/helix/blob/f54b0919e5b5ee5f637ebaf6c02aff526437fd7a/AGENTS.md). Do not duplicate this table elsewhere — link here. Menu wording lives in [menu-text.md](menu-text.md); Thai and informal phrasings map through [intent-shortcuts.md](intent-shortcuts.md).
+The single routing source for the [helix router](../skills/helix/SKILL.md), [commands/eng-qa.md](../commands/eng-qa.md), and [AGENTS.md](https://github.com/Thitic9203/helix/blob/7a19837ec23af763ea508abe57252b1d2cf96240/AGENTS.md). Do not duplicate this table elsewhere — link here. Menu wording lives in [menu-text.md](menu-text.md); Thai and informal phrasings map through [intent-shortcuts.md](intent-shortcuts.md).
 
 ## Primary menu
 
@@ -20,7 +20,8 @@ The single routing source for the [helix router](../skills/helix/SKILL.md), [com
 | 10 | Smoke Test | `smoke-test-workflow` | `/eng-qa-smoke-test` | Smoke test a deployed build on a named environment. |
 | 11 | Test Data Prep | [`test-data-prep-workflow`](../skills/test-data-prep-workflow/SKILL.md) | `/eng-qa-test-data-prep` | Create, fix, or verify test data (content, covers, accounts). |
 | 12 | TC Change Format | [`tc-change-format-workflow`](../skills/tc-change-format-workflow/SKILL.md) | `/eng-qa-tc-change-format` | Copy a ticket's TC tab into the release TC template (Google Sheet). Pass every TC sheet link (with its tab) and card key/URL from the message. |
-| 13 | Other | — | — | Ask one clarifying question in the user's language, then route by this table or [intent-shortcuts.md](intent-shortcuts.md); if nothing fits, say so. |
+| 13 | Taskfolio Log | [`taskfolio-log-workflow`](../skills/taskfolio-log-workflow/SKILL.md) | `/taskfolio-log` | Fill the user's own Taskfolio timesheet for this week from evidence. Pass any days named in the message. |
+| 14 | Other | — | — | Ask one clarifying question in the user's language, then route by this table or [intent-shortcuts.md](intent-shortcuts.md); if nothing fits, say so. |
 
 Unsure / multi-step: the `helix` skill or `/eng-qa` (Claude Code), `@helix` elsewhere.
 
@@ -66,3 +67,4 @@ Not a routing rule: when and how the router offers one workflow from context is 
 | `smoke-test-workflow` | Test a single ticket (→ testing-ticket), retest after a fix (→ retest-bug), or run a full regression |
 | `test-data-prep-workflow` | Run tests on a ticket (→ testing-ticket), retest a bug (→ retest-bug), or draft TC tables (→ tc-fe-prep / tc-api-prep) |
 | `tc-change-format-workflow` | Write or edit test cases (→ tc-fe-prep / tc-api-prep), write into the source TC sheet, or record test results |
+| `taskfolio-log-workflow` | Click Submit week, file leave, fill another person's timesheet, or write Jira worklogs |

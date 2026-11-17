@@ -1,7 +1,7 @@
 {
   "helix": {
-    "sha": "f54b0919e5b5ee5f637ebaf6c02aff526437fd7a",
-    "tag": "v1.5.210"
+    "sha": "7a19837ec23af763ea508abe57252b1d2cf96240",
+    "tag": "v1.5.213"
   },
   "manual_maker": {
     "sha": "ed9f3111c1d2a6590aef25df29fbdded06f4d1af"
@@ -79,6 +79,13 @@
       "name": "smoke-test-workflow",
       "pack": "qa",
       "source": "ols-qa"
+    },
+    {
+      "command": "taskfolio-log",
+      "eng_qa_command": "eng-qa-taskfolio-log",
+      "name": "taskfolio-log-workflow",
+      "pack": "qa",
+      "source": "helix"
     },
     {
       "command": "tc-api-prep",

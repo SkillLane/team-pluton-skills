@@ -34,6 +34,7 @@ eng-qa|read|.claude/references/menu-text.md|Smoke Test,Content Takedown,TC Revie
 eng-qa-retest-bug|read|.claude/skills/retest-bug-workflow/SKILL.md|name: retest-bug-workflow
 eng-qa-review-result|read|.claude/skills/review-result-workflow/SKILL.md|name: review-result-workflow
 eng-qa-smoke-test|read|.claude/skills/smoke-test-workflow/SKILL.md|name: smoke-test-workflow
+eng-qa-taskfolio-log|read|.claude/skills/taskfolio-log-workflow/SKILL.md|name: taskfolio-log-workflow
 eng-qa-tc-api-prep|read|.claude/skills/tc-api-prep-workflow/SKILL.md|name: tc-api-prep-workflow
 eng-qa-tc-change-format|read|.claude/skills/tc-change-format-workflow/SKILL.md|name: tc-change-format-workflow
 eng-qa-tc-fe-prep|read|.claude/skills/tc-fe-prep-workflow/SKILL.md|name: tc-fe-prep-workflow
