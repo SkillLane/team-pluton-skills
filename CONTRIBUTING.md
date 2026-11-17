@@ -40,6 +40,7 @@
 | `retest-bug-workflow/SKILL.md` | `/eng-qa-retest-bug` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/retest-bug-workflow/WORKFLOW.md` |
 | `create-bug-workflow/SKILL.md` | `/eng-qa-create-bug` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/create-bug-workflow/WORKFLOW.md` |
 | `catch-ai-workflow/SKILL.md` | `/eng-qa-catch-ai` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มอยู่ใน SKILL.md |
+| `taskfolio-log-workflow/SKILL.md` | `/eng-qa-taskfolio-log` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มอยู่ใน SKILL.md (+ `scripts/`) · ลง Taskfolio ของตัวเองจากหลักฐาน ไม่กด Submit week |
 | `smoke-test-workflow/SKILL.md` | `/eng-qa-smoke-test` | QA | แก้ที่ต้นทาง (ols-qa) | ขั้นตอนเต็มอยู่ใน SKILL.md · ต้องมี `~/.ols-qa-secrets/` |
 | `test-data-prep-workflow/SKILL.md` | `/eng-qa-test-data-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/test-data-prep-workflow/WORKFLOW.md` |
 | `review-result-workflow/SKILL.md` | `/eng-qa-review-result` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/review-result-workflow/WORKFLOW.md` |
