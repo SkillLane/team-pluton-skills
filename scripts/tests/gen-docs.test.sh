@@ -39,6 +39,17 @@ fresh; sed -i.bak 's#<!-- /gen:pins -->##' "$W/r/docs/skill-sources.md"; rm -f "
 out=$($DRIFT --root "$W/r" 2>&1); rc=$?
 { [ $rc -eq 2 ] && echo "$out" | grep -q 'marker'; } && ok "missing marker fails (cannot check)" || bad "missing marker fails (rc=$rc)" "$out"
 
+# helix-sync R20: a manifest skill with no Ownership Table row gets one; existing rows and other text stay byte-identical.
+fresh; C="$W/r/CONTRIBUTING.md"
+grep -qF '| `alpha-workflow/SKILL.md` | `/eng-qa-alpha` | QA | แก้ที่ต้นทาง (helix) |' "$C" && ok "missing helix skill gets an owner row" || bad "alpha owner row added" "$(cat "$C")"
+grep -qF '| `beta-workflow/SKILL.md` | `/eng-qa-beta` | QA | แก้ที่ต้นทาง (ols-qa) |' "$C" && ok "missing ols-qa skill gets an owner row" || bad "beta owner row added"
+[ "$(grep -c '`helix/SKILL.md`' "$C")" = 1 ] && [ "$(grep -c '`manual-maker/SKILL.md`' "$C")" = 1 ] && ok "existing rows are not duplicated" || bad "existing rows duplicated"
+grep -qF '| `flow-guide/SKILL.md` | `/flow` | **Team consensus** | แก้ตรง | Hand-written row stays. |' "$C" && grep -q '^Prose stays.$' "$C" && ok "hand-written rows and prose kept" || bad "hand-written rows kept"
+awk '/^## Ownership Table/{t=1} /^## Next section/{t=0} t' "$C" | grep -q 'alpha-workflow' && ok "new rows land inside the Ownership Table" || bad "rows inside table"
+fresh; sed -i.bak '/alpha-workflow/d' "$W/r/CONTRIBUTING.md"; rm -f "$W/r/CONTRIBUTING.md.bak"
+out=$($DRIFT --root "$W/r" 2>&1); rc=$?
+{ [ $rc -eq 1 ] && echo "$out" | grep -q 'CONTRIBUTING.md is out of date'; } && ok "a manifest skill with no owner row is detected by the drift check" || bad "missing owner row detected (rc=$rc)" "$out"
+
 fresh; rm "$W/r/scripts/import/manifest.json"
 $DRIFT --root "$W/r" >/dev/null 2>&1; [ $? -eq 2 ] && ok "missing manifest fails" || bad "missing manifest fails"
 
