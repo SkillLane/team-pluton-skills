@@ -1,6 +1,6 @@
 # How to start Helix on your agent
 
-After [install](https://github.com/Thitic9203/helix/blob/ee8f382e4ece541dec3b4ebfd4bebf86dbad081d/README.md#install-one-time), use the path that matches your tool.
+After [install](https://github.com/Thitic9203/helix/blob/f54b0919e5b5ee5f637ebaf6c02aff526437fd7a/README.md#install-one-time), use the path that matches your tool.
 
 ## Claude Code
 
@@ -60,7 +60,7 @@ Tool mapping: [codex-tools.md](codex-tools.md).
 
 ## Any agent with `AGENTS.md`
 
-Open [AGENTS.md](https://github.com/Thitic9203/helix/blob/ee8f382e4ece541dec3b4ebfd4bebf86dbad081d/AGENTS.md) in the Helix repo (or add a line in your project’s `AGENTS.md` pointing to it), then ask the agent to follow Helix routing.
+Open [AGENTS.md](https://github.com/Thitic9203/helix/blob/f54b0919e5b5ee5f637ebaf6c02aff526437fd7a/AGENTS.md) in the Helix repo (or add a line in your project’s `AGENTS.md` pointing to it), then ask the agent to follow Helix routing.
 
 ## Direct workflow (skip menu)
 
