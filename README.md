@@ -1,6 +1,6 @@
 # team-pluton-skills
 
-![Version](https://img.shields.io/badge/version-1.1.13-blue)
+![Version](https://img.shields.io/badge/version-1.1.14-blue)
 
 Template repo สำหรับ Pluton team — ประกอบด้วย AI agent flow, skill files, และ test case sample patterns
 
@@ -73,6 +73,7 @@ team-pluton-skills/
 | `/eng-qa-retest-bug` | Retest bug หลัง dev แก้ | QA |
 | `/eng-qa-review-result` | รีวิวผลทดสอบ + คลิปหลักฐานที่อัดไว้ | QA |
 | `/eng-qa-smoke-test` | Smoke test หลัง deploy (OLS) | QA |
+| `/eng-qa-taskfolio-log` | / | QA |
 | `/eng-qa-tc-api-prep` | เตรียม API test case จาก spec/Swagger | QA |
 | `/eng-qa-tc-change-format` | /- | QA |
 | `/eng-qa-tc-fe-prep` | เตรียม FE test case จาก story (AC/EC) | QA |
@@ -90,7 +91,7 @@ team-pluton-skills/
 | Pack | มีอะไร | มาจาก |
 |---|---|---|
 | `pm-eng` | `/flow`, `pm-*`, `eng-*` + `test-cases/` | repo นี้ |
-| `qa` | `/eng-qa` + 12 `eng-qa-*` · 13 skills · `references/`, `docs/`, `scripts/`, `skills/procedures/`, `skills/deprecated/` (ขั้นตอนเต็มของแต่ละ skill) | helix + ols-qa |
+| `qa` | `/eng-qa` + 13 `eng-qa-*` · 14 skills · `references/`, `docs/`, `scripts/`, `skills/procedures/`, `skills/deprecated/` (ขั้นตอนเต็มของแต่ละ skill) | helix + ols-qa |
 | `manual` | `/confluence-docs`, `/manual-maker`, `/screen-record` · 3 skills · 2 agents | manual-maker |
 <!-- /gen:packs -->
 

@@ -1,6 +1,6 @@
 # How to start Helix on your agent
 
-After [install](https://github.com/Thitic9203/helix/blob/f54b0919e5b5ee5f637ebaf6c02aff526437fd7a/README.md#install-one-time), use the path that matches your tool.
+After [install](https://github.com/Thitic9203/helix/blob/7a19837ec23af763ea508abe57252b1d2cf96240/README.md#install-one-time), use the path that matches your tool.
 
 ## Claude Code
 
@@ -8,7 +8,7 @@ After [install](https://github.com/Thitic9203/helix/blob/f54b0919e5b5ee5f637ebaf
 /eng-qa
 ```
 
-Or: `/eng-qa-tc-fe-prep`, `/eng-qa-tc-api-prep`, `/eng-qa-retest-bug`, `/eng-qa-testing-ticket`, `/eng-qa-create-bug`, `/eng-qa-catch-ai`, `/eng-qa-tc-review`, `/eng-qa-review-result`, `/eng-qa-test-data-prep`, `/eng-qa-tc-change-format`
+Or: `/eng-qa-tc-fe-prep`, `/eng-qa-tc-api-prep`, `/eng-qa-retest-bug`, `/eng-qa-testing-ticket`, `/eng-qa-create-bug`, `/eng-qa-catch-ai`, `/eng-qa-tc-review`, `/eng-qa-review-result`, `/eng-qa-test-data-prep`, `/eng-qa-tc-change-format`, `/taskfolio-log`
 
 ## Cursor
 
@@ -42,7 +42,7 @@ Or: “Use skill helix and show the menu.”
 /skills list
 ```
 
-Then ask to use skill `helix`, or a workflow stub by name (e.g. `tc-fe-prep-workflow`). After install, expect **11 skills** in `~/.gemini/skills/`.
+Then ask to use skill `helix`, or a workflow stub by name (e.g. `tc-fe-prep-workflow`). After install, expect **12 skills** in `~/.gemini/skills/`.
 
 ## Cline
 
@@ -54,13 +54,13 @@ Use the helix skill — show the Helix QA menu and wait for my workflow choice.
 
 ## Codex CLI
 
-Skills under `~/.codex/skills/` (**helix + 10 workflow stubs**). Ask the agent to load `helix` or a specific `*-workflow` skill.
+Skills under `~/.codex/skills/` (**helix + 11 workflow stubs**). Ask the agent to load `helix` or a specific `*-workflow` skill.
 
 Tool mapping: [codex-tools.md](codex-tools.md).
 
 ## Any agent with `AGENTS.md`
 
-Open [AGENTS.md](https://github.com/Thitic9203/helix/blob/f54b0919e5b5ee5f637ebaf6c02aff526437fd7a/AGENTS.md) in the Helix repo (or add a line in your project’s `AGENTS.md` pointing to it), then ask the agent to follow Helix routing.
+Open [AGENTS.md](https://github.com/Thitic9203/helix/blob/7a19837ec23af763ea508abe57252b1d2cf96240/AGENTS.md) in the Helix repo (or add a line in your project’s `AGENTS.md` pointing to it), then ask the agent to follow Helix routing.
 
 ## Direct workflow (skip menu)
 
@@ -76,3 +76,4 @@ Open [AGENTS.md](https://github.com/Thitic9203/helix/blob/f54b0919e5b5ee5f637eba
 | Review recorded results | `review-result-workflow` |
 | Prepare test data | `test-data-prep-workflow` |
 | Copy a TC tab into the release TC template | `tc-change-format-workflow` |
+| Fill your Taskfolio timesheet from evidence | `taskfolio-log-workflow` |
