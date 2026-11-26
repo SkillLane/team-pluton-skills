@@ -9,7 +9,7 @@ All new files; no existing script changes its behaviour.
 | Repo | File | Change | Rules |
 |------|------|--------|-------|
 | team-pluton-skills | `scripts/export/export-pyrite.sh` (new) | Build the Helix QA set from the manifest into a temp dir, apply rewrite/trim rules, run the export gates, print the file list | R4, R6-R10 |
-| team-pluton-skills | `scripts/export/select_files.py` (new) | Derive the exported paths from `scripts/import/manifest.json` (Helix skills, procedures, commands, Helix shared folders minus ols-qa files) | R4, R5 |
+| team-pluton-skills | `scripts/export/select_files.py` (new) | Derive the exported paths from `scripts/import/manifest.json` (Helix skills, procedures, commands) plus the Helix release tree listing at the manifest pin for shared folders: the importer also vendors ols-qa files into `references/` and records no provenance, so a shared file is Helix-sourced only if Helix has the same path. `export-pyrite.sh` gets the listing from the public Helix repo (`git ls-remote`/shallow fetch of the pinned sha, no credential) | R4, R5 |
 | team-pluton-skills | `scripts/export/pyrite-rewrite.tsv` (new) | Attribution rewrites (R6) and trim rules (R8), same format as `scripts/import/rewrite-map.tsv`; applied by the existing `scripts/import/rewrite.py` engine through a new scope, or a thin wrapper if the scope list is hard-coded | R6-R9 |
 | team-pluton-skills | `scripts/export/check_leak.py` (new) | Fail on attribution patterns left in the tree | R11 |
 | team-pluton-skills | `scripts/export/check_links.py` (new) | Fail on relative links that resolve to nothing | R12 |

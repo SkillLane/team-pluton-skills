@@ -4,7 +4,8 @@
 Usage: export-lib-links.py <dir>
 Reads inline links [text](target), inline links with a "title", 'title' or (title), angle-bracket targets
 <path/to/file.md> and [text](<target>), and reference definitions `[ref]: target`. Skips fenced code blocks,
-footnote definitions `[^n]: ...`, URLs, mailto and #anchors; strips #anchors from targets. A target must exist
+footnote definitions `[^n]: ...`, template placeholders such as {url} (same rule as
+scripts/import/resolve_links.py), URLs, mailto and #anchors; strips #anchors from targets. A target must exist
 with the exact case of every path segment, inside or outside <dir> (macOS is case-insensitive, CI on Linux is
 not). Prints each broken link as `file: target`.
 Exit 0 = all links resolve, 1 = at least one broken link, 2 = usage error.
@@ -54,7 +55,7 @@ def broken_links(root):
             with open(path, encoding="utf-8") as fh:
                 text = fh.read()
             for target in targets(text):
-                if re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith("#"):
+                if re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith("#") or re.search(r"[{}*]", target):
                     continue
                 rel = target.split("#", 1)[0]
                 if rel and not exists_exact(os.path.join(base, rel)):

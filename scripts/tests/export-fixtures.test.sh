@@ -117,6 +117,7 @@ t_check "missing-skill-md: folder kept, file gone, manifest still lists it" bash
   && grep -q '\"catch-ai-workflow\"' '$D/missing-skill-md/scripts/import/manifest.json'"
 t_check "removed: manifest, skill and command of tc-review-workflow differ only" _expect_changed removed ".claude/commands/eng-qa-tc-review.md
 .claude/skills/tc-review-workflow
+helix-paths.txt
 scripts/import/manifest.json"
 t_check "removed: tc-review-workflow gone from manifest" bash -c "! grep -q 'tc-review-workflow' '$D/removed/scripts/import/manifest.json'"
 t_check "removed: good still has tc-review-workflow" bash -c "test -f '$G/skills/tc-review-workflow/SKILL.md' && grep -q 'tc-review-workflow' '$D/good/scripts/import/manifest.json'"
