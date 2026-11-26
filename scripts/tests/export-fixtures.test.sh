@@ -1,48 +1,97 @@
 #!/usr/bin/env bash
-# T1 (Spec: pyrite-sync, all rules): the export fixtures build, and each variant carries exactly the defect it
-# promises. Later task tests (T2-T5) run the export against these trees.
+# T1 (Spec: pyrite-sync, all rules): the export fixtures build, and each variant differs from `good` by exactly the
+# defect it promises. Later task tests (T2-T5) run the export against these trees.
 set -uo pipefail
 . "$(dirname "$0")/lib.sh"
 . "$(dirname "$0")/export-lib.sh"
+LINKS="$(dirname "$0")/export-lib-links.py"
 
-D=$(t_tmp)
-for v in good leak broken-link no-frontmatter removed; do
-  make_export_root "$D/$v" "$v" || t_bad "make_export_root $v exits 0"
+# t_tmp in $(...) would register the dir in a subshell and the EXIT trap would never remove it
+D=$(mktemp -d) || exit 2
+T_TMPS+=("$D")
+
+for v in $EXPORT_VARIANTS; do
+  if make_export_root "$D/$v" "$v"; then t_ok "make_export_root $v"; else t_bad "make_export_root $v"; fi
 done
+t_check "unknown variant is refused" bash -c ". '$(dirname "$0")/lib.sh'; . '$(dirname "$0")/export-lib.sh'; ! make_export_root '$D/x' nope 2>/dev/null"
 G=$D/good/.claude
 
-# good: the shape the real repo has today
+# --- good: the shape the real repo has today
 t_check "good: manifest lists Helix and ols-qa skills" python3 -c "
 import json,sys; m=json.load(open('$D/good/scripts/import/manifest.json'))
 src={s['name']:s['source'] for s in m['skills']}
 sys.exit(0 if src.get('helix')=='helix' and src.get('tc-fe-prep-workflow')=='helix' and src.get('smoke-test-workflow')=='ols-qa' else 1)"
-t_check "good: every manifest skill has a SKILL.md" python3 -c "
-import json,os,sys; m=json.load(open('$D/good/scripts/import/manifest.json'))
-missing=[s['name'] for s in m['skills'] if not os.path.isfile('$G/skills/'+s['name']+'/SKILL.md')]
-print(missing); sys.exit(1 if missing else 0)"
+t_check "good: every manifest skill has a SKILL.md with name = folder and a description" python3 -c "
+import json,os,re,sys; m=json.load(open('$D/good/scripts/import/manifest.json')); bad=[]
+for s in m['skills']:
+    p='$G/skills/'+s['name']+'/SKILL.md'
+    t=open(p).read() if os.path.isfile(p) else ''
+    if not (t.startswith('---\n') and re.search(r'^name: '+re.escape(s['name'])+r'$',t,re.M) and re.search(r'^description: \S',t,re.M)): bad.append(s['name'])
+print(bad); sys.exit(1 if bad else 0)"
 t_check "good: Helix procedure and commands present" bash -c "
   test -f '$G/skills/procedures/tc-fe-prep-workflow/WORKFLOW.md' && test -f '$G/commands/eng-qa.md' \
   && test -f '$G/commands/eng-qa-tc-fe-prep.md' && test -f '$G/commands/eng-qa-smoke-test.md'"
-t_check "good: has attribution the export must rewrite (Helix blob URL + prose)" bash -c "
-  grep -q 'https://github.com/Thitic9203/helix/blob/' '$G/docs/DOC-MAP.md' && grep -q 'from the Helix repo' '$G/references/agent-entry.md'"
-t_check "good: has functional identifiers the export must keep" bash -c "
-  grep -q 'helix-session-constraints.md' '$G/skills/tc-fe-prep-workflow/SKILL.md' && test -f '$G/references/helix-session-constraints.md' \
-  && grep -q 'HELIX_PROACTIVE' '$G/skills/helix/SKILL.md'"
-t_check "good: routing names the unshipped ols-qa rows 8 and 10" bash -c "
-  grep -q 'Content Takedown' '$G/references/skill-routing.md' && grep -q 'Smoke Test' '$G/references/skill-routing.md'"
-t_check "good: a Helix file links to the ols-qa guide" grep -q '(../../references/ols-project-guide.md)' "$G/skills/test-data-prep-workflow/SKILL.md"
+t_check "good R6: attribution to rewrite (Helix blob URL + source prose)" bash -c "
+  grep -q 'https://github.com/Thitic9203/helix/blob/' '$G/docs/DOC-MAP.md' && grep -q 'copied from the Helix repo' '$G/references/agent-entry.md'"
+t_check "good R7: identifiers to keep sit next to attribution" bash -c "
+  grep -q 'helix-session-constraints.md' '$G/docs/DOC-MAP.md' && test -f '$G/references/helix-session-constraints.md' \
+  && grep -q 'Start with the Helix menu' '$G/references/agent-entry.md' \
+  && grep -q 'skills/helix/' '$G/skills/helix/SKILL.md' && grep -q 'HELIX_PROACTIVE' '$G/skills/helix/SKILL.md' \
+  && grep -q '@helix' '$G/skills/helix/SKILL.md' && grep -q 'The Helix router' '$G/skills/helix/SKILL.md' \
+  && grep -q 'src=helix via=helix-menu' '$G/skills/procedures/tc-fe-prep-workflow/WORKFLOW.md'"
+t_check "good R8: rows 8/10 + this repo's rewritten sentence (export must restore Helix's wording)" bash -c "
+  grep -q '| 8 | Content Takedown |' '$G/references/skill-routing.md' && grep -q '| 10 | Smoke Test |' '$G/references/skill-routing.md' \
+  && grep -qF 'Rows 8 and 10 come from ols-qa and are shipped in this pack.' '$G/references/skill-routing.md' \
+  && grep -qF 'Rows 8 and 10 come from ols-qa and are shipped in this pack.' '$(cd "$(dirname "$0")/../.." && pwd)/scripts/import/rewrite-map.tsv'"
+t_check "good R8: a Helix file links to the ols-qa guide" grep -qF '(../../references/ols-project-guide.md)' "$G/skills/test-data-prep-workflow/SKILL.md"
 t_check "good: ols-qa files present (must not be exported)" bash -c "
   test -f '$G/skills/smoke-test-workflow/SKILL.md' && test -f '$G/references/ols-project-guide.md'"
-t_check "good: every relative link resolves" python3 "$(dirname "$0")/export-lib-links.py" "$G"
+t_check "good: link forms present (title, angle, reference definition)" bash -c "
+  grep -q '\"skill\")' '$G/commands/eng-qa-tc-fe-prep.md' && grep -q '<../procedures/tc-fe-prep-workflow/WORKFLOW.md>' '$G/skills/tc-fe-prep-workflow/SKILL.md' \
+  && grep -q '^\[proc\]: ' '$G/skills/tc-fe-prep-workflow/SKILL.md'"
+t_check "good: every relative link resolves (exact case)" python3 "$LINKS" "$G"
 
-# each defect variant differs from good in one way only
-t_check "leak: bare Thitic9203/helix mention added (no URL, not prose the rules know)" grep -q '^Upstream: Thitic9203/helix$' "$D/leak/.claude/references/menu-text.md"
-t_check "leak: good has no such line" bash -c "! grep -q '^Upstream: Thitic9203/helix$' '$G/references/menu-text.md'"
-t_check "broken-link: a link to a missing file" bash -c "! python3 '$(dirname "$0")/export-lib-links.py' '$D/broken-link/.claude'"
-t_check "no-frontmatter: catch-ai SKILL.md has no frontmatter" bash -c "! head -1 '$D/no-frontmatter/.claude/skills/catch-ai-workflow/SKILL.md' | grep -q '^---$'"
-t_check "removed: tc-review-workflow gone from manifest and tree" bash -c "
-  ! grep -q 'tc-review-workflow' '$D/removed/scripts/import/manifest.json' && test ! -e '$D/removed/.claude/skills/tc-review-workflow' \
-  && test ! -e '$D/removed/.claude/commands/eng-qa-tc-review.md'"
-t_check "removed: good still has tc-review-workflow" test -f "$G/skills/tc-review-workflow/SKILL.md"
+# --- the link helper itself must catch every link form it claims to read
+L=$D/linkcheck
+_w "$L/a.md" <<< "[t](b.md \"title\") <c.md> [r][x]"
+_w "$L/b.md" <<< "ok"; _w "$L/c.md" <<< "ok"
+printf '\n[x]: b.md\n' >> "$L/a.md"
+t_check "links helper: all forms resolve -> exit 0" python3 "$LINKS" "$L"
+_links_exit() { local out rc; out=$(python3 "$LINKS" "$1"); rc=$?; [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -qF "$2"; }
+for form in '[t](missing.md "title")' '<missing.md>' '[t](<missing.md>)' 'see [r][y]
+[y]: missing.md' '[t](B.md)'; do
+  rm -rf "$L/bad"; _w "$L/bad/a.md" <<< "$form"; _w "$L/bad/b.md" <<< "ok"
+  want=missing.md; [ "$form" = '[t](B.md)' ] && want=B.md
+  t_check "links helper: exit 1 naming the target for: ${form%%$'\n'*}" _links_exit "$L/bad" "$want"
+done
+t_check "links helper: wrong path is a usage error (exit 2), not 'broken'" bash -c "python3 '$LINKS' '$D/nope' 2>/dev/null; test \$? -eq 2"
+
+# --- each defect variant = good + exactly one change
+_changed() { # variant -> sorted list of files that differ from good (relative to the variant root)
+  (cd "$D" && diff -rq "good" "$1" 2>&1 | sed -E "s#^Files good/([^ ]+) and $1/.* differ#\1#; s#^Only in good/?([^:]*): (.*)#\1/\2#; s#^Only in $1/?([^:]*): (.*)#\1/\2#; s#^/##" | LC_ALL=C sort)
+}
+_expect_changed() { local got; got=$(_changed "$1"); [ "$got" = "$2" ] || { echo "got: $got"; return 1; }; }
+t_check "leak: only menu-text.md differs" _expect_changed leak ".claude/references/menu-text.md"
+t_check "leak: a Helix release URL the rules do not know" grep -qx 'Upstream releases: https://github.com/Thitic9203/helix/releases' "$D/leak/.claude/references/menu-text.md"
+t_check "broken-link: only agent-entry.md differs" _expect_changed broken-link ".claude/references/agent-entry.md"
+t_check "broken-link: links helper exits 1 naming agent-entry.md" _links_exit "$D/broken-link/.claude" "references/agent-entry.md: ../references/does-not-exist.md"
+for v in no-frontmatter no-description name-mismatch missing-skill-md; do
+  t_check "$v: only catch-ai-workflow/SKILL.md differs" _expect_changed "$v" ".claude/skills/catch-ai-workflow/SKILL.md"
+done
+K=skills/catch-ai-workflow/SKILL.md
+t_check "no-frontmatter: file exists, first line is not ---, body kept" bash -c "
+  test -f '$D/no-frontmatter/.claude/$K' && [ \"\$(head -1 '$D/no-frontmatter/.claude/$K')\" != '---' ] \
+  && grep -q 'helix-session-constraints.md' '$D/no-frontmatter/.claude/$K'"
+t_check "no-description: frontmatter kept, description gone" bash -c "
+  head -1 '$D/no-description/.claude/$K' | grep -qx -- '---' && ! grep -q '^description:' '$D/no-description/.claude/$K'"
+t_check "name-mismatch: name differs from folder" grep -qx 'name: catch-ai' "$D/name-mismatch/.claude/$K"
+t_check "missing-skill-md: folder kept, file gone, manifest still lists it" bash -c "
+  test -d '$D/missing-skill-md/.claude/skills/catch-ai-workflow' && test ! -e '$D/missing-skill-md/.claude/$K' \
+  && grep -q '\"catch-ai-workflow\"' '$D/missing-skill-md/scripts/import/manifest.json'"
+t_check "removed: manifest, skill and command of tc-review-workflow differ only" _expect_changed removed ".claude/commands/eng-qa-tc-review.md
+.claude/skills/tc-review-workflow
+scripts/import/manifest.json"
+t_check "removed: tc-review-workflow gone from manifest" bash -c "! grep -q 'tc-review-workflow' '$D/removed/scripts/import/manifest.json'"
+t_check "removed: good still has tc-review-workflow" bash -c "test -f '$G/skills/tc-review-workflow/SKILL.md' && grep -q 'tc-review-workflow' '$D/good/scripts/import/manifest.json'"
 
 t_finish
