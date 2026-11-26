@@ -35,7 +35,8 @@ t_check "R15: meta records source commit and plugin version" python3 -c "
 import json, subprocess, sys
 m = json.load(open('$D/good.meta'))
 head = subprocess.check_output(['git', '-C', '$D/good', 'rev-parse', 'HEAD'], text=True).strip()
-sys.exit(0 if m == {'source_commit': head, 'plugin_version': '9.8.7', 'files': 16} else f'{m} vs {head}')"
+want = {'source_commit': head, 'plugin_version': '9.8.7', 'helix_pin': '0' * 40, 'files': 16}
+sys.exit(0 if m == want else f'{m} vs {want}')"
 
 # --- R10: every failure leaves no output dir and names the failing step
 _no_out() { local v=$1 want=$2; _run "$v"; local rc=$?; [ "$rc" -eq 1 ] && [ ! -e "$D/out-$v" ] && grep -qF "$want" "$D/$v.err" || { echo "rc=$rc"; cat "$D/$v.err"; return 1; }; }
@@ -43,7 +44,7 @@ t_check "R10/R11: leak -> exit 1, no output, check_leak named" _no_out leak "che
 t_check "R10/R12: broken link -> exit 1, no output, check_links named" _no_out broken-link "check_links"
 t_check "R10/R13: no frontmatter -> exit 1, no output, check_shape named" _no_out no-frontmatter "check_shape"
 t_check "R10: select refuses (Helix skill without SKILL.md) -> exit 1, no output" _no_out missing-skill-md "select_files"
-t_check "R10: no work dir left behind by any run (pass or fail)" bash -c "[ -z \"\$(ls -A '$D/tmpdir')\" ]"
+t_check "R10: no work dir left behind by any run (pass or fail)" bash -c "[ -z \"\$(ls -A '$D/tmpdir')\" ] && ! ls -d '$D'/.export-pyrite.* >/dev/null 2>&1"
 
 # --- usage errors never touch the output
 mkdir -p "$D/taken" && touch "$D/taken/x"
@@ -51,5 +52,22 @@ t_check "output dir that exists and is not empty -> exit 2, untouched" bash -c "
   bash '$EXP' --repo '$D/good' --helix-paths '$D/good/helix-paths.txt' --pyrite-root '$PY' '$D/taken' >/dev/null 2>&1; test \$? -eq 2 && test -f '$D/taken/x'"
 t_check "missing --pyrite-root -> exit 2" bash -c "bash '$EXP' --repo '$D/good' --helix-paths '$D/good/helix-paths.txt' '$D/out-x' >/dev/null 2>&1; test \$? -eq 2 && test ! -e '$D/out-x'"
 t_check "unknown option -> exit 2" bash -c "bash '$EXP' --nope '$D/out-y' >/dev/null 2>&1; test \$? -eq 2"
+for flag in --pyrite-root --repo --helix-paths --meta; do
+  t_check "$flag with no value -> exit 2 within 10 s (no hang)" python3 -c "
+import subprocess, sys
+r = subprocess.run(['bash', '$EXP', '$D/out-z', '$flag'], capture_output=True, timeout=10)
+sys.exit(0 if r.returncode == 2 else r.returncode or 9)"
+done
+
+# meta must describe committed content: uncommitted changes under .claude/ refuse; plugin.json is required
+echo "uncommitted" >> "$D/good/.claude/references/agent-entry.md"
+t_check "R15: dirty source checkout with --meta -> exit 1, no output" bash -c "
+  TMPDIR='$D/tmpdir' bash '$EXP' --repo '$D/good' --helix-paths '$D/good/helix-paths.txt' --pyrite-root '$PY' --meta '$D/dirty.meta' '$D/out-dirty' >/dev/null 2>'$D/dirty.err'
+  test \$? -eq 1 && test ! -e '$D/out-dirty' && test ! -e '$D/dirty.meta' && grep -q 'uncommitted' '$D/dirty.err'"
+git -C "$D/good" checkout -q -- .claude
+git -C "$D/good" rm -q .claude-plugin/plugin.json && git -C "$D/good" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm noplugin
+t_check "R15: --meta without plugin.json -> exit 1, no output, no meta" bash -c "
+  TMPDIR='$D/tmpdir' bash '$EXP' --repo '$D/good' --helix-paths '$D/good/helix-paths.txt' --pyrite-root '$PY' --meta '$D/np.meta' '$D/out-np' >/dev/null 2>&1
+  test \$? -eq 1 && test ! -e '$D/out-np' && test ! -e '$D/np.meta' && test ! -e '$D/np.meta.tmp'"
 
 t_finish
