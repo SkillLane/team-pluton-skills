@@ -58,17 +58,44 @@ _w "$L/b.md" <<< "ok"; _w "$L/c.md" <<< "ok"
 printf '\n[x]: b.md\n' >> "$L/a.md"
 t_check "links helper: all forms resolve -> exit 0" python3 "$LINKS" "$L"
 _links_exit() { local out rc; out=$(python3 "$LINKS" "$1"); rc=$?; [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -qF "$2"; }
-for form in '[t](missing.md "title")' '<missing.md>' '[t](<missing.md>)' 'see [r][y]
+for form in '[t](missing.md "title")' "[t](missing.md 'title')" '[t](missing.md (title))' '<missing.md>' '[t](<missing.md>)' 'see [r][y]
 [y]: missing.md' '[t](B.md)'; do
   rm -rf "$L/bad"; _w "$L/bad/a.md" <<< "$form"; _w "$L/bad/b.md" <<< "ok"
   want=missing.md; [ "$form" = '[t](B.md)' ] && want=B.md
   t_check "links helper: exit 1 naming the target for: ${form%%$'\n'*}" _links_exit "$L/bad" "$want"
 done
 t_check "links helper: wrong path is a usage error (exit 2), not 'broken'" bash -c "python3 '$LINKS' '$D/nope' 2>/dev/null; test \$? -eq 2"
+rm -rf "$L/skip"; _w "$L/skip/a.md" <<'EOF'
+Example only:
+```
+[x](path/to/yours.md)
+```
+Note.[^1]
+
+[^1]: some text, not a path
+EOF
+t_check "links helper: fenced code and footnotes are not links -> exit 0" python3 "$LINKS" "$L/skip"
+rm -rf "$L/up"; _w "$L/up/in/a.md" <<< "[t](../Out.md)"; _w "$L/up/out.md" <<< "ok"
+t_check "links helper: case mismatch outside the checked dir -> exit 1" _links_exit "$L/up/in" "../Out.md"
 
 # --- each defect variant = good + exactly one change
-_changed() { # variant -> sorted list of files that differ from good (relative to the variant root)
-  (cd "$D" && diff -rq "good" "$1" 2>&1 | sed -E "s#^Files good/([^ ]+) and $1/.* differ#\1#; s#^Only in good/?([^:]*): (.*)#\1/\2#; s#^Only in $1/?([^:]*): (.*)#\1/\2#; s#^/##" | LC_ALL=C sort)
+_changed() { # variant -> sorted paths that differ from good (files, or a whole dir present on one side only)
+  python3 - "$D/good" "$D/$1" <<'PY'
+import filecmp, os, sys
+a, b = sys.argv[1], sys.argv[2]
+out = []
+def walk(rel):
+    la, lb = set(os.listdir(os.path.join(a, rel))), set(os.listdir(os.path.join(b, rel)))
+    out.extend(os.path.join(rel, n) for n in la ^ lb)  # present on one side only (file or whole dir)
+    for n in sorted(la & lb):
+        pa, pb, r = os.path.join(a, rel, n), os.path.join(b, rel, n), os.path.join(rel, n)
+        if os.path.isdir(pa) and os.path.isdir(pb):
+            walk(r)
+        elif os.path.isdir(pa) or os.path.isdir(pb) or not filecmp.cmp(pa, pb, shallow=False):
+            out.append(r)  # byte compare, never size/mtime
+walk("")
+print("\n".join(sorted(out)))
+PY
 }
 _expect_changed() { local got; got=$(_changed "$1"); [ "$got" = "$2" ] || { echo "got: $got"; return 1; }; }
 t_check "leak: only menu-text.md differs" _expect_changed leak ".claude/references/menu-text.md"

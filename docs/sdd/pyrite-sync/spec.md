@@ -43,7 +43,8 @@ Source of every rule: [wayfinder map](../../plans/wayfinder-pyrite-skill-sync/MA
 
 **Gates and merge** (tickets 03, 04)
 - R10. The export must build in a temp dir; Pyrite's `.claude/` must change only after every gate passes.
-- R11. A leak gate must fail when any exported file still contains a source attribution matched by the R6 rules.
+- R11. A leak gate must fail when any exported file still contains a source attribution matched by the R6 rules,
+  or any `github.com/Thitic9203/helix` URL (catch-all for Helix links no rule knows yet; plan "What could break").
 - R12. A broken-link gate must fail when a relative link in an exported file resolves to neither an exported file
   nor an existing Pyrite file.
 - R13. A skill-shape gate must fail when an exported skill lacks valid `name` / `description` frontmatter or its

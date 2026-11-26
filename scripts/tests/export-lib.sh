@@ -38,7 +38,7 @@ _export_cmd() { # skill -> "command eng_qa_command"
 }
 
 make_export_root() {
-  local r=$1 variant=${2:-good} s c e helix="" ok=""
+  local r=$1 variant=${2:-good} s e helix="" ok=""
   local C=$r/.claude
   for s in $EXPORT_VARIANTS; do [ "$s" = "$variant" ] && ok=1; done
   [ -n "$ok" ] || { echo "make_export_root: unknown variant $variant" >&2; return 2; }
@@ -68,7 +68,7 @@ with open(path, "w") as fh:
 PY
 
   for s in $helix $EXPORT_OLS_SKILLS; do
-    read -r c e < <(_export_cmd "$s")
+    read -r _ e < <(_export_cmd "$s")
     _w "$C/skills/$s/SKILL.md" <<EOF
 ---
 name: $s
@@ -125,12 +125,12 @@ EOF
 
   local K=$C/skills/catch-ai-workflow/SKILL.md
   case $variant in
-    leak) printf 'Upstream releases: https://github.com/Thitic9203/helix/releases\n' >> "$C/references/menu-text.md" ;;
-    broken-link) printf -- '\nSee [missing](../references/does-not-exist.md).\n' >> "$C/references/agent-entry.md" ;;
-    no-frontmatter) sed -i.bak '1,4d' "$K" && rm -f "$K.bak" ;;
-    no-description) sed -i.bak '/^description:/d' "$K" && rm -f "$K.bak" ;;
-    name-mismatch) sed -i.bak 's/^name: catch-ai-workflow$/name: catch-ai/' "$K" && rm -f "$K.bak" ;;
-    missing-skill-md) rm -f "$K" ;;
+    leak) printf 'Upstream releases: https://github.com/Thitic9203/helix/releases\n' >> "$C/references/menu-text.md" || return 1 ;;
+    broken-link) printf -- '\nSee [missing](../references/does-not-exist.md).\n' >> "$C/references/agent-entry.md" || return 1 ;;
+    no-frontmatter) sed -i.bak '1,4d' "$K" && rm -f "$K.bak" && [ "$(head -1 "$K")" = "# catch-ai-workflow" ] || return 1 ;;
+    no-description) sed -i.bak '/^description:/d' "$K" && rm -f "$K.bak" && ! grep -q '^description:' "$K" || return 1 ;;
+    name-mismatch) sed -i.bak 's/^name: catch-ai-workflow$/name: catch-ai/' "$K" && rm -f "$K.bak" && grep -qx 'name: catch-ai' "$K" || return 1 ;;
+    missing-skill-md) rm -f "$K" && [ ! -e "$K" ] || return 1 ;;
   esac
   return 0
 }
