@@ -123,6 +123,18 @@ EOF
 - Constraints: [helix-session-constraints.md](../references/helix-session-constraints.md)
 EOF
 
+  # helix-paths.txt: what `git ls-tree -r --name-only <helix pin>` lists for the fake Helix release. Upstream
+  # names (commands/<cmd>.md, the router as commands/helix.md), plus maintainer files that never reach .claude/.
+  {
+    for s in $helix; do
+      read -r c _ < <(_export_cmd "$s")
+      echo "skills/$s/SKILL.md"; echo "commands/$c.md"
+    done
+    printf '%s\n' skills/procedures/tc-fe-prep-workflow/WORKFLOW.md references/helix-session-constraints.md \
+      references/agent-entry.md references/skill-routing.md references/menu-text.md docs/DOC-MAP.md \
+      CLAUDE.md commands/helix-check.md docs/plan/maintainer-only.md
+  } | LC_ALL=C sort > "$r/helix-paths.txt"
+
   local K=$C/skills/catch-ai-workflow/SKILL.md
   case $variant in
     leak) printf 'Upstream releases: https://github.com/Thitic9203/helix/releases\n' >> "$C/references/menu-text.md" || return 1 ;;
