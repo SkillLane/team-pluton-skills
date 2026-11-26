@@ -15,8 +15,10 @@ Rules (Spec: docs/sdd/pyrite-sync R4, R5), all derived on every run, no hand-kep
     and does not record where each came from, so the Helix tree is the only source of truth
 Skills from other sources, agents, eng-*/pm-* skills and everything else under .claude/ are never selected.
 
-Prints sorted paths relative to .claude/. Exit 0 = printed, 1 = refused (missing/invalid manifest, no Helix
-skill in it, empty Helix tree listing, no .claude/), 2 = usage error.
+Files under the owned skill and procedure dirs must also be in the Helix tree (stray local files never ship);
+hidden files are skipped. Prints sorted paths relative to .claude/. Exit 0 = printed, 1 = refused (missing or
+invalid manifest or skill entry, no Helix skill, a Helix skill without SKILL.md or without its eng-qa command, empty
+Helix tree listing, no .claude/, an ols-extra-refs.txt entry sharing a path with the selection), 2 = usage error.
 """
 import json
 import os
@@ -35,6 +37,8 @@ def files_under(root, rel_dir):
     out = []
     for d, _dirs, files in os.walk(base):
         for f in files:
+            if f.startswith("."):
+                continue  # .DS_Store and other hidden files never ship
             out.append(os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/"))
     return out
 
@@ -57,20 +61,38 @@ def select(repo, helix_paths):
 
     picked = set()
     owned_dirs = []
-    for s in skills:
-        for d in (f"skills/{s['name']}/", f"skills/procedures/{s['name']}/"):
-            owned_dirs.append(d)
-            picked.update(files_under(claude, d))
-        if s.get("eng_qa_command"):
-            cmd = f"commands/{s['eng_qa_command']}.md"
-            if os.path.isfile(os.path.join(claude, cmd)):
+    try:
+        for s in skills:
+            name = s["name"]
+            if not name or "/" in name:
+                raise ValueError(f"bad skill name in manifest: {name!r}")
+            if not os.path.isfile(os.path.join(claude, "skills", name, "SKILL.md")):
+                raise ValueError(f"Helix skill {name} has no .claude/skills/{name}/SKILL.md")
+            for d in (f"skills/{name}/", f"skills/procedures/{name}/"):
+                owned_dirs.append(d)
+                # owned dirs are checked against the Helix tree too: stray local files never ship
+                picked.update(rel for rel in files_under(claude, d) if rel in helix_paths)
+            if s.get("eng_qa_command"):
+                cmd = f"commands/{s['eng_qa_command']}.md"
+                if not os.path.isfile(os.path.join(claude, cmd)):
+                    raise ValueError(f"Helix skill {name} has no {cmd}")
                 picked.add(cmd)
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise ValueError(f"manifest skill entry unreadable: {exc!r}") from exc
     for top in ("references", "docs", "scripts", "skills/procedures"):
         for rel in files_under(claude, top):
             if any(rel.startswith(d) for d in owned_dirs):
                 continue
             if rel.startswith(SHARED) and rel in helix_paths:
                 picked.add(rel)
+    # the importer copies ols-qa extra refs over same-named Helix refs: path identity would then lie
+    extra = os.path.join(repo, "scripts", "import", "ols-extra-refs.txt")
+    if os.path.isfile(extra):
+        with open(extra, encoding="utf-8") as fh:
+            ols_refs = {f"references/{ln.strip()}" for ln in fh if ln.strip() and not ln.startswith("#")}
+        clash = sorted(ols_refs & picked)
+        if clash:
+            raise ValueError(f"ols-qa extra refs share a path with Helix files, provenance unknown: {clash}")
     return sorted(picked)
 
 

@@ -55,7 +55,30 @@ t_check "R5: new Helix skill (all its files) and command are exported" bash -c "
   out=\$(python3 '$SEL' '$D/good' '$D/good/helix-paths.txt') && echo \"\$out\" | grep -qx skills/new-thing-workflow/SKILL.md \
   && echo \"\$out\" | grep -qx skills/new-thing-workflow/extra/notes.md && echo \"\$out\" | grep -qx commands/eng-qa-new-thing.md"
 
+# stray files inside owned skill/procedure dirs never ship (they are not in the Helix tree), nor hidden files
+_w "$D/good/.claude/skills/catch-ai-workflow/local-note.md" <<< "local"
+_w "$D/good/.claude/skills/procedures/tc-fe-prep-workflow/.DS_Store" <<< "x"
+t_check "R4: stray local file and .DS_Store in owned dirs are not exported" bash -c "
+  out=\$(python3 '$SEL' '$D/good' '$D/good/helix-paths.txt') && ! echo \"\$out\" | grep -E 'local-note|DS_Store'"
+
+# a stale dir left behind by a removed skill is not exported (no glob over skills/*-workflow)
+_w "$D/removed/.claude/skills/tc-review-workflow/SKILL.md" <<< "stale"
+_w "$D/removed/.claude/commands/eng-qa-tc-review.md" <<< "stale"
+t_check "R5: stale dir and command of a removed skill are not exported" bash -c "
+  out=\$(python3 '$SEL' '$D/removed' '$D/removed/helix-paths.txt') && ! echo \"\$out\" | grep -q tc-review"
+
 # refusals: never export from a broken input
+_refuses() { local out; out=$(python3 "$SEL" "$1" "$1/helix-paths.txt" 2>&1 >/dev/null); [ $? -eq 1 ] && echo "$out" | grep -qF "$2"; }
+make_export_root "$D/nomd" missing-skill-md
+t_check "a Helix skill without SKILL.md -> exit 1 naming it" _refuses "$D/nomd" "catch-ai-workflow has no .claude/skills/catch-ai-workflow/SKILL.md"
+make_export_root "$D/nocmd" good; rm -f "$D/nocmd/.claude/commands/eng-qa-catch-ai.md"
+t_check "a Helix skill without its eng-qa command -> exit 1 naming it" _refuses "$D/nocmd" "has no commands/eng-qa-catch-ai.md"
+make_export_root "$D/clash" good; echo "menu-text.md" > "$D/clash/scripts/import/ols-extra-refs.txt"
+t_check "ols-extra-refs entry sharing a Helix path -> exit 1" _refuses "$D/clash" "references/menu-text.md"
+make_export_root "$D/badentry" good
+python3 -c "import json;p='$D/badentry/scripts/import/manifest.json';m=json.load(open(p));m['skills'].append({'source':'helix'});json.dump(m,open(p,'w'))"
+t_check "manifest Helix entry without a name -> exit 1, no traceback" bash -c "
+  out=\$(python3 '$SEL' '$D/badentry' '$D/badentry/helix-paths.txt' 2>&1 >/dev/null); test \$? -eq 1 && echo \"\$out\" | grep -q 'skill entry unreadable' && ! echo \"\$out\" | grep -q Traceback"
 : > "$D/removed/empty.txt"
 t_check "empty Helix tree listing -> exit 1" bash -c "python3 '$SEL' '$D/removed' '$D/removed/empty.txt' >/dev/null 2>&1; test \$? -eq 1"
 t_check "missing manifest -> exit 1" bash -c "python3 '$SEL' '$D/nope' '$D/removed/helix-paths.txt' >/dev/null 2>&1; test \$? -eq 1"
