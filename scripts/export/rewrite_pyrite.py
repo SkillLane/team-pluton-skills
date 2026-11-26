@@ -5,7 +5,8 @@ Usage: rewrite_pyrite.py [--rules <tsv>] <tree-dir>
 
 Spec: docs/sdd/pyrite-sync R6-R9. Rules are `kind<TAB>pattern<TAB>replacement` (kind attr|trim), applied in file
 order with python `re` MULTILINE. Prints one line per changed file with the substitutions per rule line.
-Exit 0 = done, 1 = bad rule file, 2 = usage error (no such tree).
+Exit 0 = done, 1 = bad rule file, 2 = usage error (no such tree), 3 = a .md file is unreadable (not UTF-8):
+nothing is written in that case, every file is read before the first write.
 """
 import os
 import re
@@ -60,18 +61,28 @@ def main(argv):
     except (OSError, RuleError) as exc:
         print(f"rewrite_pyrite: {exc}", file=sys.stderr)
         return 1
+    # read and rewrite everything in memory first: an unreadable file stops the run before any file changes
+    changed = []
     for path in md_files(tree):
-        with open(path, encoding="utf-8") as fh:
-            text = fh.read()
+        try:
+            with open(path, encoding="utf-8") as fh:
+                text = fh.read()
+        except (UnicodeDecodeError, OSError) as exc:
+            print(f"rewrite_pyrite: cannot read {os.path.relpath(path, tree)}: {exc}; nothing written", file=sys.stderr)
+            return 3
         hits = []
         for n, _kind, rx, repl in rules:
             text, count = rx.subn(repl, text)
             if count:
                 hits.append(f"L{n}x{count}")
         if hits:
-            with open(path, "w", encoding="utf-8") as fh:
-                fh.write(text)
-            print(f"rewrote {os.path.relpath(path, tree)}: {' '.join(hits)}")
+            changed.append((path, text, hits))
+    for path, text, hits in changed:
+        tmp = path + ".rewrite-tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        os.replace(tmp, path)
+        print(f"rewrote {os.path.relpath(path, tree)}: {' '.join(hits)}")
     return 0
 
 

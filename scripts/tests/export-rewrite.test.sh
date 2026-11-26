@@ -57,4 +57,20 @@ for n, line in enumerate(open('$ROOT/scripts/export/pyrite-rewrite.tsv', encodin
 t_check "bad rule file -> exit 1" bash -c "printf 'attr\tonly-two-columns\n' > '$D/bad.tsv'; python3 '$RW' --rules '$D/bad.tsv' '$X' >/dev/null 2>&1; test \$? -eq 1"
 t_check "missing tree -> exit 2" bash -c "python3 '$RW' '$D/nope' >/dev/null 2>&1; test \$? -eq 2"
 
+# a non-UTF-8 file stops the run before anything is written (no half-rewritten tree)
+make_export_root "$D/bin" good; mkdir -p "$D/xb" && cp -R "$D/bin/.claude/." "$D/xb/"
+printf '\xff\xfe broken' > "$D/xb/references/zz-broken.md"
+cp -R "$D/xb" "$D/xb-before"
+t_check "unreadable .md -> exit 3 and no file changed" bash -c "python3 '$RW' '$D/xb' >/dev/null 2>&1; test \$? -eq 3 && diff -r '$D/xb-before' '$D/xb' >/dev/null"
+
+# the real repo: rules change attribution only (identifier counts identical), leave no Helix repo link, idempotent
+R=$D/real; mkdir -p "$R" && cp -R "$ROOT/.claude/." "$R/"
+_counts() { local p; for p in helix-session-constraints helix-handoff HELIX_ src=helix skills/helix @helix 'Helix router' 'Helix menu'; do printf '%s=%s ' "$p" "$(grep -ro -- "$p" "$1" | wc -l | tr -d ' ')"; done; }
+before=$(_counts "$R")
+t_check "real .claude/: rewrite exits 0" python3 "$RW" "$R"
+t_check "real .claude/: identifier and product-name counts unchanged" bash -c "[ \"\$(. '$(dirname "$0")/lib.sh'; $(declare -f _counts); _counts '$R')\" = '$before' ]"
+t_check "real .claude/: no Helix blob link left" bash -c "! grep -rq 'github.com/Thitic9203/helix/blob/' '$R'"
+cp -R "$R" "$D/real-once"; python3 "$RW" "$R" >/dev/null
+t_check "real .claude/: second run changes nothing" diff -r "$D/real-once" "$R"
+
 t_finish
