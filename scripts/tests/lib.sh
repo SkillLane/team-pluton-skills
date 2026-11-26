@@ -23,9 +23,12 @@ t_check() { # name, command... (pass when the command exits 0)
 }
 t_finish() { echo "  $T_PASS passed, $T_FAIL failed"; [ "$T_FAIL" -eq 0 ]; }
 
+# Every t_tmp dir lives under T_ROOT, created here in the sourcing (parent) shell, so `D=$(t_tmp)` -- which runs
+# t_tmp in a subshell -- is still removed by the parent's EXIT trap. T_TMPS stays for callers that register dirs.
 T_TMPS=()
-t_tmp() { local d; d=$(mktemp -d) || exit 2; T_TMPS+=("$d"); echo "$d"; }
-t_cleanup() { local d; for d in "${T_TMPS[@]:-}"; do [ -n "$d" ] && rm -rf "$d"; done; }
+T_ROOT=$(mktemp -d) || exit 2
+t_tmp() { local d; d=$(mktemp -d "$T_ROOT/t.XXXXXX") || exit 2; T_TMPS+=("$d"); echo "$d"; }
+t_cleanup() { local d; for d in "${T_TMPS[@]:-}"; do [ -n "$d" ] && rm -rf "$d"; done; [ -n "${T_ROOT:-}" ] && rm -rf "$T_ROOT"; }
 trap t_cleanup EXIT
 
 _commit() { # dir -> prints sha
