@@ -1,0 +1,109 @@
+# Fixtures for the Pyrite export tests (Spec: pyrite-sync). Source after lib.sh (uses _w).
+#
+#   make_export_root <dir> good|leak|broken-link|no-frontmatter|removed
+#
+# Builds a tiny copy of this repo's shape after a Helix import: scripts/import/manifest.json and .claude/ with
+# Helix skills, a Helix procedure, eng-qa commands, shared references and docs, plus the ols-qa files the export
+# must leave out. It is plain files (no git), never touches the real .claude/.
+#   good            the shape the real repo has today: Helix attribution to rewrite (blob URL + prose), functional
+#                   identifiers to keep (helix-session-constraints.md, HELIX_PROACTIVE), routing rows 8/10 for the
+#                   unshipped ols-qa skills, a Helix file linking to the ols-qa guide; every relative link resolves
+#   leak            good + a bare "Thitic9203/helix" line the rewrite rules do not know (the leak gate must catch it)
+#   broken-link     good + a link to a file that does not exist
+#   no-frontmatter  good, but catch-ai-workflow/SKILL.md has no frontmatter
+#   removed         good without tc-review-workflow (manifest entry, skill and command)
+
+EXPORT_HELIX_SKILLS="helix tc-fe-prep-workflow catch-ai-workflow tc-review-workflow test-data-prep-workflow"
+EXPORT_OLS_SKILLS="smoke-test-workflow content-takedown-workflow"
+
+_export_cmd() { # skill -> "command eng_qa_command"
+  case $1 in
+    helix) echo "helix eng-qa" ;;
+    *) local c=${1%-workflow}; echo "$c eng-qa-$c" ;;
+  esac
+}
+
+make_export_root() {
+  local r=$1 variant=${2:-good} s c e
+  local C=$r/.claude
+  case $variant in good|leak|broken-link|no-frontmatter|removed) ;; *) echo "make_export_root: unknown variant $variant" >&2; return 2 ;; esac
+  mkdir -p "$r/scripts/import" "$C"
+
+  local helix=$EXPORT_HELIX_SKILLS
+  [ "$variant" = removed ] && helix=${helix/ tc-review-workflow/}
+
+  python3 - "$r/scripts/import/manifest.json" "$helix" "$EXPORT_OLS_SKILLS" <<'PY'
+import json, sys
+path, helix, ols = sys.argv[1], sys.argv[2].split(), sys.argv[3].split()
+def entry(name, source):
+    cmd = "helix" if name == "helix" else name[: -len("-workflow")]
+    eng = "eng-qa" if name == "helix" else "eng-qa-" + cmd
+    return {"command": cmd, "eng_qa_command": eng, "name": name, "pack": "qa", "source": source}
+m = {
+    "helix": {"sha": "0" * 40, "tag": "v0.0.1"},
+    "ols_qa": {"sha": "1" * 40},
+    "manual_maker": {"sha": "2" * 40},
+    "skills": sorted([entry(n, "helix") for n in helix] + [entry(n, "ols-qa") for n in ols], key=lambda e: e["name"]),
+}
+with open(path, "w") as fh:
+    json.dump(m, fh, indent=2, sort_keys=True)
+    fh.write("\n")
+PY
+
+  for s in $helix $EXPORT_OLS_SKILLS; do
+    read -r c e < <(_export_cmd "$s")
+    _w "$C/skills/$s/SKILL.md" <<EOF
+---
+name: $s
+description: fixture skill $s.
+---
+# $s
+Session rules: [helix-session-constraints.md](../../references/helix-session-constraints.md)
+EOF
+    _w "$C/commands/$e.md" <<EOF
+Run the [$s](../skills/$s/SKILL.md) skill.
+EOF
+  done
+
+  printf -- '\nSet HELIX_PROACTIVE=0 to stop suggestions.\n' >> "$C/skills/helix/SKILL.md"
+  printf -- '\nFull procedure: [WORKFLOW.md](../procedures/tc-fe-prep-workflow/WORKFLOW.md).\n' >> "$C/skills/tc-fe-prep-workflow/SKILL.md"
+  _w "$C/skills/procedures/tc-fe-prep-workflow/WORKFLOW.md" <<'EOF'
+# tc-fe-prep procedure
+Back to the [skill](../../tc-fe-prep-workflow/SKILL.md).
+EOF
+  printf -- '\nProject recipe: [ols-project-guide.md](../../references/ols-project-guide.md)\n' >> "$C/skills/test-data-prep-workflow/SKILL.md"
+
+  _w "$C/references/helix-session-constraints.md" <<< "# Session constraints"
+  _w "$C/references/ols-project-guide.md" <<< "# OLS project guide (from ols-qa)"
+  _w "$C/references/agent-entry.md" <<'EOF'
+# Agent entry
+These skills were copied from the Helix repo; edit them here.
+EOF
+  _w "$C/references/skill-routing.md" <<'EOF'
+# Skill routing
+| # | Skill | Route |
+|---|-------|-------|
+| 1 | TC FE prep | `tc-fe-prep-workflow` |
+| 8 | Content Takedown | `content-takedown-workflow` |
+| 10 | Smoke Test | `smoke-test-workflow` |
+Rows 8 and 10 come from ols-qa and ship in this repo's qa pack.
+EOF
+  _w "$C/references/menu-text.md" <<'EOF'
+# Helix menu text
+1. TC FE prep
+8. Content Takedown
+10. Smoke Test
+EOF
+  _w "$C/docs/DOC-MAP.md" <<'EOF'
+# Doc map
+- Router: [skills/helix/SKILL.md](https://github.com/Thitic9203/helix/blob/0000000000000000000000000000000000000000/skills/helix/SKILL.md)
+- Constraints: [helix-session-constraints.md](../references/helix-session-constraints.md)
+EOF
+
+  case $variant in
+    leak) printf 'Upstream: Thitic9203/helix\n' >> "$C/references/menu-text.md" ;;
+    broken-link) printf -- '\nSee [missing](../references/does-not-exist.md).\n' >> "$C/references/agent-entry.md" ;;
+    no-frontmatter) _w "$C/skills/catch-ai-workflow/SKILL.md" <<< "# catch-ai-workflow (no frontmatter)" ;;
+  esac
+  return 0
+}
