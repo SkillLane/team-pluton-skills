@@ -46,7 +46,7 @@ Source of every rule: [wayfinder map](../../plans/wayfinder-pyrite-skill-sync/MA
 - R11. A leak gate must fail when any exported file still contains a source attribution matched by the R6 rules,
   or any `github.com/Thitic9203/helix` URL (catch-all for Helix links no rule knows yet; plan "What could break").
 - R12. A broken-link gate must fail when a relative link in an exported file resolves to neither an exported file
-  nor an existing Pyrite file.
+  nor an existing Pyrite file (a link to a folder passes only when the folder exists and is not empty).
 - R13. A skill-shape gate must fail when an exported skill lacks valid `name` / `description` frontmatter or its
   procedure file.
 - R14. A local-edit gate must fail when a synced file in Pyrite no longer matches the hash in the lock; the sync must
