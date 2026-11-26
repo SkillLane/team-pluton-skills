@@ -43,6 +43,8 @@ The first leg (Helix → this repo) already runs daily and auto-merges; see
 
 <!-- one line per closed ticket -->
 
+- [Read credential for Pyrite to pull this private repo, without an org owner](tickets/01-read-credential-without-org-owner.md): read-only deploy key on this repo, private key as Pyrite secret `TEAM_PLUTON_SKILLS_DEPLOY_KEY`; free, no org owner (deploy keys enabled, measured).
+
 ## Not yet specified
 
 - Implementation tickets: they graduate from the Pyrite `tasks.md` once the plan is approved.
@@ -52,7 +54,7 @@ The first leg (Helix → this repo) already runs daily and auto-merges; see
   synced `.claude/` has to reach that mirror too.
 - How Pyrite docs (README, `docs/pyrite-skill-flow.md`, CLAUDE.md, the Pyrite board) show the synced skill
   list and version, and whether they are generated.
-- Credential rotation, if the chosen credential expires.
+- Deploy key rotation cadence (the key never expires) and who removes it when unused.
 
 ## Out of scope
 
