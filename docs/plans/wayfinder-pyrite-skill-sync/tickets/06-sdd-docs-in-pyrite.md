@@ -4,5 +4,6 @@ Type: `wayfinder:task` (AFK) · Status: open · Assignee: — · Blocked by: [Re
 
 ## Question
 
-Write `docs/sdd/skill-sync/` (spec.md, plan.md, tasks.md) in Pyrite-monorepo from the decisions above,
-with no Helix attribution, and merge it to Pyrite main as docs before any code.
+Write the SDD spec, plan and tasks from the decisions above and merge them to main as docs before any code.
+Code now lands in two repos (export step + gates in team-pluton-skills, scheduled job in Pyrite-monorepo), so
+decide where the SDD folder lives; anything written into Pyrite carries no Helix attribution.
