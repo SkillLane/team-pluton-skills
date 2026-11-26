@@ -1,6 +1,6 @@
 # Spec: automatic sync of the Helix QA skills into Pyrite-monorepo
 
-Status: draft for owner approval (ADLC gate 3, map ticket 07) · 2026-11-26
+Status: approved by the owner as written (ADLC gate 3, map ticket 07) · 2026-11-27
 Source of every rule: [wayfinder map](../../plans/wayfinder-pyrite-skill-sync/MAP.md), tickets 01-05 and 08
 (owner decisions and measurements, 2026-11-26).
 

@@ -50,10 +50,10 @@ The first leg (Helix → this repo) already runs daily and auto-merges; see
 - [Schedule and gate checks for the Pyrite sync job](tickets/04-pyrite-sync-schedule-and-gates.md): daily 03:17 UTC + manual; diff-based, sync owns its set (removals deleted); local edits fail; five gates inline; about 45 min/month.
 - [Owner creates the read credential and stores it in Pyrite](tickets/05-owner-adds-read-credential.md): deploy key `Pyrite CI read-only` (read-only, verified with `git ls-remote`) + Pyrite secret `TEAM_PLUTON_SKILLS_DEPLOY_KEY`; checkout-in-Actions proof deferred to first run.
 - [Write the SDD spec, plan and tasks for the Pyrite skill sync](tickets/06-sdd-docs-in-pyrite.md): `docs/sdd/pyrite-sync/` in this repo, R1-R19, T1-T9; Pyrite files cite it without Helix.
+- [Owner approves the Pyrite skill sync plan (ADLC gate 3)](tickets/07-plan-approval.md): approved as written (2026-11-27); tickets 09-17 = T1-T9.
 
 ## Not yet specified
 
-- Implementation tickets: they graduate from the Pyrite `tasks.md` once the plan is approved.
 - Whether the Pyrite branch `chore/gitlab-sync-folders` means Pyrite is mirrored to GitLab, and whether the
   synced `.claude/` has to reach that mirror too.
 - How Pyrite docs (README, `docs/pyrite-skill-flow.md`, CLAUDE.md, the Pyrite board) show the synced skill
