@@ -48,6 +48,7 @@ The first leg (Helix → this repo) already runs daily and auto-merges; see
 - [Ship only the Helix subset, or the whole qa pack, to Pyrite](tickets/08-helix-subset-or-whole-qa-pack.md): Helix subset only; the sync trims menu/routing rows and links for skills it does not ship, with a broken-link gate.
 - [Rewrite rules for Helix wording in the Pyrite copy](tickets/03-helix-wording-rewrite-rules.md): rewrite source attribution only, keep identifiers and product name; rules + export step live in this repo; leak gate and broken-link gate on the exported tree.
 - [Schedule and gate checks for the Pyrite sync job](tickets/04-pyrite-sync-schedule-and-gates.md): daily 03:17 UTC + manual; diff-based, sync owns its set (removals deleted); local edits fail; five gates inline; about 45 min/month.
+- [Owner creates the read credential and stores it in Pyrite](tickets/05-owner-adds-read-credential.md): deploy key `Pyrite CI read-only` (read-only, verified with `git ls-remote`) + Pyrite secret `TEAM_PLUTON_SKILLS_DEPLOY_KEY`; checkout-in-Actions proof deferred to first run.
 
 ## Not yet specified
 
