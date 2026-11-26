@@ -67,6 +67,42 @@ _w "$D/x-good/skills/procedures/tc-fe-prep-workflow/WORKFLOW.md" <<< "# back"
 _w "$D/x-good/skills/procedures/tc-fe-prep-workflow/SKILL.md" <<< "---"
 t_check "R13: SKILL.md inside procedures (would register a duplicate skill) -> fails" _gate_says "skills/procedures/tc-fe-prep-workflow/SKILL.md: SKILL.md under procedures" python3 "$SHAPE" "$D/x-good"
 
+# --- review round: forms each gate must not miss, and false failures it must not raise
+L=$D/leakforms; mkdir -p "$L"
+for form in 'see https://raw.githubusercontent.com/Thitic9203/helix/main/README.md' 'clone git@github.com:Thitic9203/helix.git' \
+            'copied from the helix repository'; do
+  printf '%s\n' "$form" > "$L/a.md"
+  t_check "R11: leak gate catches: $form" bash -c "python3 '$LEAK' '$L' >/dev/null 2>&1; test \$? -eq 1"
+done
+printf '\xff bad byte\nhttps://github.com/Thitic9203/helix/blob/abc1234/README.md\n' > "$L/a.md"
+t_check "R11: a non-UTF-8 byte does not hide a Helix link in the same file" bash -c "python3 '$LEAK' '$L' >/dev/null 2>&1; test \$? -eq 1"
+
+LK=$D/linkforms; mkdir -p "$LK/references" "$LK/sub"; _w "$LK/references/real.md" <<< "ok"; _w "$LK/references/my file.md" <<< "ok"
+_lk() { printf '%s\n' "$1" > "$LK/sub/a.md"; python3 "$LINKS" "$LK" "$PY" >/dev/null 2>&1; }
+t_check "R12: link to an existing non-empty folder passes (real Helix docs link ../commands/)" bash -c "$(declare -f _lk); LK='$LK' PY='$PY' LINKS='$LINKS'; _lk '[d](../references/)'"
+mkdir -p "$LK/empty"
+t_check "R12: link to a missing folder fails" bash -c "$(declare -f _lk); LK='$LK' PY='$PY' LINKS='$LINKS'; _lk '[d](../nothere/)'; test \$? -eq 1"
+t_check "R12: link to an empty folder fails" bash -c "$(declare -f _lk); LK='$LK' PY='$PY' LINKS='$LINKS'; _lk '[d](../empty/)'; test \$? -eq 1"
+t_check "R12: root-relative link to a missing Pyrite file fails" bash -c "$(declare -f _lk); LK='$LK' PY='$PY' LINKS='$LINKS'; _lk '[r](/references/nope.md)'; test \$? -eq 1"
+t_check "R12: root-relative link to an existing Pyrite file passes" bash -c "$(declare -f _lk); LK='$LK' PY='$PY' LINKS='$LINKS'; _lk '[r](/references/pyrite-data-prep.md)'"
+t_check "R12: root-relative link into .claude/ resolves in the tree" bash -c "$(declare -f _lk); LK='$LK' PY='$PY' LINKS='$LINKS'; _lk '[r](/.claude/references/real.md)'"
+t_check "R12: %20-encoded link to an existing file passes" bash -c "$(declare -f _lk); LK='$LK' PY='$PY' LINKS='$LINKS'; _lk '[h](../references/my%20file.md)'"
+t_check "R12: link inside an inline code span is not a link" bash -c "$(declare -f _lk); LK='$LK' PY='$PY' LINKS='$LINKS'; _lk 'Write \`[x](missing.md)\` like this.'"
+python3 -c "print('[a](b' * 10000); print('[' * 40000)" > "$LK/sub/a.md"
+t_check "R12: pathological unclosed brackets finish in under 5 s" bash -c "
+  s=\$(date +%s); python3 '$LINKS' '$LK' '$PY' >/dev/null 2>&1; e=\$(date +%s); [ \$((e - s)) -lt 5 ]"
+rm -f "$LK/sub/a.md"
+
+SH=$D/shapeforms
+_shape() { rm -rf "$SH"; mkdir -p "$SH/skills/s1"; printf -- '---\nname: s1\n%s\n---\n# s1\n' "$1" > "$SH/skills/s1/SKILL.md"; python3 "$SHAPE" "$SH" >/dev/null 2>&1; }
+t_check "R13: block-scalar description |- with text passes" bash -c "$(declare -f _shape); SH='$SH' SHAPE='$SHAPE'; _shape \$'description: |-\n  Routes to the right workflow.'"
+t_check "R13: folded description > with text passes" bash -c "$(declare -f _shape); SH='$SH' SHAPE='$SHAPE'; _shape \$'description: >\n  Folded text.'"
+t_check "R13: block-scalar description with no text fails" bash -c "$(declare -f _shape); SH='$SH' SHAPE='$SHAPE'; _shape 'description: |-'; test \$? -eq 1"
+for empty in 'description: ""' "description: ''" 'description:'; do
+  t_check "R13: empty description fails: $empty" bash -c "$(declare -f _shape); SH='$SH' SHAPE='$SHAPE'; _shape \"$empty\"; test \$? -eq 1"
+done
+t_check "R13: every real SKILL.md in this repo passes" bash -c "mkdir -p '$D/realshape' && cp -R '$ROOT/.claude/skills' '$D/realshape/' && python3 '$SHAPE' '$D/realshape'"
+
 # --- usage
 for g in "$LEAK" "$SHAPE"; do t_check "$(basename "$g"): missing tree -> exit 2" bash -c "python3 '$g' '$D/nope' >/dev/null 2>&1; test \$? -eq 2"; done
 t_check "check_links.py: missing Pyrite root -> exit 2" bash -c "python3 '$LINKS' '$D/x-good' '$D/nope' >/dev/null 2>&1; test \$? -eq 2"

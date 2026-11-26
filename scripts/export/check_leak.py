@@ -4,8 +4,8 @@
 Usage: check_leak.py [--rules <tsv>] <tree-dir>
 
 Fails when any file of the exported tree still contains source attribution: a match of an `attr` pattern from
-scripts/export/pyrite-rewrite.tsv, or any `github.com/Thitic9203/helix` reference (catch-all for Helix links no
-rule knows yet). The product name and identifiers (Helix router, skills/helix/, HELIX_*, src=helix, @helix) are not
+scripts/export/pyrite-rewrite.tsv (case-insensitive), or any `Thitic9203/helix` reference on any host or form
+(catch-all for Helix links no rule knows yet). Files are decoded with replacement, so a bad byte hides nothing. The product name and identifiers (Helix router, skills/helix/, HELIX_*, src=helix, @helix) are not
 attribution and do not trip it. Checks every text file, not only .md.
 Prints `file:line: match` per hit. Exit 0 = clean, 1 = leak found or bad rule file, 2 = usage error.
 """
@@ -16,7 +16,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rewrite_pyrite import DEFAULT_RULES, RuleError, load_rules  # noqa: E402
 
-CATCH_ALL = re.compile(r"github\.com/Thitic9203/helix\b", re.IGNORECASE)
+CATCH_ALL = re.compile(r"Thitic9203/helix\b", re.IGNORECASE)  # any host or form: github.com, raw, git@github.com:
 
 
 def leaks(tree, patterns):
@@ -26,10 +26,13 @@ def leaks(tree, patterns):
         for name in sorted(files):
             path = os.path.join(base, name)
             try:
-                with open(path, encoding="utf-8") as fh:
-                    lines = fh.read().splitlines()
-            except (UnicodeDecodeError, OSError):
-                continue  # binary file: no prose to attribute
+                with open(path, "rb") as fh:
+                    raw = fh.read()
+            except OSError as exc:
+                out.append(f"{os.path.relpath(path, tree)}:0: unreadable ({exc})")
+                continue
+            # decode with replacement: one bad byte must not hide the rest of the file
+            lines = raw.decode("utf-8", errors="replace").splitlines()
             rel = os.path.relpath(path, tree)
             for n, line in enumerate(lines, 1):
                 for rx in patterns:
@@ -48,7 +51,9 @@ def main(argv):
         print(__doc__.strip(), file=sys.stderr)
         return 2
     try:
-        attr = [rx for _n, _k, rx, _r in load_rules(rules_path, kinds=("attr",))]
+        # case-insensitive here (not in the rewrite): a lowercase "helix repository" fails loudly instead of slipping by
+        attr = [re.compile(rx.pattern, rx.flags | re.IGNORECASE)
+                for _n, _k, rx, _r in load_rules(rules_path, kinds=("attr",))]
     except (OSError, RuleError) as exc:
         print(f"check_leak: {exc}", file=sys.stderr)
         return 1
