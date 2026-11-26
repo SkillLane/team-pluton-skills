@@ -43,13 +43,14 @@ The first leg (Helix → this repo) already runs daily and auto-merges; see
 
 <!-- one line per closed ticket -->
 
+- [Exact file set of the Helix QA skills, and does the installer fit](tickets/02-helix-qa-file-set-and-installer-fit.md): 162 files from the manifest; installer is whole-pack only and the subset links to ols-qa skills; conflicts exit 3 after partial writes; 263 "helix" hits, about 37 attribution, 116 functional, 110 prose.
 - [Read credential for Pyrite to pull this private repo, without an org owner](tickets/01-read-credential-without-org-owner.md): read-only deploy key on this repo, private key as Pyrite secret `TEAM_PLUTON_SKILLS_DEPLOY_KEY`; free, no org owner (deploy keys enabled, measured).
 
 ## Not yet specified
 
 - Implementation tickets: they graduate from the Pyrite `tasks.md` once the plan is approved.
 - Skills that Helix removes or renames: the installer only reports ORPHANs and never deletes. Decide whether
-  the Pyrite sync deletes them, once the file set (research ticket) is known.
+  the Pyrite sync deletes them (measured: ORPHAN is report-only, exit 0).
 - Whether the Pyrite branch `chore/gitlab-sync-folders` means Pyrite is mirrored to GitLab, and whether the
   synced `.claude/` has to reach that mirror too.
 - How Pyrite docs (README, `docs/pyrite-skill-flow.md`, CLAUDE.md, the Pyrite board) show the synced skill
