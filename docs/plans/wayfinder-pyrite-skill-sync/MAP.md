@@ -51,6 +51,7 @@ The first leg (Helix → this repo) already runs daily and auto-merges; see
 - [Owner creates the read credential and stores it in Pyrite](tickets/05-owner-adds-read-credential.md): deploy key `Pyrite CI read-only` (read-only, verified with `git ls-remote`) + Pyrite secret `TEAM_PLUTON_SKILLS_DEPLOY_KEY`; checkout-in-Actions proof deferred to first run.
 - [Write the SDD spec, plan and tasks for the Pyrite skill sync](tickets/06-sdd-docs-in-pyrite.md): `docs/sdd/pyrite-sync/` in this repo, R1-R19, T1-T9; Pyrite files cite it without Helix.
 - [Owner approves the Pyrite skill sync plan (ADLC gate 3)](tickets/07-plan-approval.md): approved as written (2026-11-27); tickets 09-17 = T1-T9.
+- [Export fixtures and tests (T1)](tickets/09-export-fixtures-and-tests.md): merged #55; 8 fixture variants + link helper + 45 checks.
 
 ## Not yet specified
 
