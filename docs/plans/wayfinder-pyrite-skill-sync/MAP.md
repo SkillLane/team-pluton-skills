@@ -45,6 +45,7 @@ The first leg (Helix → this repo) already runs daily and auto-merges; see
 
 - [Exact file set of the Helix QA skills, and does the installer fit](tickets/02-helix-qa-file-set-and-installer-fit.md): 162 files from the manifest; installer is whole-pack only and the subset links to ols-qa skills; conflicts exit 3 after partial writes; 263 "helix" hits, about 37 attribution, 116 functional, 110 prose.
 - [Read credential for Pyrite to pull this private repo, without an org owner](tickets/01-read-credential-without-org-owner.md): read-only deploy key on this repo, private key as Pyrite secret `TEAM_PLUTON_SKILLS_DEPLOY_KEY`; free, no org owner (deploy keys enabled, measured).
+- [Ship only the Helix subset, or the whole qa pack, to Pyrite](tickets/08-helix-subset-or-whole-qa-pack.md): Helix subset only; the sync trims menu/routing rows and links for skills it does not ship, with a broken-link gate.
 
 ## Not yet specified
 
