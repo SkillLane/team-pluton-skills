@@ -49,6 +49,7 @@ The first leg (Helix → this repo) already runs daily and auto-merges; see
 - [Rewrite rules for Helix wording in the Pyrite copy](tickets/03-helix-wording-rewrite-rules.md): rewrite source attribution only, keep identifiers and product name; rules + export step live in this repo; leak gate and broken-link gate on the exported tree.
 - [Schedule and gate checks for the Pyrite sync job](tickets/04-pyrite-sync-schedule-and-gates.md): daily 03:17 UTC + manual; diff-based, sync owns its set (removals deleted); local edits fail; five gates inline; about 45 min/month.
 - [Owner creates the read credential and stores it in Pyrite](tickets/05-owner-adds-read-credential.md): deploy key `Pyrite CI read-only` (read-only, verified with `git ls-remote`) + Pyrite secret `TEAM_PLUTON_SKILLS_DEPLOY_KEY`; checkout-in-Actions proof deferred to first run.
+- [Write the SDD spec, plan and tasks for the Pyrite skill sync](tickets/06-sdd-docs-in-pyrite.md): `docs/sdd/pyrite-sync/` in this repo, R1-R19, T1-T9; Pyrite files cite it without Helix.
 
 ## Not yet specified
 
