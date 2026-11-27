@@ -42,6 +42,7 @@ Helix release reaching ols-qa, team-pluton-skills and Pyrite with no human step.
 - [What runs the ols-qa ↔ Helix sync today](tickets/01-current-ols-qa-helix-machinery.md): ols-qa → Helix = VM timer on skl-vm (every 10 min) running sync-skills-to-helix.sh in PR mode (+ an inert post-commit hook); Helix → ols-qa is manual only; Helix AGENTS.md says edit ols-qa first.
 
 - [Drop the OLS skills from team-pluton-skills](tickets/05-drop-ols-skills-from-team-repo.md): 6 `.claude/` paths removed; importer drops the ols-qa upstream; rows 8/10 keep Helix's own text; specs, tests and docs follow.
+- [Retire the ols-qa → Helix leg](tickets/04-retire-ols-qa-to-helix.md): remove the VM timer + scripts + hook call + Helix AGENTS.md rule; cutover = parity first, old leg off, new leg on, same window.
 
 ## Not yet specified
 
