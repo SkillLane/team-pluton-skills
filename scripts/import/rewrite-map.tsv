@@ -21,6 +21,8 @@ qa	\bcommands/(tc-fe-prep|tc-api-prep|tc-review|tc-change-format|testing-ticket|
 #
 # --- Manual: plugin-namespaced agent/skill names -> project-level names
 manual	manual-maker:(manual-section-writer|manual-section-reviewer|manual-maker|screen-record|confluence-docs)\b	\1
+# QA: Helix (v1.5.216+) names manual-maker skills from QA files too; strip the prefix there as well
+qa	manual-maker:(manual-maker|screen-record|confluence-docs)\b	\1
 # Script resolver: prefer this project's copy, then the plugin cache, then the personal-skill install
 manual	\$\(ls -d ~/\.claude/plugins/cache/\*/manual-maker/\*/skills/([a-z-]+) 2>/dev/null \| sort -V \| tail -1\)	$( [ -d .claude/skills/\1/scripts ] && echo "$PWD/.claude/skills/\1" || ls -d ~/.claude/plugins/cache/*/manual-maker/*/skills/\1 2>/dev/null | sort -V | tail -1)
 # Upstream links a plugin skill name to "../../../commands" (outside the repo); it is not a file, so keep it as plain code text
