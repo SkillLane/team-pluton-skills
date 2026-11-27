@@ -1,6 +1,6 @@
 # Spec: simplified skill sync, Helix as the only source
 
-Status: draft for owner approval (ADLC gate 3, map ticket 07) · 2026-11-27
+Status: approved by the owner as written (ADLC gate 3, map ticket 07) · 2026-11-27
 Source of every rule: [wayfinder map](../../plans/wayfinder-skill-sync-simplify/MAP.md), tickets 01-05 (owner decisions
 and measurements, 2026-11-27).
 
