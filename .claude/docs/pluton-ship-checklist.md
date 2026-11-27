@@ -24,8 +24,8 @@ Use before merging a **new or materially changed** workflow skill. Based on [cla
 
 ## Repo registration (Helix Rule 2 — ship)
 
-- [ ] Row in [README.md](https://github.com/Thitic9203/helix/blob/ce021c17f0207720e2d5906204716de126fd2af2/README.md) skills table
-- [ ] Entry in [.claude-plugin/plugin.json](https://github.com/Thitic9203/helix/blob/ce021c17f0207720e2d5906204716de126fd2af2/.claude-plugin/plugin.json) `skills` array
+- [ ] Row in [README.md](https://github.com/Thitic9203/helix/blob/821751ac0d01832cf57b7d9ab1fb73ff44ba8289/README.md) skills table
+- [ ] Entry in [.claude-plugin/plugin.json](https://github.com/Thitic9203/helix/blob/821751ac0d01832cf57b7d9ab1fb73ff44ba8289/.claude-plugin/plugin.json) `skills` array
 - [ ] `commands/<workflow>.md` with multiline `description` + negative case
 - [ ] Row in [skill-routing.md](../references/skill-routing.md)
 - [ ] [DOC-MAP.md](DOC-MAP.md) updated
