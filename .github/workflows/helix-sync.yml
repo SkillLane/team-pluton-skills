@@ -170,5 +170,8 @@ jobs:
           if [ -z "$FAILED" ]; then
             gh pr merge "$N" --squash --delete-branch --subject "$TITLE (#$N)"
           else
-            echo "::warning::PR #$N left open: $FAILED"
+            # R17: fail red so a stuck sync is never silent (GitHub notifies on a failed scheduled run)
+            echo "::error::PR #$N left open, not merged: failed check(s): $FAILED"
+            echo "Helix sync PR #$N left open: failed check(s) $FAILED" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
