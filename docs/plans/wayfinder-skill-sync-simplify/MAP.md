@@ -39,6 +39,8 @@ Helix release reaching ols-qa, team-pluton-skills and Pyrite with no human step.
 
 <!-- one line per closed ticket -->
 
+- [How Helix reaches ols-qa, and what guards the shared files](tickets/03-helix-to-ols-qa-mechanism.md): ols-qa helix-sync.yml pulls daily with GITHUB_TOKEN; writes skills/references/commands minus a keep-list, lock-owned; ols-qa test suite gates; edited shared file = red run + CI guard on human PRs; owner must enable Actions PR write in ols-qa.
+
 - [Which files in ols-qa are shared with Helix, and which are OLS-only](tickets/02-shared-vs-ols-only-files.md): 79 skills + 65 references identical; only drift is `commands/test-data-prep.md` (intended); scope = skills/references/commands minus a keep-list (test-data-prep command, secret-guard scripts).
 
 - [What runs the ols-qa ↔ Helix sync today](tickets/01-current-ols-qa-helix-machinery.md): ols-qa → Helix = VM timer on skl-vm (every 10 min) running sync-skills-to-helix.sh in PR mode (+ an inert post-commit hook); Helix → ols-qa is manual only; Helix AGENTS.md says edit ols-qa first.
@@ -52,7 +54,6 @@ Helix release reaching ols-qa, team-pluton-skills and Pyrite with no human step.
   Helix owns those files.
 - The board's Sync tab and the docs that describe the old direction (team-pluton-skills `docs/skill-sources.md`,
   ols-qa README, Helix docs that name ols-qa as the edit point).
-- Whether Helix needs anything to stop someone from editing a shared skill in ols-qa (Helix side vs ols-qa side guard).
 - ols-qa-only tooling that shared skills depend on (e.g. `tools/retest-guard/` renderer and template test for
   retest-bug-workflow): where it runs once the skill is edited in Helix only.
 
