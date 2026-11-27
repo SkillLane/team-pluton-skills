@@ -56,7 +56,7 @@ Helix release reaching ols-qa, team-pluton-skills and Pyrite with no human step.
 - [Cutover (T6)](tickets/13-cutover.md): parity clean, VM timer off and removed, pluton-ai-agent#990, ols-qa#312, helix#71 merged.
 - [team-pluton-skills drops the ols-qa upstream (T1)](tickets/08-team-drops-ols-upstream.md): team-pluton-skills#62 merged.
 - [Remove Helix helix-owned-files.txt (T7)](tickets/14-remove-helix-owned-files.md): helix#72 merged; released v1.5.227.
-- [End-to-end (T8)](tickets/15-end-to-end.md): v1.5.227 reached ols-qa#313, team-pluton-skills#63, Pyrite-monorepo#12; board Sync tab still to update.
+- [End-to-end (T8)](tickets/15-end-to-end.md): v1.5.227 reached ols-qa#313, team-pluton-skills#63, Pyrite-monorepo#12; board Sync tab updated (ols-qa-evidence#156).
 
 ## Not yet specified
 
