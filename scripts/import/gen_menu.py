@@ -7,8 +7,8 @@ Rewrites the numbered option list inside the opening block of references/menu-te
 QA skills of the manifest (pack "qa", having an eng-qa command, minus the router `helix`):
   - Helix's own options keep their order and wording; an option whose skill (looked up through the "Primary
     menu" table in references/skill-routing.md) is not in the manifest is dropped, except an option Helix marks
-    "(workspace only)": this repo does not ship those skills (skill-sync-simplify R11), so the option stays exactly
-    as Helix wrote it and skill-routing.md gives its fallback;
+    "(workspace only)" (before v1.5.226: "(ols-qa workspace only)"): this repo does not ship those skills
+    (skill-sync-simplify R11), so the option stays exactly as Helix wrote it and skill-routing.md gives its fallback;
   - a manifest skill that has no option yet is appended (title from the skill name, text from the first
     sentence of its SKILL.md description);
   - options are renumbered, "Other" stays last, and "Reply with **1**–**N**" is updated.
@@ -22,7 +22,8 @@ import sys
 
 ITEM_RX = re.compile(r"^(\d+)\. \*\*(.+?)\*\*(.*?) — (.*)$")
 REPLY_RX = re.compile(r"Reply with \*\*1\*\*–\*\*\d+\*\*")
-NOTE_RX = re.compile(r"\(workspace only\)")
+# Helix wrote "(ols-qa workspace only)" before v1.5.226 and "(workspace only)" since; both mark an unshipped option
+NOTE_RX = re.compile(r"\((?:ols-qa )?workspace only\)")
 
 
 def qa_skills(manifest):

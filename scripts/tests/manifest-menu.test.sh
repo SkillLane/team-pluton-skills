@@ -55,6 +55,18 @@ t_check "R10: gen_menu --check passes on the import" python3 "$GEN" "$R/.claude"
 t_check "R10: gen_menu --check fails after a hand edit that drops an option" bash -c "
   cp -R '$R/.claude' '$D/edit'; grep -v 'Retest Bug' '$D/edit/references/menu-text.md' > '$D/edit/m' && mv '$D/edit/m' '$D/edit/references/menu-text.md'
   ! python3 '$GEN' '$D/edit' '$MF' --check >'$D/c.out' 2>&1 && grep -q retest-bug-workflow '$D/c.out'"
+# Helix's pre-v1.5.226 wording "(ols-qa workspace only)" must keep options 8 and 10 too (else replies 9-14 misroute)
+cp -R "$R/.claude" "$D/oldnote"
+sed -i.bak 's/ (workspace only)/ (ols-qa workspace only)/' "$D/oldnote/references/menu-text.md" "$D/oldnote/references/skill-routing.md"
+rm -f "$D/oldnote/references/"*.bak
+cp -R "$R" "$D/vold"; rm -rf "$D/vold/.claude"; cp -R "$D/oldnote" "$D/vold/.claude"   # Helix text as imported, before gen_menu
+python3 "$GEN" "$D/oldnote" "$MF" >/dev/null 2>&1
+t_check "R11: '(ols-qa workspace only)' options kept verbatim, Helix numbering, --check passes" bash -c "
+  M='$D/oldnote/references/menu-text.md'
+  grep -q '^8\. \*\*Content Takedown\*\* (ols-qa workspace only) — ' \$M && grep -q '^10\. \*\*Smoke Test\*\* (ols-qa workspace only) — ' \$M \
+  && grep -q '^9\. \*\*Review Result\*\* — ' \$M && grep -q '^13\. \*\*Other\*\*' \$M && python3 '$GEN' '$D/oldnote' '$MF' --check"
+t_check "R11: validate_skills [menu] accepts the '(ols-qa workspace only)' wording" bash -c "
+  python3 '$REPO_ROOT/scripts/lib/validate_skills.py' '$D/vold' >'$D/vold.out' 2>&1; ! grep -q '\[menu\]' '$D/vold.out' || { cat '$D/vold.out'; exit 1; }"
 
 # removed skill leaves the menu; manifest follows
 R2=$(t_tmp)/root; make_root "$R2" "$HR" "$M"
