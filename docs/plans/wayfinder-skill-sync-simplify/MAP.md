@@ -1,0 +1,53 @@
+# Map: Simplify the skill sync so Helix is the only source
+
+Label: `wayfinder:map` · Tracker: local markdown (tickets in [tickets/](tickets/)) · Charted 2026-11-27
+
+## Destination
+
+Three one-way legs, all automatic, and nothing else:
+
+1. **Helix → ols-qa.** Shared skills come from Helix. OLS-specific files stay in ols-qa and never reach Helix.
+2. **Helix → team-pluton-skills**, in team-pluton-skills format. No return leg.
+3. **team-pluton-skills → Pyrite-monorepo.** No return leg.
+
+The map ends with a decided spec (SDD docs, approved at ADLC gate 3) and the change **implemented and running**: the
+ols-qa → Helix machinery retired, Helix → ols-qa live, and the OLS skills gone from team-pluton-skills. Proof is one
+Helix release reaching ols-qa, team-pluton-skills and Pyrite with no human step. (Owner, 27 Nov 2026: "เรียบง่ายกว่านี้".)
+
+## Notes
+
+- Owner decisions at charting (AskUserQuestion, 2026-11-27):
+  - Shared skills (files present in both Helix and ols-qa) are edited **in Helix only**. The ols-qa → Helix return leg
+    is retired.
+  - team-pluton-skills **stops importing** `smoke-test-workflow` and `content-takedown-workflow` from ols-qa and
+    removes them.
+- Legs 2 and 3 already exist and run one-way: `helix-sync.yml` (daily 02:17 UTC, auto-merge, red on a failed gate) and
+  Pyrite `team-skills-sync.yml` (daily 03:17 UTC). Leg 2 already converts to team format (`eng-qa-*` commands,
+  `rewrite-map.tsv`). See [the Helix sync map](../wayfinder-helix-sync/MAP.md) and
+  [the Pyrite sync map](../wayfinder-pyrite-skill-sync/MAP.md).
+- The ols-qa → Helix leg today: `ols-qa/scripts/sync-skills-to-helix.sh` (post-commit hook, PR mode against
+  protected Helix main), `helix-parity.sh`, `helix-owned-files.txt`. There is also a spec for a VM timer route in
+  pluton-ai-agent (`docs/sdd/helix-auto-sync`). Research ticket 01 confirms what actually runs.
+- Repos: Thitic9203/helix, Thitic9203/ols-qa and Thitic9203/pluton-ai-agent are owner-created (allowlist
+  `Thitic9203/*`); SkillLane/team-pluton-skills and SkillLane/Pyrite-monorepo are allowlisted too.
+- Free only (global rule 3). SDD (rule 26) and ADLC (rule 27) apply: spec, plan and tasks before code; gate 3 approval.
+- Owner feedback: decide sourced defaults without asking (ask only at ADLC gates); when the work is done, say so and
+  stop.
+- No grilling/research skill installed: HITL tickets use AskUserQuestion; research tickets go to subagents.
+
+## Decisions so far
+
+<!-- one line per closed ticket -->
+
+## Not yet specified
+
+- ols-qa's own tests and gates that read shared skill files or call `helix-parity.sh`: what replaces them once
+  Helix owns those files.
+- The board's Sync tab and the docs that describe the old direction (team-pluton-skills `docs/skill-sources.md`,
+  ols-qa README, Helix docs that name ols-qa as the edit point).
+- Whether Helix needs anything to stop someone from editing a shared skill in ols-qa (Helix side vs ols-qa side guard).
+
+## Out of scope
+
+- Moving smoke-test or content-takedown into Helix. They stay OLS-only skills in ols-qa.
+- Any change to the Pyrite leg beyond what removing the OLS skills from team-pluton-skills implies.
