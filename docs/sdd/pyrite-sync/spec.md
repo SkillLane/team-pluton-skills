@@ -56,8 +56,10 @@ Source of every rule: [wayfinder map](../../plans/wayfinder-pyrite-skill-sync/MA
 - R16. When the export equals what Pyrite has, the run must stop with no PR.
 - R17. The sync must open or update one PR on branch `bot/team-skills-sync` and squash-merge it only when R10-R14
   all pass inside the job; at most one sync PR may be open.
-- R18. When a gate fails, the PR must stay open and unmerged, with the failing gate and its output in the body, and
-  Pyrite `main` must not change.
+- R18. When the export, a gate or the apply step fails, the run must fail red, open or update no PR, write nothing to
+  Pyrite, and put the failing step and its output in the job summary (owner decision 2026-11-27: a PR carrying
+  content that failed the leak gate would break R19). A PR already open from an earlier green export stays open,
+  unmerged, when its own merge fails, with the reason in its body.
 
 **Wording in Pyrite** (map Notes, owner rule 18 Nov 2026)
 - R19. Every file the sync writes into Pyrite, PR text included, must name team-pluton-skills as the source of the
@@ -66,7 +68,7 @@ Source of every rule: [wayfinder map](../../plans/wayfinder-pyrite-skill-sync/MA
 ## Edge cases
 
 - A Helix release lands after 03:17: the next day's run picks it up (R1); a manual run picks it up at once.
-- Helix moves its layout: R13 or R12 fails, the PR stays open (R18).
+- Helix moves its layout: R13 or R12 fails, the run fails red with the gate output in the job summary (R18).
 - A new Helix file links to an ols-qa file: R12 fails until a trim rule (R8) covers it.
 - Someone edits a synced skill in Pyrite: R14 fails and names the file; the fix is to make the change in this repo.
 - The deploy key is removed or deploy keys are disabled by an org owner: checkout fails, no PR, run is red.
@@ -77,6 +79,6 @@ Source of every rule: [wayfinder map](../../plans/wayfinder-pyrite-skill-sync/MA
 - The Pyrite workflow runs on schedule and by hand, using only the deploy key secret and Pyrite's `GITHUB_TOKEN`.
 - `actions/checkout` with `ssh-key` reads this repo inside the Pyrite job (first manual run).
 - A run produces `.claude/` in Pyrite with exactly the derived Helix set, no ols-qa file, no Helix attribution.
-- Planted failures (leaked attribution, broken link, missing frontmatter, local edit) each leave Pyrite `main`
-  untouched and the PR open with the reason.
+- Planted failures (leaked attribution, broken link, missing frontmatter, local edit) each fail the run red with the
+  reason in the job summary, open no PR and leave Pyrite `main` untouched.
 - One real change in this repo (a `helix-sync.yml` merge) flows to a merged sync PR in Pyrite with no human step.
