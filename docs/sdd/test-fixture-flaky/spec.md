@@ -19,7 +19,7 @@ export-fixtures broken-link) fails at random.
 
 ## Rules
 
-- R1. Test helpers and test files under `scripts/tests/` must not use process substitution (`< <(...)`). They must
+- R1. Test helpers and test files under `scripts/tests/` must not use process substitution in any form (`<(...)` or `>(...)`, including `< <(...)`). They must
   get a helper's values through variables or a temp file instead. *Source:* reproduced root cause above.
 - R2. `make_export_root` must check the `helix-paths.txt` it writes: the exact number of lines it expects, sorted,
   with no duplicates. If the check fails, it must return non-zero. *Source:* the silent short listing above.
