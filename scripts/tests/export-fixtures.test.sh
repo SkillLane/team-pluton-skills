@@ -17,10 +17,10 @@ t_check "unknown variant is refused" bash -c ". '$(dirname "$0")/lib.sh'; . '$(d
 G=$D/good/.claude
 
 # --- good: the shape the real repo has today
-t_check "good: manifest lists Helix and ols-qa skills" python3 -c "
+t_check "good: manifest has the importer's schema (helix + manual_maker, no ols_qa key, Helix skills only)" python3 -c "
 import json,sys; m=json.load(open('$D/good/scripts/import/manifest.json'))
 src={s['name']:s['source'] for s in m['skills']}
-sys.exit(0 if src.get('helix')=='helix' and src.get('tc-fe-prep-workflow')=='helix' and src.get('smoke-test-workflow')=='ols-qa' else 1)"
+sys.exit(0 if sorted(m)==['helix','manual_maker','skills'] and set(src.values())=={'helix'} and src.get('tc-fe-prep-workflow')=='helix' and 'smoke-test-workflow' not in src else 1)"
 t_check "good: every manifest skill has a SKILL.md with name = folder and a description" python3 -c "
 import json,os,re,sys; m=json.load(open('$D/good/scripts/import/manifest.json')); bad=[]
 for s in m['skills']:
@@ -30,7 +30,7 @@ for s in m['skills']:
 print(bad); sys.exit(1 if bad else 0)"
 t_check "good: Helix procedure and commands present" bash -c "
   test -f '$G/skills/procedures/tc-fe-prep-workflow/WORKFLOW.md' && test -f '$G/commands/eng-qa.md' \
-  && test -f '$G/commands/eng-qa-tc-fe-prep.md' && test -f '$G/commands/eng-qa-smoke-test.md'"
+  && test -f '$G/commands/eng-qa-tc-fe-prep.md'"
 t_check "good R6: attribution to rewrite (Helix blob URL + source prose)" bash -c "
   grep -q 'https://github.com/Thitic9203/helix/blob/' '$G/docs/DOC-MAP.md' && grep -q 'copied from the Helix repo' '$G/references/agent-entry.md'"
 t_check "good R7: identifiers to keep sit next to attribution" bash -c "
@@ -44,8 +44,8 @@ t_check "good R8: rows 8/10 and menu options 8/10 in Helix's own workspace-only 
   && grep -qF '| 10 | Smoke Test | \`smoke-test-workflow\` (workspace only) |' '$G/references/skill-routing.md' \
   && grep -qF 'Rows 8 and 10 are not shipped in helix: where a workspace does not ship them' '$G/references/skill-routing.md' \
   && grep -qxF '8. **Content Takedown** (workspace only)' '$G/references/menu-text.md' && grep -qxF '10. **Smoke Test** (workspace only)' '$G/references/menu-text.md'"
-t_check "good: ols-qa files present (must not be exported)" bash -c "
-  test -f '$G/skills/smoke-test-workflow/SKILL.md' && test -f '$G/references/ols-project-guide.md'"
+t_check "good R11 exclusion check: OLS files on disk with no manifest entry (must not be exported)" bash -c "
+  test -f '$G/skills/smoke-test-workflow/SKILL.md' && test -f '$G/commands/eng-qa-smoke-test.md' && test -f '$G/references/ols-project-guide.md'"
 t_check "good: link forms present (title, angle, reference definition)" bash -c "
   grep -q '\"skill\")' '$G/commands/eng-qa-tc-fe-prep.md' && grep -q '<../procedures/tc-fe-prep-workflow/WORKFLOW.md>' '$G/skills/tc-fe-prep-workflow/SKILL.md' \
   && grep -q '^\[proc\]: ' '$G/skills/tc-fe-prep-workflow/SKILL.md'"

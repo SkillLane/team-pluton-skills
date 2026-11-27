@@ -2,9 +2,13 @@
 #
 #   make_export_root <dir> <variant>
 #
-# Builds a tiny copy of this repo's shape after a Helix import: scripts/import/manifest.json and .claude/ with
-# Helix skills, a Helix procedure, eng-qa commands, shared references and docs, plus the ols-qa files the export
-# must leave out. Plain files (no git); never touches the real .claude/.
+# Builds a tiny copy of this repo's shape after a Helix import: scripts/import/manifest.json (the importer's schema:
+# helix + manual_maker pins, Helix skills only) and .claude/ with Helix skills, a Helix procedure, eng-qa commands,
+# shared references and docs. Plain files (no git); never touches the real .claude/.
+#
+# R11 exclusion check (skill-sync-simplify R11, pyrite-sync R4): the tree also holds OLS skill, command and guide
+# files that no manifest entry names (EXPORT_OLS_SKILLS, references/ols-project-guide.md). The importer no longer
+# writes them; they stay on purpose as the must-not-export case, so a stray non-Helix file is proven to stay out.
 #
 #   good              the shape the real repo has today:
 #                     - attribution to rewrite (R6): a Helix blob URL (docs/DOC-MAP.md) and prose naming the Helix
@@ -27,7 +31,7 @@
 #   removed           good without tc-review-workflow: manifest entry, skill and command (R5)
 
 EXPORT_HELIX_SKILLS="helix tc-fe-prep-workflow catch-ai-workflow tc-review-workflow test-data-prep-workflow"
-EXPORT_OLS_SKILLS="smoke-test-workflow content-takedown-workflow"
+EXPORT_OLS_SKILLS="smoke-test-workflow content-takedown-workflow"   # R11 exclusion check: on disk, not in the manifest
 EXPORT_VARIANTS="good leak broken-link no-frontmatter no-description name-mismatch missing-skill-md removed"
 
 _export_cmd() { # skill -> "command eng_qa_command"
@@ -49,25 +53,24 @@ make_export_root() {
     helix="$helix $s"
   done
 
-  python3 - "$r/scripts/import/manifest.json" "$helix" "$EXPORT_OLS_SKILLS" <<'PY' || return 1
+  python3 - "$r/scripts/import/manifest.json" "$helix" <<'PY' || return 1
 import json, sys
-path, helix, ols = sys.argv[1], sys.argv[2].split(), sys.argv[3].split()
+path, helix = sys.argv[1], sys.argv[2].split()
 def entry(name, source):
     cmd = "helix" if name == "helix" else name[: -len("-workflow")]
     eng = "eng-qa" if name == "helix" else "eng-qa-" + cmd
     return {"command": cmd, "eng_qa_command": eng, "name": name, "pack": "qa", "source": source}
 m = {
     "helix": {"sha": "0" * 40, "tag": "v0.0.1"},
-    "ols_qa": {"sha": "1" * 40},
     "manual_maker": {"sha": "2" * 40},
-    "skills": sorted([entry(n, "helix") for n in helix] + [entry(n, "ols-qa") for n in ols], key=lambda e: e["name"]),
+    "skills": sorted([entry(n, "helix") for n in helix], key=lambda e: e["name"]),
 }
 with open(path, "w") as fh:
     json.dump(m, fh, indent=2, sort_keys=True)
     fh.write("\n")
 PY
 
-  for s in $helix $EXPORT_OLS_SKILLS; do
+  for s in $helix $EXPORT_OLS_SKILLS; do   # OLS files: the R11 exclusion check (no manifest entry)
     read -r _ e < <(_export_cmd "$s")
     _w "$C/skills/$s/SKILL.md" <<EOF
 ---
