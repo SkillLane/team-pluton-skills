@@ -59,6 +59,13 @@ All changes are scripted in [`scripts/import/`](../scripts/import/). The rules l
 - **Jira, Confluence and Figma steps:** these need the Atlassian and Figma MCP connectors to be authorized.
 - `skills/manual-maker/references/glossary-ndlp.md` links a real NDLP glossary Google Sheet (access-controlled by Google). It is kept as it is upstream.
 
+## Downstream: SkillLane/Pyrite-monorepo
+
+The QA skills sourced from Helix (the set `scripts/export/select_files.py` derives) also flow on to
+SkillLane/Pyrite-monorepo every day at 03:17 UTC: its `team-skills-sync.yml` runs `scripts/export/export-pyrite.sh`
+(select, rewrite Helix attribution, leak/link/shape gates) and merges the change there. Spec:
+[docs/sdd/pyrite-sync](sdd/pyrite-sync/spec.md).
+
 ## Re-sync from upstream
 
 ```bash

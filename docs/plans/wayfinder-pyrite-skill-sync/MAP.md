@@ -57,6 +57,8 @@ The first leg (Helix → this repo) already runs daily and auto-merges; see
 - [Leak, broken-link and skill-shape gates (T4)](tickets/12-export-gates.md): merged #58; `check_leak.py`, `check_links.py`, `check_shape.py`, `mdlinks.py`.
 - [Export script: temp dir, rules, gates (T5)](tickets/13-export-script.md): merged #59; `scripts/export/export-pyrite.sh`.
 - [Pyrite apply step: lock, local-edit check, removals (T6)](tickets/14-pyrite-apply-and-lock.md): merged Pyrite #6; apply.py with lock, refusals, staged writes.
+- [Re-check Pyrite Actions PR setting (T7)](tickets/15-recheck-pyrite-actions-pr-setting.md): still on.
+- [Pyrite sync workflow (T8)](tickets/16-pyrite-sync-workflow.md): Pyrite #7 + #9; key in main-only environment; three manual runs behaved as specified; daily at 03:17 UTC.
 
 ## Not yet specified
 
