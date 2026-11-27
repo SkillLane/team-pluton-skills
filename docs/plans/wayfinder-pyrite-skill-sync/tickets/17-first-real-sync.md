@@ -16,3 +16,8 @@ green tests (ADLC gate 6, main thread only). Pyrite files carry no Helix attribu
 - README section added in Pyrite #9.
 - Left: see one **scheduled** run (03:17 UTC) pick up a `helix-sync.yml` merge here and merge it in Pyrite. Close this
   ticket with that run's link.
+- 2026-11-27: the whole chain ran on a real upstream change. The Helix sync had been stuck since 20 Nov: PR #54
+  failed `validate-skills` on `manual-maker:screen-record` left in QA files. Root cause: the prefix rule was
+  manual-scope only. Fixed in #60 with a test. A re-run merged #54 (Helix v1.5.226), and the Pyrite sync then merged
+  [Pyrite #10](https://github.com/SkillLane/Pyrite-monorepo/pull/10) (plugin version 1.1.17, 162 files, 0 Helix
+  repo links). Only the scheduled-run observation is left.
