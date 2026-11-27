@@ -73,8 +73,7 @@ make_export_root "$D/nomd" missing-skill-md
 t_check "a Helix skill without SKILL.md -> exit 1 naming it" _refuses "$D/nomd" "catch-ai-workflow has no .claude/skills/catch-ai-workflow/SKILL.md"
 make_export_root "$D/nocmd" good; rm -f "$D/nocmd/.claude/commands/eng-qa-catch-ai.md"
 t_check "a Helix skill without its eng-qa command -> exit 1 naming it" _refuses "$D/nocmd" "has no commands/eng-qa-catch-ai.md"
-make_export_root "$D/clash" good; echo "menu-text.md" > "$D/clash/scripts/import/ols-extra-refs.txt"
-t_check "ols-extra-refs entry sharing a Helix path -> exit 1" _refuses "$D/clash" "references/menu-text.md"
+t_check "skill-sync-simplify R11: select_files.py no longer reads ols-extra-refs.txt (the file is gone)" bash -c "! grep -q ols-extra-refs '$SEL' && test ! -e '$(cd "$(dirname "$0")/../.." && pwd)/scripts/import/ols-extra-refs.txt'"
 make_export_root "$D/badentry" good
 python3 -c "import json;p='$D/badentry/scripts/import/manifest.json';m=json.load(open(p));m['skills'].append({'source':'helix'});json.dump(m,open(p,'w'))"
 t_check "manifest Helix entry without a name -> exit 1, no traceback" bash -c "

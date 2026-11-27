@@ -39,11 +39,11 @@ t_check "good R7: identifiers to keep sit next to attribution" bash -c "
   && grep -q 'skills/helix/' '$G/skills/helix/SKILL.md' && grep -q 'HELIX_PROACTIVE' '$G/skills/helix/SKILL.md' \
   && grep -q '@helix' '$G/skills/helix/SKILL.md' && grep -q 'The Helix router' '$G/skills/helix/SKILL.md' \
   && grep -q 'src=helix via=helix-menu' '$G/skills/procedures/tc-fe-prep-workflow/WORKFLOW.md'"
-t_check "good R8: rows 8/10 + this repo's rewritten sentence (export must restore Helix's wording)" bash -c "
-  grep -q '| 8 | Content Takedown |' '$G/references/skill-routing.md' && grep -q '| 10 | Smoke Test |' '$G/references/skill-routing.md' \
-  && grep -qF 'Rows 8 and 10 come from ols-qa and are shipped in this pack.' '$G/references/skill-routing.md' \
-  && grep -qF 'Rows 8 and 10 come from ols-qa and are shipped in this pack.' '$(cd "$(dirname "$0")/../.." && pwd)/scripts/import/rewrite-map.tsv'"
-t_check "good R8: a Helix file links to the ols-qa guide" grep -qF '(../../references/ols-project-guide.md)' "$G/skills/test-data-prep-workflow/SKILL.md"
+t_check "good R8: rows 8/10 and menu options 8/10 in Helix's own workspace-only wording" bash -c "
+  grep -qF '| 8 | Content Takedown | \`content-takedown-workflow\` (workspace only) |' '$G/references/skill-routing.md' \
+  && grep -qF '| 10 | Smoke Test | \`smoke-test-workflow\` (workspace only) |' '$G/references/skill-routing.md' \
+  && grep -qF 'Rows 8 and 10 are not shipped in helix: where a workspace does not ship them' '$G/references/skill-routing.md' \
+  && grep -qxF '8. **Content Takedown** (workspace only)' '$G/references/menu-text.md' && grep -qxF '10. **Smoke Test** (workspace only)' '$G/references/menu-text.md'"
 t_check "good: ols-qa files present (must not be exported)" bash -c "
   test -f '$G/skills/smoke-test-workflow/SKILL.md' && test -f '$G/references/ols-project-guide.md'"
 t_check "good: link forms present (title, angle, reference definition)" bash -c "

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # T3 (Spec: pyrite-sync R6-R9): the export rewrites source attribution only, keeps identifiers and the product name,
-# restores Helix's own wording for the unshipped rows 8/10, and turns links to unshipped files into plain text.
+# and leaves Helix's own wording for the unshipped rows 8/10 alone (skill-sync-simplify R11: no trim rule is left).
 set -uo pipefail
 . "$(dirname "$0")/lib.sh"
 . "$(dirname "$0")/export-lib.sh"
@@ -29,18 +29,12 @@ t_check "R7: files with no attribution are byte-identical" bash -c "
   cmp -s '$D/src/.claude/skills/helix/SKILL.md' '$X/skills/helix/SKILL.md' \
   && cmp -s '$D/src/.claude/references/helix-session-constraints.md' '$X/references/helix-session-constraints.md'"
 
-# R8: Helix's own wording for rows 8 and 10; links to unshipped files become plain text
-t_check "R8: routing sentence back to Helix's text" bash -c "
-  grep -qF 'Rows 8 and 10 are not shipped in helix: outside the ols-qa workspace, say so and offer only the fallback named on that row.' '$X/references/skill-routing.md' \
-  && ! grep -qF 'shipped in this pack' '$X/references/skill-routing.md'"
-t_check "R8: row 8 marked ols-qa only with Helix's fallback" grep -qF '| 8 | Content Takedown | `content-takedown-workflow` (ols-qa workspace only) | `/eng-qa-content-takedown` | Hide a set of published content from public view. Fallback outside ols-qa: none — no shipped workflow hides content; ask what the user needs. |' "$X/references/skill-routing.md"
-t_check "R8: row 10 marked ols-qa only with Helix's fallback" grep -qF '| 10 | Smoke Test | `smoke-test-workflow` (ols-qa workspace only) | `/eng-qa-smoke-test` | Smoke test a deployed build on a named environment. Fallback outside ols-qa: offer 4 (`testing-ticket-workflow`), which tests one ticket, not a whole build. |' "$X/references/skill-routing.md"
-t_check "R8: menu rows 8 and 10 marked ols-qa only" bash -c "
-  grep -qxF '8. **Content Takedown** (ols-qa workspace only)' '$X/references/menu-text.md' && grep -qxF '10. **Smoke Test** (ols-qa workspace only)' '$X/references/menu-text.md'"
-t_check "R8: link to ols-project-guide.md becomes plain text" bash -c "
-  grep -qxF 'Project recipe: ols-project-guide.md' '$X/skills/test-data-prep-workflow/SKILL.md' && ! grep -q 'ols-project-guide.md)' '$X/skills/test-data-prep-workflow/SKILL.md'"
-
-# idempotent: a second run changes nothing (no double "(ols-qa workspace only)", no double fallback)
+# R8 (after skill-sync-simplify R11): this repo carries Helix's own rows 8/10, so the export leaves them byte for byte
+t_check "R8: skill-routing.md and menu-text.md (Helix's workspace-only rows) are byte-identical" bash -c "
+  cmp -s '$D/src/.claude/references/skill-routing.md' '$X/references/skill-routing.md' \
+  && cmp -s '$D/src/.claude/references/menu-text.md' '$X/references/menu-text.md'"
+t_check "R8: no trim rule is left in the rules file" bash -c "! grep -q '^trim	' '$ROOT/scripts/export/pyrite-rewrite.tsv'"
+# idempotent: a second run changes nothing
 cp -R "$X" "$D/once"
 _rw "$X" >/dev/null
 t_check "second run changes nothing" diff -r "$D/once" "$X"
