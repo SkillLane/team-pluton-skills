@@ -6,9 +6,12 @@ set -uo pipefail
 . "$(dirname "$0")/lib.sh"
 
 D=$(t_tmp)
-read -r H M < <(build_upstreams "$D/good")
-read -r HR _ < <(build_upstreams "$D/removed" removed)
-read -r HU _ < <(build_upstreams "$D/unlisted" unlisted)
+build_upstreams "$D/good" > "$D/.upstreams" || { echo "fixture build failed: build_upstreams" >&2; exit 2; }
+read -r H M < "$D/.upstreams"
+build_upstreams "$D/removed" removed > "$D/.upstreams" || { echo "fixture build failed: build_upstreams" >&2; exit 2; }
+read -r HR _ < "$D/.upstreams"
+build_upstreams "$D/unlisted" unlisted > "$D/.upstreams" || { echo "fixture build failed: build_upstreams" >&2; exit 2; }
+read -r HU _ < "$D/.upstreams"
 export MANUAL_MAKER_REPO=$D/good/manual-maker
 GEN=$REPO_ROOT/scripts/import/gen_menu.py
 pyj() { python3 -c "import json,sys; d=json.load(open('$1')); print($2)"; }
@@ -87,7 +90,8 @@ t_check "unlisted skill is appended with its SKILL.md description, before Other"
   python3 '$GEN' '$R3/.claude' '$R3/scripts/import/manifest.json' --check"
 
 # the unlisted fixture has no tag on this sha? (it has v1.0.0 too) -> still fine; broken run leaves manifest alone
-read -r HB _ < <(build_upstreams "$D/broken" broken)
+build_upstreams "$D/broken" broken > "$D/.upstreams" || { echo "fixture build failed: build_upstreams" >&2; exit 2; }
+read -r HB _ < "$D/.upstreams"
 R4=$(t_tmp)/root; make_root "$R4" "$HB" "$M"; echo OLDMANIFEST > "$R4/scripts/import/manifest.json"
 HELIX_REPO=$D/broken/helix run_import "$R4" --helix-only "$HB" >/dev/null 2>&1; code=$?
 t_check "failed import leaves manifest.json untouched" bash -c "[ $code -ne 0 ] && grep -q OLDMANIFEST '$R4/scripts/import/manifest.json'"

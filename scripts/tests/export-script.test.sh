@@ -21,12 +21,12 @@ _run() { # variant -> runs the export into $D/out-<variant>; stdout to $D/<varia
     "$D/out-$1" > "$D/$1.list" 2> "$D/$1.err"
 }
 
-for v in good leak broken-link no-frontmatter missing-skill-md; do _root "$v" || t_bad "fixture $v"; done
+for v in good leak broken-link no-frontmatter missing-skill-md; do _root "$v" || { echo "fixture build failed: $v" >&2; exit 2; }; done
 
 # --- good: tree created, rewritten, list and meta written
 t_check "good: exit 0" _run good
 t_check "good: output tree holds exactly the listed files" bash -c "
-  diff <(cd '$D/out-good' && find . -type f | sed 's#^\./##' | LC_ALL=C sort) '$D/good.list'"
+  (cd '$D/out-good' && find . -type f | sed 's#^\./##' | LC_ALL=C sort) > '$D/out-good.tree' && diff '$D/out-good.tree' '$D/good.list'"
 t_check "good: list = select_files.py on the same input (16 files, no ols-qa)" bash -c "
   [ \"\$(wc -l < '$D/good.list' | tr -d ' ')\" = 16 ] && ! grep -E 'smoke-test|content-takedown|ols-project-guide' '$D/good.list'"
 t_check "good: attribution rewritten in the output, source untouched" bash -c "

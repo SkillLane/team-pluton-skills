@@ -5,9 +5,12 @@ set -uo pipefail
 . "$(dirname "$0")/lib.sh"
 
 D=$(t_tmp)
-read -r H M < <(build_upstreams "$D/good")
-read -r HB _ < <(build_upstreams "$D/broken" broken)
-read -r HR _ < <(build_upstreams "$D/removed" removed)
+build_upstreams "$D/good" > "$D/.upstreams" || { echo "fixture build failed: build_upstreams" >&2; exit 2; }
+read -r H M < "$D/.upstreams"
+build_upstreams "$D/broken" broken > "$D/.upstreams" || { echo "fixture build failed: build_upstreams" >&2; exit 2; }
+read -r HB _ < "$D/.upstreams"
+build_upstreams "$D/removed" removed > "$D/.upstreams" || { echo "fixture build failed: build_upstreams" >&2; exit 2; }
+read -r HR _ < "$D/.upstreams"
 
 t_check "good helix: release layout present" bash -c "
   cd '$D/good/helix' && test -f skills/helix/SKILL.md && test -f skills/procedures/tc-fe-prep-workflow/WORKFLOW.md \
