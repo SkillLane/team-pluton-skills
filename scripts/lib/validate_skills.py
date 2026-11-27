@@ -10,6 +10,9 @@ Checks
   3 routing       every command names at least one skills/<x>/SKILL.md, and each one exists
   4 renames       no upstream slash-command names or `manual-maker:` prefixes survive the import
   5 secrets       no credential-looking strings, no /Users/ paths, no *_TC_draft* files
+  6 menu          with an import manifest, the eng-qa menu lists exactly its QA skills (helix-sync R10)
+  7 dropped       no file names eng-qa-smoke-test / eng-qa-content-takedown, and no hand-written file names
+                  /smoke-test or /content-takedown as a command: this repo does not ship them (skill-sync-simplify R11)
 """
 import json
 import os
@@ -21,6 +24,11 @@ import sys
 OLD_COMMANDS = ("helix|tc-fe-prep|tc-api-prep|tc-review|testing-ticket|retest-bug|create-bug|catch-ai|"
                 "test-data-prep|review-result")
 OLD_CMD_RX = re.compile(r"(?<![\w./~-])/(" + OLD_COMMANDS + r")(?![\w/-])(?!\.\w)")
+# skill-sync-simplify R11: commands of the OLS-only skills this repo no longer ships. Helix's own files (the import-owned
+# paths in scripts/packs/qa.txt, and references/skill-routing.md + menu-text.md) may still name the upstream commands.
+DROPPED_ENG_RX = re.compile(r"\beng-qa-(?:smoke-test|content-takedown)\b")
+DROPPED_CMD_RX = re.compile(r"(?<![\w./~-])/(?:smoke-test|content-takedown)(?![\w/-])(?!\.\w)")
+HELIX_ROUTING_FILES = ("references/skill-routing.md", "references/menu-text.md")
 PREFIX_RX = re.compile(r"manual-maker:(manual-section-writer|manual-section-reviewer|manual-maker|screen-record|confluence-docs)\b")
 LINK_RX = re.compile(r"(?<!!)\[[^\]\n]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 SKILL_REF_RX = re.compile(r"skills/([a-z0-9-]+)/SKILL\.md")
@@ -162,6 +170,22 @@ def main():
                 add("menu", os.path.join(claude, "references", "menu-text.md"), problem)
         except (ValueError, KeyError, OSError) as e:
             add("menu", manifest_path, f"unreadable manifest: {e}")
+
+    # 7 dropped (skill-sync-simplify R11)
+    imported = []
+    qa_txt = os.path.join(root, "scripts", "packs", "qa.txt")
+    if os.path.isfile(qa_txt):
+        with open(qa_txt, encoding="utf-8") as fh:
+            imported = [ln.strip()[len(".claude/"):] for ln in fh if ln.strip().startswith(".claude/")]
+    for f, text in texts.items():
+        rel = os.path.relpath(f, claude).replace(os.sep, "/")
+        hand_written = rel not in HELIX_ROUTING_FILES and not any(
+            rel == e or (e.endswith("/") and rel.startswith(e)) for e in imported)
+        for n, line in enumerate(text.splitlines(), 1):
+            m = DROPPED_ENG_RX.search(line) or (hand_written and DROPPED_CMD_RX.search(line))
+            if m:
+                add("dropped", f, f"L{n}: '{m.group(0)}' is not shipped here (skill-sync-simplify R11); "
+                                  "route to /eng-qa menu option 8 or 10 (workspace only) instead")
 
     for line in findings:
         print(line)

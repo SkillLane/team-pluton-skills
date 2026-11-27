@@ -100,4 +100,15 @@ t_check "validate_skills: fixture import with a generated menu has no [menu] fin
 cp -R "$R" "$D/vroot"; grep -v 'Retest Bug' "$D/vroot/.claude/references/menu-text.md" > "$D/vm" && mv "$D/vm" "$D/vroot/.claude/references/menu-text.md"
 t_check "validate_skills: [menu] finding when the menu drops a manifest skill" bash -c "! python3 '$VAL' '$D/vroot' >'$D/v1.out' 2>&1 && grep -q '\[menu\].*retest-bug-workflow' '$D/v1.out'"
 
+# validate_skills.py [dropped] (skill-sync-simplify R11): nothing hand-written may route to the removed OLS commands
+cp -R "$R" "$D/drop1"; printf '\n| **sanity** | Post-deploy | → `/eng-qa-smoke-test` |\n' >> "$D/drop1/.claude/skills/eng-coding/SKILL.md"
+t_check "R11: [dropped] finding for a hand-written file naming eng-qa-smoke-test" bash -c "
+  ! python3 '$VAL' '$D/drop1' >'$D/d1.out' 2>&1 && grep -q '\[dropped\] .claude/skills/eng-coding/SKILL.md: L.*eng-qa-smoke-test' '$D/d1.out'"
+cp -R "$R" "$D/drop2"; printf '\nRun /content-takedown first.\n' >> "$D/drop2/.claude/skills/eng-coding/SKILL.md"
+t_check "R11: [dropped] finding for a hand-written file naming /content-takedown as a command" bash -c "
+  ! python3 '$VAL' '$D/drop2' >'$D/d2.out' 2>&1 && grep -q '\[dropped\] .claude/skills/eng-coding/SKILL.md: L.*/content-takedown' '$D/d2.out'"
+cp -R "$R" "$D/drop3"; printf '\n| 10 | Smoke Test | `smoke-test-workflow` (workspace only) | `/smoke-test` | x |\n' >> "$D/drop3/.claude/references/skill-routing.md"
+t_check "R11: no [dropped] finding for Helix's own routing row naming /smoke-test" bash -c "
+  python3 '$VAL' '$D/drop3' >'$D/d3.out' 2>&1; ! grep -q '\[dropped\]' '$D/d3.out'"
+
 t_finish
