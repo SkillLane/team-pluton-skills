@@ -50,6 +50,10 @@ Helix release reaching ols-qa, team-pluton-skills and Pyrite with no human step.
 - [Write the SDD spec, plan and tasks for the simplified sync](tickets/06-sdd-docs.md): docs/sdd/skill-sync-simplify (R1-R11, T1-T8) in this repo.
 - [Owner approves the simplified sync plan (ADLC gate 3)](tickets/07-plan-approval.md): approved as written; tickets 08-15 = T1-T8.
 - [Owner enables Actions PR write in ols-qa (T4)](tickets/11-ols-qa-actions-permission.md): done; write + PR creation on (checked).
+- [ols-qa apply step with keep-list and lock (T2)](tickets/09-ols-qa-apply-lock.md): done in ols-qa#310.
+- [ols-qa guard on sync-owned paths (T3)](tickets/10-ols-qa-owned-path-guard.md): done in ols-qa#310.
+- [ols-qa helix-sync workflow (T5)](tickets/12-ols-qa-helix-sync-workflow.md): done in ols-qa#310; first live run merged ols-qa#311.
+- [Cutover (T6)](tickets/13-cutover.md): parity clean, VM timer off and removed, pluton-ai-agent#990, ols-qa#312, helix#71 merged.
 
 ## Not yet specified
 
