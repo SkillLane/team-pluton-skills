@@ -52,6 +52,11 @@ The first leg (Helix → this repo) already runs daily and auto-merges; see
 - [Write the SDD spec, plan and tasks for the Pyrite skill sync](tickets/06-sdd-docs-in-pyrite.md): `docs/sdd/pyrite-sync/` in this repo, R1-R19, T1-T9; Pyrite files cite it without Helix.
 - [Owner approves the Pyrite skill sync plan (ADLC gate 3)](tickets/07-plan-approval.md): approved as written (2026-11-27); tickets 09-17 = T1-T9.
 - [Export fixtures and tests (T1)](tickets/09-export-fixtures-and-tests.md): merged #55; 8 fixture variants + link helper + 45 checks.
+- [Derive the Helix QA file set from the manifest (T2)](tickets/10-select-helix-qa-files.md): merged #56; `scripts/export/select_files.py`: manifest + Helix tree listing at the pin.
+- [Attribution rewrite and trim rules (T3)](tickets/11-rewrite-and-trim-rules.md): merged #57; `scripts/export/pyrite-rewrite.tsv` + `rewrite_pyrite.py`.
+- [Leak, broken-link and skill-shape gates (T4)](tickets/12-export-gates.md): merged #58; `check_leak.py`, `check_links.py`, `check_shape.py`, `mdlinks.py`.
+- [Export script: temp dir, rules, gates (T5)](tickets/13-export-script.md): merged #59; `scripts/export/export-pyrite.sh`.
+- [Pyrite apply step: lock, local-edit check, removals (T6)](tickets/14-pyrite-apply-and-lock.md): merged Pyrite #6; apply.py with lock, refusals, staged writes.
 
 ## Not yet specified
 
