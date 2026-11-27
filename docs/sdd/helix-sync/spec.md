@@ -44,7 +44,9 @@ Source of every rule: [wayfinder map](../../plans/wayfinder-helix-sync/MAP.md) t
   `scripts/validate-skills.sh`, the procedures-vendored check (R9, R4), and the doc drift check (R16).
 - R16. A drift check must fail when any file names a skill or command that the manifest does not list, or when a
   manifest entry is missing from a generated section. It must also run on every human PR (validate-skills.yml).
-- R17. When a gate check fails, the PR must stay open, unmerged, with the failing check and its output in the body.
+- R17. When a gate check fails, the PR must stay open, unmerged, with the failing check and its output in the body,
+  and the workflow run must fail red so the failure is never silent (owner 27 Nov 2026, after PR #54 sat unmerged
+  behind a green run for a week).
 - R18. The sync must not run `scripts/e2e/run-e2e.sh` (metered `claude -p`, global rule 3).
 - R19. At most one sync PR may be open at a time; a newer release must update that PR instead of opening another.
 
