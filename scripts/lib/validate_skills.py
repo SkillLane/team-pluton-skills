@@ -16,8 +16,10 @@ import os
 import re
 import sys
 
+# smoke-test and content-takedown are not listed: this repo does not ship them (skill-sync-simplify R11), so Helix's
+# skill-routing.md keeps naming them as upstream commands of the workspaces that do.
 OLD_COMMANDS = ("helix|tc-fe-prep|tc-api-prep|tc-review|testing-ticket|retest-bug|create-bug|catch-ai|"
-                "smoke-test|test-data-prep|review-result|content-takedown")
+                "test-data-prep|review-result")
 OLD_CMD_RX = re.compile(r"(?<![\w./~-])/(" + OLD_COMMANDS + r")(?![\w/-])(?!\.\w)")
 PREFIX_RX = re.compile(r"manual-maker:(manual-section-writer|manual-section-reviewer|manual-maker|screen-record|confluence-docs)\b")
 LINK_RX = re.compile(r"(?<!!)\[[^\]\n]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")

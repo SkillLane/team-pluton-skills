@@ -6,8 +6,9 @@ Usage: gen_menu.py <.claude dir> <manifest.json> [--check]
 Rewrites the numbered option list inside the opening block of references/menu-text.md so it lists exactly the
 QA skills of the manifest (pack "qa", having an eng-qa command, minus the router `helix`):
   - Helix's own options keep their order and wording; an option whose skill (looked up through the "Primary
-    menu" table in references/skill-routing.md) is not in the manifest is dropped; the "(ols-qa workspace only)"
-    note is removed, since this repo ships those skills;
+    menu" table in references/skill-routing.md) is not in the manifest is dropped, except an option Helix marks
+    "(workspace only)": this repo does not ship those skills (skill-sync-simplify R11), so the option stays exactly
+    as Helix wrote it and skill-routing.md gives its fallback;
   - a manifest skill that has no option yet is appended (title from the skill name, text from the first
     sentence of its SKILL.md description);
   - options are renumbered, "Other" stays last, and "Reply with **1**–**N**" is updated.
@@ -21,7 +22,7 @@ import sys
 
 ITEM_RX = re.compile(r"^(\d+)\. \*\*(.+?)\*\*(.*?) — (.*)$")
 REPLY_RX = re.compile(r"Reply with \*\*1\*\*–\*\*\d+\*\*")
-NOTE_RX = re.compile(r"\s*\(ols-qa workspace only\)")
+NOTE_RX = re.compile(r"\(workspace only\)")
 
 
 def qa_skills(manifest):
@@ -92,9 +93,11 @@ def generate(claude, manifest):
     kept, seen = [], set()
     for m in items[:-1]:
         skill = resolve(m.group(2))
-        if skill in skills and skill not in seen:
+        if NOTE_RX.search(m.group(3)) and skill not in skills:
+            kept.append((m.group(2), m.group(3), m.group(4)))   # Helix's workspace-only option, kept verbatim
+        elif skill in skills and skill not in seen:
             seen.add(skill)
-            kept.append((m.group(2), NOTE_RX.sub("", m.group(3)), m.group(4)))
+            kept.append((m.group(2), m.group(3), m.group(4)))
     for skill in skills:
         if skill not in seen:
             kept.append((title_of(skill), "", description_of(claude, skill)))
@@ -123,12 +126,12 @@ def menu_problems(claude, manifest):
         m = ITEM_RX.match(l)
         if m and m.group(2) != "Other":
             s = resolve(m.group(2))
+            if NOTE_RX.search(m.group(3)) and s not in skills:
+                continue   # Helix's workspace-only option: not shipped here, kept as Helix wrote it
             if s is None or s not in skills:
                 problems.append(f"menu lists '{m.group(2)}' which is not a manifest skill")
             else:
                 listed.append(s)
-            if NOTE_RX.search(m.group(3)):
-                problems.append(f"menu option '{m.group(2)}' still carries the 'ols-qa workspace only' note")
     for s in skills:
         if s not in listed:
             problems.append(f"menu is missing manifest skill {s}")
