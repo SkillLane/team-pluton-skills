@@ -5,7 +5,8 @@ set -uo pipefail
 . "$(dirname "$0")/lib.sh"
 
 D=$(t_tmp)
-read -r H M < <(build_upstreams "$D/good")
+build_upstreams "$D/good" > "$D/.upstreams" || { echo "fixture build failed: build_upstreams" >&2; exit 2; }
+read -r H M < "$D/.upstreams"
 export HELIX_REPO=$D/good/helix MANUAL_MAKER_REPO=$D/good/manual-maker
 R=$(t_tmp)/root; make_root "$R" "$H" "$M"
 run_import "$R" "$H" "$M" >"$D/i.out" 2>&1

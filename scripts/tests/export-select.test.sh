@@ -7,8 +7,8 @@ set -uo pipefail
 SEL="$(cd "$(dirname "$0")/../.." && pwd)/scripts/export/select_files.py"
 
 D=$(t_tmp)
-make_export_root "$D/good" good
-make_export_root "$D/removed" removed
+make_export_root "$D/good" good || { echo "fixture build failed: make_export_root" >&2; exit 2; }
+make_export_root "$D/removed" removed || { echo "fixture build failed: make_export_root" >&2; exit 2; }
 
 EXPECTED_GOOD="commands/eng-qa-catch-ai.md
 commands/eng-qa-tc-fe-prep.md
@@ -69,12 +69,12 @@ t_check "R5: stale dir and command of a removed skill are not exported" bash -c 
 
 # refusals: never export from a broken input
 _refuses() { local out; out=$(python3 "$SEL" "$1" "$1/helix-paths.txt" 2>&1 >/dev/null); [ $? -eq 1 ] && echo "$out" | grep -qF "$2"; }
-make_export_root "$D/nomd" missing-skill-md
+make_export_root "$D/nomd" missing-skill-md || { echo "fixture build failed: make_export_root" >&2; exit 2; }
 t_check "a Helix skill without SKILL.md -> exit 1 naming it" _refuses "$D/nomd" "catch-ai-workflow has no .claude/skills/catch-ai-workflow/SKILL.md"
-make_export_root "$D/nocmd" good; rm -f "$D/nocmd/.claude/commands/eng-qa-catch-ai.md"
+make_export_root "$D/nocmd" good || { echo "fixture build failed: make_export_root" >&2; exit 2; }; rm -f "$D/nocmd/.claude/commands/eng-qa-catch-ai.md"
 t_check "a Helix skill without its eng-qa command -> exit 1 naming it" _refuses "$D/nocmd" "has no commands/eng-qa-catch-ai.md"
 t_check "skill-sync-simplify R11: select_files.py no longer reads ols-extra-refs.txt (the file is gone)" bash -c "! grep -q ols-extra-refs '$SEL' && test ! -e '$(cd "$(dirname "$0")/../.." && pwd)/scripts/import/ols-extra-refs.txt'"
-make_export_root "$D/badentry" good
+make_export_root "$D/badentry" good || { echo "fixture build failed: make_export_root" >&2; exit 2; }
 python3 -c "import json;p='$D/badentry/scripts/import/manifest.json';m=json.load(open(p));m['skills'].append({'source':'helix'});json.dump(m,open(p,'w'))"
 t_check "manifest Helix entry without a name -> exit 1, no traceback" bash -c "
   out=\$(python3 '$SEL' '$D/badentry' '$D/badentry/helix-paths.txt' 2>&1 >/dev/null); test \$? -eq 1 && echo \"\$out\" | grep -q 'skill entry unreadable' && ! echo \"\$out\" | grep -q Traceback"

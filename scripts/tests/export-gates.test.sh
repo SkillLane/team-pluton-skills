@@ -28,7 +28,7 @@ t_check "good: shape gate passes" python3 "$SHAPE" "$D/x-good"
 
 # --- R11 leak gate
 t_check "R11: release URL no rule knows -> fails naming file:line" _gate_says "references/menu-text.md:5:" python3 "$LEAK" "$D/x-leak"
-make_export_root "$D/raw" good; mkdir -p "$D/x-raw" && cp -R "$D/raw/.claude/." "$D/x-raw/"
+make_export_root "$D/raw" good || { echo "fixture build failed: make_export_root" >&2; exit 2; }; mkdir -p "$D/x-raw" && cp -R "$D/raw/.claude/." "$D/x-raw/"
 t_check "R11: un-rewritten tree (blob URL + source prose) -> fails on both" bash -c "
   out=\$(python3 '$LEAK' '$D/x-raw' 2>&1); test \$? -eq 1 && echo \"\$out\" | grep -q 'docs/DOC-MAP.md:2:' && echo \"\$out\" | grep -q 'references/agent-entry.md:2:'"
 t_check "R11: product name and identifiers alone do not trip it" bash -c "

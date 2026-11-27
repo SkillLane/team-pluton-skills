@@ -34,10 +34,10 @@ EXPORT_HELIX_SKILLS="helix tc-fe-prep-workflow catch-ai-workflow tc-review-workf
 EXPORT_OLS_SKILLS="smoke-test-workflow content-takedown-workflow"   # R11 exclusion check: on disk, not in the manifest
 EXPORT_VARIANTS="good leak broken-link no-frontmatter no-description name-mismatch missing-skill-md removed"
 
-_export_cmd() { # skill -> "command eng_qa_command"
+_export_cmd() { # skill -> sets EXPORT_CMD and EXPORT_ENG. No subshell: process substitution drops writes on bash 3.2
   case $1 in
-    helix) echo "helix eng-qa" ;;
-    *) local c=${1%-workflow}; echo "$c eng-qa-$c" ;;
+    helix) EXPORT_CMD=helix EXPORT_ENG=eng-qa ;;
+    *) EXPORT_CMD=${1%-workflow}; EXPORT_ENG=eng-qa-$EXPORT_CMD ;;
   esac
 }
 
@@ -71,7 +71,7 @@ with open(path, "w") as fh:
 PY
 
   for s in $helix $EXPORT_OLS_SKILLS; do   # OLS files: the R11 exclusion check (no manifest entry)
-    read -r _ e < <(_export_cmd "$s")
+    _export_cmd "$s"; e=$EXPORT_ENG
     _w "$C/skills/$s/SKILL.md" <<EOF
 ---
 name: $s
@@ -127,15 +127,26 @@ EOF
 
   # helix-paths.txt: what `git ls-tree -r --name-only <helix pin>` lists for the fake Helix release. Upstream
   # names (commands/<cmd>.md, the router as commands/helix.md), plus maintainer files that never reach .claude/.
+  local fixed="skills/procedures/tc-fe-prep-workflow/WORKFLOW.md references/helix-session-constraints.md
+    references/agent-entry.md references/skill-routing.md references/menu-text.md docs/DOC-MAP.md
+    CLAUDE.md commands/helix-check.md docs/plan/maintainer-only.md" want=0 f
   {
     for s in $helix; do
-      read -r c _ < <(_export_cmd "$s")
-      echo "skills/$s/SKILL.md"; echo "commands/$c.md"
+      _export_cmd "$s"
+      echo "skills/$s/SKILL.md"; echo "commands/$EXPORT_CMD.md"
     done
-    printf '%s\n' skills/procedures/tc-fe-prep-workflow/WORKFLOW.md references/helix-session-constraints.md \
-      references/agent-entry.md references/skill-routing.md references/menu-text.md docs/DOC-MAP.md \
-      CLAUDE.md commands/helix-check.md docs/plan/maintainer-only.md
-  } | LC_ALL=C sort > "$r/helix-paths.txt"
+    for f in $fixed; do echo "$f"; done
+  } | LC_ALL=C sort > "$r/helix-paths.txt" || return 1
+  # Test hook (harness.test.sh R2): drop one line to prove the check below catches a short listing.
+  if [ -n "${EXPORT_LISTING_DROP:-}" ]; then
+    grep -vxF -- "$EXPORT_LISTING_DROP" "$r/helix-paths.txt" > "$r/helix-paths.tmp"; mv "$r/helix-paths.tmp" "$r/helix-paths.txt"
+  fi
+  # R2: the listing must be complete (2 lines per Helix skill + the fixed files), sorted and unique.
+  for s in $helix; do want=$((want + 2)); done
+  for f in $fixed; do want=$((want + 1)); done
+  [ "$(wc -l < "$r/helix-paths.txt" | tr -d ' ')" -eq "$want" ] &&
+    LC_ALL=C sort -u "$r/helix-paths.txt" | cmp -s - "$r/helix-paths.txt" ||
+    { echo "make_export_root: helix-paths.txt is not the full $want-line sorted listing" >&2; return 1; }
 
   local K=$C/skills/catch-ai-workflow/SKILL.md
   case $variant in

@@ -8,7 +8,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 RW="$ROOT/scripts/export/rewrite_pyrite.py"
 
 D=$(t_tmp)
-make_export_root "$D/src" good
+make_export_root "$D/src" good || { echo "fixture build failed: make_export_root" >&2; exit 2; }
 X=$D/tree
 mkdir -p "$X" && cp -R "$D/src/.claude/." "$X/"
 _rw() { python3 "$RW" "$1"; }
@@ -52,7 +52,7 @@ t_check "bad rule file -> exit 1" bash -c "printf 'attr\tonly-two-columns\n' > '
 t_check "missing tree -> exit 2" bash -c "python3 '$RW' '$D/nope' >/dev/null 2>&1; test \$? -eq 2"
 
 # a non-UTF-8 file stops the run before anything is written (no half-rewritten tree)
-make_export_root "$D/bin" good; mkdir -p "$D/xb" && cp -R "$D/bin/.claude/." "$D/xb/"
+make_export_root "$D/bin" good || { echo "fixture build failed: make_export_root" >&2; exit 2; }; mkdir -p "$D/xb" && cp -R "$D/bin/.claude/." "$D/xb/"
 printf '\xff\xfe broken' > "$D/xb/references/zz-broken.md"
 cp -R "$D/xb" "$D/xb-before"
 t_check "unreadable .md -> exit 3 and no file changed" bash -c "python3 '$RW' '$D/xb' >/dev/null 2>&1; test \$? -eq 3 && diff -r '$D/xb-before' '$D/xb' >/dev/null"

@@ -5,8 +5,10 @@ set -uo pipefail
 . "$(dirname "$0")/lib.sh"
 
 D=$(t_tmp)
-read -r H M < <(build_upstreams "$D/good")
-read -r HB _ < <(build_upstreams "$D/broken" broken)
+build_upstreams "$D/good" > "$D/.upstreams" || { echo "fixture build failed: build_upstreams" >&2; exit 2; }
+read -r H M < "$D/.upstreams"
+build_upstreams "$D/broken" broken > "$D/.upstreams" || { echo "fixture build failed: build_upstreams" >&2; exit 2; }
+read -r HB _ < "$D/.upstreams"
 export MANUAL_MAKER_REPO=$D/good/manual-maker
 
 # 1. broken layout (references/ moved): the import fails early-ish, after the old code would have deleted files
