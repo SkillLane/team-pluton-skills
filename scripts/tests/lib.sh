@@ -8,7 +8,7 @@
 #       good     every skill + procedure + command, plus the two maintainer commands
 #       broken   layout moved: `references/` is gone (the import must fail, not half-import)
 #       removed  `tc-review-workflow` and its command are gone (the derived list must drop them)
-#   make_ols <dir> / make_mm <dir>         minimal ols-qa and manual-maker
+#   make_mm <dir>                          minimal manual-maker (ols-qa is no longer an upstream: skill-sync-simplify R11)
 # Each prints the commit SHA on stdout. Nothing here touches a real upstream or the real .claude/.
 
 LIB_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -114,9 +114,9 @@ Testing Ticket|testing-ticket-workflow||test a ticket
 Create Bug|create-bug-workflow||file bugs
 Catch AI|catch-ai-workflow||audit work
 TC Review|tc-review-workflow||review test cases
-Content Takedown|content-takedown-workflow| (ols-qa workspace only)|hide content
+Content Takedown|content-takedown-workflow| (workspace only)|hide content
 Review Result|review-result-workflow||review results
-Smoke Test|smoke-test-workflow| (ols-qa workspace only)|smoke test a build
+Smoke Test|smoke-test-workflow| (workspace only)|smoke test a build
 Test Data Prep|test-data-prep-workflow||test data
 TC Change Format|tc-change-format-workflow||copy TC tab"
   { echo "# Helix menu text"; echo; echo "## Opening block"; echo; echo '```text'; echo "What would you like to do?"; echo; } > "$d/references/menu-text.md"
@@ -129,25 +129,6 @@ TC Change Format|tc-change-format-workflow||copy TC tab"
   done <<< "$opts"
   n=$((n+1))
   { echo "$n. **Other** — describe what you need"; echo; echo "Reply with **1**–**$n**, or the option name."; echo '```'; } >> "$d/references/menu-text.md"
-}
-
-make_ols() { # dir
-  local d=$1 s
-  for s in smoke-test-workflow test-data-prep-workflow review-result-workflow content-takedown-workflow; do
-    _w "$d/skills/$s/SKILL.md" <<EOF
----
-name: $s
-description: fixture ols-qa skill $s. OLS-COPY
----
-# $s
-EOF
-  done
-  for s in smoke-test test-data-prep review-result content-takedown; do
-    _w "$d/commands/$s.md" <<< "fixture ols command $s OLS-CMD"
-  done
-  _w "$d/skills/deprecated/content-takedown-workflow/WORKFLOW.md" <<< "# ols procedure (still under deprecated/)"
-  _w "$d/references/ols-project-guide.md" <<< "# ols guide"
-  _commit "$d"
 }
 
 make_mm() { # dir
@@ -167,12 +148,12 @@ EOF
   _commit "$d"
 }
 
-# make_root <dir> <helix-sha> <ols-sha> <mm-sha>
+# make_root <dir> <helix-sha> <mm-sha>
 # A throwaway copy of this repo's import tooling plus a seeded .claude/ (one hand-written skill the import must
 # never touch, one previously imported skill with OLD content), the old qa pack list and a skill-sources.md that
 # records the given pins. Overlays are left out (they patch real Helix text; the fixtures have none).
 make_root() {
-  local r=$1 hs=$2 os=$3 ms=$4
+  local r=$1 hs=$2 ms=$3
   mkdir -p "$r/scripts" "$r/scripts/packs" "$r/docs"
   cp -R "$REPO_ROOT/scripts/import" "$r/scripts/import"
   cp "$REPO_ROOT/scripts/gen-docs.py" "$r/scripts/gen-docs.py"   # import-upstream.sh calls it to write qa.txt (single writer)
@@ -192,7 +173,6 @@ EOF
 | Upstream | Commit | Version | Imported into |
 | :--- | :--- | :--- | :--- |
 | <a href="https://github.com/Thitic9203/helix">Thitic9203/helix</a> | \`${hs:0:7}\` (main) | 1.0.0 | skills |
-| <a href="https://github.com/Thitic9203/ols-qa">Thitic9203/ols-qa</a> | \`${os:0:7}\` (main) | 1.0.0 | skills |
 | <a href="https://github.com/Thitic9203/manual-maker">Thitic9203/manual-maker</a> | \`${ms:0:7}\` (main) | 1.0.0 | skills |
 EOF
 }
@@ -200,11 +180,11 @@ EOF
 # Content fingerprint of a tree: every path, mode, and file hash. Equal output = byte-identical.
 tree_hash() { (cd "$1" && { find . | LC_ALL=C sort; find . -type f -exec shasum {} + | LC_ALL=C sort; } | shasum | cut -d' ' -f1); }
 
-# Build the standard fixture set under <dir>: prints "HELIX_SHA OLS_SHA MM_SHA" and leaves repos in <dir>/{helix,ols-qa,manual-maker}
+# Build the standard fixture set under <dir>: prints "HELIX_SHA MM_SHA" and leaves repos in <dir>/{helix,manual-maker}
 build_upstreams() { # dir [helix-variant]
-  local d=$1 hv=${2:-good} h o m
-  h=$(make_helix "$d/helix" "$hv") && o=$(make_ols "$d/ols-qa") && m=$(make_mm "$d/manual-maker") || return 1
-  echo "$h $o $m"
+  local d=$1 hv=${2:-good} h m
+  h=$(make_helix "$d/helix" "$hv") && m=$(make_mm "$d/manual-maker") || return 1
+  echo "$h $m"
 }
 
 run_import() { # root, then import args; env HELIX_REPO etc. must point at the fixtures

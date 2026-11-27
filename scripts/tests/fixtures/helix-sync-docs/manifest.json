@@ -1,7 +1,7 @@
-{"helix":{"tag":"v9.9.9","sha":"aaaaaaa1111111"},"ols_qa":{"sha":"bbbbbbb2222222"},"manual_maker":{"sha":"ccccccc3333333"},
+{"helix":{"tag":"v9.9.9","sha":"aaaaaaa1111111"},"manual_maker":{"sha":"ccccccc3333333"},
  "skills":[
   {"name":"helix","source":"helix","pack":"qa","command":"helix","eng_qa_command":"eng-qa"},
   {"name":"alpha-workflow","source":"helix","pack":"qa","command":"alpha","eng_qa_command":"eng-qa-alpha"},
-  {"name":"beta-workflow","source":"ols-qa","pack":"qa","command":"beta","eng_qa_command":"eng-qa-beta"},
+  {"name":"beta-workflow","source":"helix","pack":"qa","command":"beta","eng_qa_command":"eng-qa-beta"},
   {"name":"manual-maker","source":"manual-maker","pack":"manual","command":null,"eng_qa_command":null}
  ]}
