@@ -16,7 +16,7 @@ _w "$PY/references/pyrite-data-prep.md" <<< "# Pyrite recipe"
 
 # exported tree = the variant's .claude/ after the rewrite (what the gates see in the real run)
 _tree() { make_export_root "$D/src-$1" "$1" && mkdir -p "$D/x-$1" && cp -R "$D/src-$1/.claude/." "$D/x-$1/" && python3 "$RW" "$D/x-$1" >/dev/null && echo "$D/x-$1"; }
-for v in good leak broken-link no-frontmatter no-description name-mismatch missing-skill-md; do _tree "$v" >/dev/null || t_bad "build tree $v"; done
+for v in good leak broken-link no-frontmatter no-description name-mismatch missing-skill-md; do _tree "$v" >/dev/null || { echo "fixture build failed: _tree $v" >&2; exit 2; }; done
 
 _fails_with() { local out; out=$("$@" 2>&1); local rc=$?; [ "$rc" -eq 1 ] || { echo "exit $rc: $out"; return 1; }; echo "$out"; }
 _gate_says() { local want=$1; shift; local out; out=$(_fails_with "$@") || { echo "$out"; return 1; }; echo "$out" | grep -qF "$want" || { echo "$out"; return 1; }; }

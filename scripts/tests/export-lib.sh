@@ -42,7 +42,7 @@ _export_cmd() { # skill -> sets EXPORT_CMD and EXPORT_ENG. No subshell: process 
 }
 
 make_export_root() {
-  local r=$1 variant=${2:-good} s e helix="" ok=""
+  local r=$1 variant=${2:-good} drop=${3:-} s e helix="" ok=""   # drop: harness.test.sh R2 only
   local C=$r/.claude
   for s in $EXPORT_VARIANTS; do [ "$s" = "$variant" ] && ok=1; done
   [ -n "$ok" ] || { echo "make_export_root: unknown variant $variant" >&2; return 2; }
@@ -137,9 +137,9 @@ EOF
     done
     for f in $fixed; do echo "$f"; done
   } | LC_ALL=C sort > "$r/helix-paths.txt" || return 1
-  # Test hook (harness.test.sh R2): drop one line to prove the check below catches a short listing.
-  if [ -n "${EXPORT_LISTING_DROP:-}" ]; then
-    grep -vxF -- "$EXPORT_LISTING_DROP" "$r/helix-paths.txt" > "$r/helix-paths.tmp"; mv "$r/helix-paths.tmp" "$r/helix-paths.txt"
+  # Third argument (harness.test.sh R2 only): drop one line to prove the check below catches a short listing.
+  if [ -n "$drop" ]; then
+    grep -vxF -- "$drop" "$r/helix-paths.txt" > "$r/helix-paths.tmp"; mv "$r/helix-paths.tmp" "$r/helix-paths.txt"
   fi
   # R2: the listing must be complete (2 lines per Helix skill + the fixed files), sorted and unique.
   for s in $helix; do want=$((want + 2)); done

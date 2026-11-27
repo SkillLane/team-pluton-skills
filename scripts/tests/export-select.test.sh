@@ -28,7 +28,7 @@ skills/tc-review-workflow/SKILL.md
 skills/test-data-prep-workflow/SKILL.md"
 
 _sel() { python3 "$SEL" "$1" "$1/helix-paths.txt"; }
-_expect_sel() { local got; got=$(_sel "$1") || { echo "exit $?: $got"; return 1; }; [ "$got" = "$2" ] || { diff <(echo "$2") <(echo "$got"); return 1; }; }
+_expect_sel() { local got; got=$(_sel "$1") || { echo "exit $?: $got"; return 1; }; [ "$got" = "$2" ] || { printf '%s\n' "$2" > "$D/.want"; printf '%s\n' "$got" > "$D/.got"; diff "$D/.want" "$D/.got"; return 1; }; }
 
 t_check "R4: good -> exactly the Helix set (skills, procedure, eng-qa commands, Helix refs/docs)" _expect_sel "$D/good" "$EXPECTED_GOOD"
 t_check "R4: no ols-qa skill, command or guide" bash -c "out=\$(python3 '$SEL' '$D/good' '$D/good/helix-paths.txt') && ! echo \"\$out\" | grep -E 'smoke-test|content-takedown|ols-project-guide'"
