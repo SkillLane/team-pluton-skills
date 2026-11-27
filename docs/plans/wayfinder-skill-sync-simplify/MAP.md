@@ -39,6 +39,8 @@ Helix release reaching ols-qa, team-pluton-skills and Pyrite with no human step.
 
 <!-- one line per closed ticket -->
 
+- [Drop the OLS skills from team-pluton-skills](tickets/05-drop-ols-skills-from-team-repo.md): 6 `.claude/` paths removed; importer drops the ols-qa upstream; rows 8/10 keep Helix's own text; specs, tests and docs follow.
+
 ## Not yet specified
 
 - ols-qa's own tests and gates that read shared skill files or call `helix-parity.sh`: what replaces them once
