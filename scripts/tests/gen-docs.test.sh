@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for scripts/gen-docs.py and scripts/check-drift.py (spec helix-sync R12, R16).
+# Tests for scripts/gen-docs.py and scripts/check-drift.py (spec helix-sync R12, R16; skill-sync-simplify R11).
 # Runs against a throwaway copy of scripts/tests/fixtures/helix-sync-docs. Needs only bash + python3.
 set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -19,6 +19,10 @@ out=$($DRIFT --root "$W/r" 2>&1) && ok "freshly generated docs pass the drift ch
 grep -q '^.claude/commands/eng-qa-beta.md$' "$W/r/scripts/packs/qa.txt" && ok "qa.txt lists every manifest command" || bad "qa.txt lists commands"
 grep -q '^eng-qa-alpha|read|.claude/skills/alpha-workflow/SKILL.md|name: alpha-workflow' "$W/r/scripts/e2e/run-e2e.sh" && ok "e2e case list generated" || bad "e2e cases"
 grep -q 'Prose stays.' "$W/r/README.md" && ok "prose outside markers kept" || bad "prose kept"
+{ ! grep -qi 'ols-qa' "$W/r/docs/skill-sources.md" && grep -q 'Thitic9203/helix' "$W/r/docs/skill-sources.md" && grep -q 'Thitic9203/manual-maker' "$W/r/docs/skill-sources.md"; } \
+  && ok "R11: pins table lists helix and manual-maker only, no ols-qa row" || bad "R11: pins table has no ols-qa row" "$(grep -i ols "$W/r/docs/skill-sources.md")"
+{ ! grep -qi 'ols-qa' "$W/r/README.md" && ! grep -qi 'ols-qa' "$W/r/docs/ONBOARDING.md" && ! grep -qi 'ols-qa' "$W/r/scripts/packs/qa.txt"; } \
+  && ok "R11: generated pack tables and qa.txt do not name ols-qa" || bad "R11: generated docs name ols-qa"
 
 a=$(sum); $GEN --root "$W/r" >/dev/null; b=$(sum)
 [ "$a" = "$b" ] && ok "regenerate is idempotent" || bad "regenerate is idempotent"
@@ -38,6 +42,9 @@ out=$($DRIFT --root "$W/r" 2>&1); rc=$?
 fresh; sed -i.bak 's#<!-- /gen:pins -->##' "$W/r/docs/skill-sources.md"; rm -f "$W/r"/docs/*.bak
 out=$($DRIFT --root "$W/r" 2>&1); rc=$?
 { [ $rc -eq 2 ] && echo "$out" | grep -q 'marker'; } && ok "missing marker fails (cannot check)" || bad "missing marker fails (rc=$rc)" "$out"
+
+fresh; python3 -c "import json,sys;p=sys.argv[1];d=json.load(open(p));d['skills'][2]['source']='ols-qa';json.dump(d,open(p,'w'))" "$W/r/scripts/import/manifest.json"
+$GEN --root "$W/r" >/dev/null 2>&1; [ $? -eq 2 ] && ok "R11: a manifest skill with source ols-qa is rejected" || bad "R11: ols-qa source rejected"
 
 fresh; rm "$W/r/scripts/import/manifest.json"
 $DRIFT --root "$W/r" >/dev/null 2>&1; [ $? -eq 2 ] && ok "missing manifest fails" || bad "missing manifest fails"

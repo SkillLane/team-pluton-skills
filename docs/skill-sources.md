@@ -12,21 +12,18 @@ and were not changed.
 | Upstream | Commit | Version | Imported into |
 | :--- | :--- | :--- | :--- |
 | <a href="https://github.com/Thitic9203/helix" target="_blank" rel="noopener noreferrer">Thitic9203/helix ↗</a> | `821751a` (tag v1.5.226) | 1.5.226 | 12 shared QA skills, `references/`, 12 commands → `eng-qa*` |
-| <a href="https://github.com/Thitic9203/ols-qa" target="_blank" rel="noopener noreferrer">Thitic9203/ols-qa ↗</a> | `94a9882` (main) | — | 2 OLS skills, `references/ols-project-guide.md`, 2 commands → `eng-qa-*` |
 | <a href="https://github.com/Thitic9203/manual-maker" target="_blank" rel="noopener noreferrer">Thitic9203/manual-maker ↗</a> | `ed9f311` (main) | — | 3 skills, 2 agents (no command files; see below) |
 <!-- /gen:pins -->
 
-Skills and `references/` that exist in both helix and ols-qa are taken from helix (helix wins; see
-[wayfinder ticket 04](plans/wayfinder-helix-sync/tickets/04-skill-source-ownership.md)). The helix row is updated by the daily `helix-sync.yml`.
+The QA pack comes from helix only; ols-qa is no longer an upstream (spec
+[skill-sync-simplify R11](sdd/skill-sync-simplify/spec.md)). The helix row is updated by the daily `helix-sync.yml`.
 
 ## What went where
 
 | Pack | Items | Target |
 | :--- | :--- | :--- |
 | QA (helix) | `helix`, `tc-fe-prep-workflow`, `tc-api-prep-workflow`, `tc-review-workflow`, `tc-change-format-workflow`, `testing-ticket-workflow`, `retest-bug-workflow`, `create-bug-workflow`, `catch-ai-workflow`, `test-data-prep-workflow`, `review-result-workflow` | `.claude/skills/<name>/` |
-| QA (ols-qa) | `smoke-test-workflow`, `content-takedown-workflow` | `.claude/skills/<name>/` |
-| QA | Full procedures (`WORKFLOW.md` + per-skill refs) for 7 helix skills, whose `SKILL.md` is a thin entry that links here. `smoke-test`, `catch-ai`, `tc-review`, `tc-change-format` and `helix` keep the full procedure in `SKILL.md` | `.claude/skills/procedures/<name>/` |
-| QA | Full procedure of `content-takedown-workflow` (ols-qa) | `.claude/skills/deprecated/<name>/` |
+| QA | Full procedures (`WORKFLOW.md` + per-skill refs) for 7 helix skills, whose `SKILL.md` is a thin entry that links here. `catch-ai`, `tc-review`, `tc-change-format` and `helix` keep the full procedure in `SKILL.md` | `.claude/skills/procedures/<name>/` |
 | QA | Shared references + linked docs and export scripts | `.claude/references/`, `.claude/docs/`, `.claude/scripts/` |
 | QA | Commands `helix` → `eng-qa`; `<x>` → `eng-qa-<x>` | `.claude/commands/` |
 | Manual | `manual-maker`, `screen-record`, `confluence-docs` (with `references/`, `scripts/`) | `.claude/skills/<name>/` |
@@ -54,7 +51,6 @@ All changes are scripted in [`scripts/import/`](../scripts/import/). The rules l
 
 ## Runtime dependencies (per user machine, not in git)
 
-- **OLS skills:** `~/.ols-qa-secrets/ols-secrets.md` holds OLS accounts. Each user creates it locally. Never commit it.
 - **manual-maker / screen-record:** `~/.manual-maker/runtime/` holds Playwright, Chromium and TTS, installed by the skill's own `preflight.sh --install` after the user confirms. Profiles are kept in `~/.manual-maker/profiles/`.
 - **Jira, Confluence and Figma steps:** these need the Atlassian and Figma MCP connectors to be authorized.
 - `skills/manual-maker/references/glossary-ndlp.md` links a real NDLP glossary Google Sheet (access-controlled by Google). It is kept as it is upstream.
@@ -69,7 +65,7 @@ SkillLane/Pyrite-monorepo every day at 03:17 UTC: its `team-skills-sync.yml` run
 ## Re-sync from upstream
 
 ```bash
-scripts/import/import-upstream.sh <helix-sha> <ols-qa-sha> <manual-maker-sha>
+scripts/import/import-upstream.sh <helix-sha> <manual-maker-sha>
 scripts/validate-skills.sh
 git diff --stat .claude/     # review every change before committing
 ```

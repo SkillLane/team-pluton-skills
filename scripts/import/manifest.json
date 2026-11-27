@@ -6,9 +6,6 @@
   "manual_maker": {
     "sha": "ed9f3111c1d2a6590aef25df29fbdded06f4d1af"
   },
-  "ols_qa": {
-    "sha": "94a9882d8f46cc8f5bcfa6a682ee28c250fb23e4"
-  },
   "skills": [
     {
       "command": "catch-ai",
@@ -23,13 +20,6 @@
       "name": "confluence-docs",
       "pack": "manual",
       "source": "manual-maker"
-    },
-    {
-      "command": "content-takedown",
-      "eng_qa_command": "eng-qa-content-takedown",
-      "name": "content-takedown-workflow",
-      "pack": "qa",
-      "source": "ols-qa"
     },
     {
       "command": "create-bug",
@@ -72,13 +62,6 @@
       "name": "screen-record",
       "pack": "manual",
       "source": "manual-maker"
-    },
-    {
-      "command": "smoke-test",
-      "eng_qa_command": "eng-qa-smoke-test",
-      "name": "smoke-test-workflow",
-      "pack": "qa",
-      "source": "ols-qa"
     },
     {
       "command": "taskfolio-log",

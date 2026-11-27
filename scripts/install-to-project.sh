@@ -3,7 +3,7 @@
 #
 # Usage: scripts/install-to-project.sh <project-dir> --pack <qa|manual|pm-eng|all>[,<pack>...] [--dry-run] [--force]
 #
-#   qa      /eng-qa menu + 11 eng-qa-* workflows (helix + ols-qa skills, shared references)
+#   qa      /eng-qa menu + 11 eng-qa-* workflows (helix skills, shared references)
 #   manual  /manual-maker, /screen-record, /confluence-docs (+ section writer/reviewer agents)
 #   pm-eng  /flow, pm-*, eng-* (the original AI Agent Flow)
 #   all     every pack above

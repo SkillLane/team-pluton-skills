@@ -2,7 +2,8 @@
 # file of the exported tree, in order, python `re` with MULTILINE. Columns: <kind>\t<pattern>\t<replacement>
 #   attr  source attribution (R6): naming the Helix repo / install as the source becomes team-pluton-skills.
 #         The leak gate (R11) also fails on any match of an attr pattern left in the tree.
-#   trim  unshipped skills (R8): rows 8/10 go back to Helix's own wording; links to files not shipped become text.
+#   trim  unshipped skills (R8). No trim rule is needed now: this repo carries Helix's own rows 8/10 and links no
+#         ols-qa file (skill-sync-simplify R11). The kind stays valid for a future unshipped-file rule.
 # Never add a rule that renames a functional identifier or the product name (R7): file and folder names
 # (skills/helix/, helix-session-constraints.md, helix-handoff-*), HELIX_* variables, src=helix / via=helix-menu,
 # @helix, "Helix router", "Helix menu" stay as they are. Each pattern must be idempotent: a second run changes nothing.
@@ -16,13 +17,3 @@ attr	\bHelix (install(?:ation)?)\b	team-pluton-skills \1
 attr	\bthe Helix plugin\b	the team-pluton-skills copy
 attr	\bSelf-contained in Helix\b	Self-contained in team-pluton-skills
 attr	\bHelix ships\b	team-pluton-skills ships
-#
-# --- trim: skill-routing.md sentence and rows 8/10 back to Helix's text (this repo rewrites them in
-#     scripts/import/rewrite-map.tsv because the qa pack ships both ols-qa skills; Pyrite gets neither)
-trim	Rows 8 and 10 come from ols-qa and are shipped in this pack\.	Rows 8 and 10 are not shipped in helix: outside the ols-qa workspace, say so and offer only the fallback named on that row.
-trim	^(\| 8 \| [^|\n]+\| `content-takedown-workflow`)( \|[^|\n]+\| [^|\n]*?\.)( \|)$	\1 (ols-qa workspace only)\2 Fallback outside ols-qa: none — no shipped workflow hides content; ask what the user needs.\3
-trim	^(\| 10 \| [^|\n]+\| `smoke-test-workflow`)( \|[^|\n]+\| [^|\n]*?\.)( \|)$	\1 (ols-qa workspace only)\2 Fallback outside ols-qa: offer 4 (`testing-ticket-workflow`), which tests one ticket, not a whole build.\3
-trim	^(8\. \*\*Content Takedown\*\*)(?! \(ols-qa workspace only\))	\1 (ols-qa workspace only)
-trim	^(10\. \*\*Smoke Test\*\*)(?! \(ols-qa workspace only\))	\1 (ols-qa workspace only)
-# --- trim: links to ols-qa files that do not ship become plain text
-trim	\[([^\]\n]*)\]\((?:\.\./)*references/ols-project-guide\.md(?:#[^)\s]*)?\)	\1

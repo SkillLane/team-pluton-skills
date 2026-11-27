@@ -11,14 +11,14 @@ Rules (Spec: docs/sdd/pyrite-sync R4, R5), all derived on every run, no hand-kep
   - every file under .claude/skills/procedures/<name>/ for those skills (the importer copies the whole dir)
   - .claude/commands/<eng_qa_command>.md for those skills (the importer renames upstream commands/<command>.md)
   - any other file under .claude/references/, docs/, scripts/ or skills/procedures/ only when the same relative
-    path is in the Helix tree: the importer also vendors files from ols-qa (e.g. references/ols-project-guide.md)
-    and does not record where each came from, so the Helix tree is the only source of truth
+    path is in the Helix tree: the importer does not record where each vendored file came from, so the Helix tree
+    is the only source of truth
 Skills from other sources, agents, eng-*/pm-* skills and everything else under .claude/ are never selected.
 
 Files under the owned skill and procedure dirs must also be in the Helix tree (stray local files never ship);
 hidden files are skipped. Prints sorted paths relative to .claude/. Exit 0 = printed, 1 = refused (missing or
 invalid manifest or skill entry, no Helix skill, a Helix skill without SKILL.md or without its eng-qa command, empty
-Helix tree listing, no .claude/, an ols-extra-refs.txt entry sharing a path with the selection), 2 = usage error.
+Helix tree listing, no .claude/), 2 = usage error.
 """
 import json
 import os
@@ -85,14 +85,6 @@ def select(repo, helix_paths):
                 continue
             if rel.startswith(SHARED) and rel in helix_paths:
                 picked.add(rel)
-    # the importer copies ols-qa extra refs over same-named Helix refs: path identity would then lie
-    extra = os.path.join(repo, "scripts", "import", "ols-extra-refs.txt")
-    if os.path.isfile(extra):
-        with open(extra, encoding="utf-8") as fh:
-            ols_refs = {f"references/{ln.strip()}" for ln in fh if ln.strip() and not ln.startswith("#")}
-        clash = sorted(ols_refs & picked)
-        if clash:
-            raise ValueError(f"ols-qa extra refs share a path with Helix files, provenance unknown: {clash}")
     return sorted(picked)
 
 

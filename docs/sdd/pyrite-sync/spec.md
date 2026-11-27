@@ -3,6 +3,8 @@
 Status: approved by the owner as written (ADLC gate 3, map ticket 07) · 2026-11-27
 Source of every rule: [wayfinder map](../../plans/wayfinder-pyrite-skill-sync/MAP.md), tickets 01-05 and 08
 (owner decisions and measurements, 2026-11-26).
+Amended 2026-11-27 by [skill-sync-simplify R11](../skill-sync-simplify/spec.md): this repo no longer imports from
+ols-qa, so R4's ols-qa exclusion and R8's trim rules have nothing left to act on (R4, R8 reworded).
 
 ## Scope
 
@@ -28,7 +30,8 @@ Source of every rule: [wayfinder map](../../plans/wayfinder-pyrite-skill-sync/MA
 **What is exported** (tickets 02, 08)
 - R4. The exported set must be derived from `scripts/import/manifest.json` on every run (skills with
   `"source": "helix"`, their procedures and commands, plus the shared folders the importer copies from Helix);
-  it must not be a hand-kept list and must exclude every ols-qa file.
+  it must not be a hand-kept list and must exclude every file that does not come from Helix (since
+  skill-sync-simplify R11 this repo holds no ols-qa file; the export fixtures keep OLS files as must-not-export cases).
 - R5. When Helix adds a skill, the next sync must add it to Pyrite; when Helix removes or renames one, the next sync
   must delete the old files from Pyrite.
 
@@ -37,8 +40,9 @@ Source of every rule: [wayfinder map](../../plans/wayfinder-pyrite-skill-sync/MA
   or install as a skill's source become team-pluton-skills (a relative link when the target ships to Pyrite).
 - R7. The export must not rename functional identifiers (file and folder names such as `skills/helix/`,
   `helix-session-constraints.md`, `HELIX_*` variables, tracker values, `@helix`) or the product name in prose.
-- R8. For skills not shipped (Content Takedown, Smoke Test) the menu and routing rows must use Helix's own text for
-  workspaces without them; links to files not shipped (`ols-project-guide.md`) must become plain text.
+- R8. For skills not shipped (Content Takedown, Smoke Test) the menu and routing rows must keep Helix's own text for
+  workspaces without them; this repo carries that text unchanged, so the export leaves it byte for byte and needs no
+  trim rule. A link to a file that does not ship must become plain text (a trim rule, added when one is needed).
 - R9. The rewrite and trim rules must live in this repo, so no Pyrite file stores a Helix pattern.
 
 **Gates and merge** (tickets 03, 04)
@@ -69,7 +73,7 @@ Source of every rule: [wayfinder map](../../plans/wayfinder-pyrite-skill-sync/MA
 
 - A Helix release lands after 03:17: the next day's run picks it up (R1); a manual run picks it up at once.
 - Helix moves its layout: R13 or R12 fails, the run fails red with the gate output in the job summary (R18).
-- A new Helix file links to an ols-qa file: R12 fails until a trim rule (R8) covers it.
+- A new Helix file links to a file that does not ship: R12 fails until a trim rule (R8) covers it.
 - Someone edits a synced skill in Pyrite: R14 fails and names the file; the fix is to make the change in this repo.
 - The deploy key is removed or deploy keys are disabled by an org owner: checkout fails, no PR, run is red.
 - Actions minutes run out: the job does not run (org spending limit $0); no cost.

@@ -35,8 +35,8 @@ team-pluton-skills/
 │   ├── import/                        ← import จาก upstream (helix ซิงก์อัตโนมัติด้วย `.github/workflows/helix-sync.yml`) + rewrite-map + manifest
 │   └── e2e/run-e2e.sh                 ← e2e routing test ทุกคำสั่ง (รายการ QA generate จาก manifest)
 └── .claude/
-    ├── commands/                      ← slash command ที่ชื่อต่างจาก skill (pm-eng 5 + qa 13 = `eng-qa` + 12 `eng-qa-*`) · ชื่อซ้ำ skill = โหลด skill ตรง
-    ├── skills/<name>/SKILL.md         ← ตัว skill · skills/procedures/<name>/WORKFLOW.md = ขั้นตอนเต็มของ QA skill จาก helix (content-takedown จาก ols-qa อยู่ที่ skills/deprecated/)
+    ├── commands/                      ← slash command ที่ชื่อต่างจาก skill (pm-eng 5 + qa 12 = `eng-qa` + 11 `eng-qa-*`) · ชื่อซ้ำ skill = โหลด skill ตรง
+    ├── skills/<name>/SKILL.md         ← ตัว skill · skills/procedures/<name>/WORKFLOW.md = ขั้นตอนเต็มของ QA skill จาก helix
     ├── agents/                        ← subagent ของ manual pack
     ├── references/ · docs/ · scripts/ ← ของที่ QA skill ใช้ร่วม
     └── test-cases/                    ← ⚠️ sample patterns — แทนที่ด้วยของ project จริง
@@ -67,12 +67,10 @@ team-pluton-skills/
 | `/eng-permission-delta-witness` | หาสิทธิ์ที่เพิ่ม/ลด/ไม่เปลี่ยนหลังแก้ policy หรือ authorization code พร้อม minimal witness | Software Engineer |
 | `/eng-pr-slicer` | แบ่ง diff ใหญ่เป็นชุด PR ตาม dependency ตรวจทุก prefix และ final tree ในสำเนาชั่วคราว | Software Engineer |
 | `/eng-qa-catch-ai` | ตรวจงานที่ส่งแล้วย้อนกลับถึงแหล่งอ้างอิง | QA |
-| `/eng-qa-content-takedown` | นำเนื้อหาที่เผยแพร่ออกจากการมองเห็นสาธารณะ (OLS) | QA |
 | `/eng-qa-create-bug` | เปิด bug บน Jira/GitHub หลังยืนยัน | QA |
 | `/eng-qa` | เมนู QA — เลือก workflow ด้านล่าง (QA pack) | QA |
 | `/eng-qa-retest-bug` | Retest bug หลัง dev แก้ | QA |
 | `/eng-qa-review-result` | รีวิวผลทดสอบ + คลิปหลักฐานที่อัดไว้ | QA |
-| `/eng-qa-smoke-test` | Smoke test หลัง deploy (OLS) | QA |
 | `/eng-qa-taskfolio-log` | / | QA |
 | `/eng-qa-tc-api-prep` | เตรียม API test case จาก spec/Swagger | QA |
 | `/eng-qa-tc-change-format` | /- | QA |
@@ -91,7 +89,7 @@ team-pluton-skills/
 | Pack | มีอะไร | มาจาก |
 |---|---|---|
 | `pm-eng` | `/flow`, `pm-*`, `eng-*` + `test-cases/` | repo นี้ |
-| `qa` | `/eng-qa` + 13 `eng-qa-*` · 14 skills · `references/`, `docs/`, `scripts/`, `skills/procedures/`, `skills/deprecated/` (ขั้นตอนเต็มของแต่ละ skill) | helix + ols-qa |
+| `qa` | `/eng-qa` + 11 `eng-qa-*` · 12 skills · `references/`, `docs/`, `scripts/`, `skills/procedures/` (ขั้นตอนเต็มของแต่ละ skill) | helix |
 | `manual` | `/confluence-docs`, `/manual-maker`, `/screen-record` · 3 skills · 2 agents | manual-maker |
 <!-- /gen:packs -->
 

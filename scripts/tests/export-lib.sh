@@ -2,9 +2,13 @@
 #
 #   make_export_root <dir> <variant>
 #
-# Builds a tiny copy of this repo's shape after a Helix import: scripts/import/manifest.json and .claude/ with
-# Helix skills, a Helix procedure, eng-qa commands, shared references and docs, plus the ols-qa files the export
-# must leave out. Plain files (no git); never touches the real .claude/.
+# Builds a tiny copy of this repo's shape after a Helix import: scripts/import/manifest.json (the importer's schema:
+# helix + manual_maker pins, Helix skills only) and .claude/ with Helix skills, a Helix procedure, eng-qa commands,
+# shared references and docs. Plain files (no git); never touches the real .claude/.
+#
+# R11 exclusion check (skill-sync-simplify R11, pyrite-sync R4): the tree also holds OLS skill, command and guide
+# files that no manifest entry names (EXPORT_OLS_SKILLS, references/ols-project-guide.md). The importer no longer
+# writes them; they stay on purpose as the must-not-export case, so a stray non-Helix file is proven to stay out.
 #
 #   good              the shape the real repo has today:
 #                     - attribution to rewrite (R6): a Helix blob URL (docs/DOC-MAP.md) and prose naming the Helix
@@ -12,9 +16,9 @@
 #                     - identifiers and product name to keep (R7), in the same files as the attribution:
 #                       helix-session-constraints.md, `skills/helix/`, HELIX_PROACTIVE, @helix, src=helix,
 #                       "Helix router" / "Helix menu"
-#                     - routing rows 8/10 for the unshipped ols-qa skills, with this repo's rewritten sentence that
-#                       the export must turn back into Helix's own wording (R8; see scripts/import/rewrite-map.tsv)
-#                     - a Helix file linking to the ols-qa guide (R8)
+#                     - routing rows 8/10 and menu options 8/10 for the unshipped workspace-only skills, in Helix's
+#                       own wording (this repo no longer rewrites them: skill-sync-simplify R11); the export keeps
+#                       them byte for byte (R8)
 #                     - links in every form the link checks must read: inline, inline with a title, <angle>
 #                       target, reference-style definition; every relative link resolves (exact case)
 #   leak              good + a Helix release URL the rewrite rules do not know (R11: the catch-all on
@@ -27,7 +31,7 @@
 #   removed           good without tc-review-workflow: manifest entry, skill and command (R5)
 
 EXPORT_HELIX_SKILLS="helix tc-fe-prep-workflow catch-ai-workflow tc-review-workflow test-data-prep-workflow"
-EXPORT_OLS_SKILLS="smoke-test-workflow content-takedown-workflow"
+EXPORT_OLS_SKILLS="smoke-test-workflow content-takedown-workflow"   # R11 exclusion check: on disk, not in the manifest
 EXPORT_VARIANTS="good leak broken-link no-frontmatter no-description name-mismatch missing-skill-md removed"
 
 _export_cmd() { # skill -> "command eng_qa_command"
@@ -49,25 +53,24 @@ make_export_root() {
     helix="$helix $s"
   done
 
-  python3 - "$r/scripts/import/manifest.json" "$helix" "$EXPORT_OLS_SKILLS" <<'PY' || return 1
+  python3 - "$r/scripts/import/manifest.json" "$helix" <<'PY' || return 1
 import json, sys
-path, helix, ols = sys.argv[1], sys.argv[2].split(), sys.argv[3].split()
+path, helix = sys.argv[1], sys.argv[2].split()
 def entry(name, source):
     cmd = "helix" if name == "helix" else name[: -len("-workflow")]
     eng = "eng-qa" if name == "helix" else "eng-qa-" + cmd
     return {"command": cmd, "eng_qa_command": eng, "name": name, "pack": "qa", "source": source}
 m = {
     "helix": {"sha": "0" * 40, "tag": "v0.0.1"},
-    "ols_qa": {"sha": "1" * 40},
     "manual_maker": {"sha": "2" * 40},
-    "skills": sorted([entry(n, "helix") for n in helix] + [entry(n, "ols-qa") for n in ols], key=lambda e: e["name"]),
+    "skills": sorted([entry(n, "helix") for n in helix], key=lambda e: e["name"]),
 }
 with open(path, "w") as fh:
     json.dump(m, fh, indent=2, sort_keys=True)
     fh.write("\n")
 PY
 
-  for s in $helix $EXPORT_OLS_SKILLS; do
+  for s in $helix $EXPORT_OLS_SKILLS; do   # OLS files: the R11 exclusion check (no manifest entry)
     read -r _ e < <(_export_cmd "$s")
     _w "$C/skills/$s/SKILL.md" <<EOF
 ---
@@ -92,7 +95,6 @@ EOF
 # tc-fe-prep procedure
 Back to the [skill](../../tc-fe-prep-workflow/SKILL.md). Log the run with src=helix via=helix-menu.
 EOF
-  printf -- '\nProject recipe: [ols-project-guide.md](../../references/ols-project-guide.md)\n' >> "$C/skills/test-data-prep-workflow/SKILL.md"
 
   _w "$C/references/helix-session-constraints.md" <<< "# Session constraints"
   _w "$C/references/ols-project-guide.md" <<< "# OLS project guide (from ols-qa)"
@@ -103,19 +105,19 @@ Start with the Helix menu: [menu-text.md](menu-text.md).
 EOF
   _w "$C/references/skill-routing.md" <<'EOF'
 # Skill routing
-`#` is the number the user replies with; **Option** is the bold name in [menu-text.md](menu-text.md) for the same number. Rows 8 and 10 come from ols-qa and are shipped in this pack.
+`#` is the number the user replies with; **Option** is the bold name in [menu-text.md](menu-text.md) for the same number. Rows 8 and 10 are not shipped in helix: where a workspace does not ship them, say so and offer only the fallback named on that row.
 
 | # | Option | Skill | Command | What it does |
 |---|--------|-------|---------|--------------|
 | 1 | TC FE prep | `tc-fe-prep-workflow` | `/eng-qa-tc-fe-prep` | Draft FE test cases. |
-| 8 | Content Takedown | `content-takedown-workflow` | `/eng-qa-content-takedown` | Hide a set of published content from public view. |
-| 10 | Smoke Test | `smoke-test-workflow` | `/eng-qa-smoke-test` | Smoke test a deployed build on a named environment. |
+| 8 | Content Takedown | `content-takedown-workflow` (workspace only) | `/content-takedown` | Hide a set of published content from public view. Fallback elsewhere: none — no shipped workflow hides content; ask what the user needs. |
+| 10 | Smoke Test | `smoke-test-workflow` (workspace only) | `/smoke-test` | Smoke test a deployed build on a named environment. Fallback elsewhere: offer 4 (`testing-ticket-workflow`), which tests one ticket, not a whole build. |
 EOF
   _w "$C/references/menu-text.md" <<'EOF'
 # Helix menu text
 1. **TC FE prep**
-8. **Content Takedown**
-10. **Smoke Test**
+8. **Content Takedown** (workspace only)
+10. **Smoke Test** (workspace only)
 EOF
   _w "$C/docs/DOC-MAP.md" <<'EOF'
 # Doc map

@@ -5,7 +5,7 @@ Usage: check-procedures.py [<.claude dir>]      (default: .claude next to this r
 
 Fails (exit 1, one line per problem) when:
   - any markdown file links a procedure on GitHub (an imported link was rewired to an upstream URL
-    instead of vendored): github.com/Thitic9203/{helix,ols-qa,manual-maker}/blob/... naming
+    instead of vendored): github.com/Thitic9203/{helix,manual-maker}/blob/... naming
     procedures, deprecated or WORKFLOW.md
   - a directory under skills/procedures/ or skills/deprecated/ has no WORKFLOW.md
   - a relative link to a WORKFLOW.md (or into procedures/deprecated) does not resolve to a file
@@ -16,7 +16,7 @@ import re
 import sys
 
 LINK_RX = re.compile(r"(?<!!)\[[^\]\n]*\]\(([^)\s]+)\)")
-REWIRED_RX = re.compile(r"github\.com/Thitic9203/(helix|ols-qa|manual-maker)/blob/[^)\s]*(procedures|deprecated|WORKFLOW\.md)")
+REWIRED_RX = re.compile(r"github\.com/Thitic9203/(helix|manual-maker)/blob/[^)\s]*(procedures|deprecated|WORKFLOW\.md)")
 PROC_REL_RX = re.compile(r"(^|/)(procedures|deprecated)/|WORKFLOW\.md")
 
 
