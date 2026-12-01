@@ -40,6 +40,11 @@ this repo (R7 retired, R8 and R10 narrowed).
 - R11. Each import must write one manifest (skills, commands, `eng-qa-*` names, source upstream, pins).
 - R12. Skill/command tables and lists in README.md, docs/ONBOARDING.md, docs/skill-sources.md,
   scripts/packs/qa.txt and the scripts/e2e case list must be generated from the manifest.
+- R12b. (17/Nov/2026) Every imported skill must have an Ownership Table row in CONTRIBUTING.md: when the manifest names a
+  skill with no `` `<name>/SKILL.md` `` row, gen-docs adds one (owner QA, "แก้ที่ต้นทาง (<source>)", the `/eng-qa-*` command)
+  inside the table, after the rows of the same source. Existing rows are never changed. The drift check fails while a
+  manifest skill has no row. Why: helix #59 added `taskfolio-log-workflow`, and sync PR #51 stopped on validate-skills 2b
+  ("skills with no owner row") until a person added the row; owner 17/Nov/2026 asked for this to be automatic.
 - R13. Each sync PR must add a changelog entry and bump the plugin version, because merges by `GITHUB_TOKEN`
   do not start `auto-changelog.yml` or `bump-plugin-version.yml`.
 

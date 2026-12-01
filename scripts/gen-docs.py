@@ -3,7 +3,8 @@
 
 Usage: scripts/gen-docs.py [--root DIR] [--manifest FILE]
   Rewrites every <!-- gen:NAME --> ... <!-- /gen:NAME --> section in README.md, docs/ONBOARDING.md,
-  docs/skill-sources.md and scripts/e2e/run-e2e.sh, and writes scripts/packs/qa.txt in full.
+  docs/skill-sources.md and scripts/e2e/run-e2e.sh, writes scripts/packs/qa.txt in full, and adds missing
+  Ownership Table rows to CONTRIBUTING.md (R12b; existing rows never change).
   --root defaults to the repo root; --manifest defaults to <root>/scripts/import/manifest.json.
 Manifest schema (written by scripts/import/import-upstream.sh):
   {"helix":{"tag","sha"},"manual_maker":{"sha"},
@@ -202,6 +203,38 @@ def replace_section(text, name, body, label):
     return text[:m.start(2)] + body + text[m.end(2):]
 
 
+OWNER_RE = re.compile(r"`([^`/\s]+)/SKILL\.md`")
+
+
+def owner_rows(text, c):
+    """helix-sync R12b: add an Ownership Table row for every manifest skill that has none; never touch existing rows."""
+    m = re.search(r"^## Ownership Table\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    if not m:
+        raise GenError("CONTRIBUTING.md: '## Ownership Table' section not found")
+    sec = m.group(1)
+    lines = sec.split("\n")
+    rows = [i for i, l in enumerate(lines) if l.startswith("| `")]
+    if not rows:
+        raise GenError("CONTRIBUTING.md: Ownership Table has no rows")
+    have = {OWNER_RE.search(lines[i]).group(1) for i in rows if OWNER_RE.search(lines[i])}
+    for s in c.m["skills"]:
+        if s["name"] in have:
+            continue
+        cmd = s.get("eng_qa_command") or s.get("command")
+        where = "แก้ที่ต้นทาง (%s)" % s["source"]
+        proc = "skills/procedures/%s/WORKFLOW.md" % s["name"]
+        note = ("ขั้นตอนเต็มใน `procedures/%s/WORKFLOW.md`" % s["name"]) if c.has_dir(".claude/" + proc.rsplit("/", 1)[0]) else "ขั้นตอนเต็มอยู่ใน SKILL.md"
+        row = "| `%s/SKILL.md` | %s | QA | %s | %s · แถวเพิ่มอัตโนมัติตอน import (helix-sync R12b) |" % (
+            s["name"], "`/%s`" % cmd if cmd else "—", where, note)
+        same = [i for i in rows if ("แก้ที่ต้นทาง (%s)" % s["source"]) in lines[i]]
+        at = (same or rows)[-1] + 1
+        lines.insert(at, row)
+        rows = [i if i < at else i + 1 for i in rows] + [at]
+        rows.sort()
+        have.add(s["name"])
+    return text[:m.start(1)] + "\n".join(lines) + text[m.end(1):]
+
+
 def render_all(root, manifest_path=None):
     """Return {relative path: new full text} for every generated file. Raises GenError."""
     root = Path(root)
@@ -217,6 +250,10 @@ def render_all(root, manifest_path=None):
         out[rel] = text
     for rel, fn in WHOLE.items():
         out[rel] = fn(c)
+    try:
+        out["CONTRIBUTING.md"] = owner_rows((root / "CONTRIBUTING.md").read_text(encoding="utf-8"), c)
+    except OSError as e:
+        raise GenError("cannot read CONTRIBUTING.md: %s" % e)
     return out
 
 
