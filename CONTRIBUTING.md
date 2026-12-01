@@ -41,10 +41,8 @@
 | `create-bug-workflow/SKILL.md` | `/eng-qa-create-bug` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/create-bug-workflow/WORKFLOW.md` |
 | `catch-ai-workflow/SKILL.md` | `/eng-qa-catch-ai` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มอยู่ใน SKILL.md |
 | `taskfolio-log-workflow/SKILL.md` | `/eng-qa-taskfolio-log` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มอยู่ใน SKILL.md (+ `scripts/`) · ลง Taskfolio ของตัวเองจากหลักฐาน ไม่กด Submit week |
-| `smoke-test-workflow/SKILL.md` | `/eng-qa-smoke-test` | QA | แก้ที่ต้นทาง (ols-qa) | ขั้นตอนเต็มอยู่ใน SKILL.md · ต้องมี `~/.ols-qa-secrets/` |
 | `test-data-prep-workflow/SKILL.md` | `/eng-qa-test-data-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/test-data-prep-workflow/WORKFLOW.md` |
 | `review-result-workflow/SKILL.md` | `/eng-qa-review-result` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/review-result-workflow/WORKFLOW.md` |
-| `content-takedown-workflow/SKILL.md` | `/eng-qa-content-takedown` | QA | แก้ที่ต้นทาง (ols-qa) | ขั้นตอนเต็มใน `deprecated/content-takedown-workflow/WORKFLOW.md` |
 | `manual-maker/SKILL.md` | `/manual-maker` | QA | แก้ที่ต้นทาง (manual-maker) | ใช้ agent `manual-section-writer` / `-reviewer` |
 | `screen-record/SKILL.md` | `/screen-record` | QA | แก้ที่ต้นทาง (manual-maker) | อัดวิดีโอ MP4 ของ web flow |
 | `confluence-docs/SKILL.md` | `/confluence-docs` | QA | แก้ที่ต้นทาง (manual-maker) | ต้องเชื่อม Atlassian connector |

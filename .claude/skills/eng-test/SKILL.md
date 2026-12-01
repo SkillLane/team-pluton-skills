@@ -455,5 +455,5 @@ AI MUST ทำตัวเป็น QA ไม่ใช่ developer — **สง
 | **perf** | Deploy Pipeline | → `/eng-test e2e` |
 | **e2e** | Deploy Pipeline | → ส่งต่อ deploy pipeline (`/eng-deploy` จะถามผู้ใช้ว่าพร้อม deploy production หรือไม่) |
 | **sanity** | Post-deploy | → post-deploy monitoring → ✅ done |
-| **sanity** | Post-deploy (OLS) | → `/eng-qa-smoke-test` (QA pack) |
+| **sanity** | Post-deploy (OLS) | → `/eng-qa` เมนูข้อ 10 **Smoke Test** (workspace only: ไม่ได้ ship ใน repo นี้ · ทำใน OLS workspace หรือใช้ fallback ตาม `references/skill-routing.md`) |
 | **manual / ticket QA** | เตรียม TC จาก story, ทดสอบ ticket, retest bug, เปิด bug | → `/eng-qa` เมนู QA (QA pack) — หรือเรียกตรง `/eng-qa-tc-fe-prep`, `/eng-qa-tc-api-prep`, `/eng-qa-tc-review`, `/eng-qa-testing-ticket`, `/eng-qa-retest-bug`, `/eng-qa-create-bug` |

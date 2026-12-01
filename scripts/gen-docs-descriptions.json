@@ -7,10 +7,8 @@
   "eng-qa-retest-bug": "Retest bug หลัง dev แก้",
   "eng-qa-create-bug": "เปิด bug บน Jira/GitHub หลังยืนยัน",
   "eng-qa-catch-ai": "ตรวจงานที่ส่งแล้วย้อนกลับถึงแหล่งอ้างอิง",
-  "eng-qa-smoke-test": "Smoke test หลัง deploy (OLS)",
   "eng-qa-test-data-prep": "เตรียม/แก้ test data (OLS)",
   "eng-qa-review-result": "รีวิวผลทดสอบ + คลิปหลักฐานที่อัดไว้",
-  "eng-qa-content-takedown": "นำเนื้อหาที่เผยแพร่ออกจากการมองเห็นสาธารณะ (OLS)",
   "manual-maker": "ทำคู่มือผู้ใช้ end to end (Manual pack)",
   "screen-record": "อัดวิดีโอหน้าจอ MP4 ของ web flow (Manual pack)",
   "confluence-docs": "แทน mock ใน Confluence ด้วยข้อมูลจริง (Manual pack)"

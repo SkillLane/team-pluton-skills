@@ -5,10 +5,11 @@ set -uo pipefail
 . "$(dirname "$0")/lib.sh"
 
 D=$(t_tmp)
-read -r H O M < <(build_upstreams "$D/good")
-export HELIX_REPO=$D/good/helix OLS_QA_REPO=$D/good/ols-qa MANUAL_MAKER_REPO=$D/good/manual-maker
-R=$(t_tmp)/root; make_root "$R" "$H" "$O" "$M"
-run_import "$R" "$H" "$O" "$M" >"$D/i.out" 2>&1
+build_upstreams "$D/good" > "$D/.upstreams" || { echo "fixture build failed: build_upstreams" >&2; exit 2; }
+read -r H M < "$D/.upstreams"
+export HELIX_REPO=$D/good/helix MANUAL_MAKER_REPO=$D/good/manual-maker
+R=$(t_tmp)/root; make_root "$R" "$H" "$M"
+run_import "$R" "$H" "$M" >"$D/i.out" 2>&1
 t_check "import succeeds" test $? -eq 0
 C=$R/.claude
 CHECK=$REPO_ROOT/scripts/check-procedures.py

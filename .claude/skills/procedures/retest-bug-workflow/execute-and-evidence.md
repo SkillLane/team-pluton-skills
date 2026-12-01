@@ -159,6 +159,9 @@ What is specific to retest:
 - **The investigation block goes into the comment** at Step 6a, not only into chat.
 - **BLOCKED is not an escape from this step.** A BLOCKED item still records the sweep up to the
   boundary that blocked it, and names the access or person needed to continue.
+- **Only when an item looks untestable** (no data, no account, a device or scan step, a hidden
+  responsive control, a broken run), follow [untestable-case-paths.md](../../../references/untestable-case-paths.md)
+  to classify its cause and find the honest way to retest it before any BLOCKED.
 
 ### 4i. Challenge the non-PASS + surface it to the user (mandatory for every non-PASSED item — before Step 6)
 
@@ -214,7 +217,7 @@ the lane run that executes the case **is** the recording — there is no separat
 run. The 7 layers below are unchanged: every clip still clears all 7, and a red layer still means
 re-capture and re-run all 7.
 
-- At step 5, **record a whole-flow MP4 for every executed case, and for every role the case or the bug detail names** (drive the case's real steps end-to-end, same capture the story-testing flow uses). 5 roles named = 5 clips, named `{KEY}_TC_{nn}_{ROLE}.mp4`; a role you could not exercise is a **BLOCKED row naming that role and the blocker**, never "same as the other role". Record with the QA toolkit's `capture/qa_recorder.js` (never Playwright `recordVideo`) — it writes the provenance manifest and runs `capture/verify_video.py` on the clip before it returns. Every clip MUST clear the **[MP4 7-layer quality + correctness gate](../../../references/qa-evidence-capture.md)** (the capture spec — 1920×1080, dsf 2, CRF 18 preset slow, yuv420p limited-range, steady picture, provenance manifest; the flow reaches the stated target — "scroll to menu XX" must actually arrive, never cut early; the Expected Result is visible on screen) — fail-closed: a blurry / skipped / early-cut clip = re-capture, the case is not done.
+- At step 5, **record a whole-flow MP4 for every executed case, and for every role the case or the bug detail names** (drive the case's real steps end-to-end, same capture the story-testing flow uses). 5 roles named = 5 clips, named `{KEY}_TC_{nn}_{ROLE}.mp4`; a role you could not exercise is a **BLOCKED row naming that role and the blocker**, never "same as the other role". Record with the `screen-record` skill (never Playwright `recordVideo`, never a hand-run recorder script — owner rule 30 Oct 2026). It writes the provenance manifest, and `capture/verify_video.py` must pass on the clip. Every clip MUST clear the **[MP4 7-layer quality + correctness gate](../../../references/qa-evidence-capture.md)** (the capture spec — 1920×1080, dsf 2, CRF 18 preset slow, yuv420p limited-range, steady picture, provenance manifest; the flow reaches the stated target — "scroll to menu XX" must actually arrive, never cut early; the Expected Result is visible on screen) — fail-closed: a blurry / skipped / early-cut clip = re-capture, the case is not done.
 - **Text-verification case → screenshot AS WELL as the MP4.** When a case verifies exact wording / label / message / count / displayed values (anything judged char-exact against the bug's Expected Result), also embed a still screenshot inline so the exact text is legible in a frame — the row then carries **both** the MP4 link and the `!png!` image.
 - **Evidence per row:** one rule, kept in [comment-and-post.md](comment-and-post.md#evidence-per-row) — open it at step 5 when filing each row's evidence; the Step 8·0 gate there is authoritative.
 - **Destination = the Jira issue, in the comment.** Upload every file (MP4 + any screenshot) as an **issue attachment**, then reference it in the verdict table's `Evidence` cell (the column between `Actual Result` and `Status`). A retest never writes to Google Drive — that is the story/bot flow, not this one.
@@ -244,8 +247,8 @@ capture/evidence_reconcile.py <KEY>_evidence_plan.json --dir out/ [--jira]
 
 It opens and measures every file rather than counting names, and with `--jira` it fetches each
 attachment from the ticket so "the link resolves" stops being a claim. Contracts (arguments, exit
-codes, manifest names) are pinned in
-`<workspace>/references/qa-capture-tooling.md`; a tool that cannot run is a
+codes, manifest names) are pinned where the workspace guide says
+(often `<workspace>/references/qa-capture-tooling.md`); a tool that cannot run is a
 **stop**, never a silent pass. Without these tools, do the same by hand: open every file on the
 Step 2c plan (play each MP4, view each PNG) and say so with the round.
 A file the reconciler or the hand check cannot find or play is a BLOCKED row with its reason,

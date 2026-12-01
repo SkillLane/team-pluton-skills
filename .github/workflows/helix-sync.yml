@@ -77,11 +77,10 @@ jobs:
           git clone --quiet --depth 1 --branch "$TAG" "https://github.com/$HELIX_SLUG.git" "$RUNNER_TEMP/helix"
           SHA=$(git -C "$RUNNER_TEMP/helix" rev-parse HEAD)
           echo "Helix $TAG = $SHA"
-          # R8: ols-qa and manual-maker stay at the pins in the manifest (both public repos; full clone so the pin resolves).
-          for r in ols-qa manual-maker; do
-            git clone --quiet "https://github.com/Thitic9203/$r.git" "$RUNNER_TEMP/$r"
-          done
-          HELIX_REPO="$RUNNER_TEMP/helix" OLS_QA_REPO="$RUNNER_TEMP/ols-qa" MANUAL_MAKER_REPO="$RUNNER_TEMP/manual-maker" \
+          # R8: manual-maker stays at the pin in the manifest (public repo; full clone so the pin resolves).
+          # ols-qa is not an upstream any more (skill-sync-simplify R11).
+          git clone --quiet "https://github.com/Thitic9203/manual-maker.git" "$RUNNER_TEMP/manual-maker"
+          HELIX_REPO="$RUNNER_TEMP/helix" MANUAL_MAKER_REPO="$RUNNER_TEMP/manual-maker" \
             bash scripts/import/import-upstream.sh --helix-only "$SHA"
           python3 scripts/gen-docs.py
           python3 scripts/sync-release-notes.py --old "$PINNED" --new "$TAG"
@@ -170,5 +169,8 @@ jobs:
           if [ -z "$FAILED" ]; then
             gh pr merge "$N" --squash --delete-branch --subject "$TITLE (#$N)"
           else
-            echo "::warning::PR #$N left open: $FAILED"
+            # R17: fail red so a stuck sync is never silent (GitHub notifies on a failed scheduled run)
+            echo "::error::PR #$N left open, not merged: failed check(s): $FAILED"
+            echo "Helix sync PR #$N left open: failed check(s) $FAILED" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi

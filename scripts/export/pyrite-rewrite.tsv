@@ -1,0 +1,19 @@
+# Rewrites applied to the Pyrite export (Spec: docs/sdd/pyrite-sync R6-R9). Applied by rewrite_pyrite.py to every .md
+# file of the exported tree, in order, python `re` with MULTILINE. Columns: <kind>\t<pattern>\t<replacement>
+#   attr  source attribution (R6): naming the Helix repo / install as the source becomes team-pluton-skills.
+#         The leak gate (R11) also fails on any match of an attr pattern left in the tree.
+#   trim  unshipped skills (R8). No trim rule is needed now: this repo carries Helix's own rows 8/10 and links no
+#         ols-qa file (skill-sync-simplify R11). The kind stays valid for a future unshipped-file rule.
+# Never add a rule that renames a functional identifier or the product name (R7): file and folder names
+# (skills/helix/, helix-session-constraints.md, helix-handoff-*), HELIX_* variables, src=helix / via=helix-menu,
+# @helix, "Helix router", "Helix menu" stay as they are. Each pattern must be idempotent: a second run changes nothing.
+#
+# --- attr: links to the Helix repository (targets are Helix maintainer files that do not ship)
+attr	https://github\.com/Thitic9203/helix/blob/[0-9a-f]{7,40}/[^\s)>"'\]]*	https://github.com/SkillLane/team-pluton-skills
+# --- attr: prose naming the Helix repo / install as the source
+attr	\bHelix repository\b	team-pluton-skills repository
+attr	\bHelix (?:plugin )?repo\b	team-pluton-skills repo
+attr	\bHelix (install(?:ation)?)\b	team-pluton-skills \1
+attr	\bthe Helix plugin\b	the team-pluton-skills copy
+attr	\bSelf-contained in Helix\b	Self-contained in team-pluton-skills
+attr	\bHelix ships\b	team-pluton-skills ships

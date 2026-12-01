@@ -2,11 +2,14 @@
 
 Status: draft for owner approval (ADLC gate 3, map ticket 12) · 2026-11-13
 Source of every rule: [wayfinder map](../../plans/wayfinder-helix-sync/MAP.md) tickets 01–08 (owner decisions 2026-11-13).
+Amended 2026-11-27 by [skill-sync-simplify R11](../skill-sync-simplify/spec.md): ols-qa is no longer an upstream of
+this repo (R7 retired, R8 and R10 narrowed).
 
 ## Scope
 
 - In: importing **Helix** releases into `.claude/` and updating every file here that names a skill or command.
-- Out: automatic sync of ols-qa and manual-maker (they stay on the hand-run import with their pinned SHAs);
+- Out: automatic sync of manual-maker (it stays on the hand-run import with its pinned SHA); importing anything
+  from ols-qa (skill-sync-simplify R11);
   any credential, GitHub App, or change to the Helix repo; running `scripts/e2e/run-e2e.sh` in the sync.
 - Roles: the sync workflow (bot, `GITHUB_TOKEN` only); the repo admin (runs it by hand, reads failed PRs).
 
@@ -24,12 +27,14 @@ Source of every rule: [wayfinder map](../../plans/wayfinder-helix-sync/MAP.md) t
   list; maintainer-only commands (`helix-check`, `helix-release`) must be excluded.
 - R6. Each Helix command must be exposed as `eng-qa-<name>` (the router as `eng-qa`), and each skill must be in
   the qa pack (`scripts/packs/qa.txt`).
-- R7. When a skill exists in both Helix and ols-qa (today test-data-prep, review-result), the Helix copy must win;
-  the ols-qa import must not overwrite it.
-- R8. A Helix-only sync must reuse the ols-qa and manual-maker pins already recorded here, unchanged.
+- R7. Retired 2026-11-27 (skill-sync-simplify R11): the import must not read ols-qa at all, so there is no overlap
+  to resolve. (Was: when a skill exists in both Helix and ols-qa, the Helix copy must win.)
+- R8. A Helix-only sync must reuse the manual-maker pin already recorded here, unchanged.
 - R9. Links from imported skills to their procedures must stay relative and resolve inside this repo; the import
   must not rewire them to GitHub URLs.
 - R10. The `eng-qa` menu must be generated from this repo's manifest; `overlays/01-eng-qa-menu-ols.patch` is retired.
+  An option Helix marks "(workspace only)" whose skill this repo does not ship must stay exactly as Helix wrote it,
+  so the menu numbers keep matching Helix's `skill-routing.md` rows (skill-sync-simplify R11).
 
 **Manifest and docs** (ticket 06)
 - R11. Each import must write one manifest (skills, commands, `eng-qa-*` names, source upstream, pins).
@@ -49,7 +54,9 @@ Source of every rule: [wayfinder map](../../plans/wayfinder-helix-sync/MAP.md) t
   `scripts/validate-skills.sh`, the procedures-vendored check (R9, R4), and the doc drift check (R16).
 - R16. A drift check must fail when any file names a skill or command that the manifest does not list, or when a
   manifest entry is missing from a generated section. It must also run on every human PR (validate-skills.yml).
-- R17. When a gate check fails, the PR must stay open, unmerged, with the failing check and its output in the body.
+- R17. When a gate check fails, the PR must stay open, unmerged, with the failing check and its output in the body,
+  and the workflow run must fail red so the failure is never silent (owner 27 Nov 2026, after PR #54 sat unmerged
+  behind a green run for a week).
 - R18. The sync must not run `scripts/e2e/run-e2e.sh` (metered `claude -p`, global rule 3).
 - R19. At most one sync PR may be open at a time; a newer release must update that PR instead of opening another.
 

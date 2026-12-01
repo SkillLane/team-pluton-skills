@@ -16,7 +16,7 @@ order and one checked input→output pair. The full step that uses it is Step 6 
 ## Command
 
 ```text
-node tools/retest-guard/retest_guard.js --manifest run.json --out body.txt --evidence-dir <EVIDENCE_DIR>
+node tools/retest-guard/retest_guard.js --manifest run.json --out body.txt --evidence-dir <EVIDENCE_DIR> --decisions <ROUND_DECISIONS.md> --verify-dir <VERIFY_DIR>
 ```
 
 - Exit **0** is required. Exit 1 = findings (fix the manifest, render again); exit 2 = the gate
@@ -110,7 +110,7 @@ Input — `run.json` (placeholders; a FE bug, PASSED, one ER with two observed p
     "method": "evidence-burst-v1"
   },
   "marker": {
-    "src": "ols-qa",
+    "src": "helix",
     "via": "retest-bug",
     "agent": "claude-code"
   }
@@ -148,7 +148,7 @@ body with `--body body.txt --format v2 --bug-type FE`):
 
 *Test run time:* 12.4 min — includes evidence capture (screenshots and video); excludes re-checks, design lookup and comment drafting
 
-_retestskillmarker · skill=retest-bug-workflow · src=ols-qa · via=retest-bug · agent=claude-code_
+_retestskillmarker · skill=retest-bug-workflow · src=helix · via=retest-bug · agent=claude-code_
 ```
 
 ## Anti-example

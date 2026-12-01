@@ -76,7 +76,7 @@ for c in "$ROOT"/.claude/commands/eng-qa-*.md; do
     grep -q "$s" "$ROOT/.claude/commands/eng-qa.md" || missing="$missing $(basename "$c" .md)->$s"
   done
 done
-if [ -z "$missing" ]; then ok "/eng-qa menu routes to every eng-qa-* workflow (helix + ols-qa)"; else bad "/eng-qa menu misses workflows" "$missing"; fi
+if [ -z "$missing" ]; then ok "/eng-qa menu routes to every eng-qa-* workflow (helix)"; else bad "/eng-qa menu misses workflows" "$missing"; fi
 fi
 
 echo "5. safety: never overwrite local edits"

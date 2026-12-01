@@ -52,7 +52,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 
 ```
  upstream (อ่านอย่างเดียว)           team-pluton-skills (ต้นแบบ)                   project ปลายทาง
- helix · ols-qa · manual-maker  ──import──▶  .claude/skills|commands|agents|references  ──install──▶  <project>/.claude/
+ helix · manual-maker           ──import──▶  .claude/skills|commands|agents|references  ──install──▶  <project>/.claude/
       (pin ด้วย commit SHA)        scripts/import/                                  scripts/install-to-project.sh
                                                │                                    + team-pluton-skills.lock (sha256)
                                                └── scripts/validate-skills.sh (CI เมื่อ PR แตะ .claude/ หรือ scripts/)
@@ -64,7 +64,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 | Pack | คำสั่ง | Owner | ที่มา |
 |---|---|---|---|
 | `pm-eng` | `/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` `/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security` `/eng-remote-infra` · `/eng-bug-family-hunter` `/eng-business-rule-drift-mapper` `/eng-upgrade-behavior-diff` `/eng-permission-delta-witness` `/eng-pr-slicer` | PM / SE / QA | repo นี้ |
-| `qa` | `/eng-qa` (เมนู 14 ข้อ) · `/eng-qa-catch-ai` `-content-takedown` `-create-bug` `-retest-bug` `-review-result` `-smoke-test` `-taskfolio-log` `-tc-api-prep` `-tc-change-format` `-tc-fe-prep` `-tc-review` `-test-data-prep` `-testing-ticket` | QA | helix + ols-qa |
+| `qa` | `/eng-qa` (เมนู 12 ข้อ) · `/eng-qa-catch-ai` `-create-bug` `-retest-bug` `-review-result` `-taskfolio-log` `-tc-api-prep` `-tc-change-format` `-tc-fe-prep` `-tc-review` `-test-data-prep` `-testing-ticket` | QA | helix |
 | `manual` | `/confluence-docs` · `/manual-maker` · `/screen-record` (เรียก skill ตรง ไม่มีไฟล์ command) | QA | manual-maker |
 <!-- /gen:packs -->
 
@@ -74,7 +74,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 
 | Path | คืออะไร |
 |------|---------|
-| `.claude/skills/<name>/SKILL.md` | ตัว skill · QA skill ส่วนใหญ่เป็น entry สั้นๆ ที่ลิงก์ไป `skills/procedures/<name>/WORKFLOW.md` (ขั้นตอนเต็ม จาก helix) หรือ `skills/deprecated/<name>/` (content-takedown จาก ols-qa) |
+| `.claude/skills/<name>/SKILL.md` | ตัว skill · QA skill ส่วนใหญ่เป็น entry สั้นๆ ที่ลิงก์ไป `skills/procedures/<name>/WORKFLOW.md` (ขั้นตอนเต็ม จาก helix) |
 | `.claude/commands/*.md` | slash command — route ไป skill ด้วย path |
 | `.claude/references/`, `.claude/docs/`, `.claude/scripts/` | ของที่ QA skill ใช้ร่วม |
 | `scripts/packs/<pack>.txt` | รายการไฟล์ของแต่ละ pack |
@@ -117,7 +117,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 | [.claude/docs/new-skill-template.md](../.claude/docs/new-skill-template.md) · [pluton-ship-checklist.md](../.claude/docs/pluton-ship-checklist.md) | template + checklist ก่อน merge QA skill ใหม่ |
 | [.claude/docs/skill-rules-authoring.md](../.claude/docs/skill-rules-authoring.md) · [tc-quality-full.md](../.claude/docs/tc-quality-full.md) | กฎเขียน QA skill · มาตรฐานคุณภาพ TC ฉบับเต็ม |
 | `.claude/references/` | rule/template ที่ QA skill โหลดตอนรัน (menu text, bug priority, CSV rules ฯลฯ) |
-| `.claude/skills/procedures/<name>/WORKFLOW.md` | ขั้นตอนเต็มของ QA workflow จาก helix ที่ SKILL.md เป็น entry สั้น · `content-takedown` (ols-qa) อยู่ที่ `.claude/skills/deprecated/` · ตัวอื่น (`smoke-test`, `catch-ai`, `tc-review`) ขั้นตอนเต็มอยู่ใน SKILL.md เลย |
+| `.claude/skills/procedures/<name>/WORKFLOW.md` | ขั้นตอนเต็มของ QA workflow จาก helix ที่ SKILL.md เป็น entry สั้น · ตัวอื่น (`catch-ai`, `tc-review`) ขั้นตอนเต็มอยู่ใน SKILL.md เลย |
 
 ### ที่มา · ประวัติ · แผน
 
@@ -137,7 +137,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 | อัปเดต pack ใน project ที่ติดตั้งไว้แล้ว | รัน `install-to-project.sh` ซ้ำ → ไฟล์ที่ project ไม่ได้แก้ = `UPDATED`, ไฟล์ที่ project แก้เอง = `CONFLICT` (ไม่เขียนทับ, exit 3) · ตรวจแล้วค่อย `--force` · ไฟล์ที่ pack เลิกส่งแล้ว = `ORPHAN` (ไม่ลบให้) → ลบเอง |
 | แก้ skill ของ pm-eng | แก้ใน `.claude/skills/<name>/SKILL.md` ตาม [skill-writing-guide](skill-writing-guide.md) → PR |
 | แก้ skill ที่ import มา (qa / manual) | ไฟล์เหล่านี้ถูกเขียนทับทุกครั้งที่ import · แก้ด้วย `scripts/import/rewrite-map.tsv` (แทนข้อความ) แล้วรัน import ซ้ำ · แก้เนื้อหาให้แก้ที่ต้นทาง (helix) แล้วรอซิงก์ · ตาราง skill ในเอกสารแก้ด้วย `python3 scripts/gen-docs.py` ไม่แก้มือ (CI `check-drift.py` จะ fail) |
-| ดึงของใหม่จาก upstream | helix: ซิงก์อัตโนมัติทุกวันด้วย `.github/workflows/helix-sync.yml` (สั่งเองได้ผ่าน workflow_dispatch) · ols-qa / manual-maker: `scripts/import/import-upstream.sh <helix-ref> <ols-qa-sha> <manual-maker-sha>` → `scripts/validate-skills.sh` → review `git diff .claude/` · ตาราง SHA ใน `docs/skill-sources.md` สร้างจาก manifest ไม่แก้มือ |
+| ดึงของใหม่จาก upstream | helix: ซิงก์อัตโนมัติทุกวันด้วย `.github/workflows/helix-sync.yml` (สั่งเองได้ผ่าน workflow_dispatch) · manual-maker: `scripts/import/import-upstream.sh <helix-ref> <manual-maker-sha>` → `scripts/validate-skills.sh` → review `git diff .claude/` · ตาราง SHA ใน `docs/skill-sources.md` สร้างจาก manifest ไม่แก้มือ |
 | สร้าง skill ใหม่ | copy [SKILL_TEMPLATE](SKILL_TEMPLATE.md) → `.claude/skills/<name>/SKILL.md` (`name:` = ชื่อโฟลเดอร์) → เพิ่ม path ใน `scripts/packs/<pack>.txt` (validator จะ fail ถ้าลืม) |
 | ทดสอบ e2e (ก่อน merge งานที่แตะ routing) | `scripts/e2e/run-e2e.sh` — ต้อง `claude auth login` แล้ว · รันทุกคำสั่งจริงใน temp project ด้วย tool อ่านอย่างเดียว ไม่มี MCP |
 | Version | merge แล้ว CI bump ให้เอง (patch) · skill ใหม่ใส่ `[minor]` ใน title ของ PR · ห้ามแก้ manifest เอง ([CONTRIBUTING → Step 8](../CONTRIBUTING.md)) |
@@ -149,7 +149,6 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 | ใช้กับ | ต้องมี |
 |--------|--------|
 | QA workflow ที่แตะ Jira / Confluence / Figma | เชื่อม Atlassian + Figma MCP connector |
-| `/eng-qa-smoke-test`, `-test-data-prep`, `-content-takedown` (OLS) | `~/.ols-qa-secrets/ols-secrets.md` (สร้างเองในเครื่อง ห้าม commit) |
 | `/manual-maker`, `/screen-record` | Playwright/Chromium/TTS ใน `~/.manual-maker/runtime/` — skill ติดตั้งเองหลังคุณยืนยัน |
 
 ---
