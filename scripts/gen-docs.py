@@ -37,11 +37,14 @@ STATIC_SLASH = [
     ("/eng-upgrade-behavior-diff", "เทียบพฤติกรรมจริงก่อน/หลัง upgrade dependency หรือ runtime ด้วย input เดียวกัน", "Software Engineer"),
     ("/eng-permission-delta-witness", "หาสิทธิ์ที่เพิ่ม/ลด/ไม่เปลี่ยนหลังแก้ policy หรือ authorization code พร้อม minimal witness", "Software Engineer"),
     ("/eng-pr-slicer", "แบ่ง diff ใหญ่เป็นชุด PR ตาม dependency ตรวจทุก prefix และ final tree ในสำเนาชั่วคราว", "Software Engineer"),
+    ("/qase-testcase", "นำ test case จาก Excel / CSV / Google Sheet เข้า Qase (สร้าง suite, ข้ามหรือแทนที่เคสซ้ำ) และใส่ Qase id ลงชีตผลทดสอบ", "QA"),
+    ("/qase-create-test-run", "สร้าง test run ใน Qase จากชีตผลทดสอบ ส่งผลทีละเคสพร้อมลิงก์ผล และส่งต่อ run ที่หยุดกลางทาง", "QA"),
 ]
-PM_ENG_README = "`/flow`, `pm-*`, `eng-*` + `test-cases/`"
+PM_ENG_README = "`/flow`, `pm-*`, `eng-*`, `/qase-testcase`, `/qase-create-test-run` + `test-cases/`"
 PM_ENG_ONBOARD = ("`/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` "
                   "`/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security` `/eng-remote-infra` · `/eng-bug-family-hunter` "
-                  "`/eng-business-rule-drift-mapper` `/eng-upgrade-behavior-diff` `/eng-permission-delta-witness` `/eng-pr-slicer`")
+                  "`/eng-business-rule-drift-mapper` `/eng-upgrade-behavior-diff` `/eng-permission-delta-witness` `/eng-pr-slicer` · "
+                  "`/qase-testcase` `/qase-create-test-run`")
 LINK = '<a href="https://github.com/Thitic9203/{r}" target="_blank" rel="noopener noreferrer">Thitic9203/{r} ↗</a>'
 
 
