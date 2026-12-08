@@ -60,7 +60,10 @@ eng-bug-family-hunter|skill|eng-bug-family-hunter|-
 eng-business-rule-drift-mapper|skill|eng-business-rule-drift-mapper|-
 eng-upgrade-behavior-diff|skill|eng-upgrade-behavior-diff|-
 eng-permission-delta-witness|skill|eng-permission-delta-witness|-
-eng-pr-slicer|skill|eng-pr-slicer|-"
+eng-pr-slicer|skill|eng-pr-slicer|-
+tc-pyr|skill|tc-pyr|-
+qase-run|skill|qase-run|-
+test-task|skill|test-task|-"
 
 run_case() {
   local cmd=$1 mode=$2 target=$3 texts=$4 prompt persist=--no-session-persistence

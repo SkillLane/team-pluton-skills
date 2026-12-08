@@ -37,11 +37,15 @@ STATIC_SLASH = [
     ("/eng-upgrade-behavior-diff", "เทียบพฤติกรรมจริงก่อน/หลัง upgrade dependency หรือ runtime ด้วย input เดียวกัน", "Software Engineer"),
     ("/eng-permission-delta-witness", "หาสิทธิ์ที่เพิ่ม/ลด/ไม่เปลี่ยนหลังแก้ policy หรือ authorization code พร้อม minimal witness", "Software Engineer"),
     ("/eng-pr-slicer", "แบ่ง diff ใหญ่เป็นชุด PR ตาม dependency ตรวจทุก prefix และ final tree ในสำเนาชั่วคราว", "Software Engineer"),
+    ("/tc-pyr", "เตรียม TC ของ ticket Pyrite (PYR-xxx): เขียนจาก AC/EC, HTML draft รอ Approve, Qase + Test plan + Drive sheet + tracking sheet; รองรับ update / review / run", "QA"),
+    ("/qase-run", "รัน Qase Test plan ของ ticket Pyrite: Test run, mp4 ต่อ case ลง Drive, ผลใน Qase, ปิดงานด้วย Jira comment / บั๊ก", "QA"),
+    ("/test-task", "ทดสอบการ์ด Pyrite ตาม AC/EC: ตารางแผนรอ Approve, mp4 ต่อ AC/EC, Jira comment และย้ายการ์ด", "QA"),
 ]
-PM_ENG_README = "`/flow`, `pm-*`, `eng-*` + `test-cases/`"
+PM_ENG_README = "`/flow`, `pm-*`, `eng-*`, `/tc-pyr`, `/qase-run`, `/test-task` + `test-cases/`"
 PM_ENG_ONBOARD = ("`/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` "
                   "`/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security` `/eng-remote-infra` · `/eng-bug-family-hunter` "
-                  "`/eng-business-rule-drift-mapper` `/eng-upgrade-behavior-diff` `/eng-permission-delta-witness` `/eng-pr-slicer`")
+                  "`/eng-business-rule-drift-mapper` `/eng-upgrade-behavior-diff` `/eng-permission-delta-witness` `/eng-pr-slicer` · "
+                  "`/tc-pyr` `/qase-run` `/test-task`")
 LINK = '<a href="https://github.com/Thitic9203/{r}" target="_blank" rel="noopener noreferrer">Thitic9203/{r} ↗</a>'
 
 

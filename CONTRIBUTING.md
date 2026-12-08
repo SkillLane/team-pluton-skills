@@ -31,6 +31,9 @@
 | `eng-permission-delta-witness/SKILL.md` | `/eng-permission-delta-witness` | Software Engineer | แก้ตรง | หาสิทธิ์ที่เพิ่ม/ลด/ไม่เปลี่ยนหลังแก้ policy หรือ authorization code พร้อม minimal witness · รายงานก่อน ไม่แก้ source โดยไม่ได้รับอนุญาต |
 | `eng-pr-slicer/SKILL.md` | `/eng-pr-slicer` | Software Engineer | แก้ตรง | แบ่ง diff ใหญ่เป็นชุด PR ตาม dependency ตรวจทุก prefix และ final tree ในสำเนาชั่วคราว · รายงานก่อน ไม่แก้ source โดยไม่ได้รับอนุญาต |
 | `eng-test/SKILL.md` | `/eng-test` | QA | แก้ตรง (+ `REFERENCE.md`, `scripts/`) | Test case management |
+| `tc-pyr/SKILL.md` | `/tc-pyr` | QA | แก้ตรง (+ `references/`, `scripts/check_tc.py`) | เตรียม/อัปเดต/รีวิว TC ของ ticket Pyrite · เขียนลง Qase/Drive/Jira/Discord หลังผู้ใช้ Approve เท่านั้น · ค่าของทีมอยู่ในแท็บ `Config` ของ tracking sheet · ต้องใช้ pack `qa` |
+| `qase-run/SKILL.md` | `/qase-run` | QA | แก้ตรง (+ `references/`) | รัน Qase Test plan ของ ticket Pyrite · mp4 ต่อ case ลง Drive · อ่านแท็บ `Account Test` อย่างเดียว · ถามก่อนเปิดบั๊ก · ต้องใช้ pack `qa` |
+| `test-task/SKILL.md` | `/test-task` | QA | แก้ตรง (+ `references/`) | ทดสอบการ์ด Pyrite ตาม AC/EC · รอ Approve ตารางแผนก่อนรัน · คอมเมนต์ Jira เป็นลิงก์ mp4 ใน panel · ต้องใช้ pack `qa` |
 | `helix/SKILL.md` | `/helix` · เมนู `/eng-qa` | QA | แก้ที่ต้นทาง (helix) | QA router |
 | `tc-fe-prep-workflow/SKILL.md` | `/eng-qa-tc-fe-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/tc-fe-prep-workflow/WORKFLOW.md` |
 | `tc-api-prep-workflow/SKILL.md` | `/eng-qa-tc-api-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/tc-api-prep-workflow/WORKFLOW.md` |
