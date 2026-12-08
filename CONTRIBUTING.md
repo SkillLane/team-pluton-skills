@@ -31,6 +31,7 @@
 | `eng-permission-delta-witness/SKILL.md` | `/eng-permission-delta-witness` | Software Engineer | แก้ตรง | หาสิทธิ์ที่เพิ่ม/ลด/ไม่เปลี่ยนหลังแก้ policy หรือ authorization code พร้อม minimal witness · รายงานก่อน ไม่แก้ source โดยไม่ได้รับอนุญาต |
 | `eng-pr-slicer/SKILL.md` | `/eng-pr-slicer` | Software Engineer | แก้ตรง | แบ่ง diff ใหญ่เป็นชุด PR ตาม dependency ตรวจทุก prefix และ final tree ในสำเนาชั่วคราว · รายงานก่อน ไม่แก้ source โดยไม่ได้รับอนุญาต |
 | `eng-test/SKILL.md` | `/eng-test` | QA | แก้ตรง (+ `REFERENCE.md`, `scripts/`) | Test case management |
+| `tc-to-e2e/SKILL.md` | `/tc-to-e2e` | QA | แก้ตรง (+ `references/`, `scripts/`, `assets/`) | TC จากชีต → Playwright E2E + รายงานหลักฐานและคลิป · ค่าของแต่ละ project อยู่ใน `TC_TO_E2E.md` ของ project นั้น · สคริปต์รายงานต้องใช้ Node 20+ และ ffmpeg ตัวเต็ม |
 | `helix/SKILL.md` | `/helix` · เมนู `/eng-qa` | QA | แก้ที่ต้นทาง (helix) | QA router |
 | `tc-fe-prep-workflow/SKILL.md` | `/eng-qa-tc-fe-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/tc-fe-prep-workflow/WORKFLOW.md` |
 | `tc-api-prep-workflow/SKILL.md` | `/eng-qa-tc-api-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/tc-api-prep-workflow/WORKFLOW.md` |
