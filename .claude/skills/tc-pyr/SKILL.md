@@ -126,15 +126,11 @@ One report line per step. A failed step → say which, not done. All four must e
 - `TC Status` is set to `IN PROGRESS` only at pick-up; Discord, column F and `TC Status` `DONE` / `QA-REVIEWED` only in the two sign-offs, after Approve.
 - MUST NOT write secrets (Qase token, passwords) anywhere. Token only from `QASE_API_TOKEN`.
 - MUST NOT invent a rule the profile lacks: ask once and propose the answer for the profile.
-- No Playwright automation in this flow unless asked.
-
-## Working principles (pstack)
-
-prove-it-works (every write read back: Qase count, sheet format, Jira link, Discord URL) · test-behavior-not-implementation (`check_tc.py`, QA-executable) · boundary-discipline (Jira and `Config` read once; secrets from env; writes only after Approve) · idempotent (Reuse rule, one plan, one thread, one Web link per file) · structure over prose (`check_tc.py --selftest`) · subtract-before-add (scope check) · never-block-on-the-human (one gate, no question the ticket or `Config` answers).
+- No Playwright automation in this flow unless asked. Read Jira and `Config` once per run; read back every write (Qase count, sheet format, Jira link, Discord URL).
 
 ## Communication
 
-Thai always for explaining, asking and reporting; code, paths, errors and ticket terms exact; posted text follows its own format. One question per turn, one line, options inline, no preamble. Never ask what the profile, ticket or an earlier answer gives. Report in a few lines (counts, Qase suite, plan, sheet links, open issues); no recap, no offers of follow-up work; tables only for decisions. Brevity is for chat, not for TC content.
+Thai always for explaining, asking and reporting; code, paths, errors and ticket terms exact; posted text follows its own format. One question per turn, one line, options inline, no preamble. One gate; never ask what the profile, ticket, `Config` or an earlier answer gives. Report in a few lines (counts, Qase suite, plan, sheet links, open issues); no recap, no offers of follow-up work; tables only for decisions. Brevity is for chat, not for TC content.
 
 ## Refusal-first
 
