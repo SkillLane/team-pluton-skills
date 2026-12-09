@@ -3,7 +3,7 @@
 Current mode: **manual execution against the TC sheet.** Automation (Playwright) is planned but not started — do not run or write Playwright for this job unless the user asks. A move to Qase test runs is possible later; Qase cases already exist for PYR, so keep sheet and Qase identical. The ticket's Qase Test plan is the base for any later run; do not start a run unless asked.
 
 ## Flow
-1. **Intake (one item at a time):** ticket key, TC sheet link (reuse the existing sheet for the ticket), environment URL, test account (never ask for or store the password in chat/sheets — the user logs in).
+1. **Intake (one item at a time):** ticket key, TC sheet link (reuse the existing sheet for the ticket), environment URL, test account: propose one from the `Account Test` tab by E-mail / Role (pyr.md "Test accounts", read only, never column E); never ask for or store the password in chat/sheets — the user logs in.
 2. **Plan:** read the TC sheet, list the TCs to run in sheet order (PYR: already Happy Path → Failure → Edge → Exceptional). Confirm scope once: all TCs or a subset.
 3. **Run each TC step by step** through the real UI steps; do not shortcut the action under test through an API. Compare against Expected Result per step (and Figma when the ticket has a link; for PYR no link = no design check).
 4. **Record per TC:** `Passed` / `Failed` / `Blocked` / `Not run`, tester, date, environment/build, and a short note. Use the result columns that exist in the sheet; if the sheet has none, ask once where to record rather than adding columns.

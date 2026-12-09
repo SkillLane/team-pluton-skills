@@ -11,7 +11,7 @@ Read only by `/tc-pyr xxx review` (the `tc-review-workflow` skill with this over
 ## What to check (every TC, against the ticket)
 - **Steps** follow the AC/EC in a doable order; elements named as the ticket names them.
 - **Expected Result** matches the AC/EC, in the ticket's wording.
-- **Test Data** matches the ticket's values, limits and rules.
+- **Test Data** matches the ticket's values, limits and rules; each account named by a `Role` that exists in `Account Test` (pyr.md "Test accounts"), no e-mail or password.
 - **Coverage:** every in-scope AC/EC and business rule has a TC.
 - **Format:** pyr.md "TC format rules" (run `scripts/check_tc.py` first).
 - **QA-executable:** pyr.md "QA-executable TCs".

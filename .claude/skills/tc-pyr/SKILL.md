@@ -74,11 +74,11 @@ Open a reference only when its step comes. The profile's rules override generic 
 ### Step 2 — Create (default job)
 
 1. Announce: `Using **tc-pyr** → PYR-783 · create.`
-2. Fetch the ticket (summary = **ticket name**, AC/EC, Jira link). Run pyr.md "Ticket review" and "Scope check": cut listed, other-card and DB-only items (FYI `ตัดแล้ว` lines for the gate); beyond-scope AC/EC become labelled PO questions.
+2. Fetch the ticket (summary = **ticket name**, AC/EC, Jira link). Run pyr.md "Ticket review" and "Scope check": cut listed, other-card and DB-only items (FYI `ตัดแล้ว` lines for the gate); beyond-scope AC/EC become labelled PO questions. Read the `Account Test` tab (pyr.md "Test accounts", read only) for the roles the TCs need.
    **Pick-up:** read the card's `TC Status`. `TO DO` → set `IN PROGRESS` (`editJiraIssue`, `fields: {"TC Status": {"value": "IN PROGRESS"}}`; only this field, no status change, no comment), read back once. Other value → leave it, say it in one line. Create only.
 3. Reuse check (pyr.md "Reuse rule"). Update in place; never duplicate.
 4. Write the TCs with the `tc-fe-prep-workflow` skill (UI) or the `tc-api-prep-workflow` skill (API / Swagger), followed completely, pyr.md as overlay (wording from the ticket only, QA-executable). Save `PYR-783-tc-draft.json`, run `python3 -I scripts/check_tc.py PYR-783 <file>`, fix every line until `clean`.
-5. **Review gate (HTML).** Local file `PYR-783-tc-draft.html` (scratchpad, not published), opened for the user. Shows: key + name; `ตัดแล้ว` FYI lines; TC count per Type; every TC in final order (ID, Title, Type, Precondition, Test Data, Steps, Expected); a section **ต้องถาม PO** (labelled questions, include / exclude per beyond-scope item; no TC until included); the sign-off actions (`TC Status` = `DONE`, thread name, random reviewer, exact first message); planned targets (Qase suite, Jira web links with file name + URL, plan title `PYR-783 <ticket name>`, Drive folder, tracking row). Ask once: `Approve / แก้ไข?`
+5. **Review gate (HTML).** Local file `PYR-783-tc-draft.html` (scratchpad, not published), opened for the user. Shows: key + name; `ตัดแล้ว` and `ไม่มีบัญชี` FYI lines; TC count per Type; every TC in final order (ID, Title, Type, Precondition, Test Data, Steps, Expected); a section **ต้องถาม PO** (labelled questions, include / exclude per beyond-scope item; no TC until included); the sign-off actions (`TC Status` = `DONE`, thread name, random reviewer, exact first message); planned targets (Qase suite, Jira web links with file name + URL, plan title `PYR-783 <ticket name>`, Drive folder, tracking row). Ask once: `Approve / แก้ไข?`
    - **Approve** → step 6. Nothing was written to Qase, Drive or the tracking sheet before this.
    - **แก้ไข** → change the draft, regenerate, ask again. Silence or a question is not approval.
 6. Create the TCs in Qase project Pyrite.
@@ -121,6 +121,7 @@ One report line per step. A failed step → say which, not done. All four must e
 - MUST follow pyr.md for source (ticket only, never the prototype), wording, scope, labels and format; sheet-format.md for every sheet write (K and M always empty).
 - MUST create or update the Test plan after every create / update, and keep Qase cases, plan, sheet and tracking row identical.
 - MUST write TCs a QA runs with UI and DevTools only; no PO question for test data.
+- MUST NEVER edit the `Account Test` tab or its sheet; read it only, never column E (Password).
 - MUST ask before every Discord post, right before sending, with exact text and target; post only on a clear `ใช่`, through the browser only ([discord-browser.md](references/discord-browser.md)): no webhook, bot token or Discord MCP.
 - `TC Status` is set to `IN PROGRESS` only at pick-up; Discord, column F and `TC Status` `DONE` / `QA-REVIEWED` only in the two sign-offs, after Approve.
 - MUST NOT write secrets (Qase token, passwords) anywhere. Token only from `QASE_API_TOKEN`.

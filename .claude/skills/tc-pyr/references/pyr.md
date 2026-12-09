@@ -66,5 +66,14 @@ QA cannot read or write the database. Every TC runs end to end in the app and br
 - Errors and rare states are triggered from the browser (offline, blocked request, narrow window), not the server.
 - Each step names the account, the click and what to look at, in plain Thai.
 - **Test Data:** the value or kind of account as the ticket says. Never ask the PO for test data or accounts.
+- **Account:** name it by its `Role` from the `Account Test` tab (below), not by e-mail.
 - **Only the DB can show it** (job, cron, log, migration, stored value with no screen or Network trace): no TC, no question; FYI `ตัดแล้ว: AC_xx (ตรวจ DB ไม่ได้)` and in the report `AC_xx: ตรวจ DB ไม่ได้ (QA ไม่มีสิทธิ์)`; nothing in the sheet.
 - Before the gate: draft to `PYR-xxx-tc-draft.json` (scratchpad), run `python3 -I scripts/check_tc.py PYR-xxx <file>` (ID, Type order, Title, equal numbered counts, no `-`, no special symbol, no DB wording, no other card). Fix every line; show the gate only on `clean`. `--selftest` proves it still fails on bad input.
+
+## Test accounts (`Account Test`, read only)
+Supporting data for create, update, review and run. The ticket still decides the behavior; the tab only says which accounts exist.
+- **Source:** tab `Account Test` of the Tracking sheet. Row 1 title, row 2 header `URL | Env. | ThaID | E-mail | Password | Role | Remark`, data from row 3. Read columns A-D and F-G only; never read column E (Password). Read once per run. Tab missing → go on without it and say so in one line.
+- **FORBIDDEN: never edit the tab or the sheet.** No write, append, delete, format, note or comment, even if an account is spent or wrong. Say problems in chat.
+- **Use:** Precondition and Test Data name the account by `Role` exactly as the tab writes it, and the Env. when the ticket's flow needs one. Pick accounts that fit the ticket (role, ThaID yes / no).
+- **Never in a TC, sheet, Qase, Jira or Discord:** password, ThaID number, e-mail. The gate may list the matching E-mail / Role for the user's information only.
+- **No row for a role the TC needs:** keep the TC (the ticket rules), add the FYI line `ไม่มีบัญชี <Role> ใน Account Test` to the gate and the report. Never a PO question; never create or borrow an account.
