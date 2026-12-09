@@ -1,27 +1,19 @@
-# Video evidence (mp4 only)
+# Video evidence (mp4 only) — qase-run
 
-Shared rules for recording and storing test evidence. The same file ships in `qase-run` and `test-task`; keep both copies identical.
+Recording rules for `/qase-run`. Storing is in SKILL.md step 3.5. (`test-task` keeps its own copy with its own store rule.)
 
 ## Environment
-- Headless only. Sequential runs, at most 2 workers. Do not use the claude-in-chrome extension (low-RAM machine).
-- Testing environment URL, VPN note and test accounts: from the Tracking sheet (`Config` tab and `Account Test` tab). Never print a password, never type it on screen in a recording.
-- Log in **before** recording starts (reuse a saved Playwright `storageState` file under the scratchpad) so the login form never appears in a video.
+- Headless only. Sequential runs, at most 2 workers. No claude-in-chrome extension (low-RAM machine).
+- Environment URL, VPN note and accounts: Tracking sheet (`Config` and `Account Test` tabs, read only). Never print a password or show it on screen in a recording.
+- Log in **before** recording (reuse a Playwright `storageState` file in the scratchpad) so no login form appears in a video.
 
 ## Record
-- One video per test unit (one Qase case, or one AC/EC). Start recording at the first step, stop after the last Expected Result is visible.
-- Playwright `recordVideo` writes `.webm`. Convert to mp4:
+- One video per Qase case: start at the first step, stop after the last Expected Result is visible. No idle waiting, no setup outside the case; cut nothing inside it.
+- Playwright `recordVideo` writes `.webm`; convert:
   `ffmpeg -y -i in.webm -c:v libx264 -pix_fmt yuv420p -movflags +faststart out.mp4`
-  If `ffmpeg` is missing, stop and tell the user to install it. Do not upload webm.
-- Only `.mp4` is delivered. No webm, gif or screenshots as the result.
-- File name: exactly the unit name plus `.mp4` (Qase: the Test Title; Jira task: `AC_01.mp4`, `EC_02.mp4`). Replace only characters Drive rejects (`/`).
-- Keep the video short: no idle waiting; cut nothing, but do not record setup steps outside the case.
-
-## Store (`/test-task`; `/qase-run` stores differently, see its SKILL.md step 3.5)
-- Upload to the Drive folder named in the `Config` tab (key `VIDEO_FOLDER`), inside a subfolder named by the ticket key (`PYR-xxx`; create it if missing). If the same file name exists there, replace its content (same link), do not add a second file.
-- Use the Google Drive connector. If an upload fails (size or error), say so and stop that item; never switch to another host.
-- Do not change sharing settings on your own. If a viewer cannot open a link, tell the user.
-- The link you report is the file's Drive link (`webViewLink`) to the `.mp4`, not the folder.
+  No `ffmpeg` → stop and tell the user to install it. Only `.mp4` is delivered (no webm, gif or screenshots as the result).
+- File name = the Test Title + `.mp4`; replace only `/`.
 
 ## Hygiene
-- Videos must not show passwords, tokens or personal data that is not test data. If one does, delete the upload and re-record.
-- Keep local temp files in the scratchpad; delete them after upload.
+- A video must not show a password, token or personal data that is not test data. If an uploaded one does, it is the **only exception** to "never delete an earlier video": tell the user, move that file to Drive trash, re-record, and upload under the same naming rule. Never leave it shared.
+- Local temp files stay in the scratchpad and are deleted after upload.

@@ -63,7 +63,8 @@ eng-permission-delta-witness|skill|eng-permission-delta-witness|-
 eng-pr-slicer|skill|eng-pr-slicer|-
 tc-pyr|skill|tc-pyr|-
 qase-run|skill|qase-run|-
-test-task|skill|test-task|-"
+test-task|skill|test-task|-
+pyr-bug-report|skill|pyr-bug-report|-"
 
 run_case() {
   local cmd=$1 mode=$2 target=$3 texts=$4 prompt persist=--no-session-persistence

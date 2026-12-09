@@ -32,7 +32,7 @@ description: >
 
 ## สกิลนี้ทำอะไรบ้าง
 
-- อ่านการ์ดจาก Jira เทียบ prototype ตัดรายการนอกขอบเขต แล้ววางแผนทดสอบหนึ่งแถวต่อ AC/EC
+- อ่านการ์ดจาก Jira (ticket คือแหล่งเดียว ไม่ใช้ prototype) ตัดรายการนอกขอบเขต แล้ววางแผนทดสอบหนึ่งแถวต่อ AC/EC
 - แสดงตารางแผนสั้นๆ ในแชทและหยุดรอ Approve ก่อนเริ่มทดสอบ
 - รันทีละแถวด้วยขั้นตอน UI จริง อัด mp4 ชื่อตาม ID (`AC_01.mp4`) อัปโหลด Drive
 - โพสต์ Jira comment เป็น bullet ลิงก์ mp4 ใน Success/Error panel แล้วย้ายการ์ด (Passed → Done, Failed → In Progress)
@@ -53,7 +53,7 @@ Follow `references/qa-closing-shared.md`, plus:
 ### Step 1 — Ticket and plan
 
 1. Key = `PYR-<number>`. Missing → ask one line `PYR-?`. Non-PYR key → refuse, one line.
-2. Read the Jira card: summary, AC/EC, business rules, other details, assignee, status, comments. Read the prototype (and Figma / PRD only if linked; absent = absent, never ask) as in `tc-pyr` references/pyr.md "Ticket review" if the tc-pyr skill is installed.
+2. Read the Jira card: summary, AC/EC, business rules, other details, assignee, status, comments. The ticket is the only source; the prototype is an illustration and is not used (team decision). Figma / PRD only if linked; absent = absent, never ask (as in `tc-pyr` references/pyr.md "Ticket review").
 3. Scope check: apply `tc-pyr` references/pyr.md "Scope check" (section "ไม่อยู่ใน ticket นี้:"). AC/EC listed in "ไม่อยู่ใน ticket นี้:" are cut (not planned, no question). AC/EC that exceed the ticket but are not listed are **not planned**; list them as short bullets under the plan table (`ต้องถาม PO`, each starting with its AC/EC) and test them only if the user includes them at Approve.
 3b. Also cut (not planned, no question): items whose behavior the details give to **another card** (a named `PYR-yyy`), and items only the **database** could show (QA has no DB access). Show them as one-line FYI `ตัดแล้ว` bullets under the plan table.
 4. Plan one test per in-scope AC and EC (`AC_01`, `EC_01`, … exactly as the ticket labels them). Anything in business rules or details that adds behavior and has no AC/EC → extra planned rows, marked `extra`.
@@ -114,7 +114,7 @@ Post the comment first, then transition. If either call fails, say which and sto
 
 ## Rules
 
-- MUST start every question to the PO or anyone else with its source label: `AC_xx:`, `EC_xx:` or `Business Rule: <name>` (several sources: list each; none, e.g. prototype only: `Prototype: <screen>`). Same text in chat, gate and any post. Never ask an unlabelled question.
+- MUST start every question to the PO or anyone else with its source label: `AC_xx:`, `EC_xx:` or `Business Rule: <name>` (several sources: list each; none: do not ask, the ticket is the only source). Same text in chat, gate and any post. Never ask an unlabelled question.
 - MUST plan only checks a QA can do with the UI and DevTools; no DB step.
 - MUST show the plan table and get Approve before any test starts.
 - MUST name videos `AC_xx` / `EC_xx` (`X_xx` for extra), mp4 only.
