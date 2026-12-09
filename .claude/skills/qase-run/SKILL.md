@@ -4,7 +4,7 @@ description: >
   Use when a QA runs the Qase Test plan of one Pyrite ticket (PYR-xxx): /qase-run <number> or
   "run test plan PYR-xxx". Covers the Test run, one mp4 per case on Drive, results in Qase, Test Status
   in the TC sheet, pass report + Jira comment + Done, or bug questions.
-  Do NOT use for: writing TCs (/tc-pyr), AC/EC card tests (/test-task), other projects, filing bugs (/pyr-bug-report).
+  Do NOT use for: writing TCs (/tc-pyr), other projects, filing bugs (/pyr-bug-report).
 ---
 
 # qase-run — รัน Test plan ของ ticket Pyrite ใน Qase

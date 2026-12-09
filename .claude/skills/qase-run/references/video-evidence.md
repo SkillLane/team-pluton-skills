@@ -1,6 +1,6 @@
 # Video evidence (mp4 only) — qase-run
 
-Recording rules for `/qase-run`. Storing is in SKILL.md step 3.5. (`test-task` keeps its own copy with its own store rule.)
+Recording rules for `/qase-run`. Storing is in SKILL.md step 3.5.
 
 ## Environment
 - Headless only. Sequential runs, at most 2 workers. No claude-in-chrome extension (low-RAM machine).

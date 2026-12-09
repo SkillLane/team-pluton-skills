@@ -76,7 +76,7 @@ Update the pinned commits table above in the same PR.
 
 ```bash
 scripts/validate-skills.sh     # static checks + installer behaviour (also runs in CI on PRs)
-scripts/e2e/run-e2e.sh         # local only: installs --pack all into a temp project, runs all 37 commands headlessly
+scripts/e2e/run-e2e.sh         # local only: installs --pack all into a temp project, runs all 36 commands headlessly
 ```
 
 The e2e check needs a logged-in `claude` CLI (`claude auth login`). Each run gets only Read/Glob/Grep and no MCP

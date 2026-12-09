@@ -18,7 +18,6 @@
 .claude/skills/eng-pr-slicer/
 .claude/skills/tc-pyr/
 .claude/skills/qase-run/
-.claude/skills/test-task/
 .claude/skills/pyr-bug-report/
 .claude/commands/flow.md
 .claude/commands/pm-plan.md

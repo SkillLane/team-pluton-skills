@@ -157,5 +157,5 @@ Thai always for explaining, asking and reporting; code, paths, errors and ticket
 | สถานะ | Next Step |
 |-------|-----------|
 | TC สร้างเสร็จและมีเธรดรีวิวแล้ว | → ผู้รีวิวรัน `/tc-pyr <number> review` |
-| TC ผ่านรีวิว (`QA-REVIEWED`) | → `/qase-run <number>` หรือ `/test-task <number>` |
+| TC ผ่านรีวิว (`QA-REVIEWED`) | → `/qase-run <number>` |
 | ต้องแก้ TC | → `/tc-pyr <number> update` |
