@@ -63,7 +63,7 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 <!-- gen:packs -->
 | Pack | คำสั่ง | Owner | ที่มา |
 |---|---|---|---|
-| `pm-eng` | `/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` `/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security` `/eng-remote-infra` · `/eng-bug-family-hunter` `/eng-business-rule-drift-mapper` `/eng-upgrade-behavior-diff` `/eng-permission-delta-witness` `/eng-pr-slicer` | PM / SE / QA | repo นี้ |
+| `pm-eng` | `/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` `/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security` `/eng-remote-infra` · `/eng-bug-family-hunter` `/eng-business-rule-drift-mapper` `/eng-upgrade-behavior-diff` `/eng-permission-delta-witness` `/eng-pr-slicer` · `/android-superapp` | PM / SE / QA | repo นี้ |
 | `qa` | `/eng-qa` (เมนู 12 ข้อ) · `/eng-qa-catch-ai` `-create-bug` `-retest-bug` `-review-result` `-taskfolio-log` `-tc-api-prep` `-tc-change-format` `-tc-fe-prep` `-tc-review` `-test-data-prep` `-testing-ticket` | QA | helix |
 | `manual` | `/confluence-docs` · `/manual-maker` · `/screen-record` (เรียก skill ตรง ไม่มีไฟล์ command) | QA | manual-maker |
 <!-- /gen:packs -->
