@@ -44,6 +44,7 @@ description: >
 Follow `references/qa-closing-shared.md` (from the `qa` pack), plus:
 
 - [ ] Run title = plan title; milestone = story sprint; case counts equal.
+- [ ] Each video's circles follow video-evidence.md "Circle the result" (checked on one frame per video).
 - [ ] Videos in `QASE_RUN_VIDEO_FOLDER/PYR-xxx` (one folder); earlier videos untouched; names `<Test Title>`, `(1)` …; each result has its own new link.
 - [ ] Column K = final Qase result of every run case; nothing else changed.
 - [ ] Pass: public link opens; one Success-panel comment (read back); Done only if all passed.
@@ -76,7 +77,7 @@ Read [references/accounts.md](references/accounts.md): `Account Test` tab (read 
 Recording: [references/video-evidence.md](references/video-evidence.md). Real UI steps, Expected per step, no shortcut through an API (same as the `testing-ticket-workflow` skill). Per case, in plan order:
 
 1. Read Precondition, Test Data, Steps, Expected (Qase; the TC sheet holds the same).
-2. Record an mp4 of the whole case, file name = Test Title + `.mp4`.
+2. Record an mp4 of the whole case, file name = Test Title + `.mp4`. **At each Expected, judge it (step 3) before you circle it in the video**, as video-evidence.md "Circle the result" says.
 3. Judge each step against Expected: `passed`, `failed`, `blocked` (env / data / precondition) or `skipped`. Judge only against the TC's Expected (from the ticket), never the prototype.
 4. Before `failed`, re-run once and rule out data / environment; keep the final attempt's video (ThaID exception: accounts.md rule 4).
 5. **Store in Drive:** root `QASE_RUN_VIDEO_FOLDER` (`Config`; missing → ask once) → subfolder `PYR-xxx` (exact; reuse, else create; never two). List it first: new name `<Test Title>.mp4`; taken → keep the old file and use `(1)`, `(2)` … = highest + 1. Google Drive connector only; upload fails → say so, stop that case; never change sharing. Link = `webViewLink` of the file just uploaded; note the file name for the report.
