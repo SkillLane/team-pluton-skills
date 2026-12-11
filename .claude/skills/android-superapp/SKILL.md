@@ -1,10 +1,10 @@
 ---
 name: android-superapp
 description: >
-  Use when a Jira ticket must be tested on a web app that runs inside a SuperApp on an Android emulator (AVD).
-  Triggered by /android-superapp, "test on Android emulator" or "เทสบน emulator".
-  Covers: device preflight, WebView-safe driving, one clip per AC, clip check, Drive upload with name + size read-back, Jira comment draft.
-  Do NOT use for desktop/browser runs (/eng-qa-testing-ticket), retest after a fix (/eng-qa-retest-bug), TC writing (/eng-qa-tc-fe-prep, /eng-qa-tc-api-prep) or filing bugs (/eng-qa-create-bug).
+  Use when a Jira ticket must be tested on a web app inside a SuperApp on an Android emulator.
+  Triggered by /android-superapp or "เทสบน emulator".
+  Covers: device preflight, one clip per AC, clip check, Drive upload with read-back, Jira comment draft.
+  Do NOT use for desktop runs (/eng-qa-testing-ticket), retest (/eng-qa-retest-bug), TC writing (/eng-qa-tc-fe-prep) or bugs (/eng-qa-create-bug).
 ---
 
 # android-superapp — ทดสอบ ticket บน SuperApp (Android emulator)
