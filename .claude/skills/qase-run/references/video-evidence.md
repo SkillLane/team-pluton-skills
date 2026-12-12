@@ -1,0 +1,26 @@
+# Video evidence (mp4 only) — qase-run
+
+Recording rules for `/qase-run`. Storing is in SKILL.md step 3.5.
+
+## Environment
+- Headless only. Sequential runs, at most 2 workers. No claude-in-chrome extension (low-RAM machine).
+- Environment URL, VPN note and accounts: Tracking sheet (`Config` and `Account Test` tabs, read only). Never print a password or show it on screen in a recording.
+- Log in **before** recording (reuse a Playwright `storageState` file in the scratchpad) so no login form appears in a video.
+
+## Record
+- One video per Qase case: start at the first step, stop after the last Expected Result is visible and circled. No idle waiting, no setup outside the case; cut nothing inside it.
+- Playwright `recordVideo` writes `.webm`; convert:
+  `ffmpeg -y -i in.webm -c:v libx264 -pix_fmt yuv420p -movflags +faststart out.mp4`
+  No `ffmpeg` → stop and tell the user to install it. Only `.mp4` is delivered (no webm, gif or screenshots as the result).
+- File name = the Test Title + `.mp4`; replace only `/`.
+
+## Circle the result (green = pass, red = fail)
+Every Expected Result check in the video is circled so the viewer sees what was judged:
+- **Colour:** judge the check first, then draw. The screen matches Expected → **green** (`#16A34A`). It differs from Expected (a failed check, or a bug, even a Low / Medium one that leaves the case `passed`) → **red** (`#DC2626`). Colour follows what the screen shows, never what is hoped.
+- **What to circle:** the element that shows the Expected Result (message, field, row, badge, page area), once per Expected, then keep it on screen about 2 s. At the end of the case, circle the deciding element once more: green for a passed case, red for a failed one. A failed case shows the red ring on the wrong behaviour, not on the whole page.
+- **How:** an overlay injected into the page (`page.evaluate`), a `position: fixed` rounded box with a 3 px border in the colour, `pointer-events: none`, high `z-index`, placed from the element's `getBoundingClientRect()`. It must not move or resize anything on the page, carry no text and be removed right after the hold, before the next step. Never circle a password, token or personal data that is not test data.
+- A re-run records a new video with its own rings; never recolour or edit an uploaded one.
+
+## Hygiene
+- A video must not show a password, token or personal data that is not test data. If an uploaded one does, it is the **only exception** to "never delete an earlier video": tell the user, move that file to Drive trash, re-record, and upload under the same naming rule. Never leave it shared.
+- Local temp files stay in the scratchpad and are deleted after upload.
