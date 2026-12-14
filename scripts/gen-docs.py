@@ -37,11 +37,13 @@ STATIC_SLASH = [
     ("/eng-upgrade-behavior-diff", "เทียบพฤติกรรมจริงก่อน/หลัง upgrade dependency หรือ runtime ด้วย input เดียวกัน", "Software Engineer"),
     ("/eng-permission-delta-witness", "หาสิทธิ์ที่เพิ่ม/ลด/ไม่เปลี่ยนหลังแก้ policy หรือ authorization code พร้อม minimal witness", "Software Engineer"),
     ("/eng-pr-slicer", "แบ่ง diff ใหญ่เป็นชุด PR ตาม dependency ตรวจทุก prefix และ final tree ในสำเนาชั่วคราว", "Software Engineer"),
+    ("/tc-to-e2e", "แปลง TC จากชีตเป็น Playwright E2E (1 TC = 1 test) รัน แล้วส่งรายงานหลักฐาน + คลิป", "QA"),
 ]
-PM_ENG_README = "`/flow`, `pm-*`, `eng-*` + `test-cases/`"
+PM_ENG_README = "`/flow`, `pm-*`, `eng-*`, `/tc-to-e2e` + `test-cases/`"
 PM_ENG_ONBOARD = ("`/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` "
                   "`/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security` `/eng-remote-infra` · `/eng-bug-family-hunter` "
-                  "`/eng-business-rule-drift-mapper` `/eng-upgrade-behavior-diff` `/eng-permission-delta-witness` `/eng-pr-slicer`")
+                  "`/eng-business-rule-drift-mapper` `/eng-upgrade-behavior-diff` `/eng-permission-delta-witness` `/eng-pr-slicer` · "
+                  "`/tc-to-e2e`")
 LINK = '<a href="https://github.com/Thitic9203/{r}" target="_blank" rel="noopener noreferrer">Thitic9203/{r} ↗</a>'
 
 
