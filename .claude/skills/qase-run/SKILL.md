@@ -102,6 +102,7 @@ Per [references/close.md](references/close.md): ask about blocked / skipped firs
 - MUST NOT write the token or any password anywhere. MUST NOT edit TCs or the plan (the only sheet write is column K); a TC that looks wrong → report it, route to `/tc-pyr xxx update`.
 - Questions to the PO or others carry a source label (`AC_xx:`, `EC_xx:`, `Business Rule: <name>`; several → each); none → do not ask. Same text in chat and any post; never an unlabelled question.
 - Long run → one line of done / left; no step narration.
+- **Lean reads (tokens only; never skip a check):** Jira in the default compact view plus only the custom fields the step needs, never `view: full`; Qase responses piped through `jq` to the fields the step uses (`id`, `title`, `status`, …); Drive folder lists with names and ids only; Sheets read only the rows and columns the step needs; read back only what was just written; never re-read a file or response already in context.
 
 ## Language and report
 

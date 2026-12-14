@@ -56,6 +56,7 @@ Follow `references/qa-closing-shared.md` (from the `qa` pack), plus:
 - The only writes: the bug, its link, Priority, the Qase result, column K, the Block transition. No Jira comment, no TC or plan edit, never a second bug for one case.
 - MUST NEVER edit the `Account Test` tab; no token or password in Jira, Qase, Drive or chat.
 - Thai for explaining, asking and reporting; code, paths, errors and ticket terms exact; the title follows write.md. Report: bug key + link, Priority, link type, Qase status, story status, anything left to the user.
+- **Lean reads (tokens only; never skip a check):** Jira in the default compact view plus only the fields the step needs (`issuelinks`, the Root cause and browser custom fields), never `view: full`; `getIssueLinkTypes` once per run; Qase responses piped through `jq`; the sheet's K cell by its row only; read back only what was just written.
 
 ## Do Not
 

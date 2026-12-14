@@ -127,6 +127,7 @@ One report line per step. A failed step → say which, not done. All four must e
 - MUST NOT write secrets (Qase token, passwords) anywhere. Token only from `QASE_API_TOKEN`.
 - MUST NOT invent a rule the profile lacks: ask once and propose the answer for the profile.
 - No Playwright automation in this flow unless asked. Read Jira and `Config` once per run; read back every write (Qase count, sheet format, Jira link, Discord URL).
+- **Lean reads (tokens only; never skip a check):** Jira in the default compact view plus only the custom fields the step needs (e.g. `TC Status`), never `view: full`; Qase list / search responses piped through `jq` to the fields the step compares (`id`, `title`, …); Sheets read only the range the step needs (the ticket's `Summary` row, `Account Test` columns A-D and F-G); Discord one page-text read per check, screenshots only where discord-browser.md asks; read back only the field or cell just written; never re-read a file or response already in context.
 
 ## Communication
 

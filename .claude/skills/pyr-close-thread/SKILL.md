@@ -50,6 +50,7 @@ Discord ผ่าน browser ตาม [tc-pyr discord-browser.md](../tc-pyr/ref
 - MUST close only a thread that is ours, is in the Tracking sheet, and holds a reviewer's `Passed` / `Approved` / `Reviewed` comment.
 - MUST NOT close when step 2, 3 or 4 fails; every check passes → close without asking.
 - Only write: the close. No reply, no sheet, Jira or Qase write.
+- **Lean reads (tokens only; never skip a check):** on `Summary` read the `Ticket No.` column, then only that ticket's row; one page-text read of the thread for steps 2-4 and one after closing; screenshots only when a menu item is not found.
 
 Status: close step not yet proven live (2026-12-14); correct this file where the Discord page differs.
 
