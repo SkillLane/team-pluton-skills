@@ -31,6 +31,7 @@
 | `eng-permission-delta-witness/SKILL.md` | `/eng-permission-delta-witness` | Software Engineer | แก้ตรง | หาสิทธิ์ที่เพิ่ม/ลด/ไม่เปลี่ยนหลังแก้ policy หรือ authorization code พร้อม minimal witness · รายงานก่อน ไม่แก้ source โดยไม่ได้รับอนุญาต |
 | `eng-pr-slicer/SKILL.md` | `/eng-pr-slicer` | Software Engineer | แก้ตรง | แบ่ง diff ใหญ่เป็นชุด PR ตาม dependency ตรวจทุก prefix และ final tree ในสำเนาชั่วคราว · รายงานก่อน ไม่แก้ source โดยไม่ได้รับอนุญาต |
 | `eng-test/SKILL.md` | `/eng-test` | QA | แก้ตรง (+ `REFERENCE.md`, `scripts/`) | Test case management |
+| `focus-target-update/SKILL.md` | `/focus-target-update` | QA | แก้ตรง (+ `references/`) | รายงานผลเป้า Focus work รายวันลง Discord · อ่านชีตอย่างเดียว ไม่เขียนชีต/Jira · โพสต์หลังผู้ใช้ Approve · ค่าของทีมอยู่ใน `references/team-config.md` (ค่าจริงใน `team-config.local.md` ที่ไม่ commit) |
 | `helix/SKILL.md` | `/helix` · เมนู `/eng-qa` | QA | แก้ที่ต้นทาง (helix) | QA router |
 | `tc-fe-prep-workflow/SKILL.md` | `/eng-qa-tc-fe-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/tc-fe-prep-workflow/WORKFLOW.md` |
 | `tc-api-prep-workflow/SKILL.md` | `/eng-qa-tc-api-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/tc-api-prep-workflow/WORKFLOW.md` |

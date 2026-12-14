@@ -16,6 +16,7 @@
 .claude/skills/eng-upgrade-behavior-diff/
 .claude/skills/eng-permission-delta-witness/
 .claude/skills/eng-pr-slicer/
+.claude/skills/focus-target-update/
 .claude/commands/flow.md
 .claude/commands/pm-plan.md
 .claude/commands/eng-design.md
