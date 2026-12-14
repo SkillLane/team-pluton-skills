@@ -156,15 +156,43 @@ export function mergePlan(cases, plan) {
 
 const esc = (s) =>
   String(s ?? '').replace(
-    /[&<>"]/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+    /[&<>"']/g,
+    (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
+        c
+      ],
   )
 
-/** Fills template.html with the report data. */
+/**
+ * A TC id becomes part of file names (shots/, videos/, per-tc/), so it may hold no path
+ * separator. Dots stay allowed for story-numbered ids such as `TC-S03.2-001`.
+ */
+const SAFE_ID = /^[\w.-]+$/
+
+export function assertSafeId(id, from) {
+  if (typeof id !== 'string' || !SAFE_ID.test(id))
+    throw new Error(
+      `${from}: TC id ${JSON.stringify(id)} must match ${SAFE_ID} (it becomes a file name)`,
+    )
+  return id
+}
+
+/** `<` as `\u003c` keeps sheet text such as `</script>` or `<!--` from ending the data block. */
+export const dataJson = (data) => JSON.stringify(data).replace(/</g, '\\u003c')
+
+/**
+ * Fills template.html with the report data in one pass, so a `$&` in a title is not read
+ * as a replacement pattern and a `{{…}}` in one value is never filled by the next.
+ */
 export function renderPage(template, opts, data) {
-  return template
-    .replace('{{TITLE}}', esc(opts.title ?? 'ผลทดสอบ'))
-    .replace('{{EYEBROW}}', esc(opts.eyebrow ?? ''))
-    .replace('{{HEADING}}', esc(opts.heading ?? 'ผลทดสอบ'))
-    .replace('{{DATA}}', () => JSON.stringify(data).replace(/<\//g, '<\\/'))
+  const values = {
+    TITLE: esc(opts.title ?? 'ผลทดสอบ'),
+    EYEBROW: esc(opts.eyebrow ?? ''),
+    HEADING: esc(opts.heading ?? 'ผลทดสอบ'),
+    DATA: dataJson(data),
+  }
+  return template.replace(
+    /\{\{(TITLE|EYEBROW|HEADING|DATA)\}\}/g,
+    (_, key) => values[key],
+  )
 }

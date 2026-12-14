@@ -93,5 +93,5 @@ test.fixme(true, 'ไม่มีบัญชีที่มีห้องส�
 ทำตาม `TC_TO_E2E.md` และคู่มือของโปรเจกต์ ถ้าไม่ได้ระบุไว้ ให้ใช้ค่าเริ่มต้นต่อไปนี้:
 - POM ไม่มี assertion
 - เลือก locator ตามลำดับ `getByTestId` → `getByRole` → `getByLabel` → `locator()`
-- ห้ามใช้ `waitForTimeout`
+- ห้ามใช้ `waitForTimeout` ยกเว้น dwell ของคลิปใน helper ของสกิล (`dwellOnOpenList`, `holdFinalFrame`, กรอบส้มใน `highlight.ts`) ซึ่งทำงานเฉพาะตอนอัดวิดีโอ (`E2E_VIDEO`) และไม่ได้ใช้รอสถานะของแอป
 - ห้ามฝังรหัสผ่านใน spec

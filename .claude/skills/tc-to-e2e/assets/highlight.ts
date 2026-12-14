@@ -76,6 +76,8 @@ export async function highlightForVideo(
       { outline: OUTLINE, shadow: SHADOW, marker: MARKER, keep, inset },
       { timeout: ACTION_TIMEOUT_MS },
     )
+    // Deliberate waitForTimeout: keeps the box on screen long enough to reach a frame. It
+    // waits for no app state, so it cannot hide a slow page. Recorded runs only.
     if (DWELL_MS > 0) await locator.page().waitForTimeout(DWELL_MS)
   } catch {
     // Decoration only — see the header.

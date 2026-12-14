@@ -53,7 +53,7 @@ e2e/                            ชื่อโฟลเดอร์ไม่ส
 ## กติกาที่ควรตั้งแต่ต้น (ไม่ขึ้นกับโปรเจกต์)
 
 - locator: `getByTestId` > `getByRole` > `getByLabel` > `locator()` — ตัวหลังสุดใช้เป็นทางเลือกสุดท้ายเท่านั้น
-- ห้าม `page.waitForTimeout()` ใช้ `waitForURL` หรือ auto-waiting ของ Playwright แทน
+- ห้าม `page.waitForTimeout()` ใช้ `waitForURL` หรือ auto-waiting ของ Playwright แทน (ข้อยกเว้นเดียวคือ dwell ของคลิปใน helper ของสกิล ดู `spec-pattern.md`)
 - ห้าม hardcode รหัสผ่าน/token ใช้ `process.env.X` หรือไฟล์ env รวมที่อ่านจาก env
 - assertion อยู่ใน spec เท่านั้น POM ทำหน้าที่แค่หา element + กระทำ ไม่ expect ใน POM
 - 1 ไฟล์ POM = 1 หน้า (หรือ 1 component ที่ใช้ร่วม) ไม่รวมหลายหน้าไว้ไฟล์เดียว

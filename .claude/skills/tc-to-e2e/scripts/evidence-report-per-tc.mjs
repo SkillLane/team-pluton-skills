@@ -13,6 +13,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { assertSafeId, dataJson } from './evidence-report/merge.mjs'
 
 const args = process.argv.slice(2)
 const opts = { ids: [] }
@@ -35,17 +36,20 @@ const DATA =
   /(<script id="data" type="application\/json">)([\s\S]*?)(<\/script>)/
 const match = DATA.exec(html)
 if (!match) throw new Error(`no data block in ${report}/index.html`)
-const data = JSON.parse(match[2].replace(/<\\\//g, '</'))
+const data = JSON.parse(match[2])
 
 const MIME = {
   '.webm': 'video/webm',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
 }
-const inline = (rel) =>
-  `data:${MIME[path.extname(rel)] ?? 'application/octet-stream'};base64,${fs
-    .readFileSync(path.join(report, rel))
-    .toString('base64')}`
+function inline(rel) {
+  const file = path.resolve(report, rel)
+  if (!file.startsWith(report + path.sep))
+    throw new Error(`${rel}: outside the report folder`)
+  const mime = MIME[path.extname(rel)] ?? 'application/octet-stream'
+  return `data:${mime};base64,${fs.readFileSync(file).toString('base64')}`
+}
 
 fs.mkdirSync(out, { recursive: true })
 const picked = data.cases.filter(
@@ -58,13 +62,14 @@ if (!picked.length) {
   process.exit(1)
 }
 for (const original of picked) {
+  assertSafeId(original.id, `${report}/index.html`)
   const c = structuredClone(original)
   if (c.video) c.video = inline(c.video)
   for (const s of c.steps) if (s.shot) s.shot = inline(s.shot)
-  const json = JSON.stringify({ ...data, cases: [c] }).replace(/<\//g, '<\\/')
+  const json = dataJson({ ...data, cases: [c] })
   const page = html
     .replace(DATA, (_, open, _body, close) => `${open}${json}${close}`)
-    .replace(/<title>[^<]*<\/title>/, `<title>${c.id}</title>`)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${c.id}</title>`)
   const file = path.join(out, `${c.id}.html`)
   fs.writeFileSync(file, page)
   console.log(

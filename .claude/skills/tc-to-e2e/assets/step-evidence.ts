@@ -52,6 +52,8 @@ const OPEN_LIST_DWELL_MS = 800
  */
 export async function dwellOnOpenList(page: Page): Promise<void> {
   if (!process.env.E2E_VIDEO) return
+  // Deliberate waitForTimeout: a video dwell, not a sync wait — the list is already in the
+  // DOM, and nothing in the page marks "the clip has caught up". Recorded runs only.
   await page.waitForTimeout(OPEN_LIST_DWELL_MS)
 }
 
@@ -71,6 +73,8 @@ export async function holdFinalFrame(
   info: TestInfo,
 ): Promise<void> {
   if (!process.env.E2E_VIDEO || info.status === 'skipped') return
+  // Deliberate waitForTimeout: the test is already over; this only lets the recorder catch
+  // up before the context closes. Recorded runs only.
   await page.waitForTimeout(FINAL_FRAME_HOLD_MS)
 }
 

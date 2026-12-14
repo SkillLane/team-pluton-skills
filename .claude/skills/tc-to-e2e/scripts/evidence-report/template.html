@@ -89,8 +89,10 @@ a{color:var(--accent)}
 <script id="data" type="application/json">{{DATA}}</script>
 <script>
 const { meta, cases } = JSON.parse(document.getElementById('data').textContent)
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-const cls = (s) => String(s).replace(/\s/g, '')
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const cls = (s) => String(s ?? '').replace(/[^\w-]/g, '')
+const num = (v) => esc(Number(v))
+const hashId = () => { try { return decodeURIComponent(location.hash.slice(1)) } catch { return '' } }
 const TH = { pass: 'ผ่าน', fail: 'ไม่ผ่าน', pending: 'Blocked', info: 'บันทึก', 'not-run': 'ไม่ได้รัน' }
 const mmss = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') }
 let filter = null
@@ -110,9 +112,9 @@ document.getElementById('tally').addEventListener('click', (e) => {
 })
 
 function rail() {
-  const cur = location.hash.slice(1)
+  const cur = hashId()
   document.getElementById('rail').innerHTML = cases.filter((c) => !filter || c.status === filter || (filter === 'Fail' && c.status === 'Error'))
-    .map((c) => '<a href="#' + c.id + '" aria-current="' + (c.id === cur) + '"><span class="id">' + c.id.replace(/^TC-/, '') + '</span><span class="pill ' + cls(c.status) + '" style="justify-self:end">' + esc(c.status) + '</span><span class="t">' + esc(c.title) + '</span></a>').join('')
+    .map((c) => '<a href="#' + esc(encodeURIComponent(c.id)) + '" aria-current="' + (c.id === cur) + '"><span class="id">' + esc(String(c.id).replace(/^TC-/, '')) + '</span><span class="pill ' + cls(c.status) + '" style="justify-self:end">' + esc(c.status) + '</span><span class="t">' + esc(c.title) + '</span></a>').join('')
 }
 
 function checks(s) {
@@ -135,13 +137,13 @@ function show(id) {
     (c.testData ? '<h3 style="margin-top:8px">TEST DATA ที่ใช้จริง</h3><p>' + esc(c.testData) + '</p>' : '') + '</div></div>' +
     '<div class="src">ข้อความ Step และ Expected จาก: ' + esc(c.source) + '</div>' +
     (c.video ? '<div style="display:grid;gap:8px"><video id="vid" controls preload="metadata" poster="' + esc((c.steps.find((s) => s.shot) || {}).shot || '') + '" src="' + esc(c.video) + '"></video><div class="marks">' +
-      c.steps.filter((s) => s.at != null).map((s) => '<button type="button" data-t="' + s.at + '">Step ' + s.n + ' · ' + mmss(s.at) + '</button>').join('') + '</div></div>'
+      c.steps.filter((s) => s.at != null).map((s) => '<button type="button" data-t="' + num(s.at) + '">Step ' + esc(s.n) + ' · ' + mmss(s.at) + '</button>').join('') + '</div></div>'
       : '<div class="novideo">ไม่ได้รันเคสนี้ จึงไม่มีวิดีโอ</div>') +
     '<div class="tbl"><table><thead><tr><th>#</th><th>TEST STEP</th><th>EXPECTED RESULT</th><th>ACTUAL RESULT</th><th>ผล</th><th>ภาพหน้าจอ</th></tr></thead><tbody>' +
-    c.steps.map((s) => '<tr><td class="n">' + s.n + '</td><td>' + esc(s.step) + '</td><td>' + (s.expected ? esc(s.expected) : '<span class="note">TC ไม่ได้ระบุ Expected ของขั้นตอนนี้</span>') + '</td><td>' + checks(s) +
-      (s.note ? '<div class="note">' + esc(s.note) + '</div>' : '') + '</td><td class="res"><span class="pill ' + cls(s.status) + '">' + (TH[s.status] || s.status) + '</span>' +
-      (s.at != null && c.video ? '<br><button type="button" data-t="' + s.at + '">▶ ' + mmss(s.at) + '</button>' : '') + '</td><td>' +
-      (s.shot ? '<img class="thumb" loading="lazy" src="' + esc(s.shot) + '" alt="ภาพหน้าจอ Step ' + s.n + ' ของ ' + esc(c.id) + '">' : '') + '</td></tr>').join('') +
+    c.steps.map((s) => '<tr><td class="n">' + esc(s.n) + '</td><td>' + esc(s.step) + '</td><td>' + (s.expected ? esc(s.expected) : '<span class="note">TC ไม่ได้ระบุ Expected ของขั้นตอนนี้</span>') + '</td><td>' + checks(s) +
+      (s.note ? '<div class="note">' + esc(s.note) + '</div>' : '') + '</td><td class="res"><span class="pill ' + cls(s.status) + '">' + esc(TH[s.status] || s.status) + '</span>' +
+      (s.at != null && c.video ? '<br><button type="button" data-t="' + num(s.at) + '">▶ ' + mmss(s.at) + '</button>' : '') + '</td><td>' +
+      (s.shot ? '<img class="thumb" loading="lazy" src="' + esc(s.shot) + '" alt="ภาพหน้าจอ Step ' + esc(s.n) + ' ของ ' + esc(c.id) + '">' : '') + '</td></tr>').join('') +
     '</tbody></table></div>'
 }
 
@@ -152,7 +154,7 @@ document.getElementById('panel').addEventListener('click', (e) => {
   if (img) { document.getElementById('zoomImg').src = img.src; document.getElementById('zoom').showModal() }
 })
 document.getElementById('zoom').addEventListener('click', (e) => e.currentTarget.close())
-function route() { const id = location.hash.slice(1); show(id); rail() }
+function route() { show(hashId()); rail() }
 addEventListener('hashchange', route)
 tally(); route()
 </script>
