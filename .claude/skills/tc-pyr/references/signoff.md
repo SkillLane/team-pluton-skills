@@ -16,7 +16,7 @@ The review thread is tracked on the `Summary` tab of the Tracking sheet, column 
 After Approve and after Qase cases, Test plan, Drive sheet and tracking sheet were written. `Config` keys: `DISCORD_QA_CHANNEL`, one ready mention per QA member (`MENTION_<NAME>`, a `<@id>` or a username resolved as in discord-browser.md rule 6).
 
 1. **Jira `TC Status` = `DONE`** (`editJiraIssue`, `fields: {"TC Status": {"value": "DONE"}}`). Only this field; no status change, no comment. Read back once.
-2. **Discord thread in `DISCORD_QA_CHANNEL`** (Forum post, discord-browser.md "Create thread"); save its link in `Discord Thread` and show it in the report.
+2. **Discord thread in `DISCORD_QA_CHANNEL`** (thread in a text channel, discord-browser.md "Create thread"); save its link in `Discord Thread` and show it in the report.
    - **Name:** `PYR-xxx <Jira ticket name>` (summary exactly; trim to 100 characters only if longer).
    - **Body:**
      ```

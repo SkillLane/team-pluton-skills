@@ -40,12 +40,13 @@ STATIC_SLASH = [
     ("/tc-pyr", "เตรียม TC ของ ticket Pyrite (PYR-xxx): เขียนจาก AC/EC, HTML draft รอ Approve, Qase + Test plan + Drive sheet + tracking sheet; รองรับ update / review / run", "QA"),
     ("/qase-run", "รัน Qase Test plan ของ ticket Pyrite: Test run, mp4 ต่อ case ลง Drive, ผลใน Qase, ปิดงานด้วย Jira comment / บั๊ก", "QA"),
     ("/pyr-bug-report", "เปิดบั๊กของ ticket Pyrite: Priority, title [Project][Area][Feature], link ตาม Priority, ผลใน Qase และคอลัมน์ K", "QA"),
+    ("/pyr-close-thread", "ปิดเธรด Discord รีวิว TC ของ ticket Pyrite หลังผู้รีวิวตอบ Passed / Approved / Reviewed", "QA"),
 ]
-PM_ENG_README = "`/flow`, `pm-*`, `eng-*`, `/tc-pyr`, `/qase-run`, `/pyr-bug-report` + `test-cases/`"
+PM_ENG_README = "`/flow`, `pm-*`, `eng-*`, `/tc-pyr`, `/qase-run`, `/pyr-bug-report`, `/pyr-close-thread` + `test-cases/`"
 PM_ENG_ONBOARD = ("`/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` "
                   "`/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security` `/eng-remote-infra` · `/eng-bug-family-hunter` "
                   "`/eng-business-rule-drift-mapper` `/eng-upgrade-behavior-diff` `/eng-permission-delta-witness` `/eng-pr-slicer` · "
-                  "`/tc-pyr` `/qase-run` `/pyr-bug-report`")
+                  "`/tc-pyr` `/qase-run` `/pyr-bug-report` `/pyr-close-thread`")
 LINK = '<a href="https://github.com/Thitic9203/{r}" target="_blank" rel="noopener noreferrer">Thitic9203/{r} ↗</a>'
 
 

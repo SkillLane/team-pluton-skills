@@ -32,6 +32,7 @@ description: >
 ## Acceptance Criteria
 Follow `references/qa-closing-shared.md` (from the `qa` pack), plus:
 - [ ] No earlier bug; Description empty; title `[Project][Area][Feature] <Thai>`; Sprint and Parent set.
+- [ ] Root cause description filled with a likely cause (a guess is fine, "unknown" is not); browser version is the real one from the run, number only (`159.0.8154.59`).
 - [ ] Link type (`getIssueLinkTypes` checked), Qase status, actual result and column K match the table (read back).
 - [ ] Block only for High / Highest (read back).
 
@@ -39,7 +40,7 @@ Follow `references/qa-closing-shared.md` (from the `qa` pack), plus:
 
 1. **Intake (per bug):** story, Qase run id, failed case (Test Title), seen vs Expected, the case's Drive mp4 link. Missing → ask one line each; no case or no video → never open from a guess. Judge "wrong" by the ticket and the TC's Expected only, never the prototype.
 2. **Priority first:** propose Low / Medium / High / Highest from the impact; the user may correct it. Priority decides link, Qase status and story status (step 4).
-3. **Create the bug** per [references/write.md](references/write.md) "Bug fields": earlier bug for the case → stop; Description empty; title, Sprint, Parent, link.
+3. **Create the bug** per [references/write.md](references/write.md) "Bug fields": earlier bug for the case → stop; Description empty; title, Sprint, Parent, Root cause, Web browser, link.
 4. **Rules by Priority:**
 
 | Priority | Link (bug → story) | Qase status | Actual result in Qase | Story |
