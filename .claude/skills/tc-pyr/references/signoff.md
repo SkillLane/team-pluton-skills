@@ -47,5 +47,5 @@ After Approve (and after the four-place update when there were fixes). Steps 1 a
 
 1. **Summary column F** of the row whose `Ticket No.` is `PYR-xxx` = `QA-REVIEWED`. Only that cell; column G stays.
 2. **Jira `TC Status` = `QA-REVIEWED`** (`editJiraIssue`, `fields: {"TC Status": {"value": "QA-REVIEWED"}}`; the field accepts TO DO, IN PROGRESS, BLOCKED, DONE, QA-REVIEWED, PO/BA-REVIEWED, NOT REQUIRED). Only this field; no status, assignee or comment. Read back once.
-3. **Reply `Passed` in the existing thread** (discord-browser.md "Passed reply"), link from `Discord Thread`. Exactly `Passed`; verify it is in that thread. Empty cell or thread cannot be opened → no new thread: say so and give the text. An archived thread is reopened by the post.
-4. The `Passed` text is shown in the gate and asked again right before posting.
+3. **Reply in the existing thread** (discord-browser.md "Review reply"), link from `Discord Thread`. The reviewer fixed the TCs until they are OK (fixes applied in step (a)) → exactly `Reviewed`; no fixes needed → exactly `Passed`. Verify it is in that thread. Empty cell or thread cannot be opened → no new thread: say so and give the text. An archived thread is reopened by the post.
+4. The reply text is shown in the gate and asked again right before posting. Fixes added or dropped after the gate → the word changes with them, shown again before posting.

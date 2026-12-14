@@ -52,7 +52,7 @@ Follow `references/qa-closing-shared.md` (from the `qa` pack), plus:
 - [ ] Sheet per sheet-format.md: K and M empty on every row (read back); review / update fixes re-applied the `TC_TEMPLATE` format.
 - [ ] One plan `PYR-xxx <ticket name>` with exactly the ticket's cases; Qase, plan, sheet and tracking row match.
 - [ ] Create: `TC Status` `IN PROGRESS` while working, `DONE` at sign-off; every TC file one Jira Web link; one thread `PYR-xxx <Jira name>` with one reviewer who is not the creator.
-- [ ] Review: column F and `TC Status` `QA-REVIEWED`; `Passed` matched the approved text.
+- [ ] Review: column F and `TC Status` `QA-REVIEWED`; reply `Reviewed` after fixes, else `Passed`, matched the approved text.
 - [ ] Every Discord post through the browser, asked right before, confirmed text, URL read back; Jira comment and Discord question post only after ใช่.
 - [ ] Nothing posted outside the definition of done and sign-offs; no secret written.
 
@@ -97,11 +97,11 @@ Open a reference only when its step comes. The profile's rules override generic 
 4. Report Good vs Need Improve in chat, short, findings quoted, questions labelled. Nothing written yet.
 5. **Sign-off gate (always).** One HTML gate, one question:
    - the **fix proposal**, only if TCs can fix a finding: changed / added / removed rows marked with their finding; PO findings listed, not changed;
-   - the **sign-off actions**: Summary column F, Jira `TC Status`, the exact Discord reply `Passed` (signoff.md "Review sign-off").
+   - the **sign-off actions**: Summary column F, Jira `TC Status`, the exact Discord reply: `Reviewed` when fixes are applied, else `Passed` (signoff.md "Review sign-off").
    Ask once: `Approve / แก้ไข?`
-   - **Approve** → in order, stopping at the first failure and saying which: (a) fixes → Step 3 for all four places, sheet per sheet-format.md (whole sheet re-applied, added rows like template rows, K and M never written); (b) column F = `QA-REVIEWED`; (c) Jira `TC Status` = `QA-REVIEWED`; (d) `Passed` in the existing thread, asked right before. Do not ask for Approve again.
+   - **Approve** → in order, stopping at the first failure and saying which: (a) fixes → Step 3 for all four places, sheet per sheet-format.md (whole sheet re-applied, added rows like template rows, K and M never written); (b) column F = `QA-REVIEWED`; (c) Jira `TC Status` = `QA-REVIEWED`; (d) the reply (`Reviewed` after fixes, else `Passed`) in the existing thread, asked right before. Do not ask for Approve again.
    - **แก้ไข** → change, regenerate, ask again. No approval = no write, no post.
-6. Report: what was updated, column F, `TC Status`, the `Passed` reply link, open PO questions.
+6. Report: what was updated, column F, `TC Status`, the `Reviewed` / `Passed` reply link, open PO questions.
 
 ### Step 3 — Update (full sync, always all four)
 

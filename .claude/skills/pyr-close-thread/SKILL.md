@@ -4,7 +4,7 @@ description: >
   Use when a QA closes the Discord review thread they opened for one Pyrite ticket (PYR-xxx) after a reviewer
   replied Passed, Approved or Reviewed in it: /pyr-close-thread <number>, "ปิดเธรด PYR-xxx", "ปิดเทรด".
   Finds the thread from the tracking sheet, checks it is ours, reads the comments, closes it, reads it back.
-  Do NOT use for: creating the thread, the question post or our own Passed reply (/tc-pyr), bugs (/pyr-bug-report), other projects.
+  Do NOT use for: creating the thread, the question post or our own review reply (/tc-pyr), bugs (/pyr-bug-report), other projects.
 ---
 
 # pyr-close-thread — ปิดเธรด Discord หลังผู้รีวิวตอบ

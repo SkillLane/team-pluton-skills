@@ -1,6 +1,6 @@
 # Discord through the browser (tc-pyr)
 
-Every Discord write of `tc-pyr` (create thread, question post, `Passed` reply) goes through the user's own logged-in Chrome with the Claude in Chrome extension (`mcp__claude-in-chrome__*`; load the tools in one ToolSearch call). No webhook, no bot token, no Discord MCP: anyone on the team who is logged in to Discord in Chrome can run it.
+Every Discord write of `tc-pyr` (create thread, question post, `Reviewed` / `Passed` reply) goes through the user's own logged-in Chrome with the Claude in Chrome extension (`mcp__claude-in-chrome__*`; load the tools in one ToolSearch call). No webhook, no bot token, no Discord MCP: anyone on the team who is logged in to Discord in Chrome can run it.
 
 ## Rules for every post
 1. **Ask before every post, always. Never post on your own.** Immediately before each send, show the exact text and the target (channel or thread) in chat and ask in Thai: `โพสต์ใน Discord ไหม? (ใช่ / ไม่)`. Only a clear `ใช่` to that question sends it. The gate Approve, an earlier `ใช่`, and silence do not count, and approval for one post never covers another. `ไม่` or no answer → do not send; give the text as ready-to-paste.
@@ -22,7 +22,7 @@ Every Discord write of `tc-pyr` (create thread, question post, `Passed` reply) g
 ## Question post
 Open `DISCORD_QUESTION_CHANNEL`, type `<PO_MENTIONS> มี comment <comment link>`, press Enter, verify.
 
-## Passed reply
-Open the thread link from the ticket's `Discord Thread` cell, type `Passed`, press Enter, verify the reply is in that thread.
+## Review reply
+Open the thread link from the ticket's `Discord Thread` cell, type the approved word (`Reviewed` after fixes, else `Passed`; signoff.md "Review sign-off"), press Enter, verify the reply is in that thread.
 
 Status: "Create thread" proven live 2026-12-14 (PYR-908). Correct this file where the page differs.
