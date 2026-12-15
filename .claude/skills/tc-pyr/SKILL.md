@@ -45,6 +45,7 @@ description: >
 
 Follow `references/qa-closing-shared.md` (from the `qa` pack), plus:
 
+- [ ] Create: `Ticket Detail Status` was `Details Provided` before any write (else stopped and sent to the PO).
 - [ ] Key from the command; ticket the only source (prototype not opened); wording from the ticket; gaps in the gate.
 - [ ] Scope check done; listed and other-card items cut without questions; questions labelled.
 - [ ] `check_tc.py` said `clean`; no DB step; HTML draft approved before any write.
@@ -75,6 +76,7 @@ Open a reference only when its step comes. The profile's rules override generic 
 
 1. Announce: `Using **tc-pyr** → PYR-783 · create.`
 2. Fetch the ticket (summary = **ticket name**, AC/EC, Jira link). Run pyr.md "Ticket review" and "Scope check": cut listed, other-card and DB-only items (FYI `ตัดแล้ว` lines for the gate); beyond-scope AC/EC become labelled PO questions. Read the `Account Test` tab (pyr.md "Test accounts", read only) for the roles the TCs need.
+   **Details gate (before anything else, create only):** read the card's `Ticket Detail Status` (`customfield_11200`). Not `Details Provided` (`Pending Details`, empty) → **stop**: say in Thai `ticket ยังไม่ Details Provided ให้คุยกับ PO ก่อนค่ะ` with the current value; write nothing (no TC, no `TC Status`, no Qase / sheet / Discord). Run again after the PO has set it to `Details Provided`.
    **Pick-up:** read the card's `TC Status`. `TO DO` → set `IN PROGRESS` (`editJiraIssue`, `fields: {"TC Status": {"value": "IN PROGRESS"}}`; only this field, no status change, no comment), read back once. Other value → leave it, say it in one line. Create only.
 3. Reuse check (pyr.md "Reuse rule"). Update in place; never duplicate.
 4. Write the TCs with the `tc-fe-prep-workflow` skill (UI) or the `tc-api-prep-workflow` skill (API / Swagger), followed completely, pyr.md as overlay (wording from the ticket only, QA-executable). Save `PYR-783-tc-draft.json`, run `python3 -I scripts/check_tc.py PYR-783 <file>`, fix every line until `clean`.
