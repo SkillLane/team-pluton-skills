@@ -27,6 +27,7 @@ STATIC_SLASH = [
     ("/eng-design", "ออกแบบ system architecture", "Software Engineer"),
     ("/eng-code", "เขียน/แก้โค้ด", "Software Engineer"),
     ("/eng-test", "จัดการ test cases + รัน test", "QA"),
+    ("/qa-tc-review-sheet", "Review TC ที่มีอยู่แล้วสร้างชีทสำเนา — คอลัมน์ (แก้ไข) ตัวแดง, Severity, TC ที่ขาด, Change Impact สำหรับ CR", "QA"),
     ("/eng-review", "Review PR ก่อน merge", "Software Engineer"),
     ("/eng-deploy", "Deploy pipeline (staging → prod)", "Software Engineer"),
     ("/eng-hotfix", "Hotfix pipeline", "Software Engineer"),
@@ -41,7 +42,7 @@ STATIC_SLASH = [
 PM_ENG_README = "`/flow`, `pm-*`, `eng-*` + `test-cases/`"
 PM_ENG_ONBOARD = ("`/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` "
                   "`/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security` `/eng-remote-infra` · `/eng-bug-family-hunter` "
-                  "`/eng-business-rule-drift-mapper` `/eng-upgrade-behavior-diff` `/eng-permission-delta-witness` `/eng-pr-slicer`")
+                  "`/eng-business-rule-drift-mapper` `/eng-upgrade-behavior-diff` `/eng-permission-delta-witness` `/eng-pr-slicer` · `/qa-tc-review-sheet`")
 LINK = '<a href="https://github.com/Thitic9203/{r}" target="_blank" rel="noopener noreferrer">Thitic9203/{r} ↗</a>'
 
 
