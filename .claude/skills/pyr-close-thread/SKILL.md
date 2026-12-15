@@ -29,6 +29,8 @@ description: >
 Discord ผ่าน browser ตาม [tc-pyr discord-browser.md](../tc-pyr/references/discord-browser.md) (rules 2-4, 7, 9): new tab, read back after the write. Closing is not a post: rules 1 and 5 do not apply, so do not ask. No webhook, bot token or Discord MCP.
 
 ## Acceptance Criteria
+Follow `references/qa-closing-shared.md` (from the `qa` pack), plus:
+- [ ] Not ours or already closed → skipped silently; nothing closed, nothing posted.
 - [ ] Thread came from the `Discord Thread` cell, is named `PYR-xxx …` and was started by the user's own account.
 - [ ] A reviewer (not the user, not a bot) wrote `Passed`, `Approved` or `Reviewed` with no negation or `Failed` / `Rejected` in that comment; word, author and time shown.
 - [ ] Page read back after closing: the thread shows closed / archived.
