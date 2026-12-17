@@ -66,6 +66,9 @@ team-pluton-skills/
 | `/eng-upgrade-behavior-diff` | เทียบพฤติกรรมจริงก่อน/หลัง upgrade dependency หรือ runtime ด้วย input เดียวกัน | Software Engineer |
 | `/eng-permission-delta-witness` | หาสิทธิ์ที่เพิ่ม/ลด/ไม่เปลี่ยนหลังแก้ policy หรือ authorization code พร้อม minimal witness | Software Engineer |
 | `/eng-pr-slicer` | แบ่ง diff ใหญ่เป็นชุด PR ตาม dependency ตรวจทุก prefix และ final tree ในสำเนาชั่วคราว | Software Engineer |
+| `/jx` | อธิบายการ์ด Jira ให้ QA เข้าใจเร็ว: Overview, Actual, Expected, วิธี Test + ⚠️ ต้องรู้ก่อน test (อ่าน Jira อย่างเดียว) | QA |
+| `/df` | format การ์ด Jira เป็น 3 บรรทัดไว้ copy ลง Discord (OPEN Defect P? / Summary / URL) | QA |
+| `/jd` | draft การ์ด Bug จากหัวข้อสั้นๆ ไว้ copy ไปสร้างเอง | QA |
 | `/eng-qa-catch-ai` | ตรวจงานที่ส่งแล้วย้อนกลับถึงแหล่งอ้างอิง | QA |
 | `/eng-qa-create-bug` | เปิด bug บน Jira/GitHub หลังยืนยัน | QA |
 | `/eng-qa` | เมนู QA — เลือก workflow ด้านล่าง (QA pack) | QA |
@@ -88,7 +91,7 @@ team-pluton-skills/
 <!-- gen:packs -->
 | Pack | มีอะไร | มาจาก |
 |---|---|---|
-| `pm-eng` | `/flow`, `pm-*`, `eng-*` + `test-cases/` | repo นี้ |
+| `pm-eng` | `/flow`, `pm-*`, `eng-*`, `/jx` `/df` `/jd` + `test-cases/` | repo นี้ |
 | `qa` | `/eng-qa` + 11 `eng-qa-*` · 12 skills · `references/`, `docs/`, `scripts/`, `skills/procedures/` (ขั้นตอนเต็มของแต่ละ skill) | helix |
 | `manual` | `/confluence-docs`, `/manual-maker`, `/screen-record` · 3 skills · 2 agents | manual-maker |
 <!-- /gen:packs -->

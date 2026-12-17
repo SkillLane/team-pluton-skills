@@ -60,7 +60,10 @@ eng-bug-family-hunter|skill|eng-bug-family-hunter|-
 eng-business-rule-drift-mapper|skill|eng-business-rule-drift-mapper|-
 eng-upgrade-behavior-diff|skill|eng-upgrade-behavior-diff|-
 eng-permission-delta-witness|skill|eng-permission-delta-witness|-
-eng-pr-slicer|skill|eng-pr-slicer|-"
+eng-pr-slicer|skill|eng-pr-slicer|-
+jx|read|.claude/skills/qa-jira-tools/SKILL.md|name: qa-jira-tools
+df|read|.claude/skills/qa-jira-tools/SKILL.md|name: qa-jira-tools
+jd|read|.claude/skills/qa-jira-tools/SKILL.md|name: qa-jira-tools"
 
 run_case() {
   local cmd=$1 mode=$2 target=$3 texts=$4 prompt persist=--no-session-persistence
