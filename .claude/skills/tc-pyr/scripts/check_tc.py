@@ -22,17 +22,22 @@ def items(text):
 
 
 def numbered(text):
-    """Return (numbers, bad_lines). Continuation lines starting with '-' or '•' belong to the previous item."""
+    """Return (numbers, bad_lines). Only a continuation line starting with '-' or '•' may follow an item;
+    any other unnumbered or indented line (`   2. x`) is bad."""
     nums, bad = [], []
     for l in items(text):
         m = NUM.match(l)
+        s = l.strip()
         if m:
             nums.append(int(m.group(1)))
-        elif l.strip() == "-":
-            bad.append(l)
-        elif not nums:
+        elif s == "-" or not nums or not s.startswith(("-", "•")):
             bad.append(l)
     return nums, bad
+
+
+def valid(data):
+    """Draft must be a list of TC objects."""
+    return isinstance(data, list) and all(isinstance(tc, dict) for tc in data)
 
 
 def check(key, tcs):
@@ -53,10 +58,14 @@ def check(key, tcs):
             last_rank = max(last_rank, r)
         if not (tc.get("title") or "").startswith("ตรวจสอบ"):
             out.append(f"{tid}: title must start with 'ตรวจสอบ'")
+        if not (tc.get("precondition") or "").strip():
+            out.append(f"{tid}: precondition is empty")
         counts = {}
         for f in ("test_data", "steps", "expected"):
             nums, bad = numbered(tc.get(f))
-            if nums != list(range(1, len(nums) + 1)):
+            if not nums:
+                out.append(f"{tid}: {f} is empty (no numbered line)")
+            elif nums != list(range(1, len(nums) + 1)):
                 out.append(f"{tid}: {f} numbering is not 1..n without gaps")
             if bad:
                 out.append(f"{tid}: {f} has a placeholder or unnumbered line: {bad[0]!r}")
@@ -90,11 +99,17 @@ def selftest():
         "type": dict(GOOD, type="Core"),
         "symbol": dict(GOOD, expected="1. → เปิดหน้า"),
         "gap": dict(GOOD, steps="1. กด\n3. ดู", test_data="1. a\n3. b", expected="1. x\n3. y"),
+        "empty": dict(GOOD, steps=None, test_data="", expected=""),
+        "empty precondition": dict(GOOD, precondition=""),
+        "unnumbered": dict(GOOD, steps="1. กด\nดูผล"),
+        "indented": dict(GOOD, steps="1. กด\n   2. ดู", test_data="1. a\n   2. b", expected="1. x\n   2. y"),
     }
     for name, tc in bad.items():
         assert check(key, [tc]), f"checker missed: {name}"
     assert check(key, [dict(GOOD, id="TC-02")]), "id gap missed"
-    print("selftest ok: clean passes, %d bad cases fail" % (len(bad) + 1))
+    assert check(key, [dict(GOOD, steps="1. กด\n- ปุ่มบันทึก")]) == [], "'-' continuation must pass"
+    assert not valid(["x"]) and not valid({}) and valid([GOOD]), "non-list / non-dict draft must be bad input"
+    print("selftest ok: clean passes, %d bad cases fail" % (len(bad) + 2))
 
 
 if __name__ == "__main__":
@@ -106,7 +121,7 @@ if __name__ == "__main__":
         sys.exit(2)
     try:
         data = json.load(open(sys.argv[2], encoding="utf-8"))
-        assert isinstance(data, list)
+        assert valid(data), "draft must be a list of TC objects"
     except Exception as e:
         print("bad draft file:", e)
         sys.exit(2)
