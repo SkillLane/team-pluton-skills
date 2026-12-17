@@ -52,7 +52,7 @@ Is replace new value from existing test: <Yes | No>                             
 |---|---|
 | Test cases path | first argument of `import_to_qase.py` for a folder (every `.csv` / `.json`, in file-name order), a `.csv` or a `.json`. An `.xlsx`, or a sheet or CSV not in the Qase flat layout, goes through step 2 and the import then uses `out/qase-cases.json`. Never pass the `out/` folder or `out/qase-import.csv` (UI-importer format) |
 | Project path | `--project` (URL or code; the script extracts and upper-cases the code) |
-| Replace? | **No** = `--on-duplicate skip`, **Yes** = `--on-duplicate replace`. Always pass it; the script's own default is `replace`. Anything other than yes/no: ask again |
+| Replace? | **No** = `--on-duplicate skip`, **Yes** = `--on-duplicate replace`. Always pass it; the script's own default is `skip`. Anything other than yes/no: ask again |
 
 Tell the user in two sentences what a duplicate is and what Yes does, because they confirm based on it:
 - A duplicate is a case in the same suite with the same title (ignoring case and extra spaces) and either the same `Original ID` (when the file has an `id` column) or no `Original ID` line at all, such as a case written by hand in Qase; a row without an id matches any same-title case there.
@@ -80,7 +80,7 @@ If the user already confirmed a check summary earlier ("I reviewed it, import no
 
 ### 6. Apply
 
-Same command with `--apply` instead of `--check`. Preflights all files (nothing is written if one is invalid), creates missing suites (same-named ones under the same parent are reused), sends cases in batches, retries 429 / 5xx, isolates rejected rows, prints every case's action and Qase id (up to 30 lines) and writes them all to `out/import-report.json`.
+Same command with `--apply` instead of `--check`. Preflights all files (nothing is written if one is invalid), creates missing suites (same-named ones under the same parent are reused), sends cases in batches, retries 429 and failed reads (a POST that gets a 5xx is not sent again), isolates rejected rows, prints every case's action and Qase id (up to 30 lines) and writes them all to `out/import-report.json`.
 
 ### 7. Report
 
@@ -99,6 +99,7 @@ Needed by `/qase-create-test-run`; columns `Qase suite` as `Suite > Sub suite`, 
 | `cf_N '<label>' is not an option of ...` / `custom field id N not found` | Show the allowed labels the script printed; the user fixes the cells (or the column is another field id in this project: rename `cf_N`) |
 | `failed N` with a reason (422) | Show the reasons. After the user fixes those rows, `--check` again with the same policy, show what is left and get a yes before `--apply` (with `skip` only the missing cases are created, with `replace` the failed replacements are sent again) |
 | `STOPPED EARLY` | The problem is systematic. Show the reason and example payload; after the fix, `--check` again and get a yes before `--apply` (created suites are reused) |
+| `... was not sent again` | Qase may have saved that batch before the error. Never re-run `--apply` straight away: `--check` with the same policy shows which cases now exist (with `skip` they are skipped), show it and get a yes. Cases with no suite are never matched as duplicates: check them in Qase first |
 | `Qase API error: HTTP 401/403/404` during `--apply` | Some suites or cases may already exist and no report was written. Fix the token or role, then `--check` with the user's policy to see what is left, and ask before `--apply` |
 | `<sheet>.backup_before_qase_id.csv already exists` | A second `--write`: ask the user to move the old backup away, then re-run |
 | `No module named openpyxl` | Ask the user to `pip install openpyxl` or to export the sheet as CSV; do not install packages yourself |
@@ -108,7 +109,7 @@ Needed by `/qase-create-test-run`; columns `Qase suite` as `Suite > Sub suite`, 
 - NEVER ask for the token in chat, put it on a command line, write it to a file, or read, print or grep `.env` **เพราะ** the token is a secret and anything in chat or files can leak. If the user pastes a token, do not use it; tell them to revoke it in Qase (Profile -> API tokens), create a new one, keep it in `.env`, and not to paste tokens in chat.
 - NEVER run `--apply` without the user's yes to the `--check` output of the same command (or to an earlier summary it matches, step 5) **เพราะ** this skill cannot delete what it writes.
 - NEVER import into a project the user did not name **เพราะ** the project code decides where every case lands.
-- NEVER rely on the script's default duplicate policy **เพราะ** the default is `replace`, which overwrites existing cases.
+- NEVER rely on the script's default duplicate policy **เพราะ** the default is `skip`, so the user's Yes to replace would be silently ignored.
 
 ## Known limits
 

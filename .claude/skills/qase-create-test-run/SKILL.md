@@ -69,7 +69,7 @@ Show: project title and code, run title, rows to send (and the limit), status co
 
 ### 5. Apply
 
-Add `--apply`. Creates the run with exactly the rows sent, posts results in batches of 100 with retries, prints the run link and writes the report.
+Add `--apply`. Creates the run with exactly the rows sent, posts results in batches of 100 (429 and failed reads are retried; a POST that gets a 5xx is not sent again), prints the run link and writes the report.
 
 ### 6. Report
 
@@ -98,6 +98,7 @@ Then do not ask twice:
 | `No rows with a <CODE>-<number> Qase id` / `Cases not found` | The sheet is not mapped to this project: map it with `/qase-testcase` |
 | `WARNING: N sheet title(s) differ` | Show every line; usually the mapping is wrong and the user fixes the sheet. `--allow-title-mismatch` only after the user confirms the titles were edited on purpose |
 | `A run titled ... already exists` | Ask: continue it with `--run-id <id>`, or another title. Never change the title on your own |
+| `... was not sent again` | Qase may have created the run or saved those results before the error. Re-run `--check` with the same title: an existing run is reported with its id; ask before continuing it with `--run-id <id>` (cases that already have a result are skipped) |
 | HTTP 422 before `Run created` | No run exists; often a required custom field on runs, which the script cannot fill. Show the message; the user makes it optional, or creates the run in Qase and you continue with `--run-id` |
 | `STOPPED EARLY` | No result was accepted and at least 10 failed; the run exists. Show the reason; after the fix, continue with `--run-id` |
 | `WARNING: N of M rows have no ... id` | The sheet may be mapped to another project: ask the user before going on |
