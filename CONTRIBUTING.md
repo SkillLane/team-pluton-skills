@@ -31,6 +31,8 @@
 | `eng-permission-delta-witness/SKILL.md` | `/eng-permission-delta-witness` | Software Engineer | แก้ตรง | หาสิทธิ์ที่เพิ่ม/ลด/ไม่เปลี่ยนหลังแก้ policy หรือ authorization code พร้อม minimal witness · รายงานก่อน ไม่แก้ source โดยไม่ได้รับอนุญาต |
 | `eng-pr-slicer/SKILL.md` | `/eng-pr-slicer` | Software Engineer | แก้ตรง | แบ่ง diff ใหญ่เป็นชุด PR ตาม dependency ตรวจทุก prefix และ final tree ในสำเนาชั่วคราว · รายงานก่อน ไม่แก้ source โดยไม่ได้รับอนุญาต |
 | `eng-test/SKILL.md` | `/eng-test` | QA | แก้ตรง (+ `REFERENCE.md`, `scripts/`) | Test case management |
+| `qase-testcase/SKILL.md` | `/qase-testcase` | QA | แก้ตรง (+ `references/`, `scripts/`) | นำ test case เข้า Qase ผ่านสคริปต์เท่านั้น (dry-run → `--check` → `--apply` หลังผู้ใช้ตอบ yes) · token อ่านจาก `.env` ของ project · สคริปต์ใช้ Python 3.8+ (`.xlsx` ต้องมี `openpyxl`) |
+| `qase-create-test-run/SKILL.md` | `/qase-create-test-run` | QA | แก้ตรง (+ `references/`, `scripts/`) | สร้าง test run + ส่งผลจากชีต (`TC ID` ต้องเป็น Qase id ของ project) · ลองก่อนด้วย run `<title> - trial` · ส่งต่อ run เดิมด้วย `--run-id` ไม่ส่งซ้ำ |
 | `helix/SKILL.md` | `/helix` · เมนู `/eng-qa` | QA | แก้ที่ต้นทาง (helix) | QA router |
 | `tc-fe-prep-workflow/SKILL.md` | `/eng-qa-tc-fe-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/tc-fe-prep-workflow/WORKFLOW.md` |
 | `tc-api-prep-workflow/SKILL.md` | `/eng-qa-tc-api-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/tc-api-prep-workflow/WORKFLOW.md` |
