@@ -44,6 +44,7 @@ description: >
 Follow `references/qa-closing-shared.md` (from the `qa` pack), plus:
 
 - [ ] Run title = plan title; milestone = story sprint; case counts equal.
+- [ ] Card comments read before the run; behaviour-changing ones shown; a contradiction told and sent to `/tc-pyr xxx update` before the run; none used as a verdict.
 - [ ] Each video's circles follow video-evidence.md "Circle the result" (checked on one frame per video).
 - [ ] Videos in `QASE_RUN_VIDEO_FOLDER/PYR-xxx` (one folder); earlier videos untouched; names `<Test Title>`, `(1)` …; each result has its own new link.
 - [ ] Column K = final Qase result of every run case; nothing else changed.
@@ -60,6 +61,7 @@ Follow `references/qa-closing-shared.md` (from the `qa` pack), plus:
 2. `GET /plan/Pyrite?limit=100&offset=…`, page through; match a title equal to `PYR-xxx` or starting with `PYR-xxx ` (with the space).
 3. No plan → stop: `ไม่พบ Test plan ของ PYR-xxx`, point to `/tc-pyr xxx`. Never create a plan here.
 4. `GET /plan/Pyrite/{id}`; list its cases (id, Test Title, Type) in plan order.
+5. **Read the card's comments before the run** (`listJiraIssueComments`, one read, newest first; skip our own A.2 pass comments with the report link). Keep the ones from the PO, BA or dev that change or clarify a behaviour (rule, wording, scope, new or removed case); ignore chatter. None → say nothing. Some → show them in chat as short lines (author, date, gist), mapped to the plan's cases they touch. A comment that contradicts a case's Expected → **tell the user** which comment and which case (`คอมเมนต์ของ <author> ขัดกับ Expected ของ <Test Title> → update TC ก่อนรัน`), then hand the update to `/tc-pyr xxx update` (its own gate and Approve still apply; this skill edits no TC or plan itself). After the update is done, re-read the plan (step 4) and run the updated cases. Update not approved → run the TC as written and say so in the report. A comment never decides pass / fail: the TC's Expected stays the judge. Read only; no Jira write.
 
 ### Step 2 — Test run
 
