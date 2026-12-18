@@ -6,6 +6,7 @@
 .claude/skills/eng-system-design/
 .claude/skills/eng-coding/
 .claude/skills/eng-test/
+.claude/skills/eng-spec-change-watch/
 .claude/skills/eng-pr-review/
 .claude/skills/eng-security/
 .claude/skills/eng-hotfix/

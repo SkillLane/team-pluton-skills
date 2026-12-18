@@ -56,6 +56,7 @@ team-pluton-skills/
 | `/eng-design` | ออกแบบ system architecture | Software Engineer |
 | `/eng-code` | เขียน/แก้โค้ด | Software Engineer |
 | `/eng-test` | จัดการ test cases + รัน test | QA |
+| `/eng-spec-change-watch` | กวาด ticket ที่มี TC แล้วหา AC/EC ที่เปลี่ยนจาก changelog (อ่านอย่างเดียว) | QA |
 | `/eng-review` | Review PR ก่อน merge | Software Engineer |
 | `/eng-deploy` | Deploy pipeline (staging → prod) | Software Engineer |
 | `/eng-hotfix` | Hotfix pipeline | Software Engineer |
