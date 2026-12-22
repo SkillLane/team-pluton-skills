@@ -5,6 +5,8 @@ Read at Step 4. Every case has a result. Jira via the Atlassian MCP (`discover` 
 **Blocked / skipped with unknown cause** → ask one line per case (AC/EC or Test Title, options inline). Unblocked → re-run. No answer → `ไปเทสเอง: <Test Title>`, and while any case stays blocked / skipped: no Jira comment, no transition, card stays **Testing**.
 
 ## A. Every case passed
+**Link gate (before A.1, no exception):** every case must have its result in Qase with its own Drive video link (the mp4 link from Step 3, attached in item 7 and read back in item 8). Any case without that link (video not uploaded, Qase quota full, result not posted) → no Jira comment, no transition, card stays **Testing**. Tell the user in Thai which case is missing it (`ยังไม่แนบ link result จาก Drive: <Test Title>`), post nothing and move nothing until it is attached; then re-check and continue from A.1.
+
 1. Public report: `PATCH /run/Pyrite/{run_id}/public` `{"status": true}` (fails → turn on Share report → Public link in the dashboard). Reuse an existing link. Open it once.
 2. Read the card's comments; none with this link → one comment, an ADF document with one `panel` node `panelType` `success` holding two paragraphs:
    ```

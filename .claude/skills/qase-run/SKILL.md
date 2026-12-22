@@ -49,7 +49,7 @@ Follow `references/qa-closing-shared.md` (from the `qa` pack), plus:
 - [ ] Each video's circles follow video-evidence.md "Circle the result" (checked on one frame per video).
 - [ ] Videos in `QASE_RUN_VIDEO_FOLDER/PYR-xxx` (one folder); earlier videos untouched; names `<Test Title>`, `(1)` …; each result has its own new link.
 - [ ] Column K = final Qase result of every run case; nothing else changed.
-- [ ] Pass: public link opens; one Success-panel comment (read back); Done only if all passed.
+- [ ] Pass: every case result has its Drive video link before any Jira comment or Done (link missing → nothing posted, card stays Testing, user told); public link opens; one Success-panel comment (read back); Done only if all passed.
 - [ ] Failed: failed-only link shown and answered before any bug; bugs via `/pyr-bug-report` (its closing checks passed).
 - [ ] Blocked / skipped asked; unanswered reported `ไปเทสเอง`, card still Testing.
 - [ ] ThaID count shown first; consumed rows reported by E-mail / Role; `Account Test` only read; no secret in any video, result or file.
@@ -85,8 +85,9 @@ Recording: [references/video-evidence.md](references/video-evidence.md). Real UI
 3. Judge each step against Expected: `passed`, `failed`, `blocked` (env / data / precondition) or `skipped`. Judge only against the TC's Expected (from the ticket), never the prototype.
 4. Before `failed`, re-run once and rule out data / environment; keep the final attempt's video (ThaID exception: accounts.md rule 4).
 5. **Store in Drive:** root `QASE_RUN_VIDEO_FOLDER` (`Config`; missing → ask once) → subfolder `PYR-xxx` (exact; reuse, else create; never two). List it first: new name `<Test Title>.mp4`; taken → keep the old file and use `(1)`, `(2)` … = highest + 1. Google Drive connector only; upload fails → say so, stop that case; never change sharing. Link = `webViewLink` of the file just uploaded; note the file name for the report.
-6. `POST /result/Pyrite/{run_id}` `{"case_id", "status", "comment": "<actual result>\n<Drive mp4 link>", "time_ms"}`. Actual result = one or two plain lines of what was seen (for `failed`: which step, what differed), then the link on its own line.
-7. Read the results back once per run: every case has a result and its own link.
+6. **Record the result:** `POST /result/Pyrite/{run_id}` `{"case_id", "status", "comment", "time_ms"}` with `status` = `passed` / `failed` / `blocked` / `skipped` and `comment` = one or two plain lines of what was seen (for `failed`: which step, what differed).
+7. **Attach the Drive link to that result** (the `webViewLink` from item 5, on its own line at the end of `comment`; send it in the same POST, or update the result if it went without). A case is not done until its result carries its own Drive link.
+8. Read the results back once per run: every case has a result and its own Drive link. **Jira (Step 4) starts only after this read-back passes.**
 
 ### Step 3b — Test Status in the Drive TC sheet
 
@@ -94,13 +95,13 @@ After the run (and after any re-run in Step 4): sheet = `TC` column of the ticke
 
 ### Step 4 — Close the run
 
-Per [references/close.md](references/close.md): ask about blocked / skipped first. **A** all passed → public report, one Success-panel Jira comment, Done. **B** any failed → failed-only dashboard link, ask `บัคจริงไหม หรือต้องการข้อมูลเพิ่มเพื่อทดสอบ?` per case; `บัคจริง` → `/pyr-bug-report xxx <bug seen>`.
+Only after Step 3 item 8 (every result recorded and its Drive link attached). Per [references/close.md](references/close.md): ask about blocked / skipped first. **A** all passed → public report, one Success-panel Jira comment, Done. **B** any failed → failed-only dashboard link, ask `บัคจริงไหม หรือต้องการข้อมูลเพิ่มเพื่อทดสอบ?` per case; `บัคจริง` → `/pyr-bug-report xxx <bug seen>`.
 
 ## Rules
 
 - MUST name the run like the plan, set the sprint milestone, name each mp4 like its Test Title, and put the link of the file just uploaded in every result.
 - MUST NOT mark a case passed without running its steps; a DB-only step → `blocked`, reported for `/tc-pyr xxx update`.
-- MUST ask about blocked / skipped and failed cases before any Jira change; bugs only via `/pyr-bug-report`, never on your own. Done only when every case passed and none is blocked / skipped; the only Jira comment is the A.2 pass comment.
+- MUST ask about blocked / skipped and failed cases before any Jira change; bugs only via `/pyr-bug-report`, never on your own. A case result without its Drive video link → no Jira comment and no status change until it is attached. Done only when every case passed and none is blocked / skipped; the only Jira comment is the A.2 pass comment.
 - MUST NEVER edit the `Account Test` tab; MUST plan ThaID use and never burn one on a re-run without asking.
 - MUST NOT delete or overwrite an earlier video (only exception: video-evidence.md "Hygiene").
 - MUST NOT write the token or any password anywhere. MUST NOT edit TCs or the plan (the only sheet write is column K); a TC that looks wrong → report it, route to `/tc-pyr xxx update`.
