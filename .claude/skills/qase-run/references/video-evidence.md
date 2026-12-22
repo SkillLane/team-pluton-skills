@@ -8,11 +8,20 @@ Recording rules for `/qase-run`. Storing is in SKILL.md step 3.5.
 - Log in **before** recording (reuse a Playwright `storageState` file in the scratchpad) so no login form appears in a video.
 
 ## Record
-- One video per Qase case: start at the first step, stop after the last Expected Result is visible and circled. No idle waiting, no setup outside the case; cut nothing inside it.
+- One video per Qase case: start at the first step, pointer and clicks visible (see "Mouse, clicks and pace"), stop after the last Expected Result is visible and circled. No idle waiting, no setup outside the case; cut nothing inside it.
 - Playwright `recordVideo` writes `.webm`; convert:
   `ffmpeg -y -i in.webm -c:v libx264 -pix_fmt yuv420p -movflags +faststart out.mp4`
   No `ffmpeg` → stop and tell the user to install it. Only `.mp4` is delivered (no webm, gif or screenshots as the result).
 - File name = the Test Title + `.mp4`; replace only `/`.
+
+## Mouse, clicks and pace
+Headless recordings show no pointer, so the run draws one. Every video must show where the mouse is and every click:
+- **Mouse pointer:** an arrow overlay (`position: fixed`, `pointer-events: none`, high `z-index`, no text) injected with `page.addInitScript` so it survives page loads. Before each click, hover or typing, move the real mouse to the element's centre in smooth steps (`page.mouse.move(x, y, { steps: 20 })`) and place the overlay at the same point, so the viewer sees the pointer travel to the target.
+- **Click:** at every click, draw a ripple on the pointer (a ring that grows and fades, about 600 ms) and a brief press state on the pointer. Double click = two ripples. Use a neutral colour (blue `#2563EB`) so it is never mistaken for the green / red result circle.
+- **Typing:** the pointer rests on the field and the field is focused (visible caret) while text goes in; the text itself is test data only.
+- **Pace:** after each step's action, wait **1 s more** than the case needs (`page.waitForTimeout(1000)` after the action settles, before the next step), so every step can be followed. This is on top of the 2 s hold for the result circle. Do not slow the Playwright run globally (`slowMo`); pause per step only.
+- **Caption bar (bottom of the video):** a bar fixed to the bottom edge (about 56 px high, dark background, light text, `pointer-events: none`, injected with the pointer overlay), updated at every step. Line 1 = the explanatory text: `<n>/<N>` plus the step in short Thai (what is being done or checked). Line 2 = the path: the page's URL **path only** (`location.pathname`, no host, no query string or hash); in an API view, `<METHOD> <endpoint path>`. All explanatory text and paths go in this bar, never over the page content, never inside the result circle. Before a click or circle, scroll the target so it sits above the bar (it must not cover the target or the circle). The bar shows no password, token, cookie, ID token or personal data that is not test data.
+- The pointer and ripple are overlays only: they must not change the page, move anything or block a click, and are not drawn over a password, token or personal data that is not test data.
 
 ## Circle the result (green = pass, red = fail)
 Every Expected Result check in the video is circled so the viewer sees what was judged:

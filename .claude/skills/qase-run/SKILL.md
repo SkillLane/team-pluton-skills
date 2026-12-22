@@ -46,6 +46,7 @@ Follow `references/qa-closing-shared.md` (from the `qa` pack), plus:
 - [ ] Run title = plan title; milestone = story sprint; case counts equal.
 - [ ] TCs checked against the ticket's AC/EC before the run; any mismatch told and sent to `/tc-pyr xxx update`, run started only after it.
 - [ ] Card comments read before the run; behaviour-changing ones shown; a contradiction handled like a mismatch; none used as a verdict.
+- [ ] Each video shows the mouse pointer, a visible click ripple, a bottom caption bar (step text + path) and 1 s more per step (video-evidence.md "Mouse, clicks and pace"; checked on one frame at a click).
 - [ ] Each video's circles follow video-evidence.md "Circle the result" (checked on one frame per video).
 - [ ] API case: its mp4 shows the API request + response and the web page with the same data, both circled, no token on screen; result line says `API + web`.
 - [ ] Videos in `QASE_RUN_VIDEO_FOLDER/PYR-xxx` (one folder); earlier videos untouched; names `<Test Title>`, `(1)` …; each result has its own new link.
