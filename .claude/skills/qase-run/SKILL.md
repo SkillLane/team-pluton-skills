@@ -47,6 +47,7 @@ Follow `references/qa-closing-shared.md` (from the `qa` pack), plus:
 - [ ] TCs checked against the ticket's AC/EC before the run; any mismatch told and sent to `/tc-pyr xxx update`, run started only after it.
 - [ ] Card comments read before the run; behaviour-changing ones shown; a contradiction handled like a mismatch; none used as a verdict.
 - [ ] Each video's circles follow video-evidence.md "Circle the result" (checked on one frame per video).
+- [ ] API case: its mp4 shows the API request + response and the web page with the same data, both circled, no token on screen; result line says `API + web`.
 - [ ] Videos in `QASE_RUN_VIDEO_FOLDER/PYR-xxx` (one folder); earlier videos untouched; names `<Test Title>`, `(1)` …; each result has its own new link.
 - [ ] Column K = final Qase result of every run case; nothing else changed.
 - [ ] Pass: every case result has its Drive video link before any Jira comment or Done (link missing → nothing posted, card stays Testing, user told); public link opens; one Success-panel comment (read back); Done only if all passed.
@@ -78,7 +79,7 @@ Read [references/accounts.md](references/accounts.md): `Account Test` tab (read 
 
 ### Step 3 — Run each case
 
-Recording: [references/video-evidence.md](references/video-evidence.md). Real UI steps, Expected per step, no shortcut through an API (same as the `testing-ticket-workflow` skill). Per case, in plan order:
+Recording: [references/video-evidence.md](references/video-evidence.md). Real UI steps, Expected per step, no shortcut through an API (same as the `testing-ticket-workflow` skill). A case that checks an API records **both** the API page (request + response) and the web page showing the same data, per video-evidence.md "API cases". Per case, in plan order:
 
 1. Read Precondition, Test Data, Steps, Expected (Qase; the TC sheet holds the same).
 2. Record an mp4 of the whole case, file name = Test Title + `.mp4`. **At each Expected, judge it (step 3) before you circle it in the video**, as video-evidence.md "Circle the result" says.

@@ -22,6 +22,15 @@ Every Expected Result check in the video is circled so the viewer sees what was 
 - **Short-lived element** (toast, snackbar, auto-hiding alert): start waiting for it before the action that shows it (`locator.waitFor({ state: 'visible' })`), read its `getBoundingClientRect()` the moment it shows and draw the ring at once. The ring stays its full ~2 s even if the element hides first (the overlay is not tied to the element). Element never seen → the check is not proven: say so; never draw a ring on an empty spot.
 - A re-run records a new video with its own rings; never recolour or edit an uploaded one.
 
+## API cases: show the API page and the web page
+A case that checks an API (a step calls an endpoint, or Expected names a response / data) shows **both** in its one mp4, so the viewer sees the data is real and the same on both sides:
+1. **API page:** the page where the call is sent (the env's Swagger UI or API client the ticket / Config names; none named → ask once, never invent a URL). Show the request (method, URL, parameters) and the response (status code and body), then circle the response part that holds the Expected data.
+2. **Web page:** the page that shows the same data to the user, reached by the normal UI steps, with the same value circled.
+- Order follows the case's steps (call first, then check the page, or the reverse). Same rule for the circle colour: green = matches Expected, red = differs. A mismatch between the two pages (API says X, page shows Y) is a failed check: ring both red.
+- One mp4 per case still; no separate screenshots as the result. Both views must be on screen long enough to read (about 2 s each, as for a ring).
+- Never show the token, `Authorization` header, cookie or password on either page: authorise before recording, or crop the panel out of view. Response data that is not test data is not shown or is masked.
+- A case with an API step but only one view in the video is not proven: re-record it. The Qase result line says which pages were shown (`API + web`).
+
 ## Hygiene
 - A video must not show a password, token or personal data that is not test data. If an uploaded one does, it is the **only exception** to "never delete an earlier video": tell the user, move that file to Drive trash, re-record, and upload under the same naming rule. Never leave it shared.
 - Local temp files stay in the scratchpad and are deleted after upload.
