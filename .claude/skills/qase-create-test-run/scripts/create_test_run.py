@@ -46,7 +46,8 @@ USED_OPTIONAL = ["Qase suite", "Test title", "Test Result Link"]
 IGNORED = ["Linked Bug", "Old Test Result", "Note", "Reclassified", "ผล automate", "Result link type"]   # never read
 STATUS = {"PASSED": "passed", "FAILED": "failed", "SKIPPED": "skipped", "BLOCKED": "blocked", "INVALID": "invalid"}
 QASE_ID = re.compile(r"^\s*([A-Za-z0-9]{2,10})-(\d+)\s*$")
-URL = re.compile(r"https?://[^\s<>\"']+")
+# a comma or semicolon ends the URL when a space, another URL or the end of the cell follows
+URL = re.compile(r"https?://(?:(?![,;]+(?:\s|https?://|$))[^\s<>\"'])+")
 ABORT_AFTER_FAILURES = 10
 BATCH = 100
 
@@ -98,7 +99,7 @@ def read_sheet(path: Path, code: str, style: str = "link") -> Tuple[List[Dict[st
     for n, r in enumerate(reader, start=2):
         title = (r.get("Test title") or "").strip()
         m = QASE_ID.match(r.get("TC ID") or "")
-        if not m or m.group(1).upper() != code:     # e.g. 001, TC_013 or TC-009 (a source id, not a Qase id)
+        if not m or m.group(1).upper() != code.upper():     # e.g. 001, TC_013 or TC-009 (a source id, not a Qase id)
             skipped.append({"row": n, "tc_id": r.get("TC ID", ""), "title": title,
                             "reason": f"TC ID is not a {code}-<number> Qase id: not mapped, left out of the run"})
             continue
@@ -248,16 +249,17 @@ def report_overview(mode: str, sheet: SheetRows) -> None:
 # Check the cases and the run (read-only)
 # --------------------------------------------------------------------------
 
-def connect(code: str, base_url: Optional[str], mode: str) -> Optional[QaseClient]:
-    """Offline for a dry-run; --check and --apply open the project first."""
+def connect(code: str, base_url: Optional[str], mode: str) -> Tuple[Optional[QaseClient], str]:
+    """(client, project code as Qase knows it). Offline for a dry-run; --check and --apply open the project first."""
     if mode == "DRY-RUN":
-        return None
+        return None, code
     client = QaseClient(base_url=base_url)
     try:
-        print(f"Project OK: {client.get_project(code).get('title')} ({code})")
+        code, project = client.open_project(code)
+        print(f"Project OK: {project.get('title')} ({code})")
     except QaseError as exc:
         raise SystemExit(f"Cannot open project '{code}': {exc}")
-    return client
+    return client, code
 
 
 def check_against_qase(client: Optional[QaseClient], code: str, rows: List[Dict[str, Any]],
@@ -434,7 +436,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     mode = run_mode(args.apply, args.check)
     sheet = load_rows(args, code)
     report_overview(mode, sheet)
-    client = connect(code, args.base_url, mode)
+    client, code = connect(code, args.base_url, mode)
     posted = check_against_qase(client, code, sheet.rows, args)
     if mode != "APPLY":
         report_preview(code, sheet.rows, posted, args)

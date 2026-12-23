@@ -7,6 +7,7 @@ This file is shared by the qase-testcase and qase-create-test-run skills: keep b
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
@@ -31,13 +32,14 @@ class QaseError(RuntimeError):
 
 
 def project_code(value: str) -> str:
-    """Accept a project code ('MAP') or a project URL ('https://app.qase.io/project/MAP?suite=2')."""
+    """Accept a project code ('MAP') or a project URL ('https://app.qase.io/project/MAP?suite=2').
+    The case is kept: codes such as 'Pyrite' exist. open_project() tries upper case when it is not found."""
     value = (value or "").strip()
     m = re.search(r"/project/([A-Za-z0-9]+)", value)
     code = m.group(1) if m else value
     if not re.fullmatch(r"[A-Za-z0-9]{2,10}", code):
         raise QaseError(0, f"'{value}' is not a Qase project code or project URL")
-    return code.upper()
+    return code
 
 
 class QaseClient:
@@ -66,7 +68,7 @@ class QaseClient:
                 with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                     return _loads(resp.read()) or {}
             except urllib.error.HTTPError as exc:
-                body_bytes = exc.read()
+                body_bytes = _read_error_body(exc)
                 if not may_retry(method, exc.code):
                     raise http_error(method, path, exc.code, body_bytes) from exc
                 attempt += 1
@@ -74,7 +76,8 @@ class QaseClient:
                     raise QaseError(exc.code, "giving up after retries", _loads(body_bytes)) from exc
                 wait = _retry_after(exc.headers.get("Retry-After"))
                 self._sleep(wait if wait is not None else min(2 ** attempt, 30))
-            except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:   # network hiccup
+            except (OSError, http.client.HTTPException) as exc:   # network hiccup; OSError covers URLError and,
+                # before Python 3.10, socket.timeout raised while reading the response
                 if method not in IDEMPOTENT_METHODS:
                     raise QaseError(0, f"network error: {exc}. {not_resent_note(method, path)}") from exc
                 attempt += 1
@@ -85,6 +88,15 @@ class QaseClient:
     # -- endpoints ---------------------------------------------------------
     def get_project(self, code: str) -> Dict[str, Any]:
         return self.request("GET", f"/project/{code}")["result"]
+
+    def open_project(self, code: str) -> Tuple[str, Dict[str, Any]]:
+        """(code as Qase knows it, project). A code typed in the wrong case ('map') is retried in upper case."""
+        try:
+            return code, self.get_project(code)
+        except QaseError as exc:
+            if exc.status != 404 or code == code.upper():
+                raise
+        return code.upper(), self.get_project(code.upper())
 
     def get_system_fields(self) -> List[Dict[str, Any]]:
         return self.request("GET", "/system_field")["result"]
@@ -217,6 +229,13 @@ def dotenv_value(value: str) -> str:
         end = value.find(value[0], 1)
         return value[1:end] if end > 0 else value[1:]
     return re.split(r"\s#", value, maxsplit=1)[0].rstrip()
+
+
+def _read_error_body(exc: urllib.error.HTTPError) -> bytes:
+    try:
+        return exc.read()
+    except (OSError, http.client.HTTPException):
+        return b""
 
 
 def _loads(raw: bytes) -> Any:

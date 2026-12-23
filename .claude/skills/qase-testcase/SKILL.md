@@ -51,7 +51,7 @@ Is replace new value from existing test: <Yes | No>                             
 | Answer | Passed as |
 |---|---|
 | Test cases path | first argument of `import_to_qase.py` for a folder (every `.csv` / `.json`, in file-name order), a `.csv` or a `.json`. An `.xlsx`, or a sheet or CSV not in the Qase flat layout, goes through step 2 and the import then uses `out/qase-cases.json`. Never pass the `out/` folder or `out/qase-import.csv` (UI-importer format) |
-| Project path | `--project` (URL or code; the script extracts and upper-cases the code) |
+| Project path | `--project` (URL or code; the script extracts the code and keeps its case; upper case is tried when Qase does not find it) |
 | Replace? | **No** = `--on-duplicate skip`, **Yes** = `--on-duplicate replace`. Always pass it; the script's own default is `skip`. Anything other than yes/no: ask again |
 
 Tell the user in two sentences what a duplicate is and what Yes does, because they confirm based on it:
@@ -94,7 +94,7 @@ Needed by `/qase-create-test-run`; columns `Qase suite` as `Suite > Sub suite`, 
 
 | Output | Do this |
 |---|---|
-| `QASE_API_TOKEN is not set` | Stop. Ask the user to add `QASE_API_TOKEN=<token>` to `.env` in the working folder (gitignored; an `export` only works if done before the agent session started), then re-run `--check` |
+| `QASE_API_TOKEN is not set` | Stop. Ask the user to add `QASE_API_TOKEN=<token>` to `.env` in the working folder (first check that `.gitignore` lists `.env`; if not, the user adds it before saving the token; an `export` only works if done before the agent session started), then re-run `--check` |
 | `Cannot open project` / HTTP 401, 403, 404 | 401: token wrong or revoked. 403: the token's role cannot write this project. 404: wrong project code. Tell the user; nothing was written at `--check` |
 | `cf_N '<label>' is not an option of ...` / `custom field id N not found` | Show the allowed labels the script printed; the user fixes the cells (or the column is another field id in this project: rename `cf_N`) |
 | `failed N` with a reason (422) | Show the reasons. After the user fixes those rows, `--check` again with the same policy, show what is left and get a yes before `--apply` (with `skip` only the missing cases are created, with `replace` the failed replacements are sent again) |

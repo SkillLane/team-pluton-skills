@@ -45,6 +45,7 @@ A steps cell is split into steps like this:
 
 - `1. text`, `2) text`, `Step 3: text`, `- text` or `• text` start a new step.
 - A plain line (no number) is also a step.
+- A leading number that is not a list number stays in the text: `404 - Not found`, `200: success`, `1.5 seconds`, `10:30`.
 - An indented line continues the previous step.
 
 Expected results and test data are split the same way and then paired with the steps:

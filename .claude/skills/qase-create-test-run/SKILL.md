@@ -93,7 +93,7 @@ Then do not ask twice:
 
 | Output | Do this |
 |---|---|
-| `QASE_API_TOKEN is not set` | Stop. Ask the user to add `QASE_API_TOKEN=<token>` to `.env` in the working folder (an `export` only works if done before the agent session started), then re-run `--check` |
+| `QASE_API_TOKEN is not set` | Stop. Ask the user to add `QASE_API_TOKEN=<token>` to `.env` in the working folder (first check that `.gitignore` lists `.env`; if not, the user adds it before saving the token; an `export` only works if done before the agent session started), then re-run `--check` |
 | `Cannot open project` / HTTP 401, 403, 404 | 401: token wrong or revoked. 403: no access to this project. 404: wrong project code. Ask the user for a working token or code |
 | `No rows with a <CODE>-<number> Qase id` / `Cases not found` | The sheet is not mapped to this project: map it with `/qase-testcase` |
 | `WARNING: N sheet title(s) differ` | Show every line; usually the mapping is wrong and the user fixes the sheet. `--allow-title-mismatch` only after the user confirms the titles were edited on purpose |

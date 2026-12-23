@@ -169,7 +169,9 @@ def split_suite_path(raw: Any, sep: str = "/") -> List[str]:
 # --------------------------------------------------------------------------
 # Step parsing
 # --------------------------------------------------------------------------
-_NUMBERED = re.compile(r"^\s*(?:step\s*)?(\d{1,3})\s*[.)\]:\-]\s*(.*)$", re.IGNORECASE)
+# A list number has at most two digits and no digit right after its separator, so '404 - Not found', '1.5 seconds',
+# '10:30' and '10 - 20 users' stay whole.
+_NUMBERED = re.compile(r"^\s*(?:step\s*)?(\d{1,2})\s*(?:[.)\]:](?!\d)|-(?!\s*\d))\s*(.*)$", re.IGNORECASE)
 _NUMBERED_PLAIN = re.compile(r"^\s*(\d{1,3})\s+(\S.*)$")      # '1 open the page' (no punctuation)
 _BULLET = re.compile(r"^\s*[-*\u2022]\s+(.*)$")
 # A cell that holds only one of these means "nothing here" (e.g. '5 -' as a filler expected result).

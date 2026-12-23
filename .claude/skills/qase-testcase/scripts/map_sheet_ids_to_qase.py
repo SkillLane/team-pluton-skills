@@ -36,7 +36,7 @@ from typing import Any, Dict, List, Optional, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from qase_api import QaseClient, QaseError, load_dotenv, project_code  # noqa: E402
 
-ORIGINAL_ID = re.compile(r"^\s*Original ID:\s*(\S+)", re.IGNORECASE | re.MULTILINE)
+ORIGINAL_ID = re.compile(r"^[ \t]*Original ID:[ \t]*(\S.*?)[ \t\r]*$", re.IGNORECASE | re.MULTILINE)   # may hold spaces: 'TC 01'
 SIMILAR = 0.85                      # title similarity needed when only the id matches
 FULL_TITLE = re.compile(r"^\s*Full title:\s*(.+)$", re.IGNORECASE | re.MULTILINE)
 
@@ -88,13 +88,13 @@ def pick_case(cands: List[Dict[str, Any]], title: str, sheet_id: str) -> Tuple[O
     exact = [c for c in cands if same_title(c, title)]
     if exact:
         free = [c for c in exact if not c["used"]] or exact
-        same_id = [c for c in free if digits(c["orig"]) == d]
+        same_id = [c for c in free if d and digits(c["orig"]) == d]      # no id on either side proves nothing
         if len(exact) == 1:
             return exact[0], "title"
         if same_id:
             return same_id[0], "title+id"
         return free[0], "title (several cases with this title)"
-    by_id = [c for c in cands if c["orig"] and digits(c["orig"]) == d]
+    by_id = [c for c in cands if d and digits(c["orig"]) == d]
     # An id alone is not proof (ids repeat across files), so it must come with a clearly similar title.
     similar = [c for c in by_id if difflib.SequenceMatcher(None, c["title"], title).ratio() >= SIMILAR]
     if len(similar) == 1:
@@ -133,7 +133,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     iS, iI, iT = head.index("Qase suite"), head.index("TC ID"), head.index("Test title")
 
     client = QaseClient(base_url=args.base_url)
-    print(f"Project OK: {client.get_project(code).get('title')} ({code})  [read-only]")
+    code, project = client.open_project(code)
+    print(f"Project OK: {project.get('title')} ({code})  [read-only]")
     suites = suite_index(client.list_suites(code))
     cache: Dict[int, List[Dict[str, Any]]] = {}
 

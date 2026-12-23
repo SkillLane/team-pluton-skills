@@ -48,10 +48,11 @@ def read_table(path: Path, sheet: Optional[str]) -> Tuple[List[List[Any]], str]:
     if suffix in (".csv", ".tsv", ".txt"):
         text = path.read_text(encoding="utf-8-sig")
         try:
-            dialect = csv.Sniffer().sniff(text[:4096], delimiters=",;\t")
+            # only the delimiter: the sniffed quoting comes from the sample and breaks a later ""quoted"" word
+            delimiter = csv.Sniffer().sniff(text[:4096], delimiters=",;\t").delimiter
         except csv.Error:
-            dialect = csv.excel_tab if suffix == ".tsv" else csv.excel
-        return [list(r) for r in csv.reader(io.StringIO(text, newline=""), dialect)], path.stem
+            delimiter = "\t" if suffix == ".tsv" else ","
+        return [list(r) for r in csv.reader(io.StringIO(text, newline=""), delimiter=delimiter)], path.stem
     raise SystemExit(f"Unsupported file type '{suffix}'. Use .xlsx, .csv or .tsv "
                      "(for a Google Sheet: File > Download > CSV, or read it with the Sheets connector).")
 

@@ -40,7 +40,7 @@ import qase_common as qc  # noqa: E402
 from qase_api import QaseClient, QaseError, load_dotenv, project_code  # noqa: E402
 
 ENUM_FIELDS = ["priority", "severity", "type", "behavior", "layer", "status"]
-ORIGINAL_ID = re.compile(r"^\s*Original ID:\s*(\S+)", re.IGNORECASE | re.MULTILINE)
+ORIGINAL_ID = re.compile(r"^[ \t]*Original ID:[ \t]*(\S.*?)[ \t\r]*$", re.IGNORECASE | re.MULTILINE)   # may hold spaces: 'TC 01'
 SELECT_TYPES = {"selectbox", "radio", "multiselect", "3", "5", "6"}
 EMPTY_TEXT = "empty value"
 
@@ -242,7 +242,7 @@ def build_payload(c: Dict[str, Any], rules: PayloadRules, suite_id: Optional[int
     if c.get("full_title"):
         desc = f"Full title: {c['full_title']}" + (f"\n{desc}" if desc else "")
     if rules.id_in_description and c.get("source_id"):
-        desc = f"Original ID: {c['source_id']}" + (f"\n{desc}" if desc else "")
+        desc = f"Original ID: {' '.join(str(c['source_id']).split())}" + (f"\n{desc}" if desc else "")
     if desc:
         p["description"] = desc
     for f in ("preconditions", "postconditions"):
@@ -363,10 +363,10 @@ def find_duplicate(idx: Dict[str, List[Dict[str, Any]]], case: Dict[str, Any]) -
     """Same title; when the incoming case has an id it must equal the existing 'Original ID',
     or the existing case has none (created elsewhere). Each existing case matches only once."""
     cands = [x for x in idx.get(norm(case["title"]), []) if not x["used"]]
-    sid = str(case.get("source_id") or "")
+    sid = norm(case.get("source_id"))
     pick = None
     if sid:
-        pick = next((x for x in cands if x["orig"] == sid), None) or next((x for x in cands if not x["orig"]), None)
+        pick = next((x for x in cands if norm(x["orig"]) == sid), None) or next((x for x in cands if not x["orig"]), None)
     elif cands:
         pick = cands[0]
     if pick:
@@ -480,17 +480,17 @@ def shorten_long_titles(cases: List[Dict[str, Any]]) -> List[str]:
     return warnings
 
 
-def connect(code: str, base_url: Optional[str], mode: str) -> Optional[QaseClient]:
-    """Offline for a dry-run; --check and --apply open the project first."""
+def connect(code: str, base_url: Optional[str], mode: str) -> Tuple[Optional[QaseClient], str]:
+    """(client, project code as Qase knows it). Offline for a dry-run; --check and --apply open the project first."""
     if mode == "DRY-RUN":
-        return None
+        return None, code
     client = QaseClient(base_url=base_url)
     try:
-        proj = client.get_project(code)
+        code, proj = client.open_project(code)
     except QaseError as exc:
         raise SystemExit(f"Cannot open project '{code}': {exc}")
     print(f"Project OK: {proj.get('title')} ({code})")
-    return client
+    return client, code
 
 
 def resolve_fields(client: Optional[QaseClient], cases: List[Dict[str, Any]]
@@ -798,7 +798,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     code = resolve_project_code(args.project)
     mode = run_mode(args.apply, args.check)
     cases, load_warnings, file_names = load_input(args.source, args.only)
-    client = connect(code, args.base_url, mode)
+    client, code = connect(code, args.base_url, mode)
     enum_ids, specs, field_notes = resolve_fields(client, cases)
     cf_by_case, cf_warnings = resolve_case_custom_fields(cases, specs, args.cf_empty)
     suites = ensure_suites(client, code, suite_paths(cases), args.parent_suite_id, args.apply)
