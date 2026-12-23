@@ -2,3 +2,6 @@
 .e2e/
 __pycache__/
 .self-eval-scores.jsonl
+
+# per-user skill values (IDs, handles) — never commit
+.claude/skills/*/references/*.local.md

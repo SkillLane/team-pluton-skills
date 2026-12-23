@@ -66,9 +66,10 @@ for p in $PACK_LIST; do
   done
 done
 # Expand pack manifests to a sorted, de-duplicated file list (repo-relative, all under .claude/).
+# *.local.md holds one user's private values (ids, handles): it never leaves this checkout.
 FILES=$(for p in $PACK_LIST; do
   for entry in $(entries "$p"); do
-    if [ -d "$ROOT/$entry" ]; then (cd "$ROOT" && find "${entry%/}" -type f ! -name '.DS_Store'); else echo "$entry"; fi
+    if [ -d "$ROOT/$entry" ]; then (cd "$ROOT" && find "${entry%/}" -type f ! -name '.DS_Store' ! -name '*.local.md'); else echo "$entry"; fi
   done
 done | sort -u)
 if echo "$FILES" | grep -q '[[:space:]]'; then echo "error: pack contains a path with whitespace" >&2; exit 2; fi
