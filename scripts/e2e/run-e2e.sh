@@ -61,7 +61,11 @@ eng-business-rule-drift-mapper|skill|eng-business-rule-drift-mapper|-
 eng-upgrade-behavior-diff|skill|eng-upgrade-behavior-diff|-
 eng-permission-delta-witness|skill|eng-permission-delta-witness|-
 eng-pr-slicer|skill|eng-pr-slicer|-
-focus-target-update|skill|focus-target-update|-"
+focus-target-update|skill|focus-target-update|-
+tc-pyr|skill|tc-pyr|-
+qase-run|skill|qase-run|-
+pyr-bug-report|skill|pyr-bug-report|-
+pyr-close-thread|skill|pyr-close-thread|-"
 
 run_case() {
   local cmd=$1 mode=$2 target=$3 texts=$4 prompt persist=--no-session-persistence
