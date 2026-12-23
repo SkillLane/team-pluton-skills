@@ -16,6 +16,13 @@
 .claude/skills/eng-upgrade-behavior-diff/
 .claude/skills/eng-permission-delta-witness/
 .claude/skills/eng-pr-slicer/
+.claude/skills/focus-target-update/
+.claude/skills/tc-pyr/
+.claude/skills/qase-run/
+.claude/skills/pyr-close-thread/
+.claude/skills/pyr-bug-report/
+.claude/skills/qase-testcase/
+.claude/skills/qase-create-test-run/
 .claude/skills/android-superapp/
 .claude/commands/flow.md
 .claude/commands/pm-plan.md
