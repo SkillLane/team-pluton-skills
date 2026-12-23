@@ -12,7 +12,8 @@ import json, re, sys
 
 TYPES = ["Happy Path", "Failure Scenario", "Edge Case", "Exceptional Case"]
 FIELDS = ["title", "precondition", "test_data", "steps", "expected"]
-DB = re.compile(r"\bDB\b|database|\bSQL\b|\bSELECT\s|\bINSERT\s|\bDELETE\s+FROM\b|\bUPDATE\s+\w+\s+SET\b|ฐานข้อมูล|ใน\s*DB|mongo|postgres", re.I)
+DB = re.compile(r"(?<![A-Za-z0-9_])(?:DB|SQL)(?![A-Za-z0-9_])|database|\bSELECT\s.+?\sFROM\s|\bINSERT\s+INTO\b|\bDELETE\s+FROM\b|\bUPDATE\s+\w+\s+SET\b|ฐานข้อมูล|mongo|postgres", re.I)
+# ASCII-only edges for DB / SQL: Thai letters are word characters, so \b misses "ตรวจDBว่า". A lone Select / Insert is a UI label.
 SYMBOL = re.compile("[←-⇿☀-➿\U0001F300-\U0001FAFF•●■✓✔]")
 NUM = re.compile(r"^(\d+)\.\s+\S")
 
@@ -36,13 +37,14 @@ def numbered(text):
 
 
 def valid(data):
-    """Draft must be a list of TC objects."""
-    return isinstance(data, list) and all(isinstance(tc, dict) for tc in data)
+    """Draft must be a list of TC objects whose text fields are strings (or missing)."""
+    return isinstance(data, list) and all(
+        isinstance(tc, dict) and all(isinstance(tc.get(f), (str, type(None))) for f in FIELDS) for tc in data)
 
 
 def check(key, tcs):
     out = []
-    other = re.compile(r"PYR-(?!%s\b)\d+" % re.escape(key.split("-")[1]))
+    other = re.compile(r"PYR-(?!%s(?!\d))\d+" % re.escape(key.split("-")[1]))
     last_rank = -1
     for i, tc in enumerate(tcs, 1):
         tid = tc.get("id", "?")
@@ -92,7 +94,10 @@ def selftest():
     assert check(key, [GOOD]) == [], "clean TC must pass"
     bad = {
         "db": dict(GOOD, expected="1. ข้อมูลถูกบันทึกใน DB"),
+        "db next to thai": dict(GOOD, steps="1. ตรวจDBว่ามีข้อมูล"),
+        "sql": dict(GOOD, steps="1. รัน select * from users"),
         "other card": dict(GOOD, steps="1. ทำตาม PYR-790"),
+        "other card, same prefix": dict(GOOD, steps="1. ทำตาม PYR-8031"),
         "placeholder": dict(GOOD, test_data="-"),
         "count": dict(GOOD, steps="1. กด\n2. ดู"),
         "title": dict(GOOD, title="เปิดหน้า"),
@@ -108,6 +113,9 @@ def selftest():
         assert check(key, [tc]), f"checker missed: {name}"
     assert check(key, [dict(GOOD, id="TC-02")]), "id gap missed"
     assert check(key, [dict(GOOD, steps="1. กด\n- ปุ่มบันทึก")]) == [], "'-' continuation must pass"
+    for label in ("1. กดปุ่ม Select role", "1. กดปุ่ม Insert รูป", "1. เปิด PYR-803แล้วดู"):
+        assert check(key, [dict(GOOD, steps=label)]) == [], f"must pass: {label}"
+    assert not valid([dict(GOOD, steps=["1. กด"])]), "a list instead of text must be bad input"
     assert not valid(["x"]) and not valid({}) and valid([GOOD]), "non-list / non-dict draft must be bad input"
     print("selftest ok: clean passes, %d bad cases fail" % (len(bad) + 2))
 

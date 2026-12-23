@@ -32,7 +32,7 @@ Discord ผ่าน browser ตาม [tc-pyr discord-browser.md](../tc-pyr/ref
 Follow `references/qa-closing-shared.md` (from the `qa` pack), plus:
 - [ ] Not ours or already closed → skipped silently; nothing closed, nothing posted.
 - [ ] Thread came from the `Discord Thread` cell, is named `PYR-xxx …` and was started by the user's own account.
-- [ ] A reviewer (not the user, not a bot) wrote `Passed`, `Approved` or `Reviewed` with no negation or `Failed` / `Rejected` in that comment; word, author and time shown.
+- [ ] A reviewer (not the user, not a bot) wrote `Passed`, `Approved` or `Reviewed` with no negation or `Failed` / `Rejected` in that comment or a later reviewer comment; word, author and time shown.
 - [ ] Page read back after closing: the thread shows closed / archived.
 - [ ] Nothing else written: no reply, no sheet, Jira or Qase write.
 
@@ -42,8 +42,8 @@ Follow `references/qa-closing-shared.md` (from the `qa` pack), plus:
 2. **Check it is ours:** open the thread in a new tab. The name must be `PYR-xxx …` and the starter message must be from the user's own account. Another person's thread → skip it silently, never close it.
 3. **Already closed / archived** (the thread page shows it) → skip it: no report, no message, nothing else.
 4. **Read the comments** (page text). Look for a comment from someone **other than the user** that contains `Passed`, `Approved` or `Reviewed` as a whole word (any case). The word may stand alone, be combined (`Reviewed passed`), or sit on the last line of a longer comment such as a list of TC fixes; read the whole comment, not only its first line. Show the word, who wrote it and when.
-   - Found → go on. More than one → use the latest.
-   - A negation next to the word (`not passed`, `ไม่ผ่าน`, `ยังไม่ approved`) or `Failed` / `Rejected` in the same comment → do not close; show the comment and ask the user.
+   - Found → go on. More than one → use the latest, then read every reviewer comment **after** it.
+   - A negation next to the word (`not passed`, `ไม่ผ่าน`, `ยังไม่ approved`) or `Failed` / `Rejected` in the same comment **or in any later reviewer comment** → do not close; show the comment and ask the user.
    - Not found → stop: `ยังไม่มีคอมเมนต์ Passed / Approved / Reviewed ในเธรด`, close nothing. The user's own comments and bot messages never count.
 5. **Close:** one reviewer word is enough, close right away without asking (the user's `/pyr-close-thread` is the request; a closed thread can be reopened). Use the thread menu to close / archive it, then read the page back: the thread shows closed / archived. Menu item not found or still open → say which step; do not retry blindly.
 6. Report (only when steps 2-3 did not skip the thread): reviewer, word, thread link, closed or not.

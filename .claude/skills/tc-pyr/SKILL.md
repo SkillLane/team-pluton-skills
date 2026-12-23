@@ -50,7 +50,7 @@ Follow `references/qa-closing-shared.md` (from the `qa` pack), plus:
 - [ ] Scope check done; listed and other-card items cut without questions; questions labelled.
 - [ ] `check_tc.py` said `clean`; no DB step; HTML draft approved before any write.
 - [ ] Output follows pyr.md (Type values, ID, wording, order).
-- [ ] Sheet per sheet-format.md: K and M empty on every row (read back); review / update fixes re-applied the `TC_TEMPLATE` format.
+- [ ] Sheet per sheet-format.md: K and M empty on every created or added row (read back), a K result already on an existing row left as it was; review / update fixes re-applied the `TC_TEMPLATE` format.
 - [ ] One plan `PYR-xxx <ticket name>` with exactly the ticket's cases; Qase, plan, sheet and tracking row match.
 - [ ] Create: `TC Status` `IN PROGRESS` while working, `DONE` at sign-off; every TC file one Jira Web link; one thread `PYR-xxx <Jira name>` with one reviewer who is not the creator.
 - [ ] Review: column F and `TC Status` `QA-REVIEWED`; reply `Reviewed` after fixes, else `Passed`, matched the approved text.
@@ -120,7 +120,7 @@ One report line per step. A failed step → say which, not done. All four must e
 
 - MUST take the ticket key from the command; never guess it.
 - MUST show the HTML gate and get explicit Approve before the first write to Qase, Drive or the tracking sheet (create, update, review fixes).
-- MUST follow pyr.md for source (ticket only, never the prototype), wording, scope, labels and format; sheet-format.md for every sheet write (K and M always empty).
+- MUST follow pyr.md for source (ticket only, never the prototype), wording, scope, labels and format; sheet-format.md for every sheet write (create, update and review never write K or M; only `run` writes K, per execute.md).
 - MUST create or update the Test plan after every create / update, and keep Qase cases, plan, sheet and tracking row identical.
 - MUST write TCs a QA runs with UI and DevTools only; no PO question for test data.
 - MUST NEVER edit the `Account Test` tab or its sheet; read it only, never column E (Password).
@@ -148,7 +148,7 @@ Thai always for explaining, asking and reporting; code, paths, errors and ticket
 
 - NEVER เขียนลง Qase, Drive, tracking sheet หรือโพสต์ Discord ก่อนผู้ใช้ Approve **เพราะ** ย้อนกลับยาก (Web link ลบไม่ได้, เธรด Discord ซ้ำได้)
 - NEVER เปิด เทียบ หรืออ้าง prototype **เพราะ** PO และทีมตัดสินว่า ticket คือแหล่งเดียว (prototype เป็นภาพประกอบ)
-- NEVER เขียนคอลัมน์ K `Test Status` และ M `Remark` ของ Drive TC sheet **เพราะ** `/qase-run` เป็นผู้เติม K ทีหลัง และ M ไม่มีใครเติม
+- NEVER เขียนคอลัมน์ K `Test Status` และ M `Remark` ของ Drive TC sheet ตอน create / update / review **เพราะ** K เป็นผลเทสจาก `/qase-run` หรือ `/tc-pyr <number> run` เท่านั้น และ M ไม่มีใครเติม
 - NEVER เขียน token หรือ password ลงชีต Qase Jira repo หรือแชท **เพราะ** ข้อมูลรั่ว
 - NEVER เขียน TC ที่ต้องใช้ฐานข้อมูล **เพราะ** QA ไม่มีสิทธิ์ DB
 
