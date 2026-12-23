@@ -1,6 +1,6 @@
 # team-pluton-skills
 
-![Version](https://img.shields.io/badge/version-1.1.21-blue)
+![Version](https://img.shields.io/badge/version-1.1.22-blue)
 
 Template repo สำหรับ Pluton team — ประกอบด้วย AI agent flow, skill files, และ test case sample patterns
 
@@ -66,6 +66,7 @@ team-pluton-skills/
 | `/eng-upgrade-behavior-diff` | เทียบพฤติกรรมจริงก่อน/หลัง upgrade dependency หรือ runtime ด้วย input เดียวกัน | Software Engineer |
 | `/eng-permission-delta-witness` | หาสิทธิ์ที่เพิ่ม/ลด/ไม่เปลี่ยนหลังแก้ policy หรือ authorization code พร้อม minimal witness | Software Engineer |
 | `/eng-pr-slicer` | แบ่ง diff ใหญ่เป็นชุด PR ตาม dependency ตรวจทุก prefix และ final tree ในสำเนาชั่วคราว | Software Engineer |
+| `/focus-target-update` | รายงานผลเป้า Focus work รายวันของตัวเองลง Discord จากหลักฐาน Jira + เธรดรีวิว (อ่านชีตอย่างเดียว โพสต์หลัง Approve) | QA |
 | `/tc-pyr` | เตรียม TC ของ ticket Pyrite (PYR-xxx): เขียนจาก AC/EC, HTML draft รอ Approve, Qase + Test plan + Drive sheet + tracking sheet; รองรับ update / review / run | QA |
 | `/qase-run` | รัน Qase Test plan ของ ticket Pyrite: Test run, mp4 ต่อ case ลง Drive, ผลใน Qase, ปิดงานด้วย Jira comment / บั๊ก | QA |
 | `/pyr-bug-report` | เปิดบั๊กของ ticket Pyrite: Priority, title [Project][Area][Feature], link ตาม Priority, ผลใน Qase และคอลัมน์ K | QA |
@@ -92,7 +93,7 @@ team-pluton-skills/
 <!-- gen:packs -->
 | Pack | มีอะไร | มาจาก |
 |---|---|---|
-| `pm-eng` | `/flow`, `pm-*`, `eng-*`, `/tc-pyr`, `/qase-run`, `/pyr-bug-report`, `/pyr-close-thread` + `test-cases/` | repo นี้ |
+| `pm-eng` | `/flow`, `pm-*`, `eng-*`, `/focus-target-update`, `/tc-pyr`, `/qase-run`, `/pyr-bug-report`, `/pyr-close-thread` + `test-cases/` | repo นี้ |
 | `qa` | `/eng-qa` + 11 `eng-qa-*` · 12 skills · `references/`, `docs/`, `scripts/`, `skills/procedures/` (ขั้นตอนเต็มของแต่ละ skill) | helix |
 | `manual` | `/confluence-docs`, `/manual-maker`, `/screen-record` · 3 skills · 2 agents | manual-maker |
 <!-- /gen:packs -->
