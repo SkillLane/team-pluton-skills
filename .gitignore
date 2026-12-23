@@ -5,3 +5,5 @@ __pycache__/
 
 # per-user skill values (IDs, handles) — never commit
 .claude/skills/*/references/*.local.md
+# API tokens (QASE_API_TOKEN) — never commit
+.env

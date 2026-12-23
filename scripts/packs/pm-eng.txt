@@ -21,6 +21,8 @@
 .claude/skills/qase-run/
 .claude/skills/pyr-close-thread/
 .claude/skills/pyr-bug-report/
+.claude/skills/qase-testcase/
+.claude/skills/qase-create-test-run/
 .claude/commands/flow.md
 .claude/commands/pm-plan.md
 .claude/commands/eng-design.md
