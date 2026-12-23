@@ -11,7 +11,7 @@ and were not changed.
 <!-- gen:pins -->
 | Upstream | Commit | Version | Imported into |
 | :--- | :--- | :--- | :--- |
-| <a href="https://github.com/Thitic9203/helix" target="_blank" rel="noopener noreferrer">Thitic9203/helix ↗</a> | `2043171` (tag v1.5.228) | 1.5.228 | 12 shared QA skills, `references/`, 12 commands → `eng-qa*` |
+| <a href="https://github.com/Thitic9203/helix" target="_blank" rel="noopener noreferrer">Thitic9203/helix ↗</a> | `5ee5686` (tag v1.5.231) | 1.5.231 | 12 shared QA skills, `references/`, 12 commands → `eng-qa*` |
 | <a href="https://github.com/Thitic9203/manual-maker" target="_blank" rel="noopener noreferrer">Thitic9203/manual-maker ↗</a> | `ed9f311` (main) | — | 3 skills, 2 agents (no command files; see below) |
 <!-- /gen:pins -->
 
@@ -76,7 +76,7 @@ Update the pinned commits table above in the same PR.
 
 ```bash
 scripts/validate-skills.sh     # static checks + installer behaviour (also runs in CI on PRs)
-scripts/e2e/run-e2e.sh         # local only: installs --pack all into a temp project, runs all 35 commands headlessly
+scripts/e2e/run-e2e.sh         # local only: installs --pack all into a temp project, runs all 39 commands headlessly
 ```
 
 The e2e check needs a logged-in `claude` CLI (`claude auth login`). Each run gets only Read/Glob/Grep and no MCP
