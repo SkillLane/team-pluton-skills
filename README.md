@@ -73,6 +73,7 @@ team-pluton-skills/
 | `/pyr-close-thread` | ปิดเธรด Discord รีวิว TC ของ ticket Pyrite หลังผู้รีวิวตอบ Passed / Approved / Reviewed | QA |
 | `/qase-testcase` | นำ test case จาก Excel / CSV / Google Sheet เข้า Qase (สร้าง suite, ข้ามหรือแทนที่เคสซ้ำ) และใส่ Qase id ลงชีตผลทดสอบ | QA |
 | `/qase-create-test-run` | สร้าง test run ใน Qase จากชีตผลทดสอบ ส่งผลทีละเคสพร้อมลิงก์ผล และส่งต่อ run ที่หยุดกลางทาง | QA |
+| `/tc-to-e2e` | แปลง TC จากชีตเป็น Playwright E2E (1 TC = 1 test) รัน แล้วส่งรายงานหลักฐาน + คลิป | QA |
 | `/eng-qa-catch-ai` | ตรวจงานที่ส่งแล้วย้อนกลับถึงแหล่งอ้างอิง | QA |
 | `/eng-qa-create-bug` | เปิด bug บน Jira/GitHub หลังยืนยัน | QA |
 | `/eng-qa` | เมนู QA — เลือก workflow ด้านล่าง (QA pack) | QA |
@@ -95,7 +96,7 @@ team-pluton-skills/
 <!-- gen:packs -->
 | Pack | มีอะไร | มาจาก |
 |---|---|---|
-| `pm-eng` | `/flow`, `pm-*`, `eng-*`, `/focus-target-update`, `/tc-pyr`, `/qase-run`, `/pyr-bug-report`, `/pyr-close-thread`, `/qase-testcase`, `/qase-create-test-run` + `test-cases/` | repo นี้ |
+| `pm-eng` | `/flow`, `pm-*`, `eng-*`, `/focus-target-update`, `/tc-pyr`, `/qase-run`, `/pyr-bug-report`, `/pyr-close-thread`, `/qase-testcase`, `/qase-create-test-run`, `/tc-to-e2e` + `test-cases/` | repo นี้ |
 | `qa` | `/eng-qa` + 11 `eng-qa-*` · 12 skills · `references/`, `docs/`, `scripts/`, `skills/procedures/` (ขั้นตอนเต็มของแต่ละ skill) | helix |
 | `manual` | `/confluence-docs`, `/manual-maker`, `/screen-record` · 3 skills · 2 agents | manual-maker |
 <!-- /gen:packs -->
