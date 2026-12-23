@@ -23,6 +23,7 @@
 .claude/skills/pyr-bug-report/
 .claude/skills/qase-testcase/
 .claude/skills/qase-create-test-run/
+.claude/skills/android-superapp/
 .claude/commands/flow.md
 .claude/commands/pm-plan.md
 .claude/commands/eng-design.md
