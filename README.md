@@ -1,6 +1,6 @@
 # team-pluton-skills
 
-![Version](https://img.shields.io/badge/version-1.1.22-blue)
+![Version](https://img.shields.io/badge/version-1.4.0-blue)
 
 Template repo สำหรับ Pluton team — ประกอบด้วย AI agent flow, skill files, และ test case sample patterns
 
@@ -56,7 +56,6 @@ team-pluton-skills/
 | `/eng-design` | ออกแบบ system architecture | Software Engineer |
 | `/eng-code` | เขียน/แก้โค้ด | Software Engineer |
 | `/eng-test` | จัดการ test cases + รัน test | QA |
-| `/qa-tc-review-sheet` | Review TC ที่มีอยู่แล้วสร้างชีทสำเนา — คอลัมน์ (แก้ไข) ตัวแดง, Severity, TC ที่ขาด, Change Impact สำหรับ CR | QA |
 | `/eng-review` | Review PR ก่อน merge | Software Engineer |
 | `/eng-deploy` | Deploy pipeline (staging → prod) | Software Engineer |
 | `/eng-hotfix` | Hotfix pipeline | Software Engineer |
@@ -67,6 +66,14 @@ team-pluton-skills/
 | `/eng-upgrade-behavior-diff` | เทียบพฤติกรรมจริงก่อน/หลัง upgrade dependency หรือ runtime ด้วย input เดียวกัน | Software Engineer |
 | `/eng-permission-delta-witness` | หาสิทธิ์ที่เพิ่ม/ลด/ไม่เปลี่ยนหลังแก้ policy หรือ authorization code พร้อม minimal witness | Software Engineer |
 | `/eng-pr-slicer` | แบ่ง diff ใหญ่เป็นชุด PR ตาม dependency ตรวจทุก prefix และ final tree ในสำเนาชั่วคราว | Software Engineer |
+| `/focus-target-update` | รายงานผลเป้า Focus work รายวันของตัวเองลง Discord จากหลักฐาน Jira + เธรดรีวิว (อ่านชีตอย่างเดียว โพสต์หลัง Approve) | QA |
+| `/tc-pyr` | เตรียม TC ของ ticket Pyrite (PYR-xxx): เขียนจาก AC/EC, HTML draft รอ Approve, Qase + Test plan + Drive sheet + tracking sheet; รองรับ update / review / run | QA |
+| `/qase-run` | รัน Qase Test plan ของ ticket Pyrite: Test run, mp4 ต่อ case ลง Drive, ผลใน Qase, ปิดงานด้วย Jira comment / บั๊ก | QA |
+| `/pyr-bug-report` | เปิดบั๊กของ ticket Pyrite: Priority, title [Project][Area][Feature], link ตาม Priority, ผลใน Qase และคอลัมน์ K | QA |
+| `/pyr-close-thread` | ปิดเธรด Discord รีวิว TC ของ ticket Pyrite หลังผู้รีวิวตอบ Passed / Approved / Reviewed | QA |
+| `/qase-testcase` | นำ test case จาก Excel / CSV / Google Sheet เข้า Qase (สร้าง suite, ข้ามหรือแทนที่เคสซ้ำ) และใส่ Qase id ลงชีตผลทดสอบ | QA |
+| `/qase-create-test-run` | สร้าง test run ใน Qase จากชีตผลทดสอบ ส่งผลทีละเคสพร้อมลิงก์ผล และส่งต่อ run ที่หยุดกลางทาง | QA |
+| `/qa-tc-review-sheet` | Review TC ที่มีอยู่แล้วสร้างชีทสำเนา — คอลัมน์ (แก้ไข) ตัวแดง, Severity, TC ที่ขาด, Change Impact สำหรับ CR | QA |
 | `/eng-qa-catch-ai` | ตรวจงานที่ส่งแล้วย้อนกลับถึงแหล่งอ้างอิง | QA |
 | `/eng-qa-create-bug` | เปิด bug บน Jira/GitHub หลังยืนยัน | QA |
 | `/eng-qa` | เมนู QA — เลือก workflow ด้านล่าง (QA pack) | QA |
@@ -89,7 +96,7 @@ team-pluton-skills/
 <!-- gen:packs -->
 | Pack | มีอะไร | มาจาก |
 |---|---|---|
-| `pm-eng` | `/flow`, `pm-*`, `eng-*` + `test-cases/` | repo นี้ |
+| `pm-eng` | `/flow`, `pm-*`, `eng-*`, `/focus-target-update`, `/tc-pyr`, `/qase-run`, `/pyr-bug-report`, `/pyr-close-thread`, `/qase-testcase`, `/qase-create-test-run`, `/qa-tc-review-sheet` + `test-cases/` | repo นี้ |
 | `qa` | `/eng-qa` + 11 `eng-qa-*` · 12 skills · `references/`, `docs/`, `scripts/`, `skills/procedures/` (ขั้นตอนเต็มของแต่ละ skill) | helix |
 | `manual` | `/confluence-docs`, `/manual-maker`, `/screen-record` · 3 skills · 2 agents | manual-maker |
 <!-- /gen:packs -->

@@ -61,6 +61,13 @@ eng-business-rule-drift-mapper|skill|eng-business-rule-drift-mapper|-
 eng-upgrade-behavior-diff|skill|eng-upgrade-behavior-diff|-
 eng-permission-delta-witness|skill|eng-permission-delta-witness|-
 eng-pr-slicer|skill|eng-pr-slicer|-
+focus-target-update|skill|focus-target-update|-
+tc-pyr|skill|tc-pyr|-
+qase-run|skill|qase-run|-
+pyr-bug-report|skill|pyr-bug-report|-
+pyr-close-thread|skill|pyr-close-thread|-
+qase-testcase|skill|qase-testcase|-
+qase-create-test-run|skill|qase-create-test-run|-
 qa-tc-review-sheet|skill|qa-tc-review-sheet|-"
 
 run_case() {
