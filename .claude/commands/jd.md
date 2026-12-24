@@ -5,7 +5,7 @@ draft การ์ด Bug จากหัวข้อสั้นๆ ไว้ c
 ## Usage
 
 ```
-/jd <Jira URL หรือ key | หัวข้อ bug>
+/jd <หัวข้อ bug>
 ```
 
 ## Examples
@@ -17,7 +17,7 @@ draft การ์ด Bug จากหัวข้อสั้นๆ ไว้ c
 
 ## What AI Does
 
-อ่านและทำตาม `.claude/skills/qa-jira-tools/SKILL.md` หัวข้อคำสั่ง `/jd` · อ่าน Jira อย่างเดียว ไม่สร้าง แก้ เปลี่ยน status หรือ comment การ์ด
+อ่านและทำตาม `.claude/skills/qa-jira-tools/SKILL.md` หัวข้อคำสั่ง `/jd` · draft ใน chat เท่านั้น ไม่สร้างการ์ดใน Jira
 
 ## Skill File
 

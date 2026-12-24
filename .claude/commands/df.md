@@ -5,7 +5,7 @@ format การ์ด Jira เป็น 3 บรรทัด (OPEN Defect P? / 
 ## Usage
 
 ```
-/df <Jira URL หรือ key | หัวข้อ bug>
+/df <Jira URL หรือ key> [P0-P4]
 ```
 
 ## Examples

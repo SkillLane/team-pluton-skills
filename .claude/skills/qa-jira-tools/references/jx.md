@@ -5,7 +5,7 @@ Explain the card, current and intended behavior, and a practical high-level test
 ## 1. Read Jira efficiently
 Call `getJiraIssue` first. Request only `summary, issuetype, status, priority, description, comment, issuelinks, parent, fixVersions, labels`. Never use `*all` or expand `names`. AC is part of Description; Jira metadata exposes no separate AC field for this project.
 
-Read Summary, Type, Status, Priority, Fix Version, Description/AC, comments, links, subtasks and parent as relevant. Read linked issues one hop only. **Always open linked code-review, test and blocker cards**; a review marked Done does not prove approval. If >5 such cards exist, list their keys/titles and inspect no more than 5. Fetch changelog separately only when current status is beyond development (e.g. Ready to Test, Testing, Done). Status-change dates must come from changelog, never comments or inference.
+Read Summary, Type, Status, Priority, Fix Version, Description/AC, comments, links, subtasks and parent as relevant. Read linked issues one hop only. **Always open linked code-review, test and blocker cards**; a review marked Done does not prove approval. If >5 such cards exist, list their keys/titles and inspect no more than 5. Fetch changelog separately only when current status is beyond development (e.g. Ready to Test, Testing, Done) or when a comment reports a dev/test result. Status-change dates must come from changelog, never comments or inference.
 
 ## 2. PRD routing
 Follow [references/prd.md](prd.md) only when its routing rules require lookup. Read no more than 2 Confluence pages per issue. Never search PRD for REV/Revamp work. For REV output, include this exact note under Expected:
@@ -37,10 +37,10 @@ Use exactly these four numbered sections. Keep concise.
 
 ### Content rules
 - Bug Actual = observed Jira symptom. Story/Task Actual = previous behavior; if none is specified, write “ฟีเจอร์ใหม่ — ไม่มีพฤติกรรมเดิมระบุไว้”.
-- If post-development comments report latest dev/test result, include one concise dated result; date only from changelog.
+- If post-development comments report latest dev/test result, include one concise result; date only from changelog. If the changelog gives no date for it, write “ไม่ระบุวันที่”.
 - Pair Actual and Expected points in the same order. Expected has max 4 items; group related AC when needed.
 - Never present “รอ confirm”, Pending, or TBD as confirmed Expected. Mark “(รอ confirm)” or omit. Before answering, re-check every Expected item, test step and “เช็คเพิ่ม” line against Pending Items/open questions; any that depends on one gets “(รอ confirm)”. When citing an AC range (e.g. AC-2–14), name each AC in it touched by a Pending Item and mark it.
-- Bug Actual has no cause. Put a dated latest test result as one ⚠️ line, not in Overview or Expected.
+- Bug Actual has no cause. Put the latest test result (dated per the rule above) as one ⚠️ line, not in Overview or Expected.
 - “⚠️ ต้องรู้ก่อน test” is mandatory when comments, AC or triage reveal scope mismatch, unresolved questions affecting Expected, AC-vs-implementation conflict, test-result/status mismatch, PRD conflict, or Summary-P-vs-Priority conflict. State facts and source briefly; max 3 single-line bullets, no sub-bullets.
 - Test flow must cover every Expected and at least one negative/permission case when relevant. No real test data, separate Preconditions, per-step Expected table, or new TC IDs. Existing TC IDs cited in Jira may be referenced. A step's pass criterion must come from Expected or Jira; otherwise mark “(คาดว่า)”. Where AC/EC allows alternatives (A or B), keep both.
 - “เช็คเพิ่ม” only covers adjacent impact supported by Jira/PRD/linked issues.

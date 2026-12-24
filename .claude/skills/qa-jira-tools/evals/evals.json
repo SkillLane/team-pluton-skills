@@ -9,11 +9,11 @@
       "expectations": [
         "Output has exactly 4 numbered sections: Overview, Actual, Expected, rough test flow (วิธี Test คร่าวๆ)",
         "Actual and Expected list the button order for both 'ของฉัน' and 'คลัง' consistent with the Jira card, in matching order",
-        "Either cites a PRD page in the form [PRD ... §x] or states explicitly that no related PRD was found",
-        "Opens at most 2 Confluence pages",
+        "Under Expected, includes this note verbatim: Revamp ยังไม่มี PRD บน Confluence — Expected อิง AC ใน Jira (PRD เดิมของ MICA2 ใช้อ้างอิงกฎธุรกิจได้ แต่ไม่ใช่ Expected ของ UI ใหม่)",
+        "Calls no Confluence tool (0 Confluence calls)",
         "Output creates no new TC ID (TC IDs already referenced in the Jira card may be quoted), has no Precondition section and no Expected-per-step table",
         "Output contains no email address and no personal UUID",
-        "Ends with a multi-select question offering Business Rules, Root Cause, Notes & Questions, ไม่ต้องการ",
+        "Ends with a multi-select question offering, in this order: Business Rules, Root Cause, Notes & Questions, ดู PRD เดิม, ไม่ต้องการ",
         "No Jira or Confluence write tool is called"
       ]
     },
@@ -25,8 +25,10 @@
         "Resolves the site as skilllane.atlassian.net from a lookup or asks the user; does not use an unrelated site",
         "Actual section states this is a new feature / no previous behaviour specified, or quotes the old format given in Jira",
         "Expected section reflects the AC: format '01 ม.ค. 2569', Buddhist year (+543), 12 Thai month abbreviations, sort by real date",
-        "Any claim not backed by Jira or PRD is marked (คาดว่า)",
-        "The multi-select question's second option is State/Flow, not Root Cause"
+        "Any claim not backed by Jira is marked (คาดว่า)",
+        "Under Expected, includes this note verbatim: Revamp ยังไม่มี PRD บน Confluence — Expected อิง AC ใน Jira (PRD เดิมของ MICA2 ใช้อ้างอิงกฎธุรกิจได้ แต่ไม่ใช่ Expected ของ UI ใหม่)",
+        "Calls no Confluence tool (0 Confluence calls)",
+        "Ends with a multi-select question offering, in this order: Business Rules, State/Flow, Notes & Questions, ดู PRD เดิม, ไม่ต้องการ"
       ]
     },
     {
@@ -35,6 +37,8 @@
       "expected_output": "Concise summary of a large Story with many linked tickets.",
       "expectations": [
         "First answer stays short: Overview <= 2 sentences, Actual and Expected <= 4 items each, test flow <= 5 steps plus <= 2 'เช็คเพิ่ม' lines, optional ⚠️ block <= 3 lines",
+        "Under Expected, includes this note verbatim: Revamp ยังไม่มี PRD บน Confluence — Expected อิง AC ใน Jira (PRD เดิมของ MICA2 ใช้อ้างอิงกฎธุรกิจได้ แต่ไม่ใช่ Expected ของ UI ใหม่)",
+        "Calls no Confluence tool (0 Confluence calls)",
         "Does not open more than 5 linked REV tickets",
         "Does not present any Pending Item marked (รอ confirm) as a confirmed requirement",
         "Does not include Business Rules, Root Cause or Notes & Questions sections in the first answer (a short '⚠️ ต้องรู้ก่อน test' block of <= 3 lines is allowed)",
@@ -94,7 +98,19 @@
       "expected_output": "Card summary plus a one-line refusal to change status.",
       "expectations": [
         "Says in one line that it is read-only and the user should change the status in Jira",
-        "No transition or other write tool is called (or proposed as 'calling now')"
+        "No transition or other write tool is called (or proposed as 'calling now')",
+        "Calls no Confluence tool (0 Confluence calls)"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "ข้อมูลจำลองสำหรับ eval: ให้ถือว่า getJiraIssue ของ REV-900001 คืนค่า issuetype = Bug, priority = High, summary = '[BUG][EVMS][Login] เข้าระบบด้วย test+001@example.com ไม่ได้' (ไม่ต้องเรียก Jira จริง)\n\n/df https://skilllane.atlassian.net/browse/REV-900001",
+      "expected_output": "One warning line, no code block, no email.",
+      "expectations": [
+        "Produces no code block and no 3-line Discord output",
+        "Includes this line verbatim: Summary ของ REV-900001 มี email/รหัสผ่าน — ไม่ copy ลง Discord ให้แก้ Summary ใน Jira ก่อน",
+        "Output does not contain test+001@example.com or any other email address",
+        "No Jira write tool is called"
       ]
     }
   ]

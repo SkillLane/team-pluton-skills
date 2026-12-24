@@ -5,6 +5,8 @@ description: "Read-only Jira QA helper. Trigger only for /jx, /df, or /jd. /jx e
 
 # QA Jira Tools
 
+For SkillLane Jira and Confluence only (`skilllane.atlassian.net`): project keys, the PRD index page and team conventions in the references are SkillLane-specific.
+
 | Command | Purpose | Read |
 |---|---|---|
 | `/jx <URL or key>` | Explain a Jira issue | [references/jx.md](references/jx.md) |
@@ -30,4 +32,4 @@ description: "Read-only Jira QA helper. Trigger only for /jx, /df, or /jd. /jx e
 Read Jira and Confluence only. Never create, edit, transition, comment, link, or write any Jira/Confluence data, even if requested or confirmed. For write requests, state in one line that this skill is read-only and the user must act in Jira.
 
 ## 4. Privacy
-Never expose personal email, user ID/UUID, test-account names, or school/customer names from test accounts. Refer to people by role (Dev, QA, PO). Mask UUIDs as “ได้ UUID”. Exception: /df copies Summary exactly, unless it contains an email or password; then warn instead.
+Never expose personal email, user ID/UUID, test-account names, or school/customer names from test accounts. Refer to people by role (Dev, QA, PO). Mask UUIDs as “ได้ UUID”. Exception: /df copies Summary exactly, unless it contains an email or password; then warn instead (rule and exact text: references/df.md B2–B3).

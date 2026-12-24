@@ -5,7 +5,7 @@
 ## Usage
 
 ```
-/jx <Jira URL หรือ key | หัวข้อ bug>
+/jx <Jira URL หรือ key>
 ```
 
 ## Examples

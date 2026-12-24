@@ -68,6 +68,8 @@ scripts/install-to-project.sh /path/to/your-project --pack all --dry-run  # ด�
 | `manual` | `/confluence-docs` · `/manual-maker` · `/screen-record` (เรียก skill ตรง ไม่มีไฟล์ command) | QA | manual-maker |
 <!-- /gen:packs -->
 
+QA ที่ใช้ `/jx` `/df` `/jd` ต้องติดตั้ง pack `pm-eng` ด้วย (`--pack pm-eng,qa`) เพราะ skill `qa-jira-tools` อยู่ใน `pm-eng` ส่วน `--pack qa` อย่างเดียวจะไม่ได้ 3 คำสั่งนี้
+
 ไม่รู้จะเริ่มตรงไหน: `/flow` (งาน PM/Eng) หรือ `/eng-qa` (งาน QA)
 
 ### Key files
