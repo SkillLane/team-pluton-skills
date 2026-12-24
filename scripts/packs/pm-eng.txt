@@ -23,9 +23,13 @@
 .claude/skills/pyr-bug-report/
 .claude/skills/qase-testcase/
 .claude/skills/qase-create-test-run/
+.claude/skills/qa-jira-tools/
 .claude/commands/flow.md
 .claude/commands/pm-plan.md
 .claude/commands/eng-design.md
 .claude/commands/eng-code.md
 .claude/commands/eng-review.md
+.claude/commands/jx.md
+.claude/commands/df.md
+.claude/commands/jd.md
 .claude/test-cases/

@@ -67,7 +67,10 @@ qase-run|skill|qase-run|-
 pyr-bug-report|skill|pyr-bug-report|-
 pyr-close-thread|skill|pyr-close-thread|-
 qase-testcase|skill|qase-testcase|-
-qase-create-test-run|skill|qase-create-test-run|-"
+qase-create-test-run|skill|qase-create-test-run|-
+jx|read|.claude/skills/qa-jira-tools/SKILL.md|name: qa-jira-tools
+df|read|.claude/skills/qa-jira-tools/SKILL.md|name: qa-jira-tools
+jd|read|.claude/skills/qa-jira-tools/SKILL.md|name: qa-jira-tools"
 
 run_case() {
   local cmd=$1 mode=$2 target=$3 texts=$4 prompt persist=--no-session-persistence

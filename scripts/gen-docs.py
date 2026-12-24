@@ -44,14 +44,18 @@ STATIC_SLASH = [
     ("/pyr-close-thread", "ปิดเธรด Discord รีวิว TC ของ ticket Pyrite หลังผู้รีวิวตอบ Passed / Approved / Reviewed", "QA"),
     ("/qase-testcase", "นำ test case จาก Excel / CSV / Google Sheet เข้า Qase (สร้าง suite, ข้ามหรือแทนที่เคสซ้ำ) และใส่ Qase id ลงชีตผลทดสอบ", "QA"),
     ("/qase-create-test-run", "สร้าง test run ใน Qase จากชีตผลทดสอบ ส่งผลทีละเคสพร้อมลิงก์ผล และส่งต่อ run ที่หยุดกลางทาง", "QA"),
+    ("/jx", "อธิบายการ์ด Jira ให้ QA เข้าใจเร็ว: Overview, Actual, Expected, วิธี Test + ⚠️ ต้องรู้ก่อน test (อ่าน Jira อย่างเดียว)", "QA"),
+    ("/df", "format การ์ด Jira เป็น 3 บรรทัดไว้ copy ลง Discord (OPEN Defect P? / Summary / URL)", "QA"),
+    ("/jd", "draft การ์ด Bug จากหัวข้อสั้นๆ ไว้ copy ไปสร้างเอง", "QA"),
 ]
-PM_ENG_README = "`/flow`, `pm-*`, `eng-*`, `/focus-target-update`, `/tc-pyr`, `/qase-run`, `/pyr-bug-report`, `/pyr-close-thread`, `/qase-testcase`, `/qase-create-test-run` + `test-cases/`"
+PM_ENG_README = "`/flow`, `pm-*`, `eng-*`, `/focus-target-update`, `/tc-pyr`, `/qase-run`, `/pyr-bug-report`, `/pyr-close-thread`, `/qase-testcase`, `/qase-create-test-run`, `/jx`, `/df`, `/jd` + `test-cases/`"
 PM_ENG_ONBOARD = ("`/flow` (จุดเริ่ม) · `/pm-prd` `/pm-plan` `/pm-issue` · `/eng-design` `/eng-code` `/eng-test` "
                   "`/eng-review` `/eng-deploy` `/eng-hotfix` `/eng-security` `/eng-remote-infra` · `/eng-bug-family-hunter` "
                   "`/eng-business-rule-drift-mapper` `/eng-upgrade-behavior-diff` `/eng-permission-delta-witness` `/eng-pr-slicer` · "
                   "`/focus-target-update` "
                   "`/tc-pyr` `/qase-run` `/pyr-bug-report` `/pyr-close-thread` "
-                  "`/qase-testcase` `/qase-create-test-run`")
+                  "`/qase-testcase` `/qase-create-test-run` "
+                  "`/jx` `/df` `/jd`")
 LINK = '<a href="https://github.com/Thitic9203/{r}" target="_blank" rel="noopener noreferrer">Thitic9203/{r} ↗</a>'
 
 

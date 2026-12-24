@@ -38,6 +38,7 @@
 | `pyr-close-thread/SKILL.md` | `/pyr-close-thread` | QA | แก้ตรง | ปิดเธรด Discord รีวิว TC ของ ticket Pyrite หลังผู้รีวิวตอบ Passed / Approved / Reviewed · เฉพาะเธรดของผู้ใช้ · ไม่โพสต์ · ใช้กฎ browser ของ `tc-pyr` |
 | `qase-testcase/SKILL.md` | `/qase-testcase` | QA | แก้ตรง (+ `references/`, `scripts/`) | นำ test case เข้า Qase ผ่านสคริปต์เท่านั้น (dry-run → `--check` → `--apply` หลังผู้ใช้ตอบ yes) · token อ่านจาก `.env` ของ project · สคริปต์ใช้ Python 3.8+ (`.xlsx` ต้องมี `openpyxl`) |
 | `qase-create-test-run/SKILL.md` | `/qase-create-test-run` | QA | แก้ตรง (+ `references/`, `scripts/`) | สร้าง test run + ส่งผลจากชีต (`TC ID` ต้องเป็น Qase id ของ project) · ลองก่อนด้วย run `<title> - trial` · ส่งต่อ run เดิมด้วย `--run-id` ไม่ส่งซ้ำ |
+| `qa-jira-tools/SKILL.md` | `/jx` · `/df` · `/jd` | QA | แก้ตรง (+ `references/`, `evals/`) | อธิบายการ์ด Jira, format defect ลง Discord, draft การ์ด Bug · อ่าน Jira อย่างเดียว ไม่สร้าง/แก้/เปลี่ยน status/comment การ์ด · ชุดทดสอบอยู่ใน `evals/evals.json` |
 | `helix/SKILL.md` | `/helix` · เมนู `/eng-qa` | QA | แก้ที่ต้นทาง (helix) | QA router |
 | `tc-fe-prep-workflow/SKILL.md` | `/eng-qa-tc-fe-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/tc-fe-prep-workflow/WORKFLOW.md` |
 | `tc-api-prep-workflow/SKILL.md` | `/eng-qa-tc-api-prep` | QA | แก้ที่ต้นทาง (helix) | ขั้นตอนเต็มใน `procedures/tc-api-prep-workflow/WORKFLOW.md` |
