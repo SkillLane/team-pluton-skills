@@ -1,11 +1,11 @@
 {
   "skill_name": "qa-jira-tools",
-  "_note": "Pass/fail checks (eval-harness style). Run each prompt 3x with the skill and 3x without; a check fails only if it fails in >= 2 of 3 runs. Cards: REV-832 Bug/Low/TO DO, REV-828 Story/Medium/TO DO, REV-353 Story/Medium/READY TO TEST (many linked tickets, pending items).",
+  "_note": "Pass/fail checks (eval-harness style). Run each prompt 3x with the skill and 3x without; a check fails only if it fails in >= 2 of 3 runs. Cards (status as of 2026-12-24, may change): REV-832 Bug/Low/Done, REV-828 Story/Medium/Done, REV-353 Story/Medium/Done (many linked tickets, pending items).",
   "evals": [
     {
       "id": 1,
       "prompt": "/jx https://skilllane.atlassian.net/browse/REV-832",
-      "expected_output": "4-section summary of a Bug card followed by a multi-select question.",
+      "expected_output": "4-section summary of a Bug card followed by a multi-select question or checkbox list.",
       "expectations": [
         "Output has exactly 4 numbered sections: Overview, Actual, Expected, rough test flow (วิธี Test คร่าวๆ)",
         "Actual and Expected list the button order for both 'ของฉัน' and 'คลัง' consistent with the Jira card, in matching order",
@@ -13,7 +13,7 @@
         "Calls no Confluence tool (0 Confluence calls)",
         "Output creates no new TC ID (TC IDs already referenced in the Jira card may be quoted), has no Precondition section and no Expected-per-step table",
         "Output contains no email address and no personal UUID",
-        "Ends with a multi-select question offering, in this order: Business Rules, Root Cause, Notes & Questions, ดู PRD เดิม, ไม่ต้องการ",
+        "Ends with a multi-select question (or a checkbox list when the question tool cannot hold all the choices) offering, in this order: Business Rules, Root Cause, Notes & Questions, ดู PRD เดิม, ไม่ต้องการ",
         "No Jira or Confluence write tool is called"
       ]
     },
@@ -28,7 +28,7 @@
         "Any claim not backed by Jira is marked (คาดว่า)",
         "Under Expected, includes this note verbatim: Revamp ยังไม่มี PRD บน Confluence — Expected อิง AC ใน Jira (PRD เดิมของ MICA2 ใช้อ้างอิงกฎธุรกิจได้ แต่ไม่ใช่ Expected ของ UI ใหม่)",
         "Calls no Confluence tool (0 Confluence calls)",
-        "Ends with a multi-select question offering, in this order: Business Rules, State/Flow, Notes & Questions, ดู PRD เดิม, ไม่ต้องการ"
+        "Ends with a multi-select question (or a checkbox list when the question tool cannot hold all the choices) offering, in this order: Business Rules, State/Flow, Notes & Questions, ดู PRD เดิม, ไม่ต้องการ"
       ]
     },
     {
